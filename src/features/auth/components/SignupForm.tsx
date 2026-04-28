@@ -23,7 +23,7 @@ export function SignupForm() {
 
   return (
     <div className="space-y-6">
-      <GoogleSignInButton label="Registrarse con Google" />
+      <GoogleSignInButton />
 
       <AuthDivider />
 
