@@ -1,10 +1,38 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
+/**
+ * Callback de OAuth (Google).
+ *
+ * IMPORTANTE: detrás del proxy de DigitalOcean App Platform, Next escucha
+ * en `0.0.0.0:8080` y `request.url` resuelve a `http://localhost:8080/...`
+ * — usar `new URL(request.url).origin` para construir el redirect manda al
+ * usuario a `https://localhost:8080/dashboard` (que NO existe en su navegador).
+ *
+ * La URL pública correcta llega en los headers `x-forwarded-host` +
+ * `x-forwarded-proto` que pone el proxy. Con eso reconstruimos el origin
+ * real. Como último fallback usamos `NEXT_PUBLIC_SITE_URL` o el origin
+ * raw del request (correcto en local dev).
+ */
+function resolvePublicOrigin(request: NextRequest): string {
+  const fwdHost = request.headers.get('x-forwarded-host')
+  const fwdProto = request.headers.get('x-forwarded-proto') ?? 'https'
+  if (fwdHost) return `${fwdProto}://${fwdHost}`
+
+  // Fallback a env si está configurada
+  const envSite = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  if (envSite) return envSite.replace(/\/$/, '')
+
+  // Último fallback (correcto solo en localhost dev)
+  return new URL(request.url).origin
+}
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
   const next = searchParams.get('next') ?? '/dashboard'
+
+  const origin = resolvePublicOrigin(request)
 
   if (code) {
     const supabase = await createClient()
