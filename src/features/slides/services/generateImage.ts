@@ -146,7 +146,7 @@ async function callGeminiImage(prompt: string): Promise<CallResult> {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://wildslaunch.es',
+          'HTTP-Referer': 'https://wildslaunch.com',
           'X-Title': 'WildsLaunch Slides',
         },
         body: JSON.stringify({

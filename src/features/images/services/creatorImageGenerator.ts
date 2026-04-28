@@ -209,7 +209,7 @@ async function callOpenRouterImage(
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://wildslaunch.es',
+          'HTTP-Referer': 'https://wildslaunch.com',
           'X-Title': 'WildsLaunch Creator Images',
         },
         body: JSON.stringify({

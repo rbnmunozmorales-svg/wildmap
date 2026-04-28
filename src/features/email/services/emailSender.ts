@@ -30,7 +30,7 @@ export async function sendViaResend(input: SendInput): Promise<SendResult> {
     return { success: false, error: 'RESEND_API_KEY no configurada' }
   }
   const fromEmail =
-    input.fromEmail ?? process.env.RESEND_FROM_EMAIL ?? 'hola@wildslaunch.es'
+    input.fromEmail ?? process.env.RESEND_FROM_EMAIL ?? 'hola@wildslaunch.com'
   const fromName = input.fromName ?? 'WildsLaunch'
 
   try {
