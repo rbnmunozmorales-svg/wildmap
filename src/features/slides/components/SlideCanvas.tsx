@@ -83,13 +83,19 @@ export function SlideCanvas({
       <div className="absolute inset-0">
         {/* Inner canvas a tamaño fijo, escalado proporcionalmente al
             contenedor. transform-origin top-left para que el (0,0) del
-            canvas coincida con el (0,0) del wrapper. */}
+            canvas coincida con el (0,0) del wrapper.
+            CRÍTICO: el divisor lleva unidad `px`. En CSS calc(),
+            `length / number` produce un length (inválido en scale()),
+            mientras que `length / length` produce un number unitless
+            (válido). Sin la `px` el navegador descarta el transform
+            entero y el inner box renderiza a 1280×720 dentro del
+            wrapper pequeño, mostrando solo la esquina superior. */}
         <div
           style={{
             width: CANVAS_W,
             height: CANVAS_H,
             transformOrigin: 'top left',
-            transform: `scale(calc(100cqw / ${CANVAS_W}))`,
+            transform: `scale(calc(100cqw / ${CANVAS_W}px))`,
           }}
         >
           {layout === 'image_full_overlay' && (
