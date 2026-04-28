@@ -517,8 +517,14 @@ function Thumbnails({
   currentId: string | null
   onPick: (id: string) => void
 }) {
+  // Barra del carrusel: fondo MUY sutil (white/5) en lugar de black/40,
+  // así las miniaturas cream/blancas no se ven oscurecidas por contraste.
+  // Las miniaturas inactivas se dim con `brightness-90 saturate-75` en
+  // lugar de opacity-50 — la opacidad mezclaba el contenido con el fondo
+  // oscuro y producía un tinte negro falso. El filter mantiene el blanco
+  // como blanco, solo lo apaga ligeramente para diferenciar de la activa.
   return (
-    <div className="border-t border-white/10 bg-black/40">
+    <div className="border-t border-white/10 bg-white/5">
       <div className="flex gap-2 overflow-x-auto px-4 py-3">
         {slides.map((s) => {
           const active = s.id === currentId
@@ -530,22 +536,25 @@ function Thumbnails({
               className={`group flex-shrink-0 transition-all ${
                 active
                   ? 'ring-2 ring-garnet-light shadow-md scale-[1.02] rounded'
-                  : 'opacity-50 hover:opacity-90'
+                  : 'rounded brightness-90 saturate-75 hover:brightness-100 hover:saturate-100'
               }`}
               style={{ width: 120 }}
               title={`${s.position}. ${s.function_label}`}
             >
-              {/* Wrapper con ratio 16:9 garantizado por padding-bottom 56.25%
-                  — funciona en cualquier contexto (flex, scroll horizontal,
-                  etc.). El SlideCanvas dentro va absolute inset-0 y se
-                  adapta al box ya dimensionado. Aplica IGUAL para slides
-                  con imagen y solo-texto. */}
+              {/* Wrapper 16:9. Background blanco EXPLÍCITO: cualquier
+                  área transparente o gap que el SlideCanvas no cubra
+                  se ve como blanco — nunca como el negro de la barra
+                  del fullscreen detrás. Así una slide cream se ve cream,
+                  una blanca se ve blanca, y nunca aparece tinte negro.
+                  Borde sutil para separar visualmente del fondo. */}
               <div
                 style={{
                   position: 'relative',
                   paddingBottom: '56.25%',
                   overflow: 'hidden',
                   borderRadius: 4,
+                  background: '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.15)',
                 }}
               >
                 <div style={{ position: 'absolute', inset: 0 }}>
