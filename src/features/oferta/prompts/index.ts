@@ -1,0 +1,8 @@
+export { generateHeadline } from './headline'
+export { generateProblema } from './problema'
+export { generateSolucion } from './solucion'
+export { generateIncluye, type IncluyeItem } from './incluye'
+export { generateEscasezUrgenciaGarantia } from './escasezUrgenciaGarantia'
+export { generateNombreEvento, type NombreEvento } from './nombreEvento'
+export { generateCta, type Cta } from './cta'
+export { generateValidacion, type Validacion } from './validacion'

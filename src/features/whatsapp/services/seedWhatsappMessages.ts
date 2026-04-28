@@ -1,0 +1,275 @@
+'use server'
+
+import { z } from 'zod'
+import { revalidatePath } from 'next/cache'
+import { generateObject, type LanguageModel } from 'ai'
+import { createClient } from '@/lib/supabase/server'
+import { pickModel } from '@/features/ai/services/aiClient'
+import { planWhatsAppMessages, type PlannedMessage } from './messagePlanner'
+
+// ─── Schema del output IA ──────────────────────────────────────────────────
+
+const messageOutputSchema = z.object({
+  messages: z
+    .array(
+      z.object({
+        kind: z.string(),
+        title: z.string().describe('3-5 palabras, lo que se ve en la pastilla del calendario'),
+        body: z.string().describe('Mensaje completo, max 4 líneas, listo para WhatsApp'),
+      })
+    )
+    .describe('Lista paralela a los slots planificados, en el mismo orden'),
+})
+
+// ─── Prompt ────────────────────────────────────────────────────────────────
+
+const SYSTEM_ROLE = `Eres el copywriter de WhatsApp de WildsLaunch.
+
+TU TRABAJO: redactar la secuencia COMPLETA de mensajes que el creador
+enviará por WhatsApp a los leads de su lanzamiento. Cada mensaje es un
+slot fijo en el calendario (fecha + momento del día); tú escribes el TEXTO
+real que el creador copiará y pegará a WhatsApp.
+
+REGLAS INVIOLABLES DE CADA MENSAJE:
+1. MÁXIMO 4 líneas (formato WhatsApp real, NO email).
+2. Personaliza con la variable {{nombre}} cuando hablas directo al lead.
+3. Si el mensaje requiere link al evento usa {{link_evento}}.
+4. Si el mensaje requiere link a la oferta/checkout usa {{link_oferta}}.
+5. Emojis NATURALES (1-2 por mensaje, no más). Nunca emojis vacíos de
+   sentido al inicio/final.
+6. Cero formalidades ("Estimado/a", "saludos cordiales").
+7. Cada mensaje en español neutro hispanohablante.
+8. Tono que coincida con el del creador (te lo paso).
+9. NO repitas el contenido entre mensajes — cada uno aporta algo nuevo
+   (un detalle, un giro, un dato distinto).
+
+REGLAS DE LA SECUENCIA:
+- La pre-evento construye anticipación SIN spoilear el evento entero.
+- El evento mantiene energía y refuerza compromiso.
+- El carrito vende sin ser cargante: valor → testimonio → objeción → escasez.
+- El cierre crea urgencia REAL (no falsa) — siempre hay una hora concreta
+  de cierre.
+
+Responde con el array "messages" en el MISMO orden que recibiste los
+slots — uno por slot. Cada item tiene: kind (copia exacta del slot),
+title (3-5 palabras para el calendario) y body (el mensaje real para
+WhatsApp).`
+
+interface LaunchContext {
+  event_name: string
+  event_promise: string
+  event_format: string | null
+  product_name: string | null
+  resultado_prometido: string | null
+  para_quien: string | null
+  tono: string
+  ai_model: 'sonnet' | 'haiku'
+}
+
+function formatPlanForPrompt(plan: PlannedMessage[]): string {
+  return plan
+    .map(
+      (p) =>
+        `${p.position + 1}. [${p.phase}] kind=${p.kind} · ${p.scheduled_date} ${p.send_window}\n   intent: ${p.intent}`
+    )
+    .join('\n')
+}
+
+// ─── Server action ─────────────────────────────────────────────────────────
+
+export interface SeedResult {
+  success: boolean
+  insertedCount: number
+  error?: string
+}
+
+/**
+ * Genera los mensajes WhatsApp del lanzamiento si aún no existen.
+ *
+ * Idempotente: si ya hay mensajes para el launchId, NO regenera (devuelve
+ * `insertedCount: 0`, success true). Para regenerar, borrar primero los
+ * existentes manualmente.
+ *
+ * El plan de slots se calcula con `planWhatsAppMessages` (fechas absolutas
+ * desde event_date, duration y cart_open_days). La IA solo redacta el
+ * copy de cada slot — no decide ni fechas ni cantidad.
+ */
+export async function seedWhatsappMessages(
+  launchId: string
+): Promise<SeedResult> {
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) return { success: false, insertedCount: 0, error: 'No autenticado' }
+
+    // 1. Cargar launch + product + brand
+    const { data: launch } = await supabase
+      .from('launches')
+      .select(
+        'id, owner_id, name, event_name, event_promise, event_format, event_date, event_duration_days, cart_open_days'
+      )
+      .eq('id', launchId)
+      .single()
+    if (!launch || launch.owner_id !== user.id) {
+      return { success: false, insertedCount: 0, error: 'Lanzamiento no encontrado' }
+    }
+    if (!launch.event_date) {
+      return {
+        success: false,
+        insertedCount: 0,
+        error: 'El lanzamiento no tiene fecha de evento. Configúrala en Mi Lanzamiento → Evento.',
+      }
+    }
+
+    // 2. Idempotencia
+    const { count: existingCount } = await supabase
+      .from('whatsapp_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('launch_id', launchId)
+    if ((existingCount ?? 0) > 0) {
+      console.log(`[seedWhatsappMessages] ya hay ${existingCount} mensajes — skip`)
+      return { success: true, insertedCount: 0 }
+    }
+
+    // 3. Cargar product + brand para enriquecer el contexto
+    const [{ data: product }, { data: brand }] = await Promise.all([
+      supabase.from('products').select('nombre, resultado_prometido, para_quien').eq('launch_id', launchId).maybeSingle(),
+      supabase.from('brand_identity').select('tone').eq('launch_id', launchId).maybeSingle(),
+    ])
+
+    const ctx: LaunchContext = {
+      event_name: (launch.event_name as string | null) ?? launch.name ?? 'Evento',
+      event_promise: (launch.event_promise as string | null) ?? '',
+      event_format: launch.event_format as string | null,
+      product_name: (product?.nombre as string | null) ?? null,
+      resultado_prometido: (product?.resultado_prometido as string | null) ?? null,
+      para_quien: (product?.para_quien as string | null) ?? null,
+      tono: (brand?.tone as string | null) ?? 'cercano_divertido',
+      ai_model: 'sonnet',
+    }
+
+    // 4. Plan de slots
+    const plan = planWhatsAppMessages({
+      eventDate: launch.event_date as string,
+      eventDurationDays: (launch.event_duration_days as number | null) ?? 3,
+      cartOpenDays: (launch.cart_open_days as number | null) ?? 5,
+    })
+
+    // 5. Llamada a la IA
+    const userPrompt = `Lanzamiento:
+- Evento: ${ctx.event_name}
+- Promesa del evento: ${ctx.event_promise || '—'}
+- Formato: ${ctx.event_format ?? '—'}
+- Producto que se vende tras el evento: ${ctx.product_name ?? '—'}
+- Resultado prometido del producto: ${ctx.resultado_prometido ?? '—'}
+- Para quién: ${ctx.para_quien ?? '—'}
+- Tono de marca: ${ctx.tono}
+
+SLOTS A REDACTAR (en este orden, uno por mensaje en tu output):
+
+${formatPlanForPrompt(plan)}
+
+Responde SOLO con el JSON: { "messages": [...] } con ${plan.length} items
+en el MISMO orden que los slots. Cada item: { kind, title, body }.`
+
+    const model = pickModel(ctx.ai_model) as LanguageModel
+    const { object } = await generateObject({
+      model,
+      schema: messageOutputSchema,
+      messages: [
+        { role: 'system', content: SYSTEM_ROLE },
+        { role: 'user', content: userPrompt },
+      ],
+    })
+
+    // 6. Validación post-respuesta — la IA podría devolver menos mensajes
+    // o saltarse el orden. Reconstruimos a partir del plan.
+    const aiByKind = new Map<string, { title: string; body: string }>()
+    for (const m of object.messages ?? []) {
+      if (m.kind && m.title && m.body) {
+        aiByKind.set(m.kind, { title: m.title.trim(), body: m.body.trim() })
+      }
+    }
+
+    const rows = plan.map((p) => {
+      const ai = aiByKind.get(p.kind)
+      return {
+        launch_id: launchId,
+        position: p.position,
+        phase: p.phase,
+        kind: p.kind,
+        scheduled_date: p.scheduled_date,
+        send_window: p.send_window,
+        title: ai?.title ?? defaultTitleFor(p.kind),
+        body: ai?.body ?? defaultBodyFor(p.kind, ctx.event_name),
+      }
+    })
+
+    const { error: insertErr } = await supabase.from('whatsapp_messages').insert(rows)
+    if (insertErr) throw insertErr
+
+    revalidatePath('/whatsapp')
+    return { success: true, insertedCount: rows.length }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e)
+    console.error('[seedWhatsappMessages] excepción', msg)
+    return { success: false, insertedCount: 0, error: msg }
+  }
+}
+
+/**
+ * Regenera los mensajes (los borra y los vuelve a crear). Útil si el
+ * usuario edita la fecha del evento o el tono de marca.
+ */
+export async function regenerateWhatsappMessages(
+  launchId: string
+): Promise<SeedResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { success: false, insertedCount: 0, error: 'No autenticado' }
+
+  // Verificar ownership antes de borrar
+  const { data: launch } = await supabase
+    .from('launches')
+    .select('owner_id')
+    .eq('id', launchId)
+    .single()
+  if (!launch || launch.owner_id !== user.id) {
+    return { success: false, insertedCount: 0, error: 'No autorizado' }
+  }
+
+  await supabase.from('whatsapp_messages').delete().eq('launch_id', launchId)
+  return seedWhatsappMessages(launchId)
+}
+
+// ─── Marca el mensaje como copiado (analytics ligero) ─────────────────────
+
+export async function markWhatsappMessageCopied(
+  messageId: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { error } = await supabase
+      .from('whatsapp_messages')
+      .update({ copied_at: new Date().toISOString() })
+      .eq('id', messageId)
+    if (error) return { success: false, error: error.message }
+    return { success: true }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : 'Error' }
+  }
+}
+
+// ─── Defaults por si la IA falla — placeholder que el usuario edita ──────
+
+function defaultTitleFor(kind: string): string {
+  return kind.replace(/_/g, ' ')
+}
+
+function defaultBodyFor(kind: string, eventName: string): string {
+  return `[Plantilla — edita este texto]\n\nMensaje WhatsApp para ${eventName}: ${kind.replace(/_/g, ' ')}.\n\n{{nombre}}, complétalo con tu copy 👇`
+}

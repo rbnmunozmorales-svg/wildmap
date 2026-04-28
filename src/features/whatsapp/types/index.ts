@@ -1,0 +1,58 @@
+// Tipos del módulo Calendario WhatsApp.
+// Schema en supabase/migrations/20260428020000_whatsapp_messages.sql
+
+export type WhatsAppPhase = 'pre_evento' | 'evento' | 'carrito' | 'cierre'
+export type WhatsAppSendWindow = 'morning' | 'afternoon' | 'evening'
+
+export interface WhatsAppMessage {
+  id: string
+  launch_id: string
+  position: number
+  phase: WhatsAppPhase
+  /** Slug estable (ej. 'recordatorio_3d', 'energia_dia_1', 'cierre_final'). */
+  kind: string
+  /** YYYY-MM-DD (date) — calculado desde event_date del lanzamiento. */
+  scheduled_date: string
+  send_window: WhatsAppSendWindow
+  /** Texto corto (3-5 palabras) para la pastilla del calendario. */
+  title: string
+  /** Mensaje completo, máx 3-4 líneas, listo para copiar a WhatsApp. */
+  body: string
+  copied_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** Color de la pastilla en el calendario según fase. */
+export const PHASE_BADGE: Record<WhatsAppPhase, { bg: string; border: string; text: string; label: string }> = {
+  pre_evento: {
+    bg: 'bg-neutral-200',
+    border: 'border-neutral-300',
+    text: 'text-neutral-700',
+    label: 'Pre-evento',
+  },
+  evento: {
+    bg: 'bg-garnet-faint',
+    border: 'border-garnet/40',
+    text: 'text-garnet-deep',
+    label: 'Evento',
+  },
+  carrito: {
+    bg: 'bg-status-orange-bg',
+    border: 'border-status-orange/40',
+    text: 'text-status-orange',
+    label: 'Carrito',
+  },
+  cierre: {
+    bg: 'bg-status-red-bg',
+    border: 'border-status-red/40',
+    text: 'text-status-red',
+    label: 'Cierre',
+  },
+}
+
+export const SEND_WINDOW_LABEL: Record<WhatsAppSendWindow, string> = {
+  morning: '☀ Mañana',
+  afternoon: '🌤 Tarde',
+  evening: '🌙 Noche',
+}

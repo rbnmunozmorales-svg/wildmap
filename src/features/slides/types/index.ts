@@ -1,0 +1,216 @@
+// Tipos del módulo Slides del Evento.
+// Schema en supabase/migrations/20260428000000_slides.sql
+
+import { z } from 'zod'
+
+export const slidePhaseSchema = z.enum(['despegue', 'vuelo', 'aterrizaje', 'cierre'])
+export type SlidePhase = z.infer<typeof slidePhaseSchema>
+
+export const slideTemplateSchema = z.enum([
+  'minimalist_light',
+  'dark_accent',
+  'corporate',
+  'modern_geometric',
+  'warm_textured',
+  'bold_impact',
+])
+export type SlideTemplate = z.infer<typeof slideTemplateSchema>
+
+export const imageModeSchema = z.enum(['ai', 'manual', 'none'])
+export type ImageMode = z.infer<typeof imageModeSchema>
+
+/**
+ * Layouts visuales del slide — varían según la función narrativa, igual
+ * que hace Gamma. NO todos los slides reciben imagen.
+ *   · hero_image_side    — texto izq 60% + imagen dcha 40%
+ *   · text_only          — sin imagen, tipografía grande
+ *   · image_full_overlay — imagen full-bg + overlay oscuro (solo Bienvenida y Cierre)
+ *   · image_inline       — texto arriba + imagen debajo/inline
+ *   · data_metrics       — grid de tarjetas con números
+ */
+export const slideLayoutSchema = z.enum([
+  'hero_image_side',
+  'text_only',
+  'image_full_overlay',
+  'image_inline',
+  'data_metrics',
+])
+export type SlideLayout = z.infer<typeof slideLayoutSchema>
+
+export const deckStatusSchema = z.enum(['generating', 'ready', 'error'])
+export type DeckStatus = z.infer<typeof deckStatusSchema>
+
+// ─── Deck ───────────────────────────────────────────────────────────────────
+
+export const slideDeckSchema = z.object({
+  id: z.string().uuid(),
+  launch_id: z.string().uuid(),
+  template: slideTemplateSchema,
+  image_mode: imageModeSchema,
+  status: deckStatusSchema,
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type SlideDeck = z.infer<typeof slideDeckSchema>
+
+// ─── Slide ──────────────────────────────────────────────────────────────────
+
+export const slideSchema = z.object({
+  id: z.string().uuid(),
+  deck_id: z.string().uuid(),
+  position: z.number().int(),
+  phase: slidePhaseSchema,
+  function_label: z.string(),
+  layout: slideLayoutSchema.default('text_only'),
+  audience_text: z.string(),
+  script_text: z.string(),
+  duration_estimate: z.string().nullable().optional(),
+  direction_notes: z.string().nullable().optional(),
+  image_url: z.string().nullable().optional(),
+  /** Zoom 1.0..4.0 aplicado a la imagen dentro del contenedor. */
+  image_scale: z.number().default(1),
+  /** Pan horizontal en % (-100..100, 0 = centro). */
+  image_position_x: z.number().default(0),
+  /** Pan vertical en % (-100..100, 0 = centro). */
+  image_position_y: z.number().default(0),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type Slide = z.infer<typeof slideSchema>
+
+/**
+ * Helper: estilo CSS del <img> dentro del contenedor, aplicando el
+ * encuadre persistido. MODELO unificado con ImageEditor:
+ *   · `transform: translate(X%, Y%) scale(S)` — GPU-accelerated
+ *   · X/Y son % del contenedor, clamped a ±50*(S-1) para que la imagen
+ *     SIEMPRE cubra (sin bandas)
+ *   · `will-change: transform` para que el navegador promueva a capa propia
+ *
+ * Coerce a Number() — Supabase devuelve `numeric` como string, y la aritmética
+ * sobre string daría coordenadas bonitas pero ningún update se aplicaría.
+ */
+export function imageTransformStyle(slide: Pick<Slide, 'image_scale' | 'image_position_x' | 'image_position_y'>): React.CSSProperties {
+  const s = Math.max(1, Math.min(4, Number(slide.image_scale ?? 1) || 1))
+  const limit = Math.max(0, 50 * (s - 1))
+  const x = clamp(Number(slide.image_position_x ?? 0) || 0, -limit, limit)
+  const y = clamp(Number(slide.image_position_y ?? 0) || 0, -limit, limit)
+  return {
+    display: 'block',
+    transform: `translate(${x}%, ${y}%) scale(${s})`,
+    transformOrigin: 'center center',
+    willChange: 'transform',
+    backfaceVisibility: 'hidden',
+  }
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v))
+}
+
+// ─── Constantes UI ──────────────────────────────────────────────────────────
+
+export const PHASE_LABELS: Record<SlidePhase, string> = {
+  despegue: 'Despegue',
+  vuelo: 'Vuelo',
+  aterrizaje: 'Aterrizaje',
+  cierre: 'Cierre',
+}
+
+/** Color del badge de fase (clases Tailwind brandbook). */
+export const PHASE_BADGE: Record<SlidePhase, { pill: string; bar: string; hex: string }> = {
+  despegue:   { pill: 'border-status-blue/30 bg-status-blue-bg text-status-blue', bar: 'bg-status-blue', hex: '#1A5080' },
+  vuelo:      { pill: 'border-status-green/40 bg-status-green-bg text-status-green', bar: 'bg-status-green', hex: '#1A6B4A' },
+  aterrizaje: { pill: 'border-status-orange/40 bg-status-orange-bg text-status-orange', bar: 'bg-status-orange', hex: '#A05A00' },
+  cierre:     { pill: 'border-garnet-pale bg-garnet-faint text-garnet-deep', bar: 'bg-garnet-deep', hex: '#6B1426' },
+}
+
+export interface TemplateMeta {
+  key: SlideTemplate
+  label: string
+  description: string
+  /** Tema visual usado en miniaturas + export PPTX. */
+  theme: {
+    background: string         // color de fondo
+    title: string              // color del título
+    body: string               // color del texto
+    accent: string             // acento (suele ser brand)
+  }
+}
+
+/**
+ * 6 plantillas de Slides. El `theme.accent` definido aquí es el por-defecto
+ * cuando NO hay marca configurada; en runtime se reemplaza con el
+ * `brand_identity.colors.primary` del lanzamiento activo (lectura read-only).
+ *
+ * IMPORTANTE: la plantilla elegida en el wizard se persiste en
+ * `slide_decks.template` y SOLO afecta al render de los slides (SlideCard,
+ * SlideGrid, TemplateSelector, exportPPTX, exportPDF). NUNCA modifica
+ * `brand_identity` ni los colores de las landings — esos son módulos
+ * completamente independientes.
+ */
+export const TEMPLATES: TemplateMeta[] = [
+  {
+    key: 'minimalist_light',
+    label: 'Minimalista claro',
+    description: 'Fondo blanco · tipografía limpia · acento de marca',
+    theme: { background: '#FFFFFF', title: '#1F1F1F', body: '#3A3A3A', accent: '#7A1F2B' },
+  },
+  {
+    key: 'dark_accent',
+    label: 'Oscuro con acento',
+    description: 'Fondo negro · títulos en marca · texto blanco',
+    theme: { background: '#0E0608', title: '#7A1F2B', body: '#F2EDE5', accent: '#7A1F2B' },
+  },
+  {
+    key: 'corporate',
+    label: 'Corporativo',
+    description: 'Header de color · grid clásico ordenado',
+    theme: { background: '#FAFAFA', title: '#FFFFFF', body: '#222222', accent: '#7A1F2B' },
+  },
+  {
+    key: 'modern_geometric',
+    label: 'Moderno geométrico',
+    description: 'Formas abstractas · composición asimétrica',
+    theme: { background: '#F4EFE6', title: '#7A1F2B', body: '#2A1A1E', accent: '#A82035' },
+  },
+  {
+    key: 'warm_textured',
+    label: 'Cálido texturizado',
+    description: 'Texturas suaves · serif · sensación orgánica',
+    theme: { background: '#F1E8DC', title: '#5A2E25', body: '#3A2922', accent: '#7A1F2B' },
+  },
+  {
+    key: 'bold_impact',
+    label: 'Bold impactante',
+    description: 'Tipografía enorme · poco texto · máximo impacto',
+    theme: { background: '#FDFAF7', title: '#0E0608', body: '#0E0608', accent: '#7A1F2B' },
+  },
+]
+
+export const IMAGE_MODES: Array<{ key: ImageMode; label: string; description: string; icon: string }> = [
+  {
+    key: 'ai',
+    label: 'Generar con IA',
+    description: 'Cada slide que necesite imagen recibirá una propuesta automática.',
+    icon: '✦',
+  },
+  {
+    key: 'manual',
+    label: 'Subir las mías',
+    description: 'Sube tus imágenes después, slide por slide.',
+    icon: '↑',
+  },
+  {
+    key: 'none',
+    label: 'Sin imágenes',
+    description: 'Solo texto y formas — máxima rapidez para terminar.',
+    icon: '○',
+  },
+]
+
+// ─── Composite ──────────────────────────────────────────────────────────────
+
+export interface DeckWithSlides {
+  deck: SlideDeck
+  slides: Slide[]
+}

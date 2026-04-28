@@ -1,0 +1,46 @@
+// v2.0 — 2026-04-24: refactor a wrapper con caching
+
+import { z } from 'zod'
+import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
+import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
+
+const PDFS = ['3_M3 - OFERTA IRRESISTIBLE.pdf'] as const
+
+export const incluyeItemSchema = z.object({
+  titulo: z.string().describe('Nombre corto del bloque/módulo/bonus (máx 8 palabras)'),
+  descripcion: z.string().describe('Beneficio concreto en 1-2 frases'),
+  valor_percibido: z.string().optional().describe('Valor en € cuando tenga sentido anclarlo'),
+})
+
+export const incluyeSchema = z.object({
+  items: z.array(incluyeItemSchema).describe('Entre 4 y 7 items tangibles'),
+})
+
+export type IncluyeItem = z.infer<typeof incluyeItemSchema>
+
+const SYSTEM_ROLE = `Eres el generador del bloque "Qué incluye" de la oferta — la lista de componentes tangibles del programa.
+
+REGLAS:
+- Devuelve entre 4 y 7 items. Cada item es ENTREGABLE (no aspiracional).
+- Mezcla: contenido principal + bonus + acceso a comunidad + herramientas concretas.
+- Cada descripción comunica el beneficio, no la feature.
+- Cuando tenga sentido, incluye un valor_percibido en euros para anclar el precio.
+- Cero humo tipo "acceso de por vida a la transformación".`
+
+export async function generateIncluye(ctx: LaunchContext): Promise<IncluyeItem[]> {
+  const parsed = launchContextSchema.parse(ctx)
+
+  const userPrompt = `Datos:
+- Nombre: ${parsed.nombre_proyecto}
+- Resultado prometido: ${parsed.resultado_prometido || '—'}
+- Qué incluye (input bruto del usuario): ${parsed.que_incluye || '—'}
+- Duración programa: ${parsed.duracion_programa || '—'}`
+
+  const obj = await generateObjectWithMetodologia({
+    pdfs: PDFS,
+    systemRole: SYSTEM_ROLE,
+    userPrompt,
+    schema: incluyeSchema,
+  })
+  return obj.items
+}

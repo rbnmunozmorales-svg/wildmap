@@ -1,0 +1,201 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import {
+  regenerateOfertaBlock,
+  saveOfertaBlock,
+  type OfertaBlock,
+} from '../services/ofertaService'
+import { BlockMarkdown } from './BlockMarkdown'
+
+/**
+ * Bloques que SIEMPRE deben mostrarse como una sola línea.
+ *  · `headline`        — titular principal (1 línea exacta)
+ *  · `nombre_evento`   — nombre del evento (2-6 palabras, 1 línea)
+ *
+ * El bloque `cta` permite hasta 2 líneas (botón + microcopy debajo) por
+ * convención de la persistencia: el server guarda `${texto_boton}\n\n${microcopy}`.
+ */
+const SINGLE_LINE_BLOCKS = new Set<OfertaBlock>(['headline', 'nombre_evento'])
+const MAX_LINES_BLOCKS: Partial<Record<OfertaBlock, number>> = {
+  cta: 2,
+}
+
+/**
+ * Toma SOLO las primeras N líneas no vacías y descarta análisis/validación
+ * que la IA pueda haber añadido al final del campo. Es el mismo extractor
+ * que vive en el prompt de headline pero aplicado al render — defensa de
+ * profundidad para datos que ya están en BD desde antes del fix.
+ */
+function sanitizeShortField(text: string, maxLines = 1): string {
+  if (!text) return ''
+  const lines = text.split(/\r?\n/)
+  const out: string[] = []
+  for (const raw of lines) {
+    const cleaned = raw
+      .trim()
+      .replace(/^\*{0,2}(titular|headline|t[ií]tulo|hook|cta|nombre|texto)\s*:\*{0,2}\s*/i, '')
+      .replace(/^[-•*]\s+/, '')
+      .replace(/^["'`«»]+|["'`«»]+$/g, '')
+      .trim()
+    if (!cleaned) continue
+    // Descartar líneas de análisis/validación interna
+    if (/^#{1,6}\s/.test(cleaned)) continue
+    if (
+      /^(validaci[óo]n|elementos\s+clave|an[áa]lisis|auto[- ]check|notas?|checklist|justificaci[óo]n|reasoning|por qu[eé])\b/i.test(
+        cleaned
+      )
+    )
+      continue
+    if (/^[-✓✗•]\s/.test(cleaned)) continue
+    out.push(cleaned)
+    if (out.length >= maxLines) break
+  }
+  return out.join('\n')
+}
+
+interface Props {
+  launchId: string
+  block: OfertaBlock
+  title: string
+  description: string
+  initialValue: string
+  number?: number
+}
+
+/**
+ * Tarjeta editorial de bloque (estilo wilds_launch_mi_lanzamiento.html):
+ * header rosa-garnet con badge numerado + pill de longitud, body con
+ * line-height holgada, footer con act-btn outline + AI button.
+ */
+export function OfertaBlockCard({
+  launchId,
+  block,
+  title,
+  description,
+  initialValue,
+  number,
+}: Props) {
+  const [value, setValue] = useState(initialValue)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(initialValue)
+  const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+
+  function save() {
+    setError(null)
+    startTransition(async () => {
+      const res = await saveOfertaBlock(launchId, block, draft)
+      if (res.success) {
+        setValue(draft)
+        setEditing(false)
+      } else {
+        setError(res.error ?? 'Error al guardar')
+      }
+    })
+  }
+
+  function regenerate() {
+    setError(null)
+    startTransition(async () => {
+      const res = await regenerateOfertaBlock(launchId, block)
+      if (!res.success) {
+        setError(res.error ?? 'Error al regenerar')
+        return
+      }
+      window.location.reload()
+    })
+  }
+
+  // Defensa de profundidad: para campos cortos sanitizamos en el render.
+  // Si el valor en BD trae análisis/validación de IA antigua, solo se ve
+  // la primera línea útil (o las 2 primeras para CTA).
+  const maxLinesForBlock =
+    MAX_LINES_BLOCKS[block] ?? (SINGLE_LINE_BLOCKS.has(block) ? 1 : null)
+  const displayValue =
+    maxLinesForBlock != null ? sanitizeShortField(value, maxLinesForBlock) : value
+
+  const isEmpty = !displayValue || displayValue.trim().length === 0
+
+  return (
+    <article className="block-card">
+      <header className="block-head">
+        <div className="flex items-center gap-2.5">
+          {number != null && <span className="block-num">{number}</span>}
+          <span className="block-name">{description}</span>
+        </div>
+        <span className="block-pill">{title}</span>
+      </header>
+
+      <div className="block-body">
+        {editing ? (
+          <div className="space-y-2">
+            <textarea
+              rows={6}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="block w-full resize-y rounded-sm border border-neutral-200 bg-off-white px-3 py-2 text-[14px] leading-[1.75] text-neutral-900 focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  // Para campos cortos, abrimos el editor con el valor sanitizado
+              // (sin la basura de "Validación interna" si la había). Para los
+              // bloques largos seguimos con el value original.
+              setDraft(displayValue)
+                  setEditing(false)
+                }}
+                className="act-btn"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={save}
+                disabled={isPending}
+                className="btn-primary btn-sm"
+              >
+                {isPending ? 'Guardando…' : 'Guardar'}
+              </button>
+            </div>
+          </div>
+        ) : isEmpty ? (
+          <p className="text-[13px] italic text-neutral-400">
+            Aún no generado. Pulsa <span className="font-bold text-garnet">✦ Regenerar con IA</span> abajo o usa el botón de la barra superior.
+          </p>
+        ) : (
+          <BlockMarkdown text={displayValue} />
+        )}
+
+        {error && <p className="mt-2 text-[12px] text-status-red">{error}</p>}
+      </div>
+
+      {!editing && (
+        <footer className="block-foot">
+          <button
+            type="button"
+            onClick={() => {
+              // Para campos cortos, abrimos el editor con el valor sanitizado
+              // (sin la basura de "Validación interna" si la había). Para los
+              // bloques largos seguimos con el value original.
+              setDraft(displayValue)
+              setEditing(true)
+            }}
+            className="act-btn"
+          >
+            Editar manual
+          </button>
+          <button
+            type="button"
+            onClick={regenerate}
+            disabled={isPending}
+            className="act-btn act-btn-ai"
+          >
+            {isPending ? 'Generando…' : '✦ Regenerar con IA'}
+          </button>
+        </footer>
+      )}
+    </article>
+  )
+}

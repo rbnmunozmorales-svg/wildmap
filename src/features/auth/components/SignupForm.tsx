@@ -1,0 +1,73 @@
+'use client'
+
+import { useState } from 'react'
+import { signup } from '@/actions/auth'
+import { GoogleSignInButton } from './GoogleSignInButton'
+import { AuthDivider } from './AuthDivider'
+
+export function SignupForm() {
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  async function handleSubmit(formData: FormData) {
+    setLoading(true)
+    setError(null)
+
+    const result = await signup(formData)
+
+    if (result?.error) {
+      setError(result.error)
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <GoogleSignInButton label="Registrarse con Google" />
+
+      <AuthDivider />
+
+      <form action={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-neutral-700">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="password" className="block text-sm font-medium text-neutral-700">
+            Contraseña
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            minLength={6}
+            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+          />
+          <p className="mt-1 text-xs text-neutral-500">Mínimo 6 caracteres</p>
+        </div>
+
+        {error && (
+          <p className="text-sm text-red-600">{error}</p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-md bg-garnet px-4 py-2 font-display font-bold text-white hover:bg-garnet-deep disabled:opacity-50 transition-colors"
+        >
+          {loading ? 'Creando cuenta...' : 'Crear cuenta'}
+        </button>
+      </form>
+    </div>
+  )
+}
