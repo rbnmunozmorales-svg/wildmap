@@ -1,10 +1,6 @@
 'use client'
 
-import { useEditor, EditorContent, type Editor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import Link from '@tiptap/extension-link'
-import Placeholder from '@tiptap/extension-placeholder'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 interface Props {
   value: string
@@ -13,186 +9,79 @@ interface Props {
 }
 
 /**
- * Rich-text editor para el cuerpo del email. Renderiza HTML como texto
- * formateado (negrita, cursiva, enlaces, listas, separadores) y devuelve
- * de vuelta HTML al `onChange`.
+ * Editor de texto del cuerpo del email / guión del slide.
  *
- * Importante: NUNCA muestra HTML en crudo al usuario.
+ * MVP: textarea sin dependencias externas (antes usaba TipTap pero las
+ * deps fallaban en producción y el rich-text es un nice-to-have, no
+ * crítico). La API se mantiene idéntica:
+ *   - `value` puede venir con HTML (de la IA) → lo limpiamos a texto
+ *     plano para mostrar al usuario
+ *   - `onChange` devuelve TEXTO PLANO con `\n` como saltos. Los renders
+ *     downstream (BlockMarkdown, PPTX, email) ya lo aceptan.
+ *
+ * Cuando volvamos a montar TipTap (post-MVP), basta restaurar este
+ * archivo desde git history sin tocar los consumidores.
  */
 export function RichTextEditor({ value, onChange, placeholder }: Props) {
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3] },
-        // Mantiene los <p style="..."> que vienen de la IA
-      }),
-      Link.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          class: 'text-garnet-deep underline underline-offset-2',
-        },
-      }),
-      Placeholder.configure({
-        placeholder: placeholder ?? 'Escribe el cuerpo del email…',
-      }),
-    ],
-    content: value,
-    immediatelyRender: false,
-    onUpdate({ editor }) {
-      onChange(editor.getHTML())
-    },
-    editorProps: {
-      attributes: {
-        class: 'rt-editor px-4 py-3 min-h-[320px] focus:outline-none',
-      },
-    },
-  })
+  // El value externo puede venir con HTML — lo strippeamos para edición.
+  // El interno es texto plano (lo que ve y edita el usuario).
+  const [text, setText] = useState(() => stripHtml(value))
 
-  // Sync external value (cuando cambia el nodo seleccionado o lo regenera la IA)
+  // Sync cuando cambia el value externo (otro slide, regenerar IA, etc.).
   useEffect(() => {
-    if (!editor) return
-    if (editor.getHTML() === value) return
-    editor.commands.setContent(value || '', { emitUpdate: false })
-  }, [value, editor])
+    const clean = stripHtml(value)
+    if (clean !== text) {
+      setText(clean)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value])
 
-  if (!editor) {
-    return (
-      <div className="rounded-[10px] border border-neutral-200 bg-cream py-12 text-center text-[12px] text-neutral-400">
-        Cargando editor…
-      </div>
-    )
+  function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    const next = e.target.value
+    setText(next)
+    onChange(next)
   }
 
   return (
     <div className="overflow-hidden rounded-[10px] border border-neutral-200 bg-cream focus-within:border-garnet-deep">
-      <Toolbar editor={editor} />
-      <EditorContent editor={editor} />
+      <div className="border-b border-neutral-200 bg-sand px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-neutral-500">
+        Texto plano · usa Enter para nuevo párrafo
+      </div>
+      <textarea
+        value={text}
+        onChange={handleChange}
+        placeholder={placeholder ?? 'Escribe aquí…'}
+        className="block min-h-[320px] w-full resize-y bg-cream px-4 py-3 text-[13.5px] leading-[1.65] text-neutral-900 focus:outline-none"
+      />
     </div>
   )
 }
 
-// ─── Toolbar ────────────────────────────────────────────────────────────────
-
-function Toolbar({ editor }: { editor: Editor }) {
-  return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-neutral-200 bg-sand px-2 py-1.5">
-      <Btn
-        active={editor.isActive('bold')}
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        title="Negrita (⌘B)"
-      >
-        <strong>B</strong>
-      </Btn>
-      <Btn
-        active={editor.isActive('italic')}
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        title="Cursiva (⌘I)"
-      >
-        <em>I</em>
-      </Btn>
-      <Btn
-        active={editor.isActive('strike')}
-        onClick={() => editor.chain().focus().toggleStrike().run()}
-        title="Tachado"
-      >
-        <span className="line-through">S</span>
-      </Btn>
-      <Sep />
-      <Btn
-        active={editor.isActive('heading', { level: 2 })}
-        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        title="Encabezado"
-      >
-        H
-      </Btn>
-      <Btn
-        active={editor.isActive('bulletList')}
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        title="Lista"
-      >
-        •
-      </Btn>
-      <Btn
-        active={editor.isActive('orderedList')}
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        title="Lista numerada"
-      >
-        1.
-      </Btn>
-      <Btn
-        active={editor.isActive('blockquote')}
-        onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        title="Cita"
-      >
-        ❝
-      </Btn>
-      <Sep />
-      <Btn
-        active={editor.isActive('link')}
-        onClick={() => {
-          const previous = editor.getAttributes('link').href as string | undefined
-          const url = window.prompt('URL del enlace', previous ?? 'https://')
-          if (url === null) return
-          if (url === '') {
-            editor.chain().focus().unsetLink().run()
-            return
-          }
-          editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
-        }}
-        title="Insertar enlace"
-      >
-        ↗
-      </Btn>
-      <Btn
-        onClick={() => editor.chain().focus().setHorizontalRule().run()}
-        title="Separador horizontal"
-      >
-        ―
-      </Btn>
-      <Sep />
-      <Btn
-        onClick={() => editor.chain().focus().undo().run()}
-        title="Deshacer (⌘Z)"
-      >
-        ↶
-      </Btn>
-      <Btn
-        onClick={() => editor.chain().focus().redo().run()}
-        title="Rehacer (⌘⇧Z)"
-      >
-        ↷
-      </Btn>
-    </div>
-  )
-}
-
-function Btn({
-  children,
-  onClick,
-  active,
-  title,
-}: {
-  children: React.ReactNode
-  onClick: () => void
-  active?: boolean
-  title?: string
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      className={`flex h-7 w-7 items-center justify-center rounded text-[12px] font-bold transition-colors ${
-        active
-          ? 'bg-garnet-deep text-cream'
-          : 'text-neutral-700 hover:bg-cream hover:text-garnet-deep'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
-function Sep() {
-  return <span className="mx-1 h-5 w-px bg-neutral-300" />
+/**
+ * Convierte HTML a texto plano respetando saltos de párrafo y de línea.
+ * Reemplaza <br>, </p>, </h1..6>, </li> por \n. El resto se elimina.
+ */
+function stripHtml(input: string): string {
+  if (!input) return ''
+  // Si no parece HTML, devolver tal cual
+  if (!input.includes('<')) return input
+  let out = input
+  // Saltos de párrafo y línea
+  out = out.replace(/<\s*br\s*\/?\s*>/gi, '\n')
+  out = out.replace(/<\/\s*(p|h[1-6]|li|div)\s*>/gi, '\n')
+  // <li> → "- "
+  out = out.replace(/<\s*li[^>]*>/gi, '- ')
+  // Quitar todas las demás tags
+  out = out.replace(/<[^>]+>/g, '')
+  // Decode entidades HTML básicas
+  out = out
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+  // Normalizar saltos múltiples
+  out = out.replace(/\n{3,}/g, '\n\n').trim()
+  return out
 }
