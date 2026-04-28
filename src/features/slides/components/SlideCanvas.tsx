@@ -10,7 +10,13 @@ interface Props {
   brandAccent: string
   /** Aspecto del canvas. Default 16:9. */
   className?: string
-  /** Tamaño relativo del texto: `mini` para miniatura, `full` para fullscreen. */
+  /**
+   * @deprecated — el canvas ahora siempre se renderiza a 1280×720 con la
+   * tipografía completa, y se escala vía CSS (`transform: scale`) usando
+   * container queries. La prop se mantiene para compatibilidad pero se
+   * ignora: cualquier contenedor (miniatura grid, carrusel, fullscreen)
+   * recibe una versión proporcional fiel del slide real.
+   */
   scale?: 'mini' | 'full'
   /**
    * Si true, las imágenes se renderizan con `<ImageEditor>` permitiendo
@@ -22,17 +28,31 @@ interface Props {
   onImageTransformChange?: (next: ImageTransform) => void
 }
 
+// Dimensiones canónicas del slide. Todo se renderiza a este tamaño y se
+// escala vía CSS al contenedor real.
+const CANVAS_W = 1280
+const CANVAS_H = 720
+
 /**
  * Renderiza UN slide aplicando su `layout` (estilo Gamma — varios layouts
- * según la función narrativa). Reutilizable en SlideCard (miniatura) y en
- * SlideFullscreen (vista grande).
+ * según la función narrativa).
+ *
+ * IMPORTANTE: el contenido SIEMPRE se renderiza a 1280×720 con la
+ * tipografía completa. El wrapper externo usa `paddingBottom: 56.25%` +
+ * `containerType: inline-size` para reservar el ratio 16:9, y un
+ * `transform: scale(calc(100cqw / 1280))` aplicado al inner box ajusta
+ * todo proporcionalmente al ancho del contenedor.
+ *
+ * Esto significa que **una miniatura de 200px de ancho se ve idéntica a
+ * la misma slide en fullscreen** — no hay tipografías "mini" diferentes:
+ * todo el texto/cards/imágenes se reduce uniformemente como si el usuario
+ * se alejara con zoom.
  */
 export function SlideCanvas({
   slide,
   template,
   brandAccent,
   className = '',
-  scale = 'mini',
   editableImage = false,
   onImageTransformChange,
 }: Props) {
@@ -41,9 +61,6 @@ export function SlideCanvas({
   const accent = brandAccent || theme.accent
   const layout = slide.layout ?? 'text_only'
 
-  const sz = scale === 'full' ? FULL_SIZES : MINI_SIZES
-
-  // Wrapper común: aspect 16:9 + barra accent abajo
   const baseStyle: React.CSSProperties = {
     background:
       layout === 'image_full_overlay' && slide.image_url
@@ -52,93 +69,72 @@ export function SlideCanvas({
     color: theme.body,
   }
 
-  // Aspect-ratio robusto: `padding-bottom: 56.25%` fuerza ratio 16:9
-  // independientemente del contexto del padre (grid, flex, sidebar, etc.).
-  // `aspect-ratio` de CSS moderno a veces falla cuando el padre no tiene
-  // width resuelto o usa flex/grid implícito — el padding-bottom NUNCA falla.
   return (
     <div
       className={`relative w-full overflow-hidden ${className}`}
-      style={{ ...baseStyle, paddingBottom: '56.25%' }}
+      style={{
+        ...baseStyle,
+        paddingBottom: '56.25%',
+        // `inline-size` permite usar `100cqw` dentro como referencia
+        // del ANCHO del contenedor — independiente del viewport.
+        containerType: 'inline-size',
+      }}
     >
       <div className="absolute inset-0">
-        {layout === 'image_full_overlay' && (
-          <ImageFullOverlay
-            slide={slide}
-            theme={theme}
-            accent={accent}
-            sz={sz}
-            editable={editableImage}
-            onCommit={onImageTransformChange}
-            isMini={scale === 'mini'}
-          />
-        )}
-        {layout === 'hero_image_side' && (
-          <HeroImageSide
-            slide={slide}
-            theme={theme}
-            accent={accent}
-            sz={sz}
-            editable={editableImage}
-            onCommit={onImageTransformChange}
-            isMini={scale === 'mini'}
-          />
-        )}
-        {layout === 'image_inline' && (
-          <ImageInline
-            slide={slide}
-            theme={theme}
-            accent={accent}
-            sz={sz}
-            editable={editableImage}
-            onCommit={onImageTransformChange}
-            isMini={scale === 'mini'}
-          />
-        )}
-        {layout === 'data_metrics' && (
-          <DataMetrics slide={slide} theme={theme} accent={accent} sz={sz} />
-        )}
-        {layout === 'text_only' && (
-          <TextOnly slide={slide} theme={theme} accent={accent} sz={sz} />
-        )}
-
-        {/* Barra accent abajo (común a todos) */}
+        {/* Inner canvas a tamaño fijo, escalado proporcionalmente al
+            contenedor. transform-origin top-left para que el (0,0) del
+            canvas coincida con el (0,0) del wrapper. */}
         <div
-          className="absolute bottom-0 left-0 right-0"
-          style={{ height: scale === 'full' ? 6 : 3, background: accent, zIndex: 5 }}
-        />
+          style={{
+            width: CANVAS_W,
+            height: CANVAS_H,
+            transformOrigin: 'top left',
+            transform: `scale(calc(100cqw / ${CANVAS_W}))`,
+          }}
+        >
+          {layout === 'image_full_overlay' && (
+            <ImageFullOverlay
+              slide={slide}
+              theme={theme}
+              accent={accent}
+              editable={editableImage}
+              onCommit={onImageTransformChange}
+            />
+          )}
+          {layout === 'hero_image_side' && (
+            <HeroImageSide
+              slide={slide}
+              theme={theme}
+              accent={accent}
+              editable={editableImage}
+              onCommit={onImageTransformChange}
+            />
+          )}
+          {layout === 'image_inline' && (
+            <ImageInline
+              slide={slide}
+              theme={theme}
+              accent={accent}
+              editable={editableImage}
+              onCommit={onImageTransformChange}
+            />
+          )}
+          {layout === 'data_metrics' && (
+            <DataMetrics slide={slide} theme={theme} accent={accent} />
+          )}
+          {layout === 'text_only' && (
+            <TextOnly slide={slide} theme={theme} accent={accent} />
+          )}
+
+          {/* Barra accent abajo (común a todos) — 6px en canvas 720 */}
+          <div
+            className="absolute bottom-0 left-0 right-0"
+            style={{ height: 6, background: accent, zIndex: 5 }}
+          />
+        </div>
       </div>
     </div>
   )
-}
-
-// ─── Tamaños tipográficos por escala ────────────────────────────────────────
-
-interface SizeMap {
-  meta: string
-  title: string
-  body: string
-  caption: string
-  metricNum: string
-  metricLabel: string
-}
-
-const MINI_SIZES: SizeMap = {
-  meta: 'text-[8.5px] leading-tight',
-  title: 'text-[14px] leading-tight font-black',
-  body: 'text-[8.5px] leading-tight',
-  caption: 'text-[7.5px]',
-  metricNum: 'text-[16px] font-black',
-  metricLabel: 'text-[7px] uppercase tracking-[0.06em]',
-}
-
-const FULL_SIZES: SizeMap = {
-  meta: 'text-[14px] leading-tight tracking-[0.18em] uppercase',
-  title: 'text-[44px] leading-[1.05] font-black',
-  body: 'text-[18px] leading-[1.55]',
-  caption: 'text-[12px]',
-  metricNum: 'text-[56px] font-black',
-  metricLabel: 'text-[11px] uppercase tracking-[0.08em]',
 }
 
 // ─── Layout: image_full_overlay ─────────────────────────────────────────────
@@ -147,22 +143,18 @@ interface LayoutProps {
   slide: Slide
   theme: { background: string; title: string; body: string; accent: string }
   accent: string
-  sz: SizeMap
   editable?: boolean
   onCommit?: (next: ImageTransform) => void
-  /**
-   * True cuando el slide se renderiza como miniatura (cuadrícula). En
-   * miniaturas IGNORAMOS el `transform: translate+scale` del encuadre del
-   * usuario (que está calibrado para fullscreen) y forzamos `object-cover`
-   * puro — así las imágenes generadas en cuadrado u otros ratios encajan
-   * limpio en el contenedor 16:9 sin deformarse.
-   */
-  isMini?: boolean
 }
 
 /**
  * Render del <img> simple (read-only) o del <ImageEditor> (interactivo)
- * según el flag `editable`. Centraliza el initial state.
+ * según el flag `editable`.
+ *
+ * El canvas siempre es 1280×720, así que aplicamos el encuadre del
+ * usuario tanto en miniatura como en fullscreen — al estar todo escalado
+ * por CSS, el resultado es idéntico (la miniatura es una versión reducida
+ * fiel del slide real).
  */
 function ImageLayer({
   slide,
@@ -170,23 +162,15 @@ function ImageLayer({
   onCommit,
   className,
   style,
-  isMini,
 }: {
   slide: Slide
   editable?: boolean
   onCommit?: (next: ImageTransform) => void
   className: string
   style?: React.CSSProperties
-  /** Si true, ignora el encuadre del usuario y usa object-cover puro. */
-  isMini?: boolean
 }) {
   if (!slide.image_url) return null
   if (editable) {
-    // Supabase numeric → JS string. Coerce a number antes de pasar al editor
-    // para evitar concatenación de string en los handlers de drag/resize.
-    // Además clamp matemático: con scale=S, |translate| ≤ 50*(S-1) — fuera
-    // de eso aparece banda del fondo. Si la BD tiene un valor antiguo fuera
-    // del rango, lo normalizamos al abrir.
     const s = Math.max(1, Number(slide.image_scale ?? 1) || 1)
     const limit = Math.max(0, 50 * (s - 1))
     const x = clampNum(Number(slide.image_position_x ?? 0) || 0, -limit, limit)
@@ -200,29 +184,19 @@ function ImageLayer({
       />
     )
   }
-  // En miniaturas: object-cover puro, sin transform. Garantiza que cualquier
-  // imagen (cuadrada, vertical, horizontal) encaja en el contenedor 16:9
-  // recortando lo que sobra desde el centro. Sin deformaciones, sin bandas.
-  const miniStyle: React.CSSProperties = {
-    display: 'block',
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    objectPosition: 'center center',
-  }
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
       src={slide.image_url}
       alt=""
       className={className}
-      style={isMini ? { ...miniStyle, ...style } : { ...imageTransformStyle(slide), ...style }}
+      style={{ ...imageTransformStyle(slide), ...style }}
       loading="lazy"
     />
   )
 }
 
-function ImageFullOverlay({ slide, accent, sz, editable, onCommit, isMini }: LayoutProps) {
+function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
   const { title, body } = extractTitleAndBody(slide.audience_text)
   return (
     <>
@@ -232,10 +206,8 @@ function ImageFullOverlay({ slide, accent, sz, editable, onCommit, isMini }: Lay
             slide={slide}
             editable={editable}
             onCommit={onCommit}
-            isMini={isMini}
             className="absolute inset-0 h-full w-full object-cover"
           />
-          {/* Overlay oscuro — desaparece en modo edición para ver mejor el encuadre */}
           {!editable && (
             <div
               className="absolute inset-0"
@@ -247,15 +219,17 @@ function ImageFullOverlay({ slide, accent, sz, editable, onCommit, isMini }: Lay
           )}
         </>
       )}
-      <div className={`relative z-[1] flex h-full flex-col items-center justify-center px-[6%] text-center ${editable ? 'pointer-events-none opacity-0' : ''}`}>
+      <div
+        className={`relative z-[1] flex h-full flex-col items-center justify-center px-[6%] text-center ${editable ? 'pointer-events-none opacity-0' : ''}`}
+      >
         <p
-          className={`${sz.meta} font-bold opacity-80`}
+          className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em] opacity-80"
           style={{ color: '#FFFFFF' }}
         >
           {slide.function_label.toUpperCase()}
         </p>
         <h2
-          className={`mt-2 ${sz.title}`}
+          className="mt-2 text-[44px] font-black leading-[1.05]"
           style={{
             color: '#FFFFFF',
             textShadow: '0 1px 6px rgba(0,0,0,0.5)',
@@ -265,7 +239,7 @@ function ImageFullOverlay({ slide, accent, sz, editable, onCommit, isMini }: Lay
         </h2>
         {body && (
           <p
-            className={`mt-3 max-w-[90%] ${sz.body}`}
+            className="mt-3 max-w-[90%] text-[18px] leading-[1.55]"
             style={{ color: 'rgba(255,255,255,0.85)' }}
           >
             {body}
@@ -282,13 +256,9 @@ function ImageFullOverlay({ slide, accent, sz, editable, onCommit, isMini }: Lay
 
 // ─── Layout: hero_image_side ────────────────────────────────────────────────
 
-function HeroImageSide({ slide, theme, accent, sz, editable, onCommit, isMini }: LayoutProps) {
+function HeroImageSide({ slide, theme, accent, editable, onCommit }: LayoutProps) {
   const { title, body } = extractTitleAndBody(slide.audience_text)
   return (
-    // Flexbox dos columnas SIN gap, sin padding entre ellas. Cada columna
-    // se calcula con flex-basis exacta (45/55) y h-full. El img de la
-    // columna derecha lleva object-fit:cover + display:block para
-    // cubrir el área 100% sin bandas ni gap descender.
     <div className="flex h-full w-full overflow-hidden">
       {/* Columna texto — 45% */}
       <div
@@ -296,18 +266,24 @@ function HeroImageSide({ slide, theme, accent, sz, editable, onCommit, isMini }:
         style={{
           flex: '0 0 45%',
           width: '45%',
-          padding: sz === FULL_SIZES ? '48px' : '6%',
+          padding: '48px',
           background: theme.background,
         }}
       >
-        <p className={`${sz.meta} font-bold`} style={{ color: accent }}>
+        <p
+          className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
+          style={{ color: accent }}
+        >
           {slide.function_label.toUpperCase()}
         </p>
-        <h2 className={`mt-2 ${sz.title}`} style={{ color: theme.title }}>
+        <h2
+          className="mt-2 text-[44px] font-black leading-[1.05]"
+          style={{ color: theme.title }}
+        >
           {title || slide.function_label}
         </h2>
         {body && (
-          <p className={`mt-3 ${sz.body}`} style={{ color: theme.body }}>
+          <p className="mt-3 text-[18px] leading-[1.55]" style={{ color: theme.body }}>
             {body}
           </p>
         )}
@@ -317,11 +293,7 @@ function HeroImageSide({ slide, theme, accent, sz, editable, onCommit, isMini }:
         />
       </div>
 
-      {/* Columna imagen — 55%. Sin bg negro: si por alguna razón la imagen
-          dejara hueco, se ve un placeholder gris NEUTRO (no del color de
-          marca). Esto se da p.ej. si OpenRouter se quedó sin créditos
-          durante la generación — el slide pasa sin imagen y el placeholder
-          neutro lo deja visualmente discreto. */}
+      {/* Columna imagen — 55% */}
       <div
         className="relative h-full overflow-hidden"
         style={{
@@ -335,12 +307,11 @@ function HeroImageSide({ slide, theme, accent, sz, editable, onCommit, isMini }:
             slide={slide}
             editable={editable}
             onCommit={onCommit}
-            isMini={isMini}
             className="absolute inset-0 block h-full w-full object-cover"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className={`${sz.caption} text-neutral-400`}>◳</span>
+            <span className="text-[12px] text-neutral-400">◳</span>
           </div>
         )}
       </div>
@@ -350,14 +321,20 @@ function HeroImageSide({ slide, theme, accent, sz, editable, onCommit, isMini }:
 
 // ─── Layout: image_inline ──────────────────────────────────────────────────
 
-function ImageInline({ slide, theme, accent, sz, editable, onCommit, isMini }: LayoutProps) {
+function ImageInline({ slide, theme, accent, editable, onCommit }: LayoutProps) {
   const { title, body } = extractTitleAndBody(slide.audience_text)
   return (
     <div className="flex h-full flex-col px-[6%] py-[6%]">
-      <p className={`${sz.meta} font-bold`} style={{ color: accent }}>
+      <p
+        className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
+        style={{ color: accent }}
+      >
         {slide.function_label.toUpperCase()}
       </p>
-      <h2 className={`mt-2 ${sz.title}`} style={{ color: theme.title }}>
+      <h2
+        className="mt-2 text-[44px] font-black leading-[1.05]"
+        style={{ color: theme.title }}
+      >
         {title || slide.function_label}
       </h2>
       {slide.image_url ? (
@@ -366,13 +343,12 @@ function ImageInline({ slide, theme, accent, sz, editable, onCommit, isMini }: L
             slide={slide}
             editable={editable}
             onCommit={onCommit}
-            isMini={isMini}
             className="absolute inset-0 block h-full w-full object-cover"
           />
         </div>
       ) : (
         body && (
-          <p className={`mt-3 ${sz.body}`} style={{ color: theme.body }}>
+          <p className="mt-3 text-[18px] leading-[1.55]" style={{ color: theme.body }}>
             {body}
           </p>
         )
@@ -383,25 +359,27 @@ function ImageInline({ slide, theme, accent, sz, editable, onCommit, isMini }: L
 
 // ─── Layout: data_metrics ───────────────────────────────────────────────────
 
-function DataMetrics({ slide, theme, accent, sz }: LayoutProps) {
+function DataMetrics({ slide, theme, accent }: LayoutProps) {
   const { title } = extractTitleAndBody(slide.audience_text)
-  // Extraer items de listas (li). Si hay <li>, los convertimos en cards.
   const items = extractListItems(slide.audience_text).slice(0, 6)
 
   return (
     <div className="flex h-full flex-col px-[6%] py-[6%]">
-      <p className={`${sz.meta} font-bold`} style={{ color: accent }}>
+      <p
+        className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
+        style={{ color: accent }}
+      >
         {slide.function_label.toUpperCase()}
       </p>
       <h2
-        className={`mt-2 ${sz.title}`}
-        style={{ color: theme.title, fontSize: sz === FULL_SIZES ? 36 : undefined }}
+        className="mt-2 font-black leading-[1.05]"
+        style={{ color: theme.title, fontSize: 36 }}
       >
         {title || slide.function_label}
       </h2>
       {items.length > 0 ? (
         <div
-          className="mt-4 grid flex-1 gap-2"
+          className="mt-4 grid flex-1 gap-3"
           style={{
             gridTemplateColumns: `repeat(${Math.min(3, Math.max(2, items.length))}, 1fr)`,
           }}
@@ -409,17 +387,17 @@ function DataMetrics({ slide, theme, accent, sz }: LayoutProps) {
           {items.map((it, i) => (
             <div
               key={i}
-              className="flex flex-col items-start justify-center rounded-md p-2"
+              className="flex flex-col items-start justify-center rounded-md p-4"
               style={{
                 background: `${accent}10`,
                 border: `1px solid ${accent}30`,
               }}
             >
-              <span className={`${sz.metricNum}`} style={{ color: accent }}>
+              <span className="text-[56px] font-black" style={{ color: accent }}>
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span
-                className={`mt-0.5 ${sz.metricLabel} font-bold`}
+                className="mt-1 text-[11px] font-bold uppercase tracking-[0.08em]"
                 style={{ color: theme.body }}
               >
                 {it.slice(0, 70)}
@@ -429,7 +407,7 @@ function DataMetrics({ slide, theme, accent, sz }: LayoutProps) {
         </div>
       ) : (
         <p
-          className={`mt-3 ${sz.body} italic opacity-70`}
+          className="mt-3 text-[18px] italic leading-[1.55] opacity-70"
           style={{ color: theme.body }}
         >
           (Edita el slide para añadir items en lista)
@@ -441,30 +419,31 @@ function DataMetrics({ slide, theme, accent, sz }: LayoutProps) {
 
 // ─── Layout: text_only ──────────────────────────────────────────────────────
 
-function TextOnly({ slide, theme, accent, sz }: LayoutProps) {
+function TextOnly({ slide, theme, accent }: LayoutProps) {
   const { title, body } = extractTitleAndBody(slide.audience_text)
   const isLargeTitle = !body || body.length < 60
   return (
     <div className="flex h-full flex-col items-center justify-center px-[8%] text-center">
-      <p className={`${sz.meta} font-bold`} style={{ color: accent }}>
+      <p
+        className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
+        style={{ color: accent }}
+      >
         {slide.function_label.toUpperCase()}
       </p>
       <h2
-        className={`mt-2 ${sz.title}`}
+        className="mt-2 font-black leading-[1.05]"
         style={{
           color: theme.title,
-          fontSize:
-            isLargeTitle && sz === FULL_SIZES
-              ? 56
-              : isLargeTitle && sz === MINI_SIZES
-                ? 16
-                : undefined,
+          fontSize: isLargeTitle ? 56 : 44,
         }}
       >
         {title || slide.function_label}
       </h2>
       {body && (
-        <p className={`mt-3 max-w-[80%] ${sz.body}`} style={{ color: theme.body }}>
+        <p
+          className="mt-3 max-w-[80%] text-[18px] leading-[1.55]"
+          style={{ color: theme.body }}
+        >
           {body}
         </p>
       )}

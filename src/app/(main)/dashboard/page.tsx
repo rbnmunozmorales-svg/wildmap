@@ -21,12 +21,32 @@ export default async function DashboardPage() {
 
   let ofertaCount = 0
   let avatarCount = 0
+  let slidesCount = 0
+  let whatsappCount = 0
   if (launch) {
-    const { data: oferta } = await supabase
-      .from('ofertas')
-      .select('headline, problema, solucion, incluye, escasez_urgencia_garantia, nombre_evento, cta, validacion')
-      .eq('launch_id', launch.id)
-      .maybeSingle()
+    const [{ data: oferta }, { data: avatar }, { data: deck }, { count: waCount }] =
+      await Promise.all([
+        supabase
+          .from('ofertas')
+          .select('headline, problema, solucion, incluye, escasez_urgencia_garantia, nombre_evento, cta, validacion')
+          .eq('launch_id', launch.id)
+          .maybeSingle(),
+        supabase
+          .from('avatars')
+          .select('cliente_ideal, tu_autoridad')
+          .eq('launch_id', launch.id)
+          .maybeSingle(),
+        supabase
+          .from('slide_decks')
+          .select('id, status')
+          .eq('launch_id', launch.id)
+          .maybeSingle(),
+        supabase
+          .from('whatsapp_messages')
+          .select('id', { count: 'exact', head: true })
+          .eq('launch_id', launch.id),
+      ])
+
     if (oferta) {
       ofertaCount = [
         oferta.headline, oferta.problema, oferta.solucion,
@@ -34,28 +54,35 @@ export default async function DashboardPage() {
         oferta.escasez_urgencia_garantia, oferta.nombre_evento, oferta.cta, oferta.validacion,
       ].filter((v) => v && String(v).trim().length > 0).length
     }
-    const { data: avatar } = await supabase
-      .from('avatars')
-      .select('cliente_ideal, tu_autoridad')
-      .eq('launch_id', launch.id)
-      .maybeSingle()
     if (avatar) {
       avatarCount = [
         avatar.cliente_ideal && Object.keys(avatar.cliente_ideal).length > 0 ? '1' : null,
         avatar.tu_autoridad && Object.keys(avatar.tu_autoridad).length > 0 ? '1' : null,
       ].filter(Boolean).length
     }
+    if (deck && deck.status === 'ready') {
+      // Contamos slides para mostrar progreso real
+      const { count } = await supabase
+        .from('slides')
+        .select('id', { count: 'exact', head: true })
+        .eq('deck_id', deck.id as string)
+      slidesCount = count ?? 0
+    }
+    whatsappCount = waCount ?? 0
   }
 
   const daysToEvent = launch?.event_date
     ? Math.max(0, Math.ceil((new Date(launch.event_date).getTime() - Date.now()) / 86_400_000))
     : null
 
-  const totalMaxSteps = 12
-  const progressPct = Math.min(
-    100,
-    Math.round(((1 + ofertaCount + avatarCount) / totalMaxSteps) * 100)
-  )
+  // MVP free: 5 tareas chequeables + 1 manual ("llamamiento en redes").
+  // El onboarding cuenta como 1 done (si llegaste aquí, lo completaste).
+  const ofertaDone = ofertaCount >= 8
+  const avatarDone = avatarCount >= 2
+  const slidesDone = slidesCount >= 30  // 30+ slides = deck completo
+  const whatsappDone = whatsappCount >= 5  // mín. 5 mensajes generados
+  const checklistDone = [true, ofertaDone, avatarDone, slidesDone, whatsappDone].filter(Boolean).length
+  const progressPct = Math.round((checklistDone / 5) * 100)
 
   return (
     <AppShell title={launch ? `Dashboard — ${launch.name}` : 'Dashboard'}>
@@ -84,38 +111,45 @@ export default async function DashboardPage() {
 
             {/* Fila 2 — Checklist + Actividad reciente */}
             <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
-              <Section title="Checklist de activación">
+              <Section title="Checklist del lanzamiento">
+                <p className="mb-4 text-[12px] leading-[1.55] text-neutral-500">
+                  Plan Free · 1 lanzamiento activo. Lanzamiento mínimo viable
+                  sin ads ni landing: el flujo es <strong>llamamiento en redes
+                  sociales orgánico → grupo de WhatsApp</strong>.
+                </p>
                 <div className="flex flex-col gap-2">
                   <ChecklistItem
-                    label="Onboarding completo"
-                    status="done"
-                    meta="Completo"
-                  />
-                  <ChecklistItem
-                    label={`Oferta generada (${ofertaCount}/8 bloques)`}
-                    status={ofertaCount >= 8 ? 'done' : 'warn'}
-                    meta={ofertaCount >= 8 ? 'Completo' : `${ofertaCount}/8`}
+                    label="Configura tu oferta"
+                    status={ofertaDone ? 'done' : 'warn'}
+                    meta={ofertaDone ? 'Completo' : `${ofertaCount}/8 bloques`}
                     actionHref="/mi-lanzamiento/oferta"
                     actionLabel="Editar →"
                   />
                   <ChecklistItem
-                    label={`Avatar definido (${avatarCount}/2 bloques)`}
-                    status={avatarCount >= 2 ? 'done' : 'warn'}
-                    meta={avatarCount >= 2 ? 'Completo' : `${avatarCount}/2`}
+                    label="Define tu avatar e ideal client"
+                    status={avatarDone ? 'done' : 'warn'}
+                    meta={avatarDone ? 'Completo' : `${avatarCount}/2 fichas`}
                     actionHref="/mi-lanzamiento/avatar"
                     actionLabel="Editar →"
                   />
                   <ChecklistItem
-                    label="Landing de captación publicada"
-                    status="warn"
-                    meta="Fase 3"
-                    actionHref="/landing/captacion"
-                    actionLabel="Empezar →"
+                    label="Prepara las slides de tu evento"
+                    status={slidesDone ? 'done' : 'warn'}
+                    meta={slidesDone ? 'Completo' : slidesCount > 0 ? `${slidesCount}/42 slides` : 'Pendiente'}
+                    actionHref="/slides"
+                    actionLabel="Abrir →"
                   />
                   <ChecklistItem
-                    label="Email secuencia activada"
+                    label="Configura los WhatsApps del lanzamiento"
+                    status={whatsappDone ? 'done' : 'warn'}
+                    meta={whatsappDone ? `${whatsappCount} mensajes` : 'Pendiente'}
+                    actionHref="/whatsapp"
+                    actionLabel="Abrir →"
+                  />
+                  <ChecklistItem
+                    label="Haz el llamamiento en redes sociales"
                     status="warn"
-                    meta="Fase 4"
+                    meta="Manual"
                   />
                 </div>
                 <div className="mt-5">
@@ -158,49 +192,49 @@ export default async function DashboardPage() {
                       time="hace unos min"
                     />
                   )}
-                  <ActivityItem
-                    icon="💌"
-                    text="Emails automatizados aún no activados"
-                    time="pendiente"
-                    muted
-                  />
-                  <ActivityItem
-                    icon="💰"
-                    text="Ventas aún no iniciadas"
-                    time="Fase 6"
-                    muted
-                  />
+                  {slidesCount > 0 && (
+                    <ActivityItem
+                      icon="🎬"
+                      text={`${slidesCount} slides del evento generadas`}
+                      time="hace unos min"
+                    />
+                  )}
+                  {whatsappCount > 0 && (
+                    <ActivityItem
+                      icon="💬"
+                      text={`${whatsappCount} mensajes de WhatsApp listos`}
+                      time="hace unos min"
+                    />
+                  )}
                 </ul>
               </Section>
             </div>
 
-            {/* Fila 3 — Mini chart + Fase del lanzamiento */}
-            <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Section title="Leads captados (próximos 7 días)">
-                <MiniChart values={[0, 0, 0, 0, 0, 0, 0]} />
-                <p className="mt-3 text-[12px] text-neutral-500">
-                  Se activará al publicar tu landing de captación.
-                </p>
-              </Section>
-
-              <Section title="Fase del lanzamiento">
-                <PhaseTimeline status={launch.status} daysToEvent={daysToEvent} />
-              </Section>
-            </div>
-
-            {/* Fila 4 — Accesos rápidos Oferta / Avatar */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Fila 3 — Accesos rápidos a las 4 secciones del MVP */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <QuickLink
                 href="/mi-lanzamiento/oferta"
                 kicker="Mi Lanzamiento"
                 title="Oferta"
-                meta={`${ofertaCount}/8 bloques generados`}
+                meta={`${ofertaCount}/8 bloques`}
               />
               <QuickLink
                 href="/mi-lanzamiento/avatar"
                 kicker="Mi Lanzamiento"
                 title="Avatar"
-                meta={`${avatarCount}/2 bloques generados`}
+                meta={`${avatarCount}/2 fichas`}
+              />
+              <QuickLink
+                href="/slides"
+                kicker="Evento"
+                title="Slides"
+                meta={slidesCount > 0 ? `${slidesCount} slides` : 'Pendiente'}
+              />
+              <QuickLink
+                href="/whatsapp"
+                kicker="Comunicación"
+                title="WhatsApp"
+                meta={whatsappCount > 0 ? `${whatsappCount} mensajes` : 'Pendiente'}
               />
             </div>
           </>
@@ -347,101 +381,6 @@ function ActivityItem({
         </p>
       </div>
     </li>
-  )
-}
-
-function MiniChart({ values }: { values: number[] }) {
-  const max = Math.max(...values, 1)
-  const today = values.length - 1
-  const labels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
-  return (
-    <div>
-      <div className="flex h-[80px] items-end gap-1.5">
-        {values.map((v, i) => (
-          <div
-            key={i}
-            className={`flex-1 rounded-t-[4px] transition-colors ${
-              i === today ? 'bg-garnet-deep' : 'bg-garnet-pale hover:bg-garnet-mid'
-            }`}
-            style={{ height: `${Math.max(6, (v / max) * 100)}%` }}
-            title={`${labels[i]}: ${v}`}
-          />
-        ))}
-      </div>
-      <div className="mt-2 flex gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-neutral-300">
-        {labels.map((l) => (
-          <span key={l} className="flex-1 text-center">
-            {l}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function PhaseTimeline({
-  status,
-  daysToEvent,
-}: {
-  status: string
-  daysToEvent: number | null
-}) {
-  const phases = [
-    {
-      key: 'calentamiento',
-      title: 'Calentamiento',
-      date: daysToEvent !== null ? `D-${Math.max(daysToEvent, 3)} → D-1` : '3 días antes',
-    },
-    {
-      key: 'evento',
-      title: 'Evento Live',
-      date: daysToEvent !== null ? `En ${daysToEvent} días` : 'Por definir',
-    },
-    { key: 'carrito', title: 'Carrito abierto', date: 'D+0 → D+3' },
-    { key: 'cierre', title: 'Cierre', date: 'D+18 · pico 40-60%' },
-  ]
-  const activeIdx =
-    status === 'CERRADO'
-      ? 3
-      : status === 'CARRITO'
-        ? 2
-        : status === 'EVENTO'
-          ? 1
-          : status === 'CALENTAMIENTO'
-            ? 0
-            : -1
-
-  return (
-    <ul className="relative pl-6">
-      <span className="absolute bottom-0 left-[7px] top-1 w-px bg-neutral-200" />
-      {phases.map((p, i) => {
-        const isDone = i < activeIdx
-        const isActive = i === activeIdx
-        return (
-          <li key={p.key} className="relative mb-4 last:mb-0">
-            <span
-              className={`absolute left-[-20px] top-1 h-2.5 w-2.5 rounded-full ${
-                isDone
-                  ? 'bg-status-green'
-                  : isActive
-                    ? 'bg-garnet-deep shadow-[0_0_0_4px_#F0D4D8]'
-                    : 'border border-neutral-300 bg-sand'
-              }`}
-            />
-            <div className="mb-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-neutral-300">
-              {p.date}
-            </div>
-            <div
-              className={`text-[13.5px] font-bold ${
-                isActive ? 'text-garnet-deep' : 'text-neutral-900'
-              }`}
-            >
-              {p.title}
-            </div>
-          </li>
-        )
-      })}
-    </ul>
   )
 }
 

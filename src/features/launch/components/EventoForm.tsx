@@ -205,31 +205,10 @@ export function EventoForm({ launchId, initial }: Props) {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      {/* Banner IA — generar todo de golpe */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-garnet-pale bg-garnet-faint px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-garnet-deep text-[16px] text-cream">
-            ✦
-          </span>
-          <div>
-            <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-garnet-mid">
-              Acelera con IA
-            </div>
-            <p className="text-[12.5px] leading-[1.5] text-neutral-600">
-              Con el nombre, formato y duración rellenos, la IA te genera la
-              promesa, transformación, por qué venir, takeaways y módulos por día.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => generateWithAI('all')}
-          disabled={!canGenerate || aiBusy !== null}
-          className="act-btn act-btn-ai"
-        >
-          {aiBusy === 'all' ? 'Generando…' : '✦ Generar borrador con IA'}
-        </button>
-      </div>
+      {/* (Banner "Acelera con IA" eliminado — tras el onboarding la IA ya
+          rellena todos estos campos automáticamente. Si el usuario quiere
+          regenerar un bloque concreto, cada bloque tiene su propio botón
+          "✦ Regenerar con IA" en su footer.) */}
 
       {/* Bloque 1 — Identidad */}
       <article className="block-card">
