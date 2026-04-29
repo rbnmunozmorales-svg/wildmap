@@ -91,6 +91,36 @@ export function ShapeRenderer({ ex }: { ex: ExtraElement }) {
     )
   }
 
+  if (ex.shapeKind === 'star') {
+    // Estrella de 5 puntas — geometría calculada del centro
+    const cx = w / 2
+    const cy = h / 2
+    const rOuter = Math.min(w, h) / 2 - strokeWidth / 2
+    const rInner = rOuter * 0.4
+    const points: string[] = []
+    for (let i = 0; i < 10; i++) {
+      const angle = (Math.PI / 5) * i - Math.PI / 2 // empezar arriba
+      const r = i % 2 === 0 ? rOuter : rInner
+      points.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`)
+    }
+    return (
+      <svg
+        width="100%"
+        height="100%"
+        viewBox={`0 0 ${w} ${h}`}
+        preserveAspectRatio="none"
+        style={{ display: 'block', pointerEvents: 'none' }}
+      >
+        <polygon
+          points={points.join(' ')}
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+        />
+      </svg>
+    )
+  }
+
   // arrow
   const sw = strokeWidth || 4
   const headSize = Math.min(20, h / 2)

@@ -155,7 +155,7 @@ export const extraElementSchema = z.object({
   /** Crédito (autor) para imágenes de Unsplash/Pexels. */
   credit: z.string().optional(),
   // ─── shape ───
-  shapeKind: z.enum(['rect', 'circle', 'line', 'arrow']).optional(),
+  shapeKind: z.enum(['rect', 'circle', 'line', 'arrow', 'star']).optional(),
   fillColor: z.string().optional(),
   strokeColor: z.string().optional(),
   strokeWidth: z.number().optional(),

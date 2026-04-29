@@ -6,6 +6,8 @@ import { SlideCanvas } from './SlideCanvas'
 import { SlideEditorCanvas, type CanvasApi } from './editor/SlideEditorCanvas'
 import { EditorToolbar } from './editor/EditorToolbar'
 import { NotesModal } from './editor/NotesModal'
+import { EditorSidebar, type SidebarPanelId } from './editor/EditorSidebar'
+import { EditorSidePanel } from './editor/EditorSidePanel'
 import type { Slide, SlideTemplate } from '../types'
 import { PHASE_BADGE, PHASE_LABELS } from '../types'
 
@@ -41,6 +43,7 @@ export function SlideFullscreen({
   const [currentId, setCurrentId] = useState<string | null>(initialSlideId)
   const [notesOpen, setNotesOpen] = useState(false)
   const [api, setApi] = useState<CanvasApi | null>(null)
+  const [sidebarPanel, setSidebarPanel] = useState<SidebarPanelId | null>(null)
 
   useEffect(() => {
     if (open) setCurrentId(initialSlideId)
@@ -127,11 +130,26 @@ export function SlideFullscreen({
         }}
       />
 
-      {/* Body: flecha + canvas + flecha */}
+      {/* Body: sidebar 72px + panel 240px (condicional) + flecha + canvas + flecha */}
       <div className="flex flex-1 items-stretch overflow-hidden">
+        <EditorSidebar active={sidebarPanel} onSelect={setSidebarPanel} />
+        <EditorSidePanel
+          active={sidebarPanel}
+          api={api}
+          slideId={current.id}
+          onClose={() => setSidebarPanel(null)}
+        />
+
         <NavArrow dir="left" onClick={() => go(-1)} />
 
-        <div className="flex flex-1 items-center justify-center overflow-hidden p-6">
+        <div
+          className="flex flex-1 items-center justify-center overflow-hidden p-6"
+          // Click en el espacio vacío alrededor del canvas cierra el panel
+          // lateral (UX Canva — click fuera del panel/canvas lo oculta).
+          onMouseDown={() => {
+            if (sidebarPanel) setSidebarPanel(null)
+          }}
+        >
           <div className="w-full max-w-[1280px]">
             <SlideEditorCanvas
               key={current.id}

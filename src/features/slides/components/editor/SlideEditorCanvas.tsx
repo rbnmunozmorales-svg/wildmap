@@ -20,9 +20,6 @@ import type {
 import { updateSlideEditor, uploadSlideAsset } from '../../services/deckCRUD'
 import { type ToolbarStyle } from './EditorToolbar'
 import { BackgroundPanel } from './BackgroundPanel'
-import { AddElementMenu } from './AddElementMenu'
-import { ImagePickerModal } from './ImagePickerModal'
-import { VideoUrlModal } from './VideoUrlModal'
 import { ShapeRenderer } from './ShapeRenderer'
 import { VideoRenderer } from './VideoRenderer'
 import { ResizeHandles } from './ResizeHandles'
@@ -85,6 +82,13 @@ export interface CanvasApi {
   addImage: () => void
   bg: SlideBackground | undefined
   setBg: (bg: SlideBackground | undefined) => void
+  // V3 — usados por la sidebar lateral en lugar del menú "+" antiguo:
+  addImageFromUrl: (url: string, credit?: string) => void
+  addShape: (shape: 'rect' | 'circle' | 'line' | 'arrow' | 'star') => void
+  addVideoFromUrl: (url: string) => void
+  addTextPreset: (preset: 'title' | 'subtitle' | 'body') => void
+  changeLayout: (layout: Slide['layout']) => void
+  uploadAsset: (file: File) => Promise<string | null>
 }
 
 export function SlideEditorCanvas({
@@ -99,8 +103,6 @@ export function SlideEditorCanvas({
   const [selected, setSelected] = useState<SelectedRef>(null)
   const [editingTextRef, setEditingTextRef] = useState<SelectedRef>(null)
   const [bgPanelOpen, setBgPanelOpen] = useState(false)
-  const [imagePickerOpen, setImagePickerOpen] = useState(false)
-  const [videoUrlOpen, setVideoUrlOpen] = useState(false)
   const [selectionStyle, setSelectionStyle] = useState<ToolbarStyle>({})
 
   const stageRef = useRef<HTMLDivElement>(null)
@@ -605,8 +607,25 @@ export function SlideEditorCanvas({
     setSelected({ kind: 'extra', id: newId })
   }
 
+  /** Legacy: el menú "+" antiguo abría modal. Ahora el sidebar lo
+   *  hace todo, pero mantenemos `addImage` en la API para compat —
+   *  ahora simplemente dispara un upload sintético via input file. */
   function addImage() {
-    setImagePickerOpen(true)
+    // Crea un input file invisible y lo dispara. El sidebar suele
+    // usar uploadAsset + addImageFromUrl directamente.
+    if (typeof document === 'undefined') return
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml'
+    input.onchange = async () => {
+      const f = input.files?.[0]
+      if (!f) return
+      const fd = new FormData()
+      fd.append('file', f)
+      const res = await uploadSlideAsset(slide.id, fd)
+      if (res.url) addImageFromUrl(res.url)
+    }
+    input.click()
   }
 
   function addImageFromUrl(url: string, credit?: string) {
@@ -625,17 +644,9 @@ export function SlideEditorCanvas({
     }
     queuePatch({ extras: [...ex, newExtra] }, true)
     setSelected({ kind: 'extra', id: newId })
-    setImagePickerOpen(false)
   }
 
-  async function uploadAssetAndGetUrl(file: File): Promise<string | null> {
-    const fd = new FormData()
-    fd.append('file', file)
-    const res = await uploadSlideAsset(slide.id, fd)
-    return res.url
-  }
-
-  function addShape(shape: 'rect' | 'circle' | 'line' | 'arrow') {
+  function addShape(shape: 'rect' | 'circle' | 'line' | 'arrow' | 'star') {
     const newId = `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
     const ex = editor.extras ?? []
     const isLine = shape === 'line' || shape === 'arrow'
@@ -657,8 +668,10 @@ export function SlideEditorCanvas({
     setSelected({ kind: 'extra', id: newId })
   }
 
+  /** Legacy compat — el sidebar usa addVideoFromUrl directamente. */
   function addVideo() {
-    setVideoUrlOpen(true)
+    const url = typeof window !== 'undefined' ? window.prompt('Pega URL de YouTube/Vimeo:') : null
+    if (url) addVideoFromUrl(url)
   }
 
   function addVideoFromUrl(url: string) {
@@ -676,7 +689,6 @@ export function SlideEditorCanvas({
     }
     queuePatch({ extras: [...ex, newExtra] }, true)
     setSelected({ kind: 'extra', id: newId })
-    setVideoUrlOpen(false)
   }
 
   // ─── Exponer API al parent ─────────────────────────────────────────────
@@ -701,6 +713,53 @@ export function SlideEditorCanvas({
         } else {
           queuePatch({ bg }, true)
         }
+      },
+      addImageFromUrl: (url, credit) => addImageFromUrl(url, credit),
+      addShape: (s) => addShape(s),
+      addVideoFromUrl: (url) => addVideoFromUrl(url),
+      addTextPreset: (preset) => {
+        const newId = `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+        const ex = editor.extras ?? []
+        const presetMap = {
+          title: { fontSize: 64, bold: true, html: '<p>Tu título</p>' },
+          subtitle: {
+            fontSize: 32,
+            bold: false,
+            html: '<p>Tu subtítulo</p>',
+          },
+          body: {
+            fontSize: 18,
+            bold: false,
+            html: '<p>Tu texto de párrafo aquí. Doble click para editar.</p>',
+          },
+        }
+        const cfg = presetMap[preset]
+        const newExtra: ExtraElement = {
+          id: newId,
+          kind: 'text',
+          x: 240,
+          y: 280,
+          w: 800,
+          h: preset === 'title' ? 100 : preset === 'subtitle' ? 60 : 80,
+          z: highestZ(ex) + 1,
+          color: theme.title,
+          fontFamily: brandFont ?? 'Inter',
+          align: 'center',
+          ...cfg,
+        }
+        queuePatch({ extras: [...ex, newExtra] }, true)
+        setSelected({ kind: 'extra', id: newId })
+      },
+      changeLayout: async (newLayout) => {
+        const { updateSlide } = await import('../../services/deckCRUD')
+        await updateSlide({ id: slide.id, layout: newLayout })
+        onChange?.()
+      },
+      uploadAsset: async (file) => {
+        const fd = new FormData()
+        fd.append('file', file)
+        const res = await uploadSlideAsset(slide.id, fd)
+        return res.url
       },
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -988,15 +1047,9 @@ export function SlideEditorCanvas({
           </div>
         </div>
 
-        {/* Menú "+" para añadir elementos (4 opciones) */}
-        <AddElementMenu
-          onAddText={addText}
-          onAddImage={addImage}
-          onAddShape={addShape}
-          onAddVideo={addVideo}
-        />
-
-        {/* Botón "Fondo" */}
+        {/* Botón "Fondo" — único elemento overlay sobre la slide.
+            El menú "+" antiguo y los modales (Image/Video) los reemplaza
+            la sidebar lateral renderizada por SlideFullscreen. */}
         <BgButton
           bg={editor.bg}
           themeBg={theme.background}
@@ -1018,21 +1071,6 @@ export function SlideEditorCanvas({
           />
         )}
       </div>
-
-      {/* Modales — fuera del stage (z-index alto) para no clipearse */}
-      {imagePickerOpen && (
-        <ImagePickerModal
-          onUpload={uploadAssetAndGetUrl}
-          onPick={(url, credit) => addImageFromUrl(url, credit)}
-          onClose={() => setImagePickerOpen(false)}
-        />
-      )}
-      {videoUrlOpen && (
-        <VideoUrlModal
-          onConfirm={addVideoFromUrl}
-          onClose={() => setVideoUrlOpen(false)}
-        />
-      )}
     </div>
   )
 }

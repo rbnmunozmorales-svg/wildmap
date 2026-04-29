@@ -46,6 +46,16 @@ const updateSlideSchema = z.object({
   image_scale: z.number().min(1).max(4).optional(),
   image_position_x: z.number().min(-100).max(100).optional(),
   image_position_y: z.number().min(-100).max(100).optional(),
+  /** Cambio de plantilla/layout desde el panel "Plantillas". */
+  layout: z
+    .enum([
+      'hero_image_side',
+      'text_only',
+      'image_full_overlay',
+      'image_inline',
+      'data_metrics',
+    ])
+    .optional(),
 })
 
 export async function updateSlide(input: z.infer<typeof updateSlideSchema>) {
@@ -150,8 +160,9 @@ function deepMerge(
 }
 
 /**
- * Sube una imagen al bucket de assets para usar como elemento extra de
- * la slide. Reutiliza el bucket existente. Devuelve URL pública.
+ * Sube una imagen al bucket. Path por LAUNCH (no por slide) para que el
+ * panel "Subidos" del editor pueda listar TODAS las imágenes que el
+ * usuario ha subido a este lanzamiento, no solo las de la slide actual.
  */
 export async function uploadSlideAsset(
   slideId: string,
@@ -171,7 +182,12 @@ export async function uploadSlideAsset(
       file.type === 'image/png' ? 'png' :
       file.type === 'image/jpeg' ? 'jpg' :
       file.type === 'image/webp' ? 'webp' : 'svg'
-    const objectPath = `slides/${slideId}/asset-${Date.now()}.${ext}`
+
+    // Resolver launch_id desde el slide_id (slides → slide_decks)
+    const launchId = await resolveLaunchIdFromSlideId(slideId)
+    if (!launchId) return { url: null, error: 'No se pudo resolver el lanzamiento' }
+
+    const objectPath = `slides/${launchId}/asset-${Date.now()}.${ext}`
     const buffer = Buffer.from(await file.arrayBuffer())
     const { error } = await supabase.storage
       .from('wildslaunch-assets')
@@ -187,6 +203,57 @@ export async function uploadSlideAsset(
     return { url: `${data.publicUrl}?v=${Date.now()}` }
   } catch (e) {
     return { url: null, error: e instanceof Error ? e.message : 'Error' }
+  }
+}
+
+async function resolveLaunchIdFromSlideId(slideId: string): Promise<string | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('slides')
+    .select('deck_id')
+    .eq('id', slideId)
+    .maybeSingle()
+  if (!data) return null
+  const { data: deck } = await supabase
+    .from('slide_decks')
+    .select('launch_id')
+    .eq('id', data.deck_id)
+    .maybeSingle()
+  return deck?.launch_id ?? null
+}
+
+/**
+ * Lista todos los assets subidos al lanzamiento del slide. Usado por
+ * el panel "Subidos" para que el usuario pueda reutilizar imágenes
+ * que ya subió antes en otras slides.
+ */
+export async function listLaunchAssets(
+  slideId: string
+): Promise<{ urls: string[]; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const launchId = await resolveLaunchIdFromSlideId(slideId)
+    if (!launchId) return { urls: [], error: 'No se pudo resolver el lanzamiento' }
+
+    const { data: files, error } = await supabase.storage
+      .from('wildslaunch-assets')
+      .list(`slides/${launchId}`, {
+        limit: 100,
+        sortBy: { column: 'created_at', order: 'desc' },
+      })
+    if (error) return { urls: [], error: error.message }
+    const urls =
+      files
+        ?.filter((f) => f.name && !f.name.startsWith('.'))
+        .map((f) => {
+          const { data } = supabase.storage
+            .from('wildslaunch-assets')
+            .getPublicUrl(`slides/${launchId}/${f.name}`)
+          return data.publicUrl
+        }) ?? []
+    return { urls }
+  } catch (e) {
+    return { urls: [], error: e instanceof Error ? e.message : 'Error' }
   }
 }
 
