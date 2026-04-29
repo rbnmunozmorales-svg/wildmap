@@ -108,12 +108,29 @@ export function SlideEditorCanvas({
   const lastRangeRef = useRef<Range | null>(null)
   const lastEditableElRef = useRef<HTMLElement | null>(null)
 
-  // Re-sync cuando cambia el slide (navegación)
+  /**
+   * Reset DURO del estado SOLO cuando el usuario cambia de slide
+   * (slide.id distinto). NO se dispara cuando slide.editor cambia
+   * — porque cada vez que el usuario aplica un estilo via toolbar,
+   * el flujo es:
+   *   1. execCommand muta el DOM
+   *   2. queuePatch → setEditor (optimista) → re-render
+   *   3. flushPatch → server → router.refresh()
+   *   4. slide.editor llega ACTUALIZADO desde el server
+   *   5. ↑ AQUÍ antes el useEffect se disparaba porque slide.editor
+   *        estaba en deps → setSelected(null) → "selecciona un
+   *        elemento" justo después de cada click en la toolbar.
+   *
+   * El estado local `editor` es la fuente de verdad durante edición
+   * — el server confirma lo que ya teníamos optimista, no necesitamos
+   * re-sincronizar.
+   */
   useEffect(() => {
     setEditor(slide.editor ?? {})
     setSelected(null)
     setEditingTextRef(null)
-  }, [slide.id, slide.editor])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slide.id])
 
   const tplMeta = TEMPLATES.find((t) => t.key === template) ?? TEMPLATES[0]
   const theme = tplMeta.theme
@@ -939,11 +956,17 @@ function TextElement({
   const initialHtml = override.html ?? wrapTextAsHtml(override.text ?? fallbackText)
   useEffect(() => {
     if (!editableRef.current) return
+    // CRÍTICO: durante edición activa el DOM ES la fuente de verdad —
+    // el usuario está tipeando o execCommand acaba de mutarlo. Re-setear
+    // innerHTML aquí destruiría los nodos del DOM, perdiendo la selección
+    // y el caret. Esto solo se ejecuta cuando el componente se monta, se
+    // cambia de slide (bounceKey↑), o el usuario sale de edit mode.
+    if (isEditing) return
     if (editableRef.current.innerHTML !== initialHtml) {
       editableRef.current.innerHTML = initialHtml
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialHtml, bounceKey])
+  }, [initialHtml, bounceKey, isEditing])
 
   // Cuando entramos en modo edición, focus + select all si no hay selección
   useEffect(() => {
