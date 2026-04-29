@@ -63,14 +63,26 @@ export type SlideDeck = z.infer<typeof slideDeckSchema>
  * de edición las escala al contenedor real con `transform: scale`.
  */
 export const elementOverrideSchema = z.object({
-  /** Texto plano que sobreescribe lo extraído de `audience_text`. */
+  /**
+   * Texto plano (legacy V1 del editor in-place). Si está, se renderiza
+   * como contenido inicial pero al primer cambio se promueve a `html`.
+   */
   text: z.string().optional(),
+  /**
+   * HTML rich-text con estilos inline por selección. Generado por el
+   * <div contentEditable> + execCommand. Permite estilos parciales —
+   * p.ej. solo una palabra en otro color.
+   */
+  html: z.string().optional(),
   // Posición (top-left) — undefined => usa el layout default
   x: z.number().optional(),
   y: z.number().optional(),
   w: z.number().optional(),
   h: z.number().optional(),
-  // Estilos
+  /** Z-index. 0 = base. Bring to front incrementa, send back decrementa. */
+  z: z.number().optional(),
+  // Estilos a nivel de elemento (defaults; los spans inline en `html` los
+  // sobreescriben por carácter)
   color: z.string().optional(),
   bg: z.string().optional(),
   fontFamily: z.string().optional(),
@@ -78,8 +90,17 @@ export const elementOverrideSchema = z.object({
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
   underline: z.boolean().optional(),
-  align: z.enum(['left', 'center', 'right']).optional(),
+  /** V2: tachado. */
+  strike: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right', 'justify']).optional(),
   case: z.enum(['none', 'upper', 'lower', 'capitalize']).optional(),
+  /** Espaciado entre líneas. 1.0 - 2.5. */
+  lineHeight: z.number().optional(),
+  /** Listas. */
+  listStyle: z.enum(['none', 'bullet', 'number']).optional(),
+  /** Efectos visuales sobre el texto. */
+  shadow: z.boolean().optional(),
+  outline: z.string().optional(),
 })
 export type ElementOverride = z.infer<typeof elementOverrideSchema>
 
@@ -88,14 +109,67 @@ export const imageOverrideSchema = z.object({
   y: z.number().optional(),
   w: z.number().optional(),
   h: z.number().optional(),
+  z: z.number().optional(),
 })
 export type ImageOverride = z.infer<typeof imageOverrideSchema>
 
+/**
+ * Elementos extra añadidos por el usuario con el botón "+". Pueden ser:
+ *   - 'text'  → bloque de texto independiente (mismas props que title/body)
+ *   - 'image' → imagen subida (URL en `src`)
+ * Cada uno tiene `id` único para referenciarlo en selección/duplicar/borrar.
+ */
+export const extraElementSchema = z.object({
+  id: z.string(),
+  kind: z.enum(['text', 'image']),
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+  z: z.number().default(0),
+  // Texto
+  html: z.string().optional(),
+  color: z.string().optional(),
+  bg: z.string().optional(),
+  fontFamily: z.string().optional(),
+  fontSize: z.number().optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  underline: z.boolean().optional(),
+  strike: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right', 'justify']).optional(),
+  case: z.enum(['none', 'upper', 'lower', 'capitalize']).optional(),
+  lineHeight: z.number().optional(),
+  listStyle: z.enum(['none', 'bullet', 'number']).optional(),
+  shadow: z.boolean().optional(),
+  outline: z.string().optional(),
+  // Imagen
+  src: z.string().optional(),
+})
+export type ExtraElement = z.infer<typeof extraElementSchema>
+
+/**
+ * Fondo de la slide. Tres modos:
+ *   - solid    → color sólido
+ *   - gradient → from + to + ángulo (linear-gradient)
+ *   - image    → URL pública (subida a Storage)
+ */
+export const slideBackgroundSchema = z.object({
+  type: z.enum(['solid', 'gradient', 'image']).optional(),
+  color: z.string().optional(),
+  gradientFrom: z.string().optional(),
+  gradientTo: z.string().optional(),
+  gradientAngle: z.number().optional(),
+  imageUrl: z.string().optional(),
+})
+export type SlideBackground = z.infer<typeof slideBackgroundSchema>
+
 export const slideEditorSchema = z.object({
-  bg: z.object({ color: z.string() }).optional(),
+  bg: slideBackgroundSchema.optional(),
   title: elementOverrideSchema.optional(),
   body: elementOverrideSchema.optional(),
   image: imageOverrideSchema.optional(),
+  extras: z.array(extraElementSchema).optional(),
 })
 export type SlideEditorOverrides = z.infer<typeof slideEditorSchema>
 

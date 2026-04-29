@@ -10,30 +10,28 @@ import {
 import { TEMPLATES, imageTransformStyle } from '../../types'
 import type {
   ElementOverride,
+  ExtraElement,
   ImageOverride,
   Slide,
+  SlideBackground,
   SlideEditorOverrides,
   SlideTemplate,
 } from '../../types'
-import { updateSlideEditor } from '../../services/deckCRUD'
-import { FloatingToolbar } from './FloatingToolbar'
+import { updateSlideEditor, uploadSlideAsset } from '../../services/deckCRUD'
+import { EditorToolbar, type ToolbarStyle } from './EditorToolbar'
+import { BackgroundPanel } from './BackgroundPanel'
 
 /**
- * Editor de slide in-place estilo Canva.
+ * Editor canvas estilo Canva — V2 (2026-04-29).
  *
- * Stage interno fijo a 1280×720, escalado al contenedor real con
- * `transform: scale(calc(100cqw / 1280px))` (mismo truco que SlideCanvas).
- * Esto hace que las posiciones absolutas de los elementos sean estables
- * sin importar el tamaño de la ventana.
- *
- * Tres elementos editables:
- *   1. background  — color de fondo (botón en esquina inferior derecha)
- *   2. title       — texto + estilo + posición (drag)
- *   3. body        — texto + estilo + posición (drag)
- *   4. image       — posición/tamaño (drag) — solo si hay image_url
- *
- * Persistencia: cualquier cambio dispara `updateSlideEditor` con un patch
- * parcial. El server hace deep-merge sobre el JSON existente.
+ * Diferencias vs V1:
+ *   · contentEditable en lugar de <textarea> → estilos parciales por
+ *     selección (B/I/U/S, color, fuente, tamaño aplican a la palabra
+ *     seleccionada, no al bloque entero).
+ *   · Toolbar separada (EditorToolbar) — fija arriba, no flotante.
+ *   · Soporte para elementos `extras` (text/image añadidos por el +).
+ *   · Background con solid / gradient / image.
+ *   · Z-index, duplicar y eliminar a nivel elemento.
  */
 
 const CANVAS_W = 1280
@@ -46,15 +44,41 @@ interface ElementPos {
   h: number
 }
 
-type ElementKey = 'title' | 'body' | 'image'
+type SelectedRef =
+  | null
+  | { kind: 'title' }
+  | { kind: 'body' }
+  | { kind: 'image' }
+  | { kind: 'extra'; id: string }
 
 interface Props {
   slide: Slide
   template: SlideTemplate
   brandAccent: string
   brandFont?: string
-  /** Llamado tras cualquier cambio persistido — el parent suele hacer router.refresh(). */
   onChange?: () => void
+  /**
+   * `expose` — el canvas le da al parent acceso a los handlers de
+   * toolbar (selección + acciones) para que el parent pueda renderizar
+   * la toolbar fuera del canvas pero conectada al estado interno.
+   */
+  expose?: (api: CanvasApi) => void
+}
+
+export interface CanvasApi {
+  selected: SelectedRef
+  selectedKind: 'text' | 'image' | null
+  toolbarStyle: ToolbarStyle
+  applyStyle: (patch: ToolbarStyle) => void
+  duplicate: () => void
+  remove: () => void
+  bringFront: () => void
+  sendBack: () => void
+  canDelete: boolean
+  addText: () => void
+  addImage: () => void
+  bg: SlideBackground | undefined
+  setBg: (bg: SlideBackground | undefined) => void
 }
 
 export function SlideEditorCanvas({
@@ -63,33 +87,23 @@ export function SlideEditorCanvas({
   brandAccent,
   brandFont,
   onChange,
+  expose,
 }: Props) {
-  const [editor, setEditor] = useState<SlideEditorOverrides>(
-    slide.editor ?? {}
-  )
-  const [selected, setSelected] = useState<ElementKey | null>(null)
-  const [editingText, setEditingText] = useState<ElementKey | null>(null)
-  const [draftText, setDraftText] = useState<string>('')
+  const [editor, setEditor] = useState<SlideEditorOverrides>(slide.editor ?? {})
+  const [selected, setSelected] = useState<SelectedRef>(null)
+  const [editingTextRef, setEditingTextRef] = useState<SelectedRef>(null)
   const [bgPanelOpen, setBgPanelOpen] = useState(false)
-
-  // Anchor de la toolbar — recalculado tras el render del elemento
-  const [toolbarAnchor, setToolbarAnchor] = useState<{
-    top: number
-    left: number
-  } | null>(null)
+  const [selectionStyle, setSelectionStyle] = useState<ToolbarStyle>({})
 
   const stageRef = useRef<HTMLDivElement>(null)
-  const elementRefs = useRef<Record<ElementKey, HTMLDivElement | null>>({
-    title: null,
-    body: null,
-    image: null,
-  })
+  const elementRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  // Re-sincronizar editor cuando cambia el slide (navegación con flechas)
+  // Re-sync cuando cambia el slide (navegación)
   useEffect(() => {
     setEditor(slide.editor ?? {})
     setSelected(null)
-    setEditingText(null)
+    setEditingTextRef(null)
   }, [slide.id, slide.editor])
 
   const tplMeta = TEMPLATES.find((t) => t.key === template) ?? TEMPLATES[0]
@@ -97,31 +111,19 @@ export function SlideEditorCanvas({
   const accent = brandAccent || theme.accent
   const layout = slide.layout ?? 'text_only'
 
-  const { titleText, bodyText } = useMemo(() => {
-    return extractTitleAndBody(slide.audience_text)
-  }, [slide.audience_text])
-
-  // Posiciones DEFAULT por layout (se usan cuando no hay override de
-  // posición). Tomado del cálculo aproximado de cada layout en
-  // SlideCanvas — no son píxel-perfect pero están "en su sitio" cuando
-  // el usuario empieza a arrastrar y refinar.
-  const defaults = useMemo(
-    () => layoutDefaults(layout),
-    [layout]
+  const { titleText, bodyText } = useMemo(
+    () => extractTitleAndBody(slide.audience_text),
+    [slide.audience_text]
   )
 
-  const titlePos: ElementPos = mergePos(defaults.title, editor.title)
-  const bodyPos: ElementPos = mergePos(defaults.body, editor.body)
-  const imagePos: ElementPos = mergePos(defaults.image, editor.image)
+  const defaults = useMemo(() => layoutDefaults(layout), [layout])
 
-  const bgColor =
-    editor.bg?.color ??
-    (layout === 'image_full_overlay' && slide.image_url ? '#000000' : theme.background)
+  const titlePos = mergePos(defaults.title, editor.title)
+  const bodyPos = mergePos(defaults.body, editor.body)
+  const imagePos = mergePos(defaults.image, editor.image)
 
   const titleColor =
-    layout === 'image_full_overlay' && slide.image_url
-      ? '#FFFFFF'
-      : theme.title
+    layout === 'image_full_overlay' && slide.image_url ? '#FFFFFF' : theme.title
   const bodyColor =
     layout === 'image_full_overlay' && slide.image_url
       ? 'rgba(255,255,255,0.85)'
@@ -141,9 +143,8 @@ export function SlideEditorCanvas({
 
   const queuePatch = useCallback(
     (patch: SlideEditorOverrides, immediate = false) => {
-      // Aplicación local optimista — UI no espera al server
-      setEditor((prev) => mergeShallow(prev, patch))
-      pendingPatch.current = mergeShallow(pendingPatch.current, patch)
+      setEditor((prev) => mergeOverrides(prev, patch))
+      pendingPatch.current = mergeOverrides(pendingPatch.current, patch)
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
       if (immediate) {
         flushPatch()
@@ -154,7 +155,6 @@ export function SlideEditorCanvas({
     [flushPatch]
   )
 
-  // Flush pendiente al desmontar / cambiar de slide
   useEffect(() => {
     return () => {
       if (debounceTimer.current) {
@@ -164,81 +164,88 @@ export function SlideEditorCanvas({
     }
   }, [slide.id, flushPatch])
 
-  // ─── Posicionar la floating toolbar ────────────────────────────────────
+  // ─── Selection (texto seleccionado dentro de contentEditable) ──────────
+  // Captura el estilo computado del nodo padre del caret/selection para
+  // que la toolbar refleje lo que aplica AL FRAGMENTO seleccionado, no al
+  // elemento entero. Si no hay selección dentro de un contentEditable,
+  // cae al estilo de elemento.
   useEffect(() => {
-    if (!selected || editingText === selected) {
-      setToolbarAnchor(null)
-      return
+    function onSelChange() {
+      const sel = window.getSelection()
+      if (!sel || sel.rangeCount === 0) return
+      const range = sel.getRangeAt(0)
+      const anchor = range.startContainer
+      const el =
+        anchor.nodeType === Node.ELEMENT_NODE
+          ? (anchor as Element)
+          : anchor.parentElement
+      if (!el || !el.closest('[data-slide-editable="true"]')) return
+      const cs = window.getComputedStyle(el)
+      const fw = parseInt(cs.fontWeight)
+      setSelectionStyle((prev) => ({
+        ...prev,
+        color: cs.color,
+        fontFamily: cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim(),
+        fontSize: parseInt(cs.fontSize),
+        bold: fw >= 600 || cs.fontWeight === 'bold',
+        italic: cs.fontStyle === 'italic',
+        underline: cs.textDecorationLine.includes('underline'),
+        strike: cs.textDecorationLine.includes('line-through'),
+      }))
     }
-    const el = elementRefs.current[selected]
-    const stage = stageRef.current
-    if (!el || !stage) return
-    // Coordenadas relativas al stage (que el editor canvas usa para posicionar
-    // la toolbar). El stage ya está en su CSS box, así que basta con
-    // getBoundingClientRect respecto al stage.
-    const elRect = el.getBoundingClientRect()
-    const stageRect = stage.getBoundingClientRect()
-    setToolbarAnchor({
-      top: elRect.top - stageRect.top,
-      left: elRect.left - stageRect.left,
-    })
-  }, [selected, editingText, editor, layout, slide.id])
+    document.addEventListener('selectionchange', onSelChange)
+    return () => document.removeEventListener('selectionchange', onSelChange)
+  }, [])
 
-  // ─── Drag handler común para title/body/image ──────────────────────────
+  // ─── Drag handler ──────────────────────────────────────────────────────
   function startDrag(
     e: React.PointerEvent<HTMLDivElement>,
-    key: ElementKey,
+    ref: SelectedRef,
     currentPos: ElementPos
   ) {
-    if (editingText === key) return // no arrastrar en modo edición
+    if (!ref) return
+    if (
+      editingTextRef &&
+      ref.kind === editingTextRef.kind &&
+      (ref.kind !== 'extra' ||
+        (editingTextRef.kind === 'extra' && ref.id === editingTextRef.id))
+    ) {
+      return // si está editando, no arrastrar
+    }
     e.preventDefault()
     e.stopPropagation()
-    setSelected(key)
+    setSelected(ref)
     const stage = stageRef.current
     if (!stage) return
 
-    // Factor de escala stage→pantalla — leído en tiempo real porque el
-    // contenedor puede haber cambiado de tamaño desde el último render.
     const stageRect = stage.getBoundingClientRect()
     const scale = stageRect.width / CANVAS_W
-    const startScreenX = e.clientX
-    const startScreenY = e.clientY
-    const startCanvasX = currentPos.x
-    const startCanvasY = currentPos.y
+    const startSx = e.clientX
+    const startSy = e.clientY
+    const startCx = currentPos.x
+    const startCy = currentPos.y
 
-    const elRef = elementRefs.current[key]
-    if (elRef) {
-      try {
-        elRef.setPointerCapture(e.pointerId)
-      } catch {}
-    }
+    let moved = false
 
     function onMove(ev: PointerEvent) {
-      const dxCanvas = (ev.clientX - startScreenX) / scale
-      const dyCanvas = (ev.clientY - startScreenY) / scale
-      const nextX = clamp(startCanvasX + dxCanvas, 0, CANVAS_W - 40)
-      const nextY = clamp(startCanvasY + dyCanvas, 0, CANVAS_H - 40)
-      // Aplicación local sin commit a BD durante el drag (solo al soltar)
-      setEditor((prev) => {
-        const subkey = key === 'image' ? 'image' : key
-        const sub = (prev[subkey] ?? {}) as ElementOverride | ImageOverride
-        return { ...prev, [subkey]: { ...sub, x: nextX, y: nextY } }
-      })
+      const dx = (ev.clientX - startSx) / scale
+      const dy = (ev.clientY - startSy) / scale
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true
+      const nx = clamp(startCx + dx, 0, CANVAS_W - 40)
+      const ny = clamp(startCy + dy, 0, CANVAS_H - 40)
+      setEditor((prev) => applyPositionLocal(prev, ref, { x: nx, y: ny }))
     }
 
     function onUp(ev: PointerEvent) {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
-      const dxCanvas = (ev.clientX - startScreenX) / scale
-      const dyCanvas = (ev.clientY - startScreenY) / scale
-      const nextX = clamp(startCanvasX + dxCanvas, 0, CANVAS_W - 40)
-      const nextY = clamp(startCanvasY + dyCanvas, 0, CANVAS_H - 40)
-      // Si apenas se movió, considerar el evento como "click" → permitir
-      // edición de texto al doble click manejado aparte.
-      if (Math.abs(dxCanvas) < 2 && Math.abs(dyCanvas) < 2) return
-      // Guardar posición final (immediate, no debounce — el usuario soltó)
-      queuePatch({ [key]: { x: nextX, y: nextY } } as SlideEditorOverrides, true)
+      if (!moved) return
+      const dx = (ev.clientX - startSx) / scale
+      const dy = (ev.clientY - startSy) / scale
+      const nx = clamp(startCx + dx, 0, CANVAS_W - 40)
+      const ny = clamp(startCy + dy, 0, CANVAS_H - 40)
+      queuePatch(buildPositionPatch(ref, { x: nx, y: ny }, editor), true)
     }
 
     window.addEventListener('pointermove', onMove)
@@ -246,38 +253,495 @@ export function SlideEditorCanvas({
     window.addEventListener('pointercancel', onUp)
   }
 
-  // ─── Edición in-place de texto ──────────────────────────────────────────
-  function beginEditText(key: 'title' | 'body') {
-    setSelected(key)
-    setEditingText(key)
-    setDraftText(
-      (editor[key]?.text as string | undefined) ??
-        (key === 'title' ? titleText : bodyText)
+  // ─── Toolbar API ───────────────────────────────────────────────────────
+  const selectedKind: 'text' | 'image' | null = (() => {
+    if (!selected) return null
+    if (selected.kind === 'image') return 'image'
+    if (selected.kind === 'extra') {
+      const ex = (editor.extras ?? []).find((e) => e.id === selected.id)
+      if (!ex) return null
+      return ex.kind
+    }
+    return 'text'
+  })()
+
+  function getOverrideForSelected(): ElementOverride | undefined {
+    if (!selected) return undefined
+    if (selected.kind === 'title') return editor.title
+    if (selected.kind === 'body') return editor.body
+    if (selected.kind === 'extra') {
+      const ex = (editor.extras ?? []).find((e) => e.id === selected.id)
+      return ex
+    }
+    return undefined
+  }
+
+  /** Estilo "computado" que recibe la toolbar — mezcla element-level
+   *  override con el estilo del fragmento seleccionado (si lo hay). */
+  const toolbarStyle: ToolbarStyle = useMemo(() => {
+    const ov = getOverrideForSelected() ?? {}
+    const base: ToolbarStyle = {
+      fontFamily: ov.fontFamily ?? brandFont ?? 'Inter',
+      fontSize: ov.fontSize,
+      color: ov.color,
+      bold: ov.bold,
+      italic: ov.italic,
+      underline: ov.underline,
+      strike: ov.strike,
+      align: ov.align,
+      case: ov.case,
+      lineHeight: ov.lineHeight,
+      listStyle: ov.listStyle,
+      shadow: ov.shadow,
+    }
+    // Si hay selección de texto dentro de un editable, el estilo computado
+    // de la selección manda sobre los element-level (B/I/U/color/font/size).
+    const sel = window.getSelection()
+    if (
+      editingTextRef &&
+      sel &&
+      sel.rangeCount > 0 &&
+      !sel.getRangeAt(0).collapsed
+    ) {
+      return {
+        ...base,
+        ...selectionStyle,
+      }
+    }
+    return base
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, editor, brandFont, editingTextRef, selectionStyle])
+
+  function applyStyle(patch: ToolbarStyle) {
+    if (!selected) return
+
+    // Estilos que SE APLICAN AL FRAGMENTO seleccionado vía execCommand
+    // si hay range no-colapsado dentro de un contentEditable.
+    const sel = window.getSelection()
+    const hasTextSelection =
+      editingTextRef !== null &&
+      sel &&
+      sel.rangeCount > 0 &&
+      !sel.getRangeAt(0).collapsed
+
+    if (hasTextSelection) {
+      try {
+        document.execCommand('styleWithCSS', false, 'true')
+      } catch {}
+      if (patch.color !== undefined) execCmd('foreColor', patch.color)
+      if (patch.bold !== undefined) execCmd('bold')
+      if (patch.italic !== undefined) execCmd('italic')
+      if (patch.underline !== undefined) execCmd('underline')
+      if (patch.strike !== undefined) execCmd('strikeThrough')
+      if (patch.fontFamily !== undefined) execCmd('fontName', patch.fontFamily)
+      if (patch.fontSize !== undefined) wrapSelectionFontSize(patch.fontSize)
+      if (patch.align === 'left') execCmd('justifyLeft')
+      if (patch.align === 'center') execCmd('justifyCenter')
+      if (patch.align === 'right') execCmd('justifyRight')
+      if (patch.align === 'justify') execCmd('justifyFull')
+      if (patch.listStyle === 'bullet') execCmd('insertUnorderedList')
+      if (patch.listStyle === 'number') execCmd('insertOrderedList')
+
+      // Tras execCommand el HTML del editable cambió — leerlo y persistirlo
+      const editableEl = document.activeElement as HTMLElement | null
+      if (editableEl?.dataset?.slideEditable === 'true') {
+        const html = editableEl.innerHTML
+        persistHtmlForSelected(html)
+      }
+      return
+    }
+
+    // Sin selección de texto → aplicar a nivel ELEMENTO completo
+    const elementPatch = toElementOverridePatch(patch)
+    if (Object.keys(elementPatch).length === 0) return
+    applyOverridePatchToSelected(elementPatch)
+  }
+
+  function persistHtmlForSelected(html: string) {
+    if (!selected) return
+    if (selected.kind === 'title') {
+      queuePatch({ title: { html } })
+    } else if (selected.kind === 'body') {
+      queuePatch({ body: { html } })
+    } else if (selected.kind === 'extra') {
+      const next = (editor.extras ?? []).map((e) =>
+        e.id === selected.id ? { ...e, html } : e
+      )
+      queuePatch({ extras: next })
+    }
+  }
+
+  function applyOverridePatchToSelected(patch: ElementOverride) {
+    if (!selected) return
+    if (selected.kind === 'title') {
+      queuePatch({ title: patch })
+    } else if (selected.kind === 'body') {
+      queuePatch({ body: patch })
+    } else if (selected.kind === 'extra') {
+      const next = (editor.extras ?? []).map((e) =>
+        e.id === selected.id ? ({ ...e, ...patch } as ExtraElement) : e
+      )
+      queuePatch({ extras: next })
+    }
+  }
+
+  // ─── Acciones de elemento ──────────────────────────────────────────────
+  function duplicate() {
+    if (!selected) return
+    if (selected.kind === 'image') return // imagen del layout no se duplica
+    const newId = `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+    const ex = (editor.extras ?? [])
+
+    if (selected.kind === 'title' || selected.kind === 'body') {
+      const ov = (selected.kind === 'title' ? editor.title : editor.body) ?? {}
+      const pos = selected.kind === 'title' ? titlePos : bodyPos
+      const html =
+        ov.html ??
+        `<p>${escapeHtml(
+          ov.text ?? (selected.kind === 'title' ? titleText : bodyText)
+        )}</p>`
+      const dup: ExtraElement = {
+        id: newId,
+        kind: 'text',
+        x: pos.x + 20,
+        y: pos.y + 20,
+        w: pos.w,
+        h: pos.h,
+        z: highestZ(ex) + 1,
+        html,
+        color: ov.color,
+        fontFamily: ov.fontFamily,
+        fontSize: ov.fontSize,
+        bold: ov.bold,
+        italic: ov.italic,
+        underline: ov.underline,
+        strike: ov.strike,
+        align: ov.align,
+        case: ov.case,
+        lineHeight: ov.lineHeight,
+        listStyle: ov.listStyle,
+        shadow: ov.shadow,
+      }
+      const next = [...ex, dup]
+      queuePatch({ extras: next }, true)
+      setSelected({ kind: 'extra', id: newId })
+      return
+    }
+
+    if (selected.kind === 'extra') {
+      const orig = ex.find((e) => e.id === selected.id)
+      if (!orig) return
+      const dup: ExtraElement = {
+        ...orig,
+        id: newId,
+        x: orig.x + 20,
+        y: orig.y + 20,
+        z: highestZ(ex) + 1,
+      }
+      const next = [...ex, dup]
+      queuePatch({ extras: next }, true)
+      setSelected({ kind: 'extra', id: newId })
+    }
+  }
+
+  function remove() {
+    if (!selected) return
+    if (selected.kind === 'extra') {
+      const next = (editor.extras ?? []).filter((e) => e.id !== selected.id)
+      queuePatch({ extras: next }, true)
+      setSelected(null)
+    }
+    // title / body / image no se pueden borrar — son slots fijos
+  }
+
+  function bringFront() {
+    if (!selected) return
+    if (selected.kind !== 'extra') {
+      // Para title/body/image, mover su z-index hacia adelante
+      const top = highestZ(editor.extras ?? []) + 1
+      applyOverridePatchToSelected({ z: top } as ElementOverride)
+      return
+    }
+    const top = highestZ(editor.extras ?? []) + 1
+    const next = (editor.extras ?? []).map((e) =>
+      e.id === selected.id ? { ...e, z: top } : e
+    )
+    queuePatch({ extras: next }, true)
+  }
+
+  function sendBack() {
+    if (!selected) return
+    if (selected.kind !== 'extra') {
+      applyOverridePatchToSelected({ z: -1 } as ElementOverride)
+      return
+    }
+    const next = (editor.extras ?? []).map((e) =>
+      e.id === selected.id ? { ...e, z: -1 } : e
+    )
+    queuePatch({ extras: next }, true)
+  }
+
+  function addText() {
+    const newId = `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+    const ex = editor.extras ?? []
+    const newExtra: ExtraElement = {
+      id: newId,
+      kind: 'text',
+      x: 200,
+      y: 320,
+      w: 600,
+      h: 80,
+      z: highestZ(ex) + 1,
+      html: '<p>Nuevo texto</p>',
+      color: theme.title,
+      fontFamily: brandFont ?? 'Inter',
+      fontSize: 32,
+      align: 'left',
+    }
+    queuePatch({ extras: [...ex, newExtra] }, true)
+    setSelected({ kind: 'extra', id: newId })
+  }
+
+  function addImage() {
+    fileInputRef.current?.click()
+  }
+
+  async function handleImageFile(file: File) {
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await uploadSlideAsset(slide.id, fd)
+    if (res.error || !res.url) return
+    const newId = `i_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+    const ex = editor.extras ?? []
+    const newExtra: ExtraElement = {
+      id: newId,
+      kind: 'image',
+      x: 200,
+      y: 200,
+      w: 400,
+      h: 300,
+      z: highestZ(ex) + 1,
+      src: res.url,
+    }
+    queuePatch({ extras: [...ex, newExtra] }, true)
+    setSelected({ kind: 'extra', id: newId })
+  }
+
+  // ─── Exponer API al parent ─────────────────────────────────────────────
+  useEffect(() => {
+    expose?.({
+      selected,
+      selectedKind,
+      toolbarStyle,
+      applyStyle,
+      duplicate,
+      remove,
+      bringFront,
+      sendBack,
+      canDelete: selected?.kind === 'extra',
+      addText,
+      addImage,
+      bg: editor.bg,
+      setBg: (bg) => {
+        if (bg === undefined) {
+          // borrar bg (volver al default del template)
+          queuePatch({ bg: undefined as unknown as SlideBackground }, true)
+        } else {
+          queuePatch({ bg }, true)
+        }
+      },
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, selectedKind, toolbarStyle, editor])
+
+  // ─── Background CSS ────────────────────────────────────────────────────
+  const bgCss = computeBgCss(editor.bg, theme.background, layout, slide.image_url)
+
+  // ─── Render ────────────────────────────────────────────────────────────
+  // Combinamos title/body/extras en una lista ordenada por z-index para
+  // respetar las capas (bring to front / send back).
+  const layered = useMemo(() => {
+    type Item =
+      | { z: number; render: () => React.ReactNode; key: string }
+    const items: Item[] = []
+    items.push({
+      key: 'title',
+      z: editor.title?.z ?? 1,
+      render: () =>
+        renderTextElement({
+          key: 'title',
+          ref: { kind: 'title' },
+          pos: titlePos,
+          override: editor.title,
+          defaultColor: titleColor,
+          defaultFont: brandFont ?? 'Inter',
+          defaultFontSize: defaults.title.fontSize,
+          defaultBold: true,
+          fallbackText: titleText || slide.function_label,
+        }),
+    })
+    if (editor.body?.html || editor.body?.text || bodyText) {
+      items.push({
+        key: 'body',
+        z: editor.body?.z ?? 1,
+        render: () =>
+          renderTextElement({
+            key: 'body',
+            ref: { kind: 'body' },
+            pos: bodyPos,
+            override: editor.body,
+            defaultColor: bodyColor,
+            defaultFont: brandFont ?? 'Inter',
+            defaultFontSize: defaults.body.fontSize,
+            defaultBold: false,
+            fallbackText: bodyText,
+          }),
+      })
+    }
+    for (const ex of editor.extras ?? []) {
+      items.push({
+        key: ex.id,
+        z: ex.z ?? 0,
+        render: () => renderExtra(ex),
+      })
+    }
+    items.sort((a, b) => a.z - b.z)
+    return items
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor, titlePos, bodyPos, defaults, theme, brandFont, slide.image_url])
+
+  // ─── Helpers de render ──────────────────────────────────────────────────
+  function renderTextElement(opts: {
+    key: string
+    ref: SelectedRef
+    pos: ElementPos
+    override: ElementOverride | undefined
+    defaultColor: string
+    defaultFont: string
+    defaultFontSize: number
+    defaultBold: boolean
+    fallbackText: string
+  }) {
+    const { key, ref, pos, override, defaultColor, defaultFont, defaultFontSize, defaultBold, fallbackText } = opts
+    const isSelected = isSameRef(selected, ref)
+    const isEditing = isSameRef(editingTextRef, ref)
+    return (
+      <TextElement
+        key={key}
+        elemKey={key}
+        pos={pos}
+        override={override ?? {}}
+        defaultColor={defaultColor}
+        defaultFont={defaultFont}
+        defaultFontSize={defaultFontSize}
+        defaultBold={defaultBold}
+        fallbackText={fallbackText}
+        isSelected={isSelected}
+        isEditing={isEditing}
+        accent={accent}
+        onSelect={() => setSelected(ref)}
+        onBeginEdit={() => {
+          setSelected(ref)
+          setEditingTextRef(ref)
+        }}
+        onEndEdit={(html) => {
+          persistHtmlForSelectedRef(ref, html)
+          setEditingTextRef(null)
+        }}
+        onDragStart={(e) => startDrag(e, ref, pos)}
+        refSetter={(el) => {
+          elementRefs.current[key] = el
+        }}
+      />
     )
   }
 
-  function commitText(key: 'title' | 'body') {
-    const original = key === 'title' ? titleText : bodyText
-    const wasOverridden = editor[key]?.text !== undefined
-    if (draftText.trim() === original.trim() && !wasOverridden) {
-      // Nada cambió y no había override → nada que persistir
-      setEditingText(null)
-      return
+  function persistHtmlForSelectedRef(ref: SelectedRef, html: string) {
+    if (!ref) return
+    if (ref.kind === 'title') queuePatch({ title: { html } })
+    else if (ref.kind === 'body') queuePatch({ body: { html } })
+    else if (ref.kind === 'extra') {
+      const next = (editor.extras ?? []).map((e) =>
+        e.id === ref.id ? { ...e, html } : e
+      )
+      queuePatch({ extras: next })
     }
-    queuePatch({ [key]: { text: draftText } } as SlideEditorOverrides, true)
-    setEditingText(null)
   }
 
-  function cancelEditText() {
-    setEditingText(null)
+  function renderExtra(ex: ExtraElement) {
+    const ref: SelectedRef = { kind: 'extra', id: ex.id }
+    const isSelected = isSameRef(selected, ref)
+    const isEditing = isSameRef(editingTextRef, ref)
+    if (ex.kind === 'text') {
+      return (
+        <TextElement
+          key={ex.id}
+          elemKey={ex.id}
+          pos={{ x: ex.x, y: ex.y, w: ex.w, h: ex.h }}
+          override={extraToOverride(ex)}
+          defaultColor={ex.color ?? theme.title}
+          defaultFont={ex.fontFamily ?? brandFont ?? 'Inter'}
+          defaultFontSize={ex.fontSize ?? 32}
+          defaultBold={ex.bold ?? false}
+          fallbackText="Nuevo texto"
+          isSelected={isSelected}
+          isEditing={isEditing}
+          accent={accent}
+          onSelect={() => setSelected(ref)}
+          onBeginEdit={() => {
+            setSelected(ref)
+            setEditingTextRef(ref)
+          }}
+          onEndEdit={(html) => {
+            const next = (editor.extras ?? []).map((e) =>
+              e.id === ex.id ? { ...e, html } : e
+            )
+            queuePatch({ extras: next })
+            setEditingTextRef(null)
+          }}
+          onDragStart={(e) =>
+            startDrag(e, ref, { x: ex.x, y: ex.y, w: ex.w, h: ex.h })
+          }
+          refSetter={(el) => {
+            elementRefs.current[ex.id] = el
+          }}
+        />
+      )
+    }
+    return (
+      <div
+        key={ex.id}
+        ref={(el) => {
+          elementRefs.current[ex.id] = el
+        }}
+        style={{
+          position: 'absolute',
+          left: ex.x,
+          top: ex.y,
+          width: ex.w,
+          height: ex.h,
+          cursor: 'move',
+          outline: isSelected ? `2px solid ${accent}` : '2px solid transparent',
+          outlineOffset: 2,
+          overflow: 'hidden',
+        }}
+        onPointerDown={(e) => {
+          setSelected(ref)
+          startDrag(e, ref, { x: ex.x, y: ex.y, w: ex.w, h: ex.h })
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={ex.src}
+          alt=""
+          draggable={false}
+          className="block h-full w-full object-cover"
+          style={{ pointerEvents: 'none' }}
+        />
+      </div>
+    )
   }
 
-  // ─── Handlers para la FloatingToolbar ──────────────────────────────────
-  function handleStylePatch(key: 'title' | 'body', patch: Partial<ElementOverride>) {
-    queuePatch({ [key]: patch } as SlideEditorOverrides)
-  }
-
-  // ─── Render ────────────────────────────────────────────────────────────
   return (
     <div className="relative h-full w-full">
       <div
@@ -286,15 +750,13 @@ export function SlideEditorCanvas({
         style={{
           paddingBottom: '56.25%',
           containerType: 'inline-size',
-          background: bgColor,
+          ...bgCss,
         }}
         onMouseDown={() => {
-          // Click en el fondo del stage = deseleccionar
-          if (editingText === null) setSelected(null)
+          if (editingTextRef === null) setSelected(null)
         }}
       >
         <div className="absolute inset-0">
-          {/* Inner canvas a tamaño fijo escalado por CSS al ancho del stage */}
           <div
             className="relative"
             style={{
@@ -304,21 +766,21 @@ export function SlideEditorCanvas({
               transform: `scale(calc(100cqw / ${CANVAS_W}px))`,
             }}
           >
-            {/* Imagen (si la slide la tiene) */}
+            {/* Imagen del layout (NO modificable como elemento extra,
+                pero sí seleccionable y arrastrable) */}
             {slide.image_url && (
               <ImageElement
                 slide={slide}
                 pos={imagePos}
-                selected={selected === 'image'}
-                onSelect={() => setSelected('image')}
-                onDragStart={(e) => startDrag(e, 'image', imagePos)}
+                selected={selected?.kind === 'image'}
+                onSelect={() => setSelected({ kind: 'image' })}
+                onDragStart={(e) => startDrag(e, { kind: 'image' }, imagePos)}
                 refSetter={(el) => {
-                  elementRefs.current.image = el
+                  elementRefs.current['image'] = el
                 }}
               />
             )}
 
-            {/* Overlay oscuro para image_full_overlay */}
             {layout === 'image_full_overlay' && slide.image_url && (
               <div
                 className="pointer-events-none absolute inset-0"
@@ -329,63 +791,8 @@ export function SlideEditorCanvas({
               />
             )}
 
-            {/* Title */}
-            <TextElement
-              elementKey="title"
-              pos={titlePos}
-              override={editor.title}
-              defaultColor={titleColor}
-              defaultFont={brandFont ?? 'Inter'}
-              defaultFontSize={defaults.title.fontSize}
-              defaultBold
-              text={
-                editor.title?.text ??
-                (titleText || slide.function_label)
-              }
-              isSelected={selected === 'title'}
-              isEditing={editingText === 'title'}
-              draftText={draftText}
-              onSelect={() => setSelected('title')}
-              onBeginEdit={() => beginEditText('title')}
-              onDraftChange={setDraftText}
-              onCommit={() => commitText('title')}
-              onCancel={cancelEditText}
-              onDragStart={(e) => startDrag(e, 'title', titlePos)}
-              refSetter={(el) => {
-                elementRefs.current.title = el
-              }}
-              accent={accent}
-            />
+            {layered.map((item) => item.render())}
 
-            {/* Body */}
-            {(editor.body?.text !== undefined ||
-              bodyText ||
-              editor.body?.x !== undefined) && (
-              <TextElement
-                elementKey="body"
-                pos={bodyPos}
-                override={editor.body}
-                defaultColor={bodyColor}
-                defaultFont={brandFont ?? 'Inter'}
-                defaultFontSize={defaults.body.fontSize}
-                text={editor.body?.text ?? bodyText}
-                isSelected={selected === 'body'}
-                isEditing={editingText === 'body'}
-                draftText={draftText}
-                onSelect={() => setSelected('body')}
-                onBeginEdit={() => beginEditText('body')}
-                onDraftChange={setDraftText}
-                onCommit={() => commitText('body')}
-                onCancel={cancelEditText}
-                onDragStart={(e) => startDrag(e, 'body', bodyPos)}
-                refSetter={(el) => {
-                  elementRefs.current.body = el
-                }}
-                accent={accent}
-              />
-            )}
-
-            {/* Barra accent */}
             <div
               className="pointer-events-none absolute bottom-0 left-0 right-0"
               style={{ height: 6, background: accent, zIndex: 5 }}
@@ -393,29 +800,41 @@ export function SlideEditorCanvas({
           </div>
         </div>
 
-        {/* Floating toolbar (overlay sobre el stage, fuera del scaler) */}
-        {selected !== null &&
-          selected !== 'image' &&
-          editingText !== selected &&
-          toolbarAnchor && (
-            <FloatingToolbar
-              value={(editor[selected] as ElementOverride) ?? {}}
-              defaultColor={selected === 'title' ? titleColor : bodyColor}
-              defaultFontFamily={brandFont ?? 'Inter'}
-              anchorTop={toolbarAnchor.top}
-              anchorLeft={toolbarAnchor.left}
-              onChange={(patch) => handleStylePatch(selected, patch)}
-              onClose={() => setSelected(null)}
-            />
-          )}
+        {/* Botón "+" añadir elementos */}
+        <AddElementButton onAddText={addText} onAddImage={addImage} />
 
-        {/* Botón color de fondo de slide (esquina inferior derecha) */}
-        <BgColorButton
-          value={editor.bg?.color ?? theme.background}
-          onChange={(color) => queuePatch({ bg: { color } })}
-          onClear={() => queuePatch({ bg: undefined as unknown as { color: string } })}
+        {/* Botón "Fondo" */}
+        <BgButton
+          bg={editor.bg}
+          themeBg={theme.background}
           open={bgPanelOpen}
           onToggle={() => setBgPanelOpen((s) => !s)}
+        />
+        {bgPanelOpen && (
+          <BackgroundPanel
+            value={editor.bg ?? { type: 'solid', color: theme.background }}
+            onChange={(bg) => queuePatch({ bg }, true)}
+            onClear={() => queuePatch({ bg: undefined as unknown as SlideBackground }, true)}
+            onUpload={async (file) => {
+              const fd = new FormData()
+              fd.append('file', file)
+              const res = await uploadSlideAsset(slide.id, fd)
+              return res.url
+            }}
+            onClose={() => setBgPanelOpen(false)}
+          />
+        )}
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) handleImageFile(f)
+            if (e.currentTarget) e.currentTarget.value = ''
+          }}
         />
       </div>
     </div>
@@ -425,56 +844,84 @@ export function SlideEditorCanvas({
 // ─── Sub-componentes ────────────────────────────────────────────────────────
 
 function TextElement({
-  elementKey,
+  elemKey,
   pos,
   override,
   defaultColor,
   defaultFont,
   defaultFontSize,
   defaultBold,
-  text,
+  fallbackText,
   isSelected,
   isEditing,
-  draftText,
+  accent,
   onSelect,
   onBeginEdit,
-  onDraftChange,
-  onCommit,
-  onCancel,
+  onEndEdit,
   onDragStart,
   refSetter,
-  accent,
 }: {
-  elementKey: 'title' | 'body'
+  elemKey: string
   pos: ElementPos
-  override: ElementOverride | undefined
+  override: ElementOverride
   defaultColor: string
   defaultFont: string
   defaultFontSize: number
-  defaultBold?: boolean
-  text: string
+  defaultBold: boolean
+  fallbackText: string
   isSelected: boolean
   isEditing: boolean
-  draftText: string
+  accent: string
   onSelect: () => void
   onBeginEdit: () => void
-  onDraftChange: (s: string) => void
-  onCommit: () => void
-  onCancel: () => void
+  onEndEdit: (html: string) => void
   onDragStart: (e: React.PointerEvent<HTMLDivElement>) => void
   refSetter: (el: HTMLDivElement | null) => void
-  accent: string
 }) {
-  const ov = override ?? {}
-  const color = ov.color ?? defaultColor
-  const bg = ov.bg
-  const fontFamily = ov.fontFamily ?? defaultFont
-  const fontSize = ov.fontSize ?? defaultFontSize
-  const bold = ov.bold ?? defaultBold ?? false
-  const italic = ov.italic ?? false
-  const underline = ov.underline ?? false
-  const align = ov.align ?? 'left'
-  const tx = ov.case ?? 'none'
+  const editableRef = useRef<HTMLDivElement | null>(null)
+  const [bounceKey, setBounceKey] = useState(0)
+
+  // Inicializar contenido del contentEditable solo cuando cambia el HTML
+  // de origen (slide nuevo, undo, etc.). NO en cada render — re-renderizar
+  // el innerHTML mientras el usuario escribe rompe el caret.
+  const initialHtml = override.html ?? wrapTextAsHtml(override.text ?? fallbackText)
+  useEffect(() => {
+    if (!editableRef.current) return
+    if (editableRef.current.innerHTML !== initialHtml) {
+      editableRef.current.innerHTML = initialHtml
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialHtml, bounceKey])
+
+  // Cuando entramos en modo edición, focus + select all si no hay selección
+  useEffect(() => {
+    if (isEditing && editableRef.current) {
+      editableRef.current.focus()
+    }
+  }, [isEditing])
+
+  const color = override.color ?? defaultColor
+  const bg = override.bg
+  const fontFamily = override.fontFamily ?? defaultFont
+  const fontSize = override.fontSize ?? defaultFontSize
+  const bold = override.bold ?? defaultBold
+  const italic = override.italic ?? false
+  const underline = override.underline ?? false
+  const strike = override.strike ?? false
+  const align = override.align ?? 'left'
+  const tx = override.case ?? 'none'
+  const lineHeight = override.lineHeight ?? 1.4
+  const listStyle = override.listStyle ?? 'none'
+  const shadow = override.shadow ?? false
+
+  const decoration =
+    underline && strike
+      ? 'underline line-through'
+      : underline
+        ? 'underline'
+        : strike
+          ? 'line-through'
+          : 'none'
 
   const textTransform: React.CSSProperties['textTransform'] =
     tx === 'upper'
@@ -495,12 +942,12 @@ function TextElement({
     background: bg ?? 'transparent',
     fontFamily: `'${fontFamily}', sans-serif`,
     fontSize,
-    fontWeight: bold ? 900 : elementKey === 'title' ? 700 : 400,
+    fontWeight: bold ? 900 : 700,
     fontStyle: italic ? 'italic' : 'normal',
-    textDecoration: underline ? 'underline' : 'none',
+    textDecoration: decoration,
     textAlign: align,
     textTransform,
-    lineHeight: elementKey === 'title' ? 1.1 : 1.5,
+    lineHeight,
     padding: bg ? '8px 14px' : '0',
     borderRadius: bg ? 6 : 0,
     cursor: isEditing ? 'text' : 'move',
@@ -510,12 +957,26 @@ function TextElement({
       : '2px solid transparent',
     outlineOffset: 4,
     transition: 'outline-color 0.15s ease',
+    textShadow: shadow ? '0 2px 6px rgba(0,0,0,0.4)' : 'none',
+    listStylePosition: 'inside' as const,
   }
 
   return (
     <div
-      ref={refSetter}
-      style={baseStyle}
+      ref={(el) => {
+        editableRef.current = el
+        refSetter(el)
+      }}
+      data-slide-element={elemKey}
+      data-slide-editable={isEditing ? 'true' : 'false'}
+      contentEditable={isEditing}
+      suppressContentEditableWarning
+      style={{
+        ...baseStyle,
+        // CSS especial para listas dentro de contentEditable
+        ...(listStyle === 'bullet' ? { paddingLeft: 24 } : {}),
+        ...(listStyle === 'number' ? { paddingLeft: 32 } : {}),
+      }}
       onPointerDown={(e) => {
         if (isEditing) return
         onSelect()
@@ -525,46 +986,21 @@ function TextElement({
         e.stopPropagation()
         onBeginEdit()
       }}
-    >
-      {isEditing ? (
-        <textarea
-          autoFocus
-          value={draftText}
-          onChange={(e) => onDraftChange(e.target.value)}
-          onBlur={onCommit}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              onCancel()
-            }
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-              e.preventDefault()
-              onCommit()
-            }
-          }}
-          onPointerDown={(e) => e.stopPropagation()}
-          style={{
-            display: 'block',
-            width: '100%',
-            background: 'transparent',
-            border: 'none',
-            outline: 'none',
-            resize: 'none',
-            color: 'inherit',
-            font: 'inherit',
-            fontWeight: 'inherit',
-            fontStyle: 'inherit',
-            textDecoration: 'inherit',
-            textAlign: 'inherit',
-            textTransform: 'inherit',
-            lineHeight: 'inherit',
-            minHeight: pos.h,
-          }}
-        />
-      ) : (
-        <div style={{ whiteSpace: 'pre-wrap' }}>{text}</div>
-      )}
-    </div>
+      onClick={(e) => {
+        if (!isEditing) e.stopPropagation()
+      }}
+      onBlur={() => {
+        if (isEditing && editableRef.current) {
+          onEndEdit(editableRef.current.innerHTML)
+          setBounceKey((k) => k + 1)
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          ;(e.target as HTMLElement).blur()
+        }
+      }}
+    />
   )
 }
 
@@ -615,92 +1051,104 @@ function ImageElement({
   )
 }
 
-function BgColorButton({
-  value,
-  onChange,
-  onClear,
-  open,
-  onToggle,
+function AddElementButton({
+  onAddText,
+  onAddImage,
 }: {
-  value: string
-  onChange: (c: string) => void
-  onClear: () => void
-  open: boolean
-  onToggle: () => void
+  onAddText: () => void
+  onAddImage: () => void
 }) {
-  const presets = [
-    '#FFFFFF', '#FAFAFA', '#F4EFE6', '#F1E8DC', '#FDFAF7',
-    '#0E0608', '#1F1F1F', '#0F172A', '#1E293B',
-    '#7A1F2B', '#A82035', '#DC2626', '#EA580C', '#F59E0B',
-    '#16A34A', '#0891B2', '#2563EB', '#7C3AED', '#DB2777',
-  ]
+  const [open, setOpen] = useState(false)
   return (
-    <div className="absolute bottom-3 right-3 z-30">
+    <div
+      className="absolute left-3 top-3 z-30"
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
       <button
         type="button"
-        onClick={(e) => {
-          e.stopPropagation()
-          onToggle()
-        }}
-        className="flex items-center gap-2 rounded-full border border-white/40 bg-black/60 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur hover:bg-black/80"
-        title="Color de fondo de la slide"
+        onClick={() => setOpen((s) => !s)}
+        title="Añadir elemento"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-black/60 text-[18px] font-bold text-white shadow-lg backdrop-blur hover:bg-black/80"
       >
-        <span
-          className="h-3 w-3 rounded-full border border-white/40"
-          style={{ background: value }}
-        />
-        Fondo
+        +
       </button>
       {open && (
-        <div
-          className="absolute bottom-full right-0 mb-2 w-56 rounded-md border border-neutral-200 bg-white p-2 shadow-2xl"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="grid grid-cols-7 gap-1">
-            <button
-              type="button"
-              onClick={onClear}
-              title="Reset al color del template"
-              className="flex h-6 w-6 items-center justify-center rounded border border-neutral-300 text-[12px] text-neutral-400 hover:border-garnet"
-            >
-              ⊘
-            </button>
-            {presets.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => onChange(c)}
-                title={c}
-                className={`h-6 w-6 rounded border-2 ${
-                  value.toLowerCase() === c.toLowerCase()
-                    ? 'border-garnet shadow-sm'
-                    : 'border-neutral-200 hover:border-garnet/40'
-                }`}
-                style={{ background: c }}
-              />
-            ))}
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <input
-              type="color"
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              className="h-7 w-7 cursor-pointer rounded border border-neutral-200"
-            />
-            <input
-              type="text"
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              className="flex-1 rounded border border-neutral-200 px-2 py-1 text-[12px] font-mono"
-            />
-          </div>
+        <div className="absolute left-0 top-full mt-2 w-44 rounded-md border border-neutral-200 bg-white p-1.5 shadow-2xl">
+          <button
+            type="button"
+            onClick={() => {
+              onAddText()
+              setOpen(false)
+            }}
+            className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-[13px] text-neutral-700 hover:bg-neutral-100"
+          >
+            <span className="text-base">𝐓</span>
+            <span>Bloque de texto</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onAddImage()
+              setOpen(false)
+            }}
+            className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-[13px] text-neutral-700 hover:bg-neutral-100"
+          >
+            <span className="text-base">🖼</span>
+            <span>Imagen (subir)</span>
+          </button>
         </div>
       )}
     </div>
   )
 }
 
+function BgButton({
+  bg,
+  themeBg,
+  open,
+  onToggle,
+}: {
+  bg: SlideBackground | undefined
+  themeBg: string
+  open: boolean
+  onToggle: () => void
+}) {
+  // Preview del bg actual en el botón
+  const previewStyle: React.CSSProperties = {
+    background: bgPreviewCss(bg, themeBg),
+  }
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        onToggle()
+      }}
+      className={`absolute bottom-3 right-3 z-30 flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-bold shadow-lg backdrop-blur transition ${
+        open
+          ? 'border-white bg-black text-white'
+          : 'border-white/40 bg-black/60 text-white hover:bg-black/80'
+      }`}
+      title="Color de fondo de la slide"
+    >
+      <span
+        className="h-3 w-3 rounded-full border border-white/40"
+        style={previewStyle}
+      />
+      Fondo
+    </button>
+  )
+}
+
 // ─── Helpers ────────────────────────────────────────────────────────────────
+
+function isSameRef(a: SelectedRef, b: SelectedRef): boolean {
+  if (!a || !b) return false
+  if (a.kind !== b.kind) return false
+  if (a.kind === 'extra' && b.kind === 'extra') return a.id === b.id
+  return true
+}
 
 interface DefaultLayout {
   title: ElementPos & { fontSize: number }
@@ -709,9 +1157,6 @@ interface DefaultLayout {
 }
 
 function layoutDefaults(layout: Slide['layout']): DefaultLayout {
-  // Posiciones aproximadas en sistema 1280×720, alineadas con cómo
-  // SlideCanvas renderiza cada layout. El usuario puede moverlas
-  // libremente con drag — esto solo es el "starting point".
   switch (layout) {
     case 'image_full_overlay':
       return {
@@ -760,32 +1205,71 @@ function mergePos(
   }
 }
 
-function mergeShallow<T extends Record<string, unknown>>(
-  a: T,
-  b: Partial<T>
-): T {
-  const out = { ...a } as Record<string, unknown>
-  for (const k of Object.keys(b)) {
-    const av = (a as Record<string, unknown>)[k]
-    const bv = (b as Record<string, unknown>)[k]
-    if (
-      bv !== null &&
-      typeof bv === 'object' &&
-      !Array.isArray(bv) &&
-      typeof av === 'object' &&
-      av !== null &&
-      !Array.isArray(av)
-    ) {
-      out[k] = { ...(av as Record<string, unknown>), ...(bv as Record<string, unknown>) }
+function applyPositionLocal(
+  prev: SlideEditorOverrides,
+  ref: SelectedRef,
+  pos: { x: number; y: number }
+): SlideEditorOverrides {
+  if (!ref) return prev
+  if (ref.kind === 'title') return { ...prev, title: { ...prev.title, ...pos } }
+  if (ref.kind === 'body') return { ...prev, body: { ...prev.body, ...pos } }
+  if (ref.kind === 'image') return { ...prev, image: { ...prev.image, ...pos } }
+  if (ref.kind === 'extra') {
+    const next = (prev.extras ?? []).map((e) =>
+      e.id === ref.id ? { ...e, ...pos } : e
+    )
+    return { ...prev, extras: next }
+  }
+  return prev
+}
+
+function buildPositionPatch(
+  ref: SelectedRef,
+  pos: { x: number; y: number },
+  current: SlideEditorOverrides
+): SlideEditorOverrides {
+  if (!ref) return {}
+  if (ref.kind === 'title') return { title: pos }
+  if (ref.kind === 'body') return { body: pos }
+  if (ref.kind === 'image') return { image: pos }
+  if (ref.kind === 'extra') {
+    const next = (current.extras ?? []).map((e) =>
+      e.id === ref.id ? { ...e, ...pos } : e
+    )
+    return { extras: next }
+  }
+  return {}
+}
+
+function mergeOverrides(
+  a: SlideEditorOverrides,
+  b: Partial<SlideEditorOverrides>
+): SlideEditorOverrides {
+  const out: SlideEditorOverrides = { ...a }
+  for (const k of Object.keys(b) as Array<keyof SlideEditorOverrides>) {
+    const v = b[k]
+    if (v === undefined) continue
+    if (Array.isArray(v)) {
+      ;(out as Record<string, unknown>)[k] = v
+      continue
+    }
+    if (typeof v === 'object' && v !== null) {
+      const av = (a[k] ?? {}) as Record<string, unknown>
+      const bv = v as Record<string, unknown>
+      ;(out as Record<string, unknown>)[k] = { ...av, ...bv }
     } else {
-      out[k] = bv
+      ;(out as Record<string, unknown>)[k] = v
     }
   }
-  return out as T
+  return out
 }
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v))
+}
+
+function highestZ(extras: ExtraElement[]): number {
+  return extras.reduce((m, e) => Math.max(m, e.z ?? 0), 0)
 }
 
 function extractTitleAndBody(html: string): { titleText: string; bodyText: string } {
@@ -817,4 +1301,122 @@ function stripTags(s: string): string {
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+function wrapTextAsHtml(text: string): string {
+  if (!text) return '<p></p>'
+  if (/<[a-z][\s\S]*>/i.test(text)) return text
+  const lines = text.split(/\n/).map((l) => `<p>${escapeHtml(l) || '<br/>'}</p>`)
+  return lines.join('')
+}
+
+function execCmd(cmd: string, value?: string) {
+  try {
+    document.execCommand(cmd, false, value)
+  } catch (e) {
+    console.warn('execCommand failed', cmd, e)
+  }
+}
+
+function wrapSelectionFontSize(px: number) {
+  const sel = window.getSelection()
+  if (!sel || sel.rangeCount === 0) return
+  const range = sel.getRangeAt(0)
+  if (range.collapsed) return
+  const span = document.createElement('span')
+  span.style.fontSize = `${px}px`
+  try {
+    span.appendChild(range.extractContents())
+    range.insertNode(span)
+    const newRange = document.createRange()
+    newRange.selectNodeContents(span)
+    sel.removeAllRanges()
+    sel.addRange(newRange)
+  } catch (e) {
+    console.warn('wrapSelectionFontSize failed', e)
+  }
+}
+
+function toElementOverridePatch(p: ToolbarStyle): ElementOverride {
+  // Para aplicar a nivel ELEMENTO (no a la selección de texto). Los
+  // toggles bool deben pasar como están — el caller decide si hace
+  // toggle (con el valor previo) o set explícito.
+  const out: ElementOverride = {}
+  if (p.fontFamily !== undefined) out.fontFamily = p.fontFamily
+  if (p.fontSize !== undefined) out.fontSize = p.fontSize
+  if (p.color !== undefined) out.color = p.color
+  if (p.bold !== undefined) out.bold = p.bold
+  if (p.italic !== undefined) out.italic = p.italic
+  if (p.underline !== undefined) out.underline = p.underline
+  if (p.strike !== undefined) out.strike = p.strike
+  if (p.align !== undefined) out.align = p.align
+  if (p.case !== undefined) out.case = p.case
+  if (p.lineHeight !== undefined) out.lineHeight = p.lineHeight
+  if (p.listStyle !== undefined) out.listStyle = p.listStyle
+  if (p.shadow !== undefined) out.shadow = p.shadow
+  return out
+}
+
+function extraToOverride(ex: ExtraElement): ElementOverride {
+  return {
+    text: undefined,
+    html: ex.html,
+    color: ex.color,
+    bg: ex.bg,
+    fontFamily: ex.fontFamily,
+    fontSize: ex.fontSize,
+    bold: ex.bold,
+    italic: ex.italic,
+    underline: ex.underline,
+    strike: ex.strike,
+    align: ex.align,
+    case: ex.case,
+    lineHeight: ex.lineHeight,
+    listStyle: ex.listStyle,
+    shadow: ex.shadow,
+  }
+}
+
+function computeBgCss(
+  bg: SlideBackground | undefined,
+  themeBg: string,
+  layout: Slide['layout'],
+  imageUrl: string | null | undefined
+): React.CSSProperties {
+  const fallback: React.CSSProperties = {
+    background:
+      layout === 'image_full_overlay' && imageUrl ? '#000000' : themeBg,
+  }
+  if (!bg) return fallback
+  if (bg.type === 'image' && bg.imageUrl) {
+    return {
+      backgroundImage: `url("${bg.imageUrl}")`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    }
+  }
+  if (bg.type === 'gradient' && bg.gradientFrom && bg.gradientTo) {
+    return {
+      background: `linear-gradient(${bg.gradientAngle ?? 135}deg, ${bg.gradientFrom}, ${bg.gradientTo})`,
+    }
+  }
+  if (bg.color) return { background: bg.color }
+  return fallback
+}
+
+function bgPreviewCss(bg: SlideBackground | undefined, themeBg: string): string {
+  if (!bg) return themeBg
+  if (bg.type === 'image' && bg.imageUrl) return `url("${bg.imageUrl}") center/cover`
+  if (bg.type === 'gradient' && bg.gradientFrom && bg.gradientTo) {
+    return `linear-gradient(${bg.gradientAngle ?? 135}deg, ${bg.gradientFrom}, ${bg.gradientTo})`
+  }
+  return bg.color ?? themeBg
 }

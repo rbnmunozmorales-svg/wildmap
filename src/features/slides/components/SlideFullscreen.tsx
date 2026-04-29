@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { SlideCanvas } from './SlideCanvas'
-import { SlideEditorCanvas } from './editor/SlideEditorCanvas'
+import { SlideEditorCanvas, type CanvasApi } from './editor/SlideEditorCanvas'
+import { EditorToolbar } from './editor/EditorToolbar'
 import { NotesModal } from './editor/NotesModal'
 import type { Slide, SlideTemplate } from '../types'
 import { PHASE_BADGE, PHASE_LABELS } from '../types'
@@ -14,22 +15,18 @@ interface Props {
   initialSlideId: string | null
   template: SlideTemplate
   brandAccent: string
-  /** Tipografía de marca para defaults del editor — viene de brand_identity. */
   brandFont?: string
   onClose: () => void
 }
 
 /**
- * Vista de edición a pantalla completa estilo CANVA.
- *
- * V2 — 2026-04-29: rediseño in-place.
- *  · Sin sidebar permanente.
- *  · Edición in-place sobre la slide (click → seleccionar, doble click → editar).
- *  · Floating toolbar al seleccionar texto.
- *  · Drag de título/cuerpo/imagen.
- *  · Botón color de fondo en esquina del slide.
- *  · Icono micrófono → modal con guión + indicaciones de dirección.
- *  · Carrusel inferior de miniaturas (estilo Canva, sin cambios).
+ * Editor estilo Canva — V3 (2026-04-29).
+ *  · Toolbar fija horizontal arriba del canvas (no flotante).
+ *  · ContentEditable con estilos parciales por selección.
+ *  · "+" añade texto / imagen como elementos extras.
+ *  · Botón "Fondo" en esquina con solid / gradient / image upload.
+ *  · Icono micrófono → modal con guión + dirección.
+ *  · Carrusel inferior de miniaturas intacto.
  */
 export function SlideFullscreen({
   open,
@@ -43,6 +40,7 @@ export function SlideFullscreen({
   const router = useRouter()
   const [currentId, setCurrentId] = useState<string | null>(initialSlideId)
   const [notesOpen, setNotesOpen] = useState(false)
+  const [api, setApi] = useState<CanvasApi | null>(null)
 
   useEffect(() => {
     if (open) setCurrentId(initialSlideId)
@@ -57,8 +55,7 @@ export function SlideFullscreen({
     setCurrentId(slides[next].id)
   }
 
-  // Atajos: ← → navegan, Esc cierra. NO disparan si estamos editando texto
-  // dentro del canvas (textareas internos).
+  // Atajos: ←/→ navegan, Esc cierra, ⌘D duplica
   useEffect(() => {
     if (!open) return
     function onKey(e: KeyboardEvent) {
@@ -76,6 +73,18 @@ export function SlideFullscreen({
         return
       }
       if (isEditing) return
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault()
+        api?.duplicate()
+        return
+      }
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        if (api?.canDelete) {
+          e.preventDefault()
+          api.remove()
+        }
+        return
+      }
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
         go(-1)
@@ -87,7 +96,7 @@ export function SlideFullscreen({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, idx, slides.length, notesOpen])
+  }, [open, idx, slides.length, notesOpen, api])
 
   if (!open || !current) return null
 
@@ -102,7 +111,25 @@ export function SlideFullscreen({
         onNotes={() => setNotesOpen(true)}
       />
 
-      {/* Body: flecha + canvas + flecha (sin panel lateral) */}
+      {/* Toolbar fija arriba del canvas */}
+      <div className="border-b border-white/10 bg-neutral-950/40 px-4 py-2">
+        <div className="mx-auto max-w-[1280px]">
+          <EditorToolbar
+            style={api?.toolbarStyle ?? {}}
+            selectedKind={api?.selectedKind ?? null}
+            onStyle={(patch) => api?.applyStyle(patch)}
+            actions={{
+              onDuplicate: () => api?.duplicate(),
+              onDelete: () => api?.remove(),
+              onBringFront: () => api?.bringFront(),
+              onSendBack: () => api?.sendBack(),
+              canDelete: api?.canDelete ?? false,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Body: flecha + canvas + flecha */}
       <div className="flex flex-1 items-stretch overflow-hidden">
         <NavArrow dir="left" onClick={() => go(-1)} />
 
@@ -115,6 +142,7 @@ export function SlideFullscreen({
               brandAccent={brandAccent}
               brandFont={brandFont}
               onChange={() => router.refresh()}
+              expose={setApi}
             />
           </div>
         </div>
@@ -131,7 +159,7 @@ export function SlideFullscreen({
         onPick={setCurrentId}
       />
 
-      {/* Modal de notas (script + direction) */}
+      {/* Modal de notas */}
       {notesOpen && (
         <NotesModal
           slide={current}
@@ -183,13 +211,12 @@ function Header({
       </div>
       <div className="flex items-center gap-2">
         <span className="hidden text-[10px] text-white/40 md:inline">
-          ← → navegar · doble click para editar texto · Esc cerrar
+          ← → navegar · doble click = editar · ⌘D duplica · supr borra · Esc
         </span>
-        {/* Icono micrófono — abre modal de guión + direction */}
         <button
           type="button"
           onClick={onNotes}
-          title="Guión y dirección (notas privadas)"
+          title="Guión y dirección"
           className={`relative flex h-8 w-8 items-center justify-center rounded-full transition ${
             hasNotes
               ? 'bg-garnet text-white hover:bg-garnet-mid'
@@ -214,8 +241,6 @@ function Header({
   )
 }
 
-// ─── Flechas de navegación ─────────────────────────────────────────────────
-
 function NavArrow({ dir, onClick }: { dir: 'left' | 'right'; onClick: () => void }) {
   return (
     <button
@@ -228,8 +253,6 @@ function NavArrow({ dir, onClick }: { dir: 'left' | 'right'; onClick: () => void
     </button>
   )
 }
-
-// ─── Tira de miniaturas inferior ───────────────────────────────────────────
 
 function Thumbnails({
   slides,

@@ -108,8 +108,9 @@ export async function updateSlideEditor(
  * Deep merge superficial 2-niveles que respeta `undefined` como "borra
  * este override" — útil para resetear un campo a su default de layout.
  *
- * Por qué no usar lodash.merge: tendríamos que añadir dep + ESM/CJS
- * cuestiones y no nos compensa para este caso simple.
+ * EXCEPCIÓN: el campo `extras` es un Array — los arrays no se mergean
+ * elemento a elemento (eso da resultados extraños cuando hay reordenamientos
+ * o borrados). Se REEMPLAZA entero si viene en el patch.
  */
 function deepMerge(
   base: SlideEditorOverrides,
@@ -121,6 +122,11 @@ function deepMerge(
     if (v === undefined) continue
     if (v === null) {
       delete (out as Record<string, unknown>)[k]
+      continue
+    }
+    // Arrays (extras) → replace, no merge
+    if (Array.isArray(v)) {
+      ;(out as Record<string, unknown>)[k] = v
       continue
     }
     if (typeof v === 'object') {
@@ -141,6 +147,47 @@ function deepMerge(
     }
   }
   return out
+}
+
+/**
+ * Sube una imagen al bucket de assets para usar como elemento extra de
+ * la slide. Reutiliza el bucket existente. Devuelve URL pública.
+ */
+export async function uploadSlideAsset(
+  slideId: string,
+  formData: FormData
+): Promise<{ url: string | null; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const file = formData.get('file')
+    if (!(file instanceof File)) return { url: null, error: 'Archivo no recibido' }
+    if (file.size === 0) return { url: null, error: 'Archivo vacío' }
+    if (file.size > 10 * 1024 * 1024)
+      return { url: null, error: 'Máximo 10 MB' }
+    const allowed = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
+    if (!allowed.includes(file.type))
+      return { url: null, error: `Formato no soportado (${file.type})` }
+    const ext =
+      file.type === 'image/png' ? 'png' :
+      file.type === 'image/jpeg' ? 'jpg' :
+      file.type === 'image/webp' ? 'webp' : 'svg'
+    const objectPath = `slides/${slideId}/asset-${Date.now()}.${ext}`
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const { error } = await supabase.storage
+      .from('wildslaunch-assets')
+      .upload(objectPath, buffer, {
+        contentType: file.type,
+        upsert: true,
+        cacheControl: '3600',
+      })
+    if (error) return { url: null, error: error.message }
+    const { data } = supabase.storage
+      .from('wildslaunch-assets')
+      .getPublicUrl(objectPath)
+    return { url: `${data.publicUrl}?v=${Date.now()}` }
+  } catch (e) {
+    return { url: null, error: e instanceof Error ? e.message : 'Error' }
+  }
 }
 
 export async function removeSlideImage(
