@@ -99,6 +99,15 @@ export function SlideEditorCanvas({
   const elementRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
+  /**
+   * Guardamos el último Range válido dentro de un contentEditable
+   * para poder restaurarlo si el focus se pierde por un instante
+   * (por ejemplo, click en un input numérico de la toolbar).
+   * El patrón estándar de editores rich-text.
+   */
+  const lastRangeRef = useRef<Range | null>(null)
+  const lastEditableElRef = useRef<HTMLElement | null>(null)
+
   // Re-sync cuando cambia el slide (navegación)
   useEffect(() => {
     setEditor(slide.editor ?? {})
@@ -179,19 +188,30 @@ export function SlideEditorCanvas({
         anchor.nodeType === Node.ELEMENT_NODE
           ? (anchor as Element)
           : anchor.parentElement
-      if (!el || !el.closest('[data-slide-editable="true"]')) return
+      if (!el) return
+      const editable = el.closest('[data-slide-editable="true"]') as HTMLElement | null
+      if (!editable) return
+
+      // Guardar el rango y el editable para poder restaurarlos si el
+      // focus se pierde momentáneamente (p.ej. al teclear en el input
+      // numérico de tamaño en la toolbar). Sin este save/restore, el
+      // execCommand operaría sobre nada porque el navegador colapsa
+      // la selección al perder focus.
+      lastRangeRef.current = range.cloneRange()
+      lastEditableElRef.current = editable
+
       const cs = window.getComputedStyle(el)
       const fw = parseInt(cs.fontWeight)
-      setSelectionStyle((prev) => ({
-        ...prev,
-        color: cs.color,
+      const decor = cs.textDecorationLine || ''
+      setSelectionStyle({
+        color: rgbToHex(cs.color) ?? cs.color,
         fontFamily: cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim(),
         fontSize: parseInt(cs.fontSize),
         bold: fw >= 600 || cs.fontWeight === 'bold',
         italic: cs.fontStyle === 'italic',
-        underline: cs.textDecorationLine.includes('underline'),
-        strike: cs.textDecorationLine.includes('line-through'),
-      }))
+        underline: decor.includes('underline'),
+        strike: decor.includes('line-through'),
+      })
     }
     document.addEventListener('selectionchange', onSelChange)
     return () => document.removeEventListener('selectionchange', onSelChange)
@@ -280,10 +300,23 @@ export function SlideEditorCanvas({
    *  override con el estilo del fragmento seleccionado (si lo hay). */
   const toolbarStyle: ToolbarStyle = useMemo(() => {
     const ov = getOverrideForSelected() ?? {}
+    const defaultColor =
+      selected?.kind === 'title'
+        ? titleColor
+        : selected?.kind === 'body'
+          ? bodyColor
+          : '#1F2937'
+    const defaultSize =
+      selected?.kind === 'title'
+        ? defaults.title.fontSize
+        : selected?.kind === 'body'
+          ? defaults.body.fontSize
+          : (ov as ExtraElement).fontSize ?? 24
     const base: ToolbarStyle = {
       fontFamily: ov.fontFamily ?? brandFont ?? 'Inter',
-      fontSize: ov.fontSize,
-      color: ov.color,
+      fontSize: ov.fontSize ?? defaultSize,
+      color: ov.color ?? defaultColor,
+      bgColor: ov.bg,
       bold: ov.bold,
       italic: ov.italic,
       underline: ov.underline,
@@ -294,8 +327,11 @@ export function SlideEditorCanvas({
       listStyle: ov.listStyle,
       shadow: ov.shadow,
     }
-    // Si hay selección de texto dentro de un editable, el estilo computado
-    // de la selección manda sobre los element-level (B/I/U/color/font/size).
+    // Si hay selección de texto NO COLAPSADA dentro de un editable, el
+    // estilo computado del fragmento seleccionado manda sobre los
+    // element-level. Esto hace que la toolbar refleje fielmente lo que
+    // está bajo el caret (B/I/U se ponen activos cuando seleccionas
+    // texto en negrita, etc.).
     const sel = window.getSelection()
     if (
       editingTextRef &&
@@ -310,25 +346,44 @@ export function SlideEditorCanvas({
     }
     return base
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, editor, brandFont, editingTextRef, selectionStyle])
+  }, [selected, editor, brandFont, editingTextRef, selectionStyle, titleColor, bodyColor, defaults])
 
   function applyStyle(patch: ToolbarStyle) {
-    if (!selected) return
+    if (!selected) {
+      // No deberíamos estar aquí — la toolbar ya se deshabilita sin
+      // selección. Pero por si acaso, aviso en consola.
+      console.warn('[SlideEditor] applyStyle llamado sin elemento seleccionado')
+      return
+    }
 
-    // Estilos que SE APLICAN AL FRAGMENTO seleccionado vía execCommand
-    // si hay range no-colapsado dentro de un contentEditable.
-    const sel = window.getSelection()
-    const hasTextSelection =
-      editingTextRef !== null &&
-      sel &&
-      sel.rangeCount > 0 &&
-      !sel.getRangeAt(0).collapsed
+    // ─── Restaurar la selección si el focus se perdió ───
+    // Si el último range guardado existe Y el editable sigue en el DOM,
+    // restauramos la selección antes de ejecutar execCommand. Esto cubre
+    // el caso de que el usuario interactúe con un input (color picker
+    // hex, tamaño numérico) que momentáneamente roba el focus.
+    const editableEl = lastEditableElRef.current
+    let hasTextSelection = false
+    if (editingTextRef && lastRangeRef.current && editableEl?.isConnected) {
+      try {
+        editableEl.focus()
+        const sel = window.getSelection()
+        if (sel) {
+          sel.removeAllRanges()
+          sel.addRange(lastRangeRef.current)
+          hasTextSelection = !lastRangeRef.current.collapsed
+        }
+      } catch (e) {
+        console.warn('[SlideEditor] no se pudo restaurar selección', e)
+      }
+    }
 
-    if (hasTextSelection) {
+    // ─── Estilos que pueden aplicarse a la SELECCIÓN ───
+    if (hasTextSelection && editableEl) {
       try {
         document.execCommand('styleWithCSS', false, 'true')
       } catch {}
       if (patch.color !== undefined) execCmd('foreColor', patch.color)
+      if (patch.bgColor !== undefined) execCmd('hiliteColor', patch.bgColor)
       if (patch.bold !== undefined) execCmd('bold')
       if (patch.italic !== undefined) execCmd('italic')
       if (patch.underline !== undefined) execCmd('underline')
@@ -342,16 +397,13 @@ export function SlideEditorCanvas({
       if (patch.listStyle === 'bullet') execCmd('insertUnorderedList')
       if (patch.listStyle === 'number') execCmd('insertOrderedList')
 
-      // Tras execCommand el HTML del editable cambió — leerlo y persistirlo
-      const editableEl = document.activeElement as HTMLElement | null
-      if (editableEl?.dataset?.slideEditable === 'true') {
-        const html = editableEl.innerHTML
-        persistHtmlForSelected(html)
-      }
+      // Persistir el HTML actual (post-execCommand)
+      const html = editableEl.innerHTML
+      persistHtmlForSelected(html)
       return
     }
 
-    // Sin selección de texto → aplicar a nivel ELEMENTO completo
+    // ─── Sin selección de texto → aplicar a nivel ELEMENTO ───
     const elementPatch = toElementOverridePatch(patch)
     if (Object.keys(elementPatch).length === 0) return
     applyOverridePatchToSelected(elementPatch)
@@ -942,7 +994,9 @@ function TextElement({
     background: bg ?? 'transparent',
     fontFamily: `'${fontFamily}', sans-serif`,
     fontSize,
-    fontWeight: bold ? 900 : 700,
+    // Si bold explícito → 900. Si no, depende del defaultBold del elemento:
+    // title default 700 (semi-heavy), body default 400 (regular).
+    fontWeight: bold ? 900 : defaultBold ? 700 : 400,
     fontStyle: italic ? 'italic' : 'normal',
     textDecoration: decoration,
     textAlign: align,
@@ -1352,6 +1406,7 @@ function toElementOverridePatch(p: ToolbarStyle): ElementOverride {
   if (p.fontFamily !== undefined) out.fontFamily = p.fontFamily
   if (p.fontSize !== undefined) out.fontSize = p.fontSize
   if (p.color !== undefined) out.color = p.color
+  if (p.bgColor !== undefined) out.bg = p.bgColor
   if (p.bold !== undefined) out.bold = p.bold
   if (p.italic !== undefined) out.italic = p.italic
   if (p.underline !== undefined) out.underline = p.underline
@@ -1362,6 +1417,18 @@ function toElementOverridePatch(p: ToolbarStyle): ElementOverride {
   if (p.listStyle !== undefined) out.listStyle = p.listStyle
   if (p.shadow !== undefined) out.shadow = p.shadow
   return out
+}
+
+/**
+ * Convierte "rgb(31, 41, 55)" → "#1F2937".
+ * Necesario porque getComputedStyle siempre devuelve rgb(...) y la
+ * toolbar muestra hex en sus pickers.
+ */
+function rgbToHex(rgb: string): string | null {
+  const m = rgb.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+  if (!m) return null
+  const hex = (n: string) => parseInt(n).toString(16).padStart(2, '0')
+  return `#${hex(m[1])}${hex(m[2])}${hex(m[3])}`.toUpperCase()
 }
 
 function extraToOverride(ex: ExtraElement): ElementOverride {

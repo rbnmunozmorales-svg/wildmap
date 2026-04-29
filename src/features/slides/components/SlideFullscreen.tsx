@@ -111,23 +111,21 @@ export function SlideFullscreen({
         onNotes={() => setNotesOpen(true)}
       />
 
-      {/* Toolbar fija arriba del canvas */}
-      <div className="border-b border-white/10 bg-neutral-950/40 px-4 py-2">
-        <div className="mx-auto max-w-[1280px]">
-          <EditorToolbar
-            style={api?.toolbarStyle ?? {}}
-            selectedKind={api?.selectedKind ?? null}
-            onStyle={(patch) => api?.applyStyle(patch)}
-            actions={{
-              onDuplicate: () => api?.duplicate(),
-              onDelete: () => api?.remove(),
-              onBringFront: () => api?.bringFront(),
-              onSendBack: () => api?.sendBack(),
-              canDelete: api?.canDelete ?? false,
-            }}
-          />
-        </div>
-      </div>
+      {/* Toolbar fija arriba del canvas — fondo blanco propio, ocupa el
+          ancho completo (no contenida en max-w-[1280px]) para que el
+          look sea de barra de aplicación, no de elemento centrado. */}
+      <EditorToolbar
+        style={api?.toolbarStyle ?? {}}
+        selectedKind={api?.selectedKind ?? null}
+        onStyle={(patch) => api?.applyStyle(patch)}
+        actions={{
+          onDuplicate: () => api?.duplicate(),
+          onDelete: () => api?.remove(),
+          onBringFront: () => api?.bringFront(),
+          onSendBack: () => api?.sendBack(),
+          canDelete: api?.canDelete ?? false,
+        }}
+      />
 
       {/* Body: flecha + canvas + flecha */}
       <div className="flex flex-1 items-stretch overflow-hidden">
