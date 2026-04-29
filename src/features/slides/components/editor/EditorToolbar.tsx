@@ -55,6 +55,12 @@ interface Props {
   selectedKind: 'text' | 'image' | null
   onStyle: (patch: ToolbarStyle) => void
   actions: ToolbarElementActions
+  /** Solo cuando `selectedKind === 'image'`. */
+  imageControls?: {
+    opacity: number
+    onOpacityChange: (n: number) => void
+    onReplace: () => void
+  }
 }
 
 type PanelName =
@@ -79,7 +85,13 @@ const COLOR_PRESETS = [
   '#10B981', '#0891B2', '#0EA5E9', '#2563EB', '#4F46E5', '#7C3AED', '#A855F7', '#DB2777',
 ]
 
-export function EditorToolbar({ style, selectedKind, onStyle, actions }: Props) {
+export function EditorToolbar({
+  style,
+  selectedKind,
+  onStyle,
+  actions,
+  imageControls,
+}: Props) {
   const [openPanel, setOpenPanel] = useState<PanelName>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const isText = selectedKind === 'text'
@@ -466,11 +478,42 @@ export function EditorToolbar({ style, selectedKind, onStyle, actions }: Props) 
         </>
       )}
 
-      {selectedKind === 'image' && (
-        <div className="flex h-full items-center text-[12.5px] text-neutral-500">
-          Imagen seleccionada — arrástrala para mover, usa los botones
-          de la derecha para reordenar / duplicar / borrar.
-        </div>
+      {selectedKind === 'image' && imageControls && (
+        <>
+          {/* Opacidad — slider 0-100% */}
+          <div className="flex items-center gap-2 px-1">
+            <span className="text-[11px] font-bold text-neutral-700">Opacidad</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(imageControls.opacity * 100)}
+              onChange={(e) =>
+                imageControls.onOpacityChange(Number(e.target.value) / 100)
+              }
+              onMouseDown={(e) => e.stopPropagation()}
+              className="h-2 w-28 cursor-pointer accent-garnet"
+              title="Opacidad"
+            />
+            <span className="w-8 text-right text-[11px] font-mono text-neutral-600">
+              {Math.round(imageControls.opacity * 100)}%
+            </span>
+          </div>
+
+          <Sep />
+
+          {/* Reemplazar */}
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={imageControls.onReplace}
+            title="Reemplazar imagen (subir otra)"
+            className="flex h-9 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-[12px] font-bold text-neutral-700 transition hover:border-neutral-400 hover:bg-neutral-50"
+          >
+            <ReplaceIcon />
+            <span>Reemplazar</span>
+          </button>
+        </>
       )}
 
       {/* Spacer empuja las acciones de elemento a la derecha */}
@@ -975,6 +1018,26 @@ function TrashIcon() {
       <path d="M2 4h10" />
       <path d="M5 4V2.5h4V4" />
       <path d="M3 4l.5 8c0 .5.5 1 1 1h5c.5 0 1-.5 1-1L11 4" />
+    </svg>
+  )
+}
+
+function ReplaceIcon() {
+  // Dos flechas curvadas en círculo
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      aria-hidden
+    >
+      <path d="M2 6a5 5 0 019.5-1" />
+      <polyline points="11.5 2 11.5 5 8.5 5" />
+      <path d="M12 8a5 5 0 01-9.5 1" />
+      <polyline points="2.5 12 2.5 9 5.5 9" />
     </svg>
   )
 }

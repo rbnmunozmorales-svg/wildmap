@@ -29,9 +29,8 @@ const TITLES: Record<SidebarPanelId, string> = {
   elementos: 'Elementos',
   texto: 'Texto',
   subidos: 'Subidos',
-  fotos: 'Fotos',
+  fotos: 'Crear con IA',
   video: 'Video',
-  audio: 'Audio',
 }
 
 export function EditorSidePanel({ active, api, slideId, onClose }: Props) {
@@ -83,13 +82,8 @@ export function EditorSidePanel({ active, api, slideId, onClose }: Props) {
           {renderId === 'elementos' && <ElementosPanel api={api} />}
           {renderId === 'texto' && <TextoPanel api={api} />}
           {renderId === 'subidos' && <SubidosPanel api={api} slideId={slideId} />}
-          {renderId === 'fotos' && <FotosPanel api={api} />}
+          {renderId === 'fotos' && <FotosPanel api={api} slideId={slideId} />}
           {renderId === 'video' && <VideoPanel api={api} />}
-          {renderId === 'audio' && (
-            <div className="flex h-full items-center justify-center px-4 text-center text-[12px] text-neutral-400">
-              🎵 Audio disponible próximamente.
-            </div>
-          )}
         </div>
       </div>
     </div>

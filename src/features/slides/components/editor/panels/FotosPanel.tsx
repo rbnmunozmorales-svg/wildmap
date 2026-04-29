@@ -1,130 +1,168 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import type { CanvasApi } from '../SlideEditorCanvas'
-import {
-  searchUnsplashImages,
-  type StockImage,
-} from '../../../services/searchStockImages'
+import { generateSlideImageAI } from '../../../services/generateSlideImageAI'
 
 /**
- * Panel "Fotos" — buscador de imágenes de Unsplash. Misma lógica que
- * el modal anterior (que se eliminó al pasar a la sidebar). Necesita
- * UNSPLASH_ACCESS_KEY en .env.local.
+ * Panel "Crear con IA" — generación de imágenes con OpenRouter Gemini
+ * Flash Image (text-to-image puro). Reemplaza la integración anterior
+ * con Unsplash. Sin Replicate, sin fal.ai (per memoria del proyecto).
+ *
+ * UX:
+ *   1. Textarea con placeholder (ejemplo Spanish)
+ *   2. Botón "Generar imagen" (granate)
+ *   3. Tras generar: preview + "Añadir a la slide" + "Regenerar"
+ *   4. Botón secundario "Subir desde mi ordenador" siempre visible
  */
-export function FotosPanel({ api }: { api: CanvasApi | null }) {
-  const [query, setQuery] = useState('')
-  const [debounced, setDebounced] = useState('')
-  const [results, setResults] = useState<StockImage[]>([])
+export function FotosPanel({
+  api,
+  slideId,
+}: {
+  api: CanvasApi | null
+  slideId: string
+}) {
+  const [prompt, setPrompt] = useState('')
+  const [generated, setGenerated] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [needsKey, setNeedsKey] = useState(false)
-  const [isSearching, startSearch] = useTransition()
+  const [isGenerating, startGenerate] = useTransition()
+  const [isUploading, startUpload] = useTransition()
+  const fileRef = useRef<HTMLInputElement | null>(null)
 
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(query.trim()), 400)
-    return () => clearTimeout(t)
-  }, [query])
-
-  useEffect(() => {
-    if (!debounced) {
-      setResults([])
+  function handleGenerate() {
+    if (!prompt.trim()) {
+      setError('Describe la imagen que quieres generar')
       return
     }
-    startSearch(async () => {
-      const res = await searchUnsplashImages(debounced)
-      setResults(res.images)
-      setError(res.error ?? null)
-      setNeedsKey(res.needsKey ?? false)
+    setError(null)
+    startGenerate(async () => {
+      const res = await generateSlideImageAI(prompt, slideId)
+      if (res.error || !res.url) {
+        setError(res.error ?? 'No se pudo generar')
+        return
+      }
+      setGenerated(res.url)
     })
-  }, [debounced])
+  }
+
+  function handleAdd() {
+    if (!generated || !api) return
+    api.addImageFromUrl(generated)
+    // Reseteo para próxima generación
+    setGenerated(null)
+    setPrompt('')
+  }
+
+  function handleUpload(file: File) {
+    if (!api) return
+    setError(null)
+    startUpload(async () => {
+      const url = await api.uploadAsset(file)
+      if (!url) {
+        setError('Error subiendo')
+        return
+      }
+      api.addImageFromUrl(url)
+    })
+  }
 
   return (
-    <div>
-      <p className="mb-2 text-[11px] text-neutral-500">
-        Busca imágenes de Unsplash. Click en una para añadirla.
+    <div className="space-y-3">
+      <p className="text-[11px] text-neutral-500">
+        Describe la imagen que quieres y la IA la genera (OpenRouter +
+        Gemini Flash Image).
       </p>
-      <div className="relative mb-3">
-        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400">
-          🔍
-        </span>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="mountains, business…"
-          className="block w-full rounded-md border border-neutral-200 bg-neutral-50 py-2 pl-7 pr-2.5 text-[12px] focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet"
-        />
-      </div>
 
-      {needsKey && (
-        <div className="rounded-md border border-status-orange/30 bg-status-orange-bg/30 p-2.5 text-[11px] text-neutral-700">
-          <div className="mb-1 font-bold text-status-orange">Búsqueda no configurada</div>
-          <p>
-            Configura{' '}
-            <code className="rounded bg-white px-1 text-[10px]">
-              UNSPLASH_ACCESS_KEY
-            </code>{' '}
-            en <code className="rounded bg-white px-1 text-[10px]">.env.local</code>.
-          </p>
-          <p className="mt-1">
-            Registro gratis:{' '}
-            <a
-              href="https://unsplash.com/developers"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-garnet underline"
-            >
-              unsplash.com/developers
-            </a>
-          </p>
-        </div>
-      )}
+      <textarea
+        value={prompt}
+        onChange={(e) => {
+          setPrompt(e.target.value)
+          setError(null)
+        }}
+        rows={4}
+        placeholder="Describe la imagen que quieres... Ej: mujer emprendedora trabajando en su laptop en una cafetería moderna"
+        disabled={isGenerating}
+        className="block w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet disabled:opacity-50"
+      />
 
-      {!needsKey && error && (
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={handleGenerate}
+        disabled={isGenerating || !prompt.trim()}
+        className="flex w-full items-center justify-center gap-1.5 rounded-md bg-garnet-deep px-3 py-2 text-[12px] font-bold text-cream transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300"
+      >
+        {isGenerating ? (
+          <>
+            <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-cream/30 border-t-cream" />
+            <span>Generando…</span>
+          </>
+        ) : (
+          <>
+            <span>✦</span>
+            <span>Generar imagen</span>
+          </>
+        )}
+      </button>
+
+      {error && (
         <p className="rounded-md border border-status-red/30 bg-status-red-bg px-2.5 py-2 text-[11px] text-status-red">
           {error}
         </p>
       )}
 
-      {!debounced && !needsKey && (
-        <div className="flex h-24 items-center justify-center text-[11px] text-neutral-400">
-          Escribe para buscar…
-        </div>
-      )}
-
-      {isSearching && (
-        <div className="grid grid-cols-2 gap-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="aspect-square animate-pulse rounded-md bg-neutral-100"
-            />
-          ))}
-        </div>
-      )}
-
-      {!isSearching && results.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {results.map((img) => (
+      {generated && !isGenerating && (
+        <div className="space-y-2 rounded-md border border-neutral-200 bg-white p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={generated}
+            alt="Imagen generada"
+            className="block aspect-video w-full rounded object-cover"
+          />
+          <div className="grid grid-cols-2 gap-1.5">
             <button
-              key={img.id}
               type="button"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => api?.addImageFromUrl(img.url, img.credit)}
-              title={img.credit}
-              className="aspect-square overflow-hidden rounded-md border border-neutral-200 transition hover:border-garnet hover:shadow-sm"
+              onClick={handleAdd}
+              className="rounded-md bg-garnet-deep px-2 py-1.5 text-[11px] font-bold text-cream hover:bg-garnet-mid"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={img.thumb}
-                alt={img.credit}
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
+              Añadir a slide
             </button>
-          ))}
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={handleGenerate}
+              className="rounded-md border border-garnet/40 bg-white px-2 py-1.5 text-[11px] font-bold text-garnet hover:bg-garnet-faint"
+            >
+              ↻ Regenerar
+            </button>
+          </div>
         </div>
       )}
+
+      {/* Separador + botón secundario para subir manual */}
+      <div className="border-t border-neutral-100 pt-3">
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => fileRef.current?.click()}
+          disabled={isUploading}
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[11.5px] font-bold text-neutral-700 transition hover:border-neutral-400 hover:bg-neutral-50 disabled:opacity-50"
+        >
+          {isUploading ? '⏳ Subiendo…' : '↑ Subir desde mi ordenador'}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) handleUpload(f)
+            if (e.currentTarget) e.currentTarget.value = ''
+          }}
+        />
+      </div>
     </div>
   )
 }

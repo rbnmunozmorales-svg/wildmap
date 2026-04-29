@@ -128,6 +128,15 @@ export function SlideFullscreen({
           onSendBack: () => api?.sendBack(),
           canDelete: api?.canDelete ?? false,
         }}
+        imageControls={
+          api && api.selectedKind === 'image'
+            ? {
+                opacity: api.selectedOpacity,
+                onOpacityChange: (n) => api.setSelectedOpacity(n),
+                onReplace: () => api.replaceSelectedImage(),
+              }
+            : undefined
+        }
       />
 
       {/* Body: sidebar 72px + panel 240px (condicional) + flecha + canvas + flecha */}

@@ -89,6 +89,12 @@ export interface CanvasApi {
   addTextPreset: (preset: 'title' | 'subtitle' | 'body') => void
   changeLayout: (layout: Slide['layout']) => void
   uploadAsset: (file: File) => Promise<string | null>
+  // V4 — controles específicos para imagen seleccionada:
+  /** Opacidad 0-1 del extra seleccionado. */
+  selectedOpacity: number
+  setSelectedOpacity: (n: number) => void
+  /** Reemplaza el `src` del extra imagen seleccionado por uno nuevo. */
+  replaceSelectedImage: () => void
 }
 
 export function SlideEditorCanvas({
@@ -761,6 +767,40 @@ export function SlideEditorCanvas({
         const res = await uploadSlideAsset(slide.id, fd)
         return res.url
       },
+      // V4 — opacity y replace para extras imagen
+      selectedOpacity: (() => {
+        if (!selected || selected.kind !== 'extra') return 1
+        const ex = (editor.extras ?? []).find((e) => e.id === selected.id)
+        return ex?.opacity ?? 1
+      })(),
+      setSelectedOpacity: (n) => {
+        if (!selected || selected.kind !== 'extra') return
+        const next = (editor.extras ?? []).map((e) =>
+          e.id === selected.id ? { ...e, opacity: clamp(n, 0, 1) } : e
+        )
+        queuePatch({ extras: next })
+      },
+      replaceSelectedImage: () => {
+        if (!selected || selected.kind !== 'extra') return
+        if (typeof document === 'undefined') return
+        const input = document.createElement('input')
+        input.type = 'file'
+        input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml'
+        input.onchange = async () => {
+          const f = input.files?.[0]
+          if (!f) return
+          const fd = new FormData()
+          fd.append('file', f)
+          const res = await uploadSlideAsset(slide.id, fd)
+          if (!res.url || !selected || selected.kind !== 'extra') return
+          const id = selected.id
+          const next = (editor.extras ?? []).map((e) =>
+            e.id === id ? { ...e, src: res.url ?? e.src } : e
+          )
+          queuePatch({ extras: next }, true)
+        }
+        input.click()
+      },
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, selectedKind, toolbarStyle, editor])
@@ -962,6 +1002,10 @@ export function SlideEditorCanvas({
           <ResizeHandles
             pos={{ x: ex.x, y: ex.y, w: ex.w, h: ex.h }}
             scale={getStageScale()}
+            // En este branch ex.kind es image|shape|video (text tiene
+            // su propio render con TextElement). Para todos: corners
+            // LOCK aspect ratio por defecto. Shift modifier libera.
+            lockCornersByDefault={true}
             onResize={(next) => {
               // Update local optimista sin commit (durante el drag)
               setEditor((prev) => {

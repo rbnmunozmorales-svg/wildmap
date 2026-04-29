@@ -18,7 +18,6 @@ export type SidebarPanelId =
   | 'subidos'
   | 'fotos'
   | 'video'
-  | 'audio'
 
 interface Props {
   active: SidebarPanelId | null
@@ -39,15 +38,10 @@ const ITEMS: Item[] = [
   { id: 'elementos', label: 'Elementos', icon: <ElementosIcon /> },
   { id: 'texto', label: 'Texto', icon: <TextoIcon /> },
   { id: 'subidos', label: 'Subidos', icon: <SubidosIcon /> },
-  { id: 'fotos', label: 'Fotos', icon: <FotosIcon /> },
+  // V4 (2026-04-29): "Fotos" (Unsplash) → "Crear con IA" (OpenRouter
+  // Gemini Flash Image text-to-image). Icono varita mágica.
+  { id: 'fotos', label: 'Crear IA', icon: <SparkIcon /> },
   { id: 'video', label: 'Video', icon: <VideoIcon /> },
-  {
-    id: 'audio',
-    label: 'Audio',
-    icon: <AudioIcon />,
-    disabled: true,
-    comingSoon: 'Próximamente',
-  },
 ]
 
 export function EditorSidebar({ active, onSelect }: Props) {
@@ -147,12 +141,13 @@ function SubidosIcon() {
   )
 }
 
-function FotosIcon() {
+function SparkIcon() {
+  // Varita mágica con destellos — connota "generar con IA"
   return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-      <rect x="2" y="3" width="18" height="16" rx="1.5" />
-      <circle cx="7.5" cy="9" r="1.5" fill="currentColor" />
-      <path d="M2 16l5-5 5 5 3-3 5 5" />
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden>
+      <path d="M11 2l1.2 3.3L15.5 6.5l-3.3 1.2L11 11l-1.2-3.3L6.5 6.5l3.3-1.2L11 2z" />
+      <path d="M17 12l0.7 1.8 1.8 0.7-1.8 0.7L17 17l-0.7-1.8-1.8-0.7 1.8-0.7L17 12z" />
+      <path d="M5 14l0.6 1.4 1.4 0.6-1.4 0.6L5 18l-0.6-1.4-1.4-0.6 1.4-0.6L5 14z" />
     </svg>
   )
 }
@@ -166,12 +161,3 @@ function VideoIcon() {
   )
 }
 
-function AudioIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-      <path d="M9 16V4l9-2v12" />
-      <circle cx="6" cy="17" r="3" />
-      <circle cx="15" cy="15" r="3" />
-    </svg>
-  )
-}

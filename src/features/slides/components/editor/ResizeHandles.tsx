@@ -3,155 +3,200 @@
 import type React from 'react'
 
 /**
- * 4 handles cuadrados en las esquinas del elemento seleccionado, estilo
- * Canva. Cada handle dispara un drag que recalcula w/h (y a veces x/y
- * para esquinas top/left).
+ * 8 handles de redimensionado en el bounding box del elemento
+ * seleccionado (4 esquinas + 4 puntos medios), estilo Canva.
+ *
+ * Comportamiento:
+ *   · Esquinas (tl/tr/bl/br): por defecto MANTIENEN proporción
+ *   · Puntos medios (t/r/b/l): por defecto resize libre (un solo eje)
+ *   · Shift: fuerza mantener proporción en cualquier handle
  *
  * Coordenadas en sistema 1280×720; el caller pasa el `scale` actual
- * (stage CSS width / 1280) para convertir delta de pantalla a delta
- * canvas.
+ * (canvas/screen) para convertir delta de pantalla a delta canvas.
  */
 
-export type Corner = 'tl' | 'tr' | 'bl' | 'br'
+export type Handle =
+  | 'tl' | 'tr' | 'bl' | 'br' // esquinas
+  | 't' | 'r' | 'b' | 'l'     // medios
 
 interface Props {
-  /** Posición y tamaño actual del elemento (en sistema canvas). */
   pos: { x: number; y: number; w: number; h: number }
-  /** Factor canvas/pantalla — 1280 / stageRect.width. */
   scale: number
-  /** Tamaño mínimo del elemento (px en canvas). Default 24. */
   minSize?: number
-  /** Llamado en cada movimiento (live update local). */
+  /** Por defecto las esquinas locks aspect. Pásalo a false para
+   *  elementos donde resize libre tiene más sentido (text). */
+  lockCornersByDefault?: boolean
   onResize: (next: { x: number; y: number; w: number; h: number }) => void
-  /** Llamado al soltar — el caller persiste vía queuePatch immediate. */
   onResizeEnd: (next: { x: number; y: number; w: number; h: number }) => void
 }
 
 export function ResizeHandles({
   pos,
   scale,
-  minSize = 24,
+  minSize = 20,
+  lockCornersByDefault = true,
   onResize,
   onResizeEnd,
 }: Props) {
-  function startResize(corner: Corner, e: React.PointerEvent) {
+  function startResize(handle: Handle, e: React.PointerEvent) {
     e.preventDefault()
     e.stopPropagation()
 
     const startSx = e.clientX
     const startSy = e.clientY
     const start = { ...pos }
+    const aspect = start.w / Math.max(1, start.h)
+    const isCorner = handle === 'tl' || handle === 'tr' || handle === 'bl' || handle === 'br'
 
-    function move(ev: PointerEvent) {
+    function compute(ev: PointerEvent) {
       const dx = (ev.clientX - startSx) / scale
       const dy = (ev.clientY - startSy) / scale
-      const next = applyCornerDelta(start, corner, dx, dy, minSize)
-      onResize(next)
+      // Lock = (corner por defecto si lockCornersByDefault) || shift
+      const lockAspect = ev.shiftKey || (isCorner && lockCornersByDefault)
+      return applyHandleDelta(start, handle, dx, dy, minSize, lockAspect, aspect)
+    }
+
+    function move(ev: PointerEvent) {
+      onResize(compute(ev))
     }
     function up(ev: PointerEvent) {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
-      const dx = (ev.clientX - startSx) / scale
-      const dy = (ev.clientY - startSy) / scale
-      const next = applyCornerDelta(start, corner, dx, dy, minSize)
-      onResizeEnd(next)
+      onResizeEnd(compute(ev))
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
   }
 
-  // Tamaño visible del handle. Coordenadas canvas, NO pantalla — el
-  // outer container ya está escalado, así que aquí dimensionamos en
-  // unidades canvas.
+  // Tamaño visual del handle (en unidades canvas — el padre ya está escalado)
   const SIZE = 14
-  const baseStyle: React.CSSProperties = {
-    position: 'absolute',
-    width: SIZE,
-    height: SIZE,
-    background: '#FFFFFF',
-    border: '2px solid #1F2937',
-    borderRadius: 3,
-    boxSizing: 'border-box',
-    zIndex: 30,
+
+  function handleStyle(handle: Handle): React.CSSProperties {
+    const base: React.CSSProperties = {
+      position: 'absolute',
+      width: SIZE,
+      height: SIZE,
+      background: '#FFFFFF',
+      border: '2px solid #6B7280',
+      borderRadius: 3,
+      boxSizing: 'border-box',
+      zIndex: 30,
+    }
+    switch (handle) {
+      case 'tl': return { ...base, left: -SIZE / 2, top: -SIZE / 2, cursor: 'nwse-resize' }
+      case 'tr': return { ...base, right: -SIZE / 2, top: -SIZE / 2, cursor: 'nesw-resize' }
+      case 'bl': return { ...base, left: -SIZE / 2, bottom: -SIZE / 2, cursor: 'nesw-resize' }
+      case 'br': return { ...base, right: -SIZE / 2, bottom: -SIZE / 2, cursor: 'nwse-resize' }
+      case 't':  return { ...base, left: '50%', top: -SIZE / 2, marginLeft: -SIZE / 2, cursor: 'ns-resize' }
+      case 'b':  return { ...base, left: '50%', bottom: -SIZE / 2, marginLeft: -SIZE / 2, cursor: 'ns-resize' }
+      case 'l':  return { ...base, top: '50%', left: -SIZE / 2, marginTop: -SIZE / 2, cursor: 'ew-resize' }
+      case 'r':  return { ...base, top: '50%', right: -SIZE / 2, marginTop: -SIZE / 2, cursor: 'ew-resize' }
+    }
   }
+
+  const handles: Handle[] = ['tl', 'tr', 'bl', 'br', 't', 'r', 'b', 'l']
 
   return (
     <>
-      <div
-        onPointerDown={(e) => startResize('tl', e)}
-        title="Redimensionar"
-        style={{
-          ...baseStyle,
-          left: -SIZE / 2,
-          top: -SIZE / 2,
-          cursor: 'nwse-resize',
-        }}
-      />
-      <div
-        onPointerDown={(e) => startResize('tr', e)}
-        title="Redimensionar"
-        style={{
-          ...baseStyle,
-          right: -SIZE / 2,
-          top: -SIZE / 2,
-          cursor: 'nesw-resize',
-        }}
-      />
-      <div
-        onPointerDown={(e) => startResize('bl', e)}
-        title="Redimensionar"
-        style={{
-          ...baseStyle,
-          left: -SIZE / 2,
-          bottom: -SIZE / 2,
-          cursor: 'nesw-resize',
-        }}
-      />
-      <div
-        onPointerDown={(e) => startResize('br', e)}
-        title="Redimensionar"
-        style={{
-          ...baseStyle,
-          right: -SIZE / 2,
-          bottom: -SIZE / 2,
-          cursor: 'nwse-resize',
-        }}
-      />
+      {handles.map((h) => (
+        <div
+          key={h}
+          onPointerDown={(e) => startResize(h, e)}
+          title="Redimensionar (Shift = mantener proporción)"
+          style={handleStyle(h)}
+        />
+      ))}
     </>
   )
 }
 
-function applyCornerDelta(
+function applyHandleDelta(
   start: { x: number; y: number; w: number; h: number },
-  corner: Corner,
+  handle: Handle,
   dx: number,
   dy: number,
-  minSize: number
+  minSize: number,
+  lockAspect: boolean,
+  aspect: number
 ): { x: number; y: number; w: number; h: number } {
   let { x, y, w, h } = start
-  if (corner === 'br') {
+
+  // Cálculo libre primero, luego enforce aspect si lock
+  if (handle === 'br') {
     w = Math.max(minSize, start.w + dx)
     h = Math.max(minSize, start.h + dy)
-  } else if (corner === 'tr') {
+  } else if (handle === 'tr') {
     w = Math.max(minSize, start.w + dx)
     const newH = Math.max(minSize, start.h - dy)
     y = start.y + (start.h - newH)
     h = newH
-  } else if (corner === 'bl') {
+  } else if (handle === 'bl') {
     const newW = Math.max(minSize, start.w - dx)
     x = start.x + (start.w - newW)
     w = newW
     h = Math.max(minSize, start.h + dy)
-  } else {
-    // tl
+  } else if (handle === 'tl') {
     const newW = Math.max(minSize, start.w - dx)
     const newH = Math.max(minSize, start.h - dy)
     x = start.x + (start.w - newW)
     y = start.y + (start.h - newH)
     w = newW
     h = newH
+  } else if (handle === 't') {
+    const newH = Math.max(minSize, start.h - dy)
+    y = start.y + (start.h - newH)
+    h = newH
+  } else if (handle === 'b') {
+    h = Math.max(minSize, start.h + dy)
+  } else if (handle === 'l') {
+    const newW = Math.max(minSize, start.w - dx)
+    x = start.x + (start.w - newW)
+    w = newW
+  } else if (handle === 'r') {
+    w = Math.max(minSize, start.w + dx)
   }
+
+  // Lock aspect: ajusta la dimensión "secundaria" para mantener ratio
+  if (lockAspect) {
+    if (handle === 't' || handle === 'b') {
+      // Vertical drag → ajusta w basado en h
+      const newW = h * aspect
+      // Mantener el centro horizontal
+      x = start.x + (start.w - newW) / 2
+      w = newW
+    } else if (handle === 'l' || handle === 'r') {
+      // Horizontal drag → ajusta h basado en w
+      const newH = w / aspect
+      y = start.y + (start.h - newH) / 2
+      h = newH
+    } else {
+      // Esquinas: usar el delta dominante para escalar uniforme
+      // Comparar cuánto creció cada eje respecto al inicial
+      const wRatio = w / start.w
+      const hRatio = h / start.h
+      const ratio = Math.abs(wRatio - 1) > Math.abs(hRatio - 1) ? wRatio : hRatio
+      const newW = Math.max(minSize, start.w * ratio)
+      const newH = Math.max(minSize, start.h * ratio)
+      // Anclar en la esquina opuesta
+      if (handle === 'br') {
+        x = start.x
+        y = start.y
+      } else if (handle === 'tr') {
+        x = start.x
+        y = start.y + (start.h - newH)
+      } else if (handle === 'bl') {
+        x = start.x + (start.w - newW)
+        y = start.y
+      } else if (handle === 'tl') {
+        x = start.x + (start.w - newW)
+        y = start.y + (start.h - newH)
+      }
+      w = newW
+      h = newH
+    }
+  }
+
   return { x, y, w, h }
 }
