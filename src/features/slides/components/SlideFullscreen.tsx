@@ -8,6 +8,7 @@ import { EditorToolbar } from './editor/EditorToolbar'
 import { NotesModal } from './editor/NotesModal'
 import { EditorSidebar, type SidebarPanelId } from './editor/EditorSidebar'
 import { EditorSidePanel } from './editor/EditorSidePanel'
+import { ThumbnailContextMenu } from './editor/ThumbnailContextMenu'
 import type { Slide, SlideTemplate } from '../types'
 import { PHASE_BADGE, PHASE_LABELS } from '../types'
 
@@ -182,6 +183,10 @@ export function SlideFullscreen({
         brandAccent={brandAccent}
         currentId={currentId}
         onPick={setCurrentId}
+        onAfterMutation={(navTo) => {
+          if (navTo) setCurrentId(navTo)
+          router.refresh()
+        }}
       />
 
       {/* Modal de notas */}
@@ -285,56 +290,179 @@ function Thumbnails({
   brandAccent,
   currentId,
   onPick,
+  onAfterMutation,
 }: {
   slides: Slide[]
   template: SlideTemplate
   brandAccent: string
   currentId: string | null
   onPick: (id: string) => void
+  /** Llamado tras duplicate / addAfter / delete / move. Si pasa un id,
+   *  el caller debería navegar a ese slide. */
+  onAfterMutation: (navTo: string | null) => void
 }) {
+  // Menú contextual abierto: id de la slide y posición ancla en pantalla
+  const [menu, setMenu] = useState<{
+    slideId: string
+    isFirst: boolean
+    isLast: boolean
+    x: number
+    y: number
+  } | null>(null)
+
+  function openMenuFromButton(
+    s: Slide,
+    idx: number,
+    btn: HTMLButtonElement
+  ) {
+    const r = btn.getBoundingClientRect()
+    setMenu({
+      slideId: s.id,
+      isFirst: idx === 0,
+      isLast: idx === slides.length - 1,
+      x: r.right - 8,  // ancla a la derecha del botón ···
+      y: r.bottom + 4,
+    })
+  }
+
+  function openMenuFromContext(
+    s: Slide,
+    idx: number,
+    e: React.MouseEvent
+  ) {
+    e.preventDefault()
+    setMenu({
+      slideId: s.id,
+      isFirst: idx === 0,
+      isLast: idx === slides.length - 1,
+      x: e.clientX,
+      y: e.clientY,
+    })
+  }
+
   return (
-    <div className="border-t border-white/10 bg-white/5">
-      <div className="flex gap-2 overflow-x-auto px-4 py-3">
-        {slides.map((s) => {
-          const active = s.id === currentId
-          return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => onPick(s.id)}
-              className={`group flex-shrink-0 transition-all ${
-                active
-                  ? 'ring-2 ring-garnet-light shadow-md scale-[1.02] rounded'
-                  : 'rounded brightness-90 saturate-75 hover:brightness-100 hover:saturate-100'
-              }`}
-              style={{ width: 120 }}
-              title={`${s.position}. ${s.function_label}`}
-            >
-              <div
-                style={{
-                  position: 'relative',
-                  paddingBottom: '56.25%',
-                  overflow: 'hidden',
-                  borderRadius: 4,
-                  background: '#FFFFFF',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                }}
-              >
-                <div style={{ position: 'absolute', inset: 0 }}>
-                  <SlideCanvas
-                    slide={s}
-                    template={template}
-                    brandAccent={brandAccent}
-                  />
-                </div>
-                <span className="absolute left-1 top-1 z-10 rounded bg-black/50 px-1 py-0.5 font-mono text-[8.5px] font-black text-white/90">
-                  {String(s.position).padStart(2, '0')}
-                </span>
-              </div>
-            </button>
-          )
-        })}
+    <>
+      <div className="border-t border-white/10 bg-white/5">
+        <div className="flex gap-2 overflow-x-auto px-4 py-3">
+          {slides.map((s, idx) => {
+            const active = s.id === currentId
+            return (
+              <ThumbnailItem
+                key={s.id}
+                slide={s}
+                idx={idx}
+                active={active}
+                template={template}
+                brandAccent={brandAccent}
+                onPick={() => onPick(s.id)}
+                onContextMenu={(e) => openMenuFromContext(s, idx, e)}
+                onOpenMenu={(btn) => openMenuFromButton(s, idx, btn)}
+              />
+            )
+          })}
+        </div>
       </div>
+
+      {menu && (
+        <ThumbnailContextMenu
+          slideId={menu.slideId}
+          isFirst={menu.isFirst}
+          isLast={menu.isLast}
+          anchorX={menu.x}
+          anchorY={menu.y}
+          onClose={() => setMenu(null)}
+          onAction={(action) => {
+            if (action.type === 'duplicate') onAfterMutation(action.newSlideId)
+            else if (action.type === 'addAfter') onAfterMutation(action.newSlideId)
+            else if (action.type === 'delete') onAfterMutation(action.neighborId)
+            else onAfterMutation(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+/**
+ * Una miniatura individual del carrusel — wrapper con `position: relative`
+ * que permite superponer el botón "···" en hover (group-hover:opacity-100)
+ * y captura right-click para abrir el menú contextual.
+ */
+function ThumbnailItem({
+  slide,
+  idx,
+  active,
+  template,
+  brandAccent,
+  onPick,
+  onContextMenu,
+  onOpenMenu,
+}: {
+  slide: Slide
+  idx: number
+  active: boolean
+  template: SlideTemplate
+  brandAccent: string
+  onPick: () => void
+  onContextMenu: (e: React.MouseEvent) => void
+  onOpenMenu: (btn: HTMLButtonElement) => void
+}) {
+  void idx
+  return (
+    <div
+      className="group relative flex-shrink-0"
+      style={{ width: 120 }}
+      onContextMenu={onContextMenu}
+    >
+      <button
+        type="button"
+        onClick={onPick}
+        className={`block w-full transition-all ${
+          active
+            ? 'ring-2 ring-garnet-light shadow-md scale-[1.02] rounded'
+            : 'rounded brightness-90 saturate-75 hover:brightness-100 hover:saturate-100'
+        }`}
+        title={`${slide.position}. ${slide.function_label}`}
+      >
+        <div
+          style={{
+            position: 'relative',
+            paddingBottom: '56.25%',
+            overflow: 'hidden',
+            borderRadius: 4,
+            background: '#FFFFFF',
+            border: '1px solid rgba(255,255,255,0.15)',
+          }}
+        >
+          <div style={{ position: 'absolute', inset: 0 }}>
+            <SlideCanvas
+              slide={slide}
+              template={template}
+              brandAccent={brandAccent}
+            />
+          </div>
+          <span className="absolute left-1 top-1 z-10 rounded bg-black/50 px-1 py-0.5 font-mono text-[8.5px] font-black text-white/90">
+            {String(slide.position).padStart(2, '0')}
+          </span>
+        </div>
+      </button>
+
+      {/* Botón "···" — solo visible en hover. preventDefault en mousedown
+          para no interferir con el click del thumbnail. stopPropagation
+          en click para no propagar al button del thumbnail. */}
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => {
+          e.stopPropagation()
+          onOpenMenu(e.currentTarget)
+        }}
+        title="Más opciones"
+        className="absolute right-1 top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-white/85 text-[14px] font-bold text-neutral-700 opacity-0 backdrop-blur transition hover:bg-white group-hover:opacity-100"
+        style={{ letterSpacing: 1 }}
+      >
+        ···
+      </button>
     </div>
   )
 }
