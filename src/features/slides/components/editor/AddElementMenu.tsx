@@ -31,18 +31,22 @@ export function AddElementMenu({
   const [shapeOpen, setShapeOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
-  // Cerrar al click fuera
+  // Cerrar al click fuera. Usamos `mousedown` en lugar de `pointerdown`
+  // por compatibilidad universal — Safari < 16 tiene comportamientos
+  // sutiles con pointer events, especialmente cuando un elemento dentro
+  // del menú llama setPointerCapture. mousedown es soportado idénticamente
+  // en todos los browsers desde hace 20 años.
   useEffect(() => {
     if (!open) return
-    function onDoc(e: PointerEvent) {
+    function onDoc(e: MouseEvent) {
       if (!ref.current) return
       if (!ref.current.contains(e.target as Node)) {
         setOpen(false)
         setShapeOpen(false)
       }
     }
-    document.addEventListener('pointerdown', onDoc)
-    return () => document.removeEventListener('pointerdown', onDoc)
+    document.addEventListener('mousedown', onDoc)
+    return () => document.removeEventListener('mousedown', onDoc)
   }, [open])
 
   function handleAdd(action: () => void) {
@@ -55,6 +59,15 @@ export function AddElementMenu({
 
   const preventFocus = (e: React.MouseEvent) => e.preventDefault()
 
+  // Handler explícito del + button. Logueado para diagnóstico en Safari
+  // (consola DevTools). Si el log no aparece al click, el botón no
+  // está recibiendo el evento — apuntará a un problema de stacking /
+  // overflow / pointer-events en CSS (no del JS).
+  function handlePlusClick() {
+    console.log('[AddElementMenu] + button clicked, opening menu')
+    setOpen((s) => !s)
+  }
+
   return (
     <div
       ref={ref}
@@ -65,7 +78,7 @@ export function AddElementMenu({
       <button
         type="button"
         onMouseDown={preventFocus}
-        onClick={() => setOpen((s) => !s)}
+        onClick={handlePlusClick}
         title="Añadir elemento"
         className={`flex h-10 w-10 items-center justify-center rounded-full text-[20px] font-bold shadow-lg backdrop-blur transition ${
           open
