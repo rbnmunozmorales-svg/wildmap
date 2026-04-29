@@ -55,6 +55,50 @@ export type SlideDeck = z.infer<typeof slideDeckSchema>
 
 // ─── Slide ──────────────────────────────────────────────────────────────────
 
+/**
+ * Editor in-place (Canva-style). Overrides opcionales por elemento.
+ * Si `editor` o sus subcampos no existen, se aplica el layout default.
+ *
+ * Coordenadas en sistema 1280×720 (mismo que SlideCanvas). El componente
+ * de edición las escala al contenedor real con `transform: scale`.
+ */
+export const elementOverrideSchema = z.object({
+  /** Texto plano que sobreescribe lo extraído de `audience_text`. */
+  text: z.string().optional(),
+  // Posición (top-left) — undefined => usa el layout default
+  x: z.number().optional(),
+  y: z.number().optional(),
+  w: z.number().optional(),
+  h: z.number().optional(),
+  // Estilos
+  color: z.string().optional(),
+  bg: z.string().optional(),
+  fontFamily: z.string().optional(),
+  fontSize: z.number().optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  underline: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  case: z.enum(['none', 'upper', 'lower', 'capitalize']).optional(),
+})
+export type ElementOverride = z.infer<typeof elementOverrideSchema>
+
+export const imageOverrideSchema = z.object({
+  x: z.number().optional(),
+  y: z.number().optional(),
+  w: z.number().optional(),
+  h: z.number().optional(),
+})
+export type ImageOverride = z.infer<typeof imageOverrideSchema>
+
+export const slideEditorSchema = z.object({
+  bg: z.object({ color: z.string() }).optional(),
+  title: elementOverrideSchema.optional(),
+  body: elementOverrideSchema.optional(),
+  image: imageOverrideSchema.optional(),
+})
+export type SlideEditorOverrides = z.infer<typeof slideEditorSchema>
+
 export const slideSchema = z.object({
   id: z.string().uuid(),
   deck_id: z.string().uuid(),
@@ -73,6 +117,8 @@ export const slideSchema = z.object({
   image_position_x: z.number().default(0),
   /** Pan vertical en % (-100..100, 0 = centro). */
   image_position_y: z.number().default(0),
+  /** Overrides del editor in-place (posiciones, estilos, texto por elemento). */
+  editor: slideEditorSchema.optional().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
 })
