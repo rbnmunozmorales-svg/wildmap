@@ -8,13 +8,30 @@ import type { IkigaiAnswers } from '../types'
 import { MAX_REGEN_INTENTOS, type Propuesta } from '../types/propuestas'
 
 interface PropuestasState {
-  propuestas: Propuesta[]
+  /** Las 3 propuestas RECIÉN generadas en el último intento. */
+  current: Propuesta[]
+  /** Todas las propuestas generadas en intentos anteriores (vacías en el 1er intento). */
+  previous: Propuesta[]
+  /** Número del intento actual (1..MAX_REGEN_INTENTOS+1). */
   intento: number
   max: number
   launchName: string
 }
 
-/** Cargar propuestas o generar las primeras 3 (caché en `launches.selected_proposal.candidates`). */
+interface CachedShape {
+  /** Histórico completo: cada entrada es un grupo de 3 generadas en un intento. */
+  history?: Propuesta[][]
+  intento?: number
+  /** Compat V2: caché legacy con un solo grupo. */
+  candidates?: Propuesta[]
+}
+
+function flattenPrevious(history: Propuesta[][], currentIdx: number): Propuesta[] {
+  // Aplanamos todos los grupos EXCEPTO el último (que va en `current`).
+  return history.slice(0, currentIdx).flat()
+}
+
+/** Cargar propuestas o generar las primeras 3. */
 export async function loadPropuestasForLaunch(launchId: string): Promise<PropuestasState> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -28,19 +45,32 @@ export async function loadPropuestasForLaunch(launchId: string): Promise<Propues
   if (launchError || !launch) throw new Error('Lanzamiento no encontrado')
   if (launch.owner_id !== user.id) throw new Error('No autorizado')
 
-  const cached = launch.selected_proposal as
-    | { candidates?: Propuesta[]; intento?: number }
-    | null
+  const cached = launch.selected_proposal as CachedShape | null
+
+  // Caché V3 — `history` array de grupos
+  if (cached?.history && cached.history.length > 0) {
+    const lastIdx = cached.history.length - 1
+    return {
+      current: cached.history[lastIdx],
+      previous: flattenPrevious(cached.history, lastIdx),
+      intento: cached.intento ?? cached.history.length,
+      max: MAX_REGEN_INTENTOS,
+      launchName: launch.name,
+    }
+  }
+
+  // Caché V2 legacy — un solo grupo en `candidates`
   if (cached?.candidates && cached.candidates.length === 3) {
     return {
-      propuestas: cached.candidates,
+      current: cached.candidates,
+      previous: [],
       intento: cached.intento ?? 1,
       max: MAX_REGEN_INTENTOS,
       launchName: launch.name,
     }
   }
 
-  // Primera vez: generar y cachear
+  // Primera vez: generar 3 propuestas
   const { data: ans } = await supabase
     .from('onboarding_answers')
     .select('answers')
@@ -51,13 +81,25 @@ export async function loadPropuestasForLaunch(launchId: string): Promise<Propues
   const propuestas = await generatePropuestasNegocio(ans.answers as IkigaiAnswers)
   await supabase
     .from('launches')
-    .update({ selected_proposal: { candidates: propuestas, intento: 1 } })
+    .update({
+      selected_proposal: { history: [propuestas], intento: 1 } satisfies CachedShape,
+    })
     .eq('id', launchId)
 
-  return { propuestas, intento: 1, max: MAX_REGEN_INTENTOS, launchName: launch.name }
+  return {
+    current: propuestas,
+    previous: [],
+    intento: 1,
+    max: MAX_REGEN_INTENTOS,
+    launchName: launch.name,
+  }
 }
 
-/** Regenerar 3 nuevas propuestas. Aumenta el contador hasta MAX_REGEN_INTENTOS. */
+/**
+ * Regenera 3 nuevas propuestas distintas a las anteriores. Las acumula
+ * en `selected_proposal.history` para que el usuario las siga viendo
+ * en pantalla bajo "Propuestas anteriores".
+ */
 export async function regeneratePropuestas(launchId: string): Promise<PropuestasState> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -70,12 +112,14 @@ export async function regeneratePropuestas(launchId: string): Promise<Propuestas
     .single()
   if (!launch || launch.owner_id !== user.id) throw new Error('No autorizado')
 
-  const cached = launch.selected_proposal as
-    | { intento?: number }
-    | null
-  const currentIntento = cached?.intento ?? 1
-  if (currentIntento >= MAX_REGEN_INTENTOS) {
-    throw new Error(`Máximo de ${MAX_REGEN_INTENTOS} intentos alcanzado`)
+  const cached = (launch.selected_proposal as CachedShape | null) ?? {}
+  // Soporte legacy: si solo hay `candidates`, lo migramos a `history`.
+  const history: Propuesta[][] =
+    cached.history ?? (cached.candidates ? [cached.candidates] : [])
+
+  const currentIntento = cached.intento ?? history.length
+  if (currentIntento >= MAX_REGEN_INTENTOS + 1) {
+    throw new Error(`Máximo de ${MAX_REGEN_INTENTOS} regeneraciones alcanzado`)
   }
 
   const { data: ans } = await supabase
@@ -85,15 +129,27 @@ export async function regeneratePropuestas(launchId: string): Promise<Propuestas
     .single()
   if (!ans) throw new Error('Respuestas Ikigai no encontradas')
 
-  const propuestas = await generatePropuestasNegocio(ans.answers as IkigaiAnswers)
+  // Pasamos los títulos de propuestas previas al prompt para que la IA
+  // genere nichos DIFERENTES (no variaciones del mismo).
+  const previousTitles = history.flat().map((p) => p.titulo)
+  const propuestas = await generatePropuestasNegocio(
+    ans.answers as IkigaiAnswers,
+    { excludeTitles: previousTitles }
+  )
+
+  const newHistory = [...history, propuestas]
   const nuevoIntento = currentIntento + 1
+
   await supabase
     .from('launches')
-    .update({ selected_proposal: { candidates: propuestas, intento: nuevoIntento } })
+    .update({
+      selected_proposal: { history: newHistory, intento: nuevoIntento } satisfies CachedShape,
+    })
     .eq('id', launchId)
 
   return {
-    propuestas,
+    current: propuestas,
+    previous: history.flat(),
     intento: nuevoIntento,
     max: MAX_REGEN_INTENTOS,
     launchName: launch.name,
@@ -101,8 +157,8 @@ export async function regeneratePropuestas(launchId: string): Promise<Propuestas
 }
 
 /**
- * Guarda la propuesta elegida y la copia a campos del launch + crea producto
- * para que el OnboardingShared se rellene con datos coherentes.
+ * Guarda la propuesta elegida + pre-crea product con sus datos para que
+ * `/onboarding/finalizar` arranque pre-rellenado.
  */
 export async function selectPropuesta(
   launchId: string,
@@ -119,7 +175,7 @@ export async function selectPropuesta(
     .single()
   if (!launch || launch.owner_id !== user.id) throw new Error('No autorizado')
 
-  // Guardar la propuesta elegida (sustituye los candidates por la final)
+  // Sustituye candidates por la final.
   await supabase
     .from('launches')
     .update({
@@ -131,8 +187,7 @@ export async function selectPropuesta(
     })
     .eq('id', launchId)
 
-  // Pre-crear product con los datos de la propuesta (el usuario podrá ajustar
-  // en el onboarding compartido).
+  // Pre-crear product con los datos de la propuesta.
   const tipo = guessTipoProducto(propuesta.producto)
   const { data: existingProduct } = await supabase
     .from('products')
@@ -140,11 +195,14 @@ export async function selectPropuesta(
     .eq('launch_id', launchId)
     .maybeSingle()
 
+  // En V3 la `transformacion` desaparece — usamos `promesa` para el
+  // resultado prometido (que en formato "Ayudo a X a conseguir Y" ya
+  // contiene tanto persona como resultado).
   const productPayload = {
     launch_id: launchId,
     tipo,
     nombre: propuesta.titulo,
-    resultado_prometido: propuesta.transformacion,
+    resultado_prometido: propuesta.promesa,
     para_quien: propuesta.avatar,
     que_incluye: propuesta.producto,
   }
@@ -162,8 +220,8 @@ function guessTipoProducto(descripcion: string): string {
   const d = descripcion.toLowerCase()
   if (d.includes('mentor') || d.includes('consultor') || d.includes('coaching')) return 'mentoria_consultoria'
   if (d.includes('membres') || d.includes('suscrip')) return 'membresia_suscripcion'
-  if (d.includes('masterclass') || d.includes('taller')) return 'masterclass_taller'
-  if (d.includes('plantilla') || d.includes('ebook') || d.includes('descargable') || d.includes('pdf')) return 'descargable'
+  if (d.includes('masterclass') || d.includes('taller') || d.includes('workshop')) return 'masterclass_taller'
+  if (d.includes('plantilla') || d.includes('ebook') || d.includes('descargable') || d.includes('pdf') || d.includes('guía') || d.includes('guia')) return 'descargable'
   if (d.includes('comunidad')) return 'comunidad_privada'
   if (d.includes('programa')) return 'programa_resultados'
   return 'formacion_curso'

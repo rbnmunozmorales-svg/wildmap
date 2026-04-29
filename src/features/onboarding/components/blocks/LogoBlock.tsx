@@ -1,83 +1,74 @@
 'use client'
 
-import { useEffect, useMemo, useState, useTransition } from 'react'
-import { saveLogoSvg, uploadManualLogo } from '../../services/generateLogos'
-import { generateTaglines } from '../../services/generateNames'
-import {
-  buildLogoVariants,
-  svgToDataUrl,
-  type LogoVariant,
-} from '../../services/logoGenerator'
+import { useState, useTransition } from 'react'
+import { uploadManualLogo, setLogoForLaunch } from '../../services/generateLogos'
+import { generateLogosWithAI } from '../../services/generateLogosAI'
 
 interface Props {
   launchId: string
   productName: string
-  nicho: string
+  /** No se usa en V3 — antes era el avatar/nicho para textos. Mantenido por compat. */
+  nicho?: string
   primaryColor: string
   secondaryColor: string
-  tone: string
-  /** Opcional — si está, se usa para generar 3 taglines de la variante 1. */
+  /** Se mantiene por compat con OnboardingFinalizarForm pero no se usa. */
+  tone?: string
+  /** Idem — antes alimentaba taglines. */
   resultadoPrometido?: string
   initialLogoUrl: string | null
   onChange: (url: string | null) => void
 }
 
+const MAX_AI_REGEN = 2 // tras 2 regen, se oculta el botón
+
+/**
+ * V3 (2026-04-29). Dos opciones claras:
+ *   1. "Sí, subo mi logo"   → drag & drop + click-to-upload visible.
+ *   2. "No tengo logo"      → 5 opciones generadas por IA con
+ *                             OpenRouter (Gemini Flash Image).
+ *                             Regenerar hasta 2 veces.
+ *
+ * El SVG programático ha sido reemplazado por logos IA reales — tarda
+ * más (10-30s en paralelo) pero el resultado es muchísimo más
+ * profesional y refleja los colores que el usuario acaba de elegir.
+ */
 export function LogoBlock({
   launchId,
   productName,
-  nicho,
   primaryColor,
   secondaryColor,
-  tone,
-  resultadoPrometido,
   initialLogoUrl,
   onChange,
 }: Props) {
   const [logoUrl, setLogoUrl] = useState<string | null>(initialLogoUrl)
+  const [mode, setMode] = useState<'choose' | 'upload' | 'ai'>(
+    initialLogoUrl ? 'choose' : 'choose'
+  )
+  const [aiUrls, setAiUrls] = useState<string[]>([])
+  const [aiAttempts, setAiAttempts] = useState(0)
   const [error, setError] = useState<string | null>(null)
-  const [taglineIdx, setTaglineIdx] = useState(0)
-  const [taglines, setTaglines] = useState<string[]>([])
+  const [dragOver, setDragOver] = useState(false)
   const [isUp, startUp] = useTransition()
-  const [isSaving, startSave] = useTransition()
-  const [isTagLoading, startTagLoading] = useTransition()
-
-  // Generar las 3 variantes SVG cada vez que cambian inputs relevantes.
-  const variants = useMemo<LogoVariant[]>(() => {
-    if (!productName.trim()) return []
-    return buildLogoVariants({
-      productName: productName.trim(),
-      primaryColor,
-      secondaryColor,
-      tagline: taglines[taglineIdx],
-    })
-  }, [productName, primaryColor, secondaryColor, taglines, taglineIdx])
-
-  // Pedir taglines a la IA en cuanto haya nombre + color (una sola vez por nombre).
-  useEffect(() => {
-    if (!productName.trim() || taglines.length > 0) return
-    const t = setTimeout(() => {
-      startTagLoading(async () => {
-        const res = await generateTaglines({
-          productName: productName.trim(),
-          resultadoPrometido,
-          tono: tone,
-        })
-        if (res.taglines.length > 0) setTaglines(res.taglines)
-      })
-    }, 600) // pequeño debounce para no llamar mientras teclea
-    return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productName])
+  const [isAiGen, startAi] = useTransition()
+  const [isPick, startPick] = useTransition()
 
   function clear() {
     setLogoUrl(null)
     onChange(null)
   }
 
-  function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  // ─── Upload manual ───────────────────────────────────────────────────────
+  function handleFile(file: File) {
     setError(null)
+    const allowed = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
+    if (!allowed.includes(file.type)) {
+      setError(`Formato no soportado (${file.type}). Usa PNG, JPG, WEBP o SVG.`)
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Máximo 10 MB.')
+      return
+    }
     const fd = new FormData()
     fd.append('file', file)
     startUp(async () => {
@@ -91,42 +82,67 @@ export function LogoBlock({
     })
   }
 
-  function handlePickVariant(v: LogoVariant) {
+  function handleDrop(e: React.DragEvent<HTMLLabelElement>) {
+    e.preventDefault()
+    setDragOver(false)
+    const file = e.dataTransfer.files?.[0]
+    if (file) handleFile(file)
+  }
+
+  // ─── Generación IA ───────────────────────────────────────────────────────
+  function generateAI() {
+    if (!productName.trim()) {
+      setError('Necesito el nombre del producto antes de generar logos')
+      return
+    }
+    if (aiAttempts > MAX_AI_REGEN) return
     setError(null)
-    startSave(async () => {
-      const res = await saveLogoSvg(launchId, v.svg)
-      if (res.error || !res.url) {
-        setError(res.error ?? 'No se pudo guardar el logo')
+    startAi(async () => {
+      const res = await generateLogosWithAI({
+        launchId,
+        productName: productName.trim(),
+        primaryColor,
+        secondaryColor,
+        count: 5,
+      })
+      if (res.error || res.urls.length === 0) {
+        setError(res.error ?? 'No se generaron logos')
         return
       }
-      setLogoUrl(res.url)
-      onChange(res.url)
+      setAiUrls(res.urls)
+      setAiAttempts((n) => n + 1)
     })
   }
 
-  const noName = !productName.trim()
+  function pickAi(url: string) {
+    setError(null)
+    startPick(async () => {
+      const res = await setLogoForLaunch(launchId, url)
+      if (!res.success) {
+        setError(res.error ?? 'No se pudo guardar el logo')
+        return
+      }
+      setLogoUrl(url)
+      onChange(url)
+    })
+  }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      <div>
         <h3 className="font-display text-xl font-bold text-neutral-900">¿Tienes logo?</h3>
-        {logoUrl && (
-          <button
-            type="button"
-            onClick={clear}
-            className="text-xs font-bold text-status-red hover:underline"
-          >
-            Quitar logo
-          </button>
-        )}
+        <p className="mt-1 text-sm text-neutral-600">
+          Sube el tuyo o deja que la IA genere 5 propuestas con tus colores.
+        </p>
       </div>
 
+      {/* Logo actual (si existe) */}
       {logoUrl && (
         <div className="flex items-center gap-4 rounded-xl border border-neutral-200 bg-white p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={logoUrl}
-            alt="Logo"
+            alt="Logo elegido"
             className="h-24 w-24 rounded border border-neutral-100 bg-neutral-50 object-contain p-2"
           />
           <div className="flex-1">
@@ -134,103 +150,171 @@ export function LogoBlock({
               ✓ Logo configurado
             </div>
             <p className="mt-1 text-sm text-neutral-600">
-              Cambia con los botones de abajo si quieres.
+              Puedes cambiarlo eligiendo otra opción abajo.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={clear}
+            className="text-xs font-bold text-status-red hover:underline"
+          >
+            Quitar
+          </button>
         </div>
       )}
 
-      {/* Sección 1: Subir logo manual */}
-      <div>
-        <div className="mb-2 text-xs font-bold uppercase tracking-wider text-neutral-700">
-          Opción A · Subir mi logo
-        </div>
-        <label className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-neutral-300 bg-white p-4 transition hover:border-garnet/40">
-          <span className="text-2xl">📤</span>
-          <div className="flex-1">
-            <div className="text-sm font-bold text-neutral-900">Subir archivo</div>
-            <div className="text-xs text-neutral-500">PNG, JPG, WEBP o SVG · 10 MB máx.</div>
+      {/* Selector de modo: Sí / No */}
+      <div className="grid gap-3 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setMode('upload')}
+          className={`rounded-xl border-2 p-4 text-left transition ${
+            mode === 'upload'
+              ? 'border-garnet bg-garnet-faint/30'
+              : 'border-neutral-200 bg-white hover:border-garnet/40'
+          }`}
+        >
+          <div className="text-2xl">📤</div>
+          <div className="mt-2 text-sm font-bold text-neutral-900">Sí, subo mi logo</div>
+          <div className="mt-0.5 text-xs text-neutral-500">PNG, JPG, WEBP o SVG · 10 MB máx.</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode('ai')}
+          className={`rounded-xl border-2 p-4 text-left transition ${
+            mode === 'ai'
+              ? 'border-garnet bg-garnet-faint/30'
+              : 'border-neutral-200 bg-white hover:border-garnet/40'
+          }`}
+        >
+          <div className="text-2xl">✨</div>
+          <div className="mt-2 text-sm font-bold text-neutral-900">No tengo logo</div>
+          <div className="mt-0.5 text-xs text-neutral-500">
+            La IA genera 5 propuestas con tus colores.
           </div>
-          <span className="text-xs font-bold text-garnet">
-            {isUp ? 'Subiendo…' : 'Elegir archivo'}
-          </span>
+        </button>
+      </div>
+
+      {/* Modo: subir */}
+      {mode === 'upload' && (
+        <label
+          onDragOver={(e) => {
+            e.preventDefault()
+            setDragOver(true)
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={handleDrop}
+          className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 transition ${
+            dragOver
+              ? 'border-garnet bg-garnet-faint/30'
+              : 'border-neutral-300 bg-white hover:border-garnet/40'
+          }`}
+        >
+          <span className="text-3xl">{isUp ? '⏳' : dragOver ? '⤵️' : '📤'}</span>
+          <div className="text-sm font-bold text-neutral-900">
+            {isUp
+              ? 'Subiendo…'
+              : dragOver
+                ? 'Suelta para subir'
+                : 'Arrastra tu logo aquí'}
+          </div>
+          <div className="text-xs text-neutral-500">o click para elegir archivo</div>
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp,image/svg+xml"
             className="hidden"
             disabled={isUp}
-            onChange={handleUpload}
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) handleFile(f)
+            }}
           />
         </label>
-      </div>
+      )}
 
-      {/* Sección 2: Plantillas tipográficas */}
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
-            Opción B · Plantilla tipográfica
-          </span>
-          {taglines.length > 1 && (
+      {/* Modo: generar IA */}
+      {mode === 'ai' && (
+        <div className="space-y-3">
+          {aiUrls.length === 0 && !isAiGen && (
             <button
               type="button"
-              onClick={() => setTaglineIdx((i) => (i + 1) % taglines.length)}
-              className="text-[11px] font-bold text-garnet hover:underline"
-              disabled={isTagLoading}
+              onClick={generateAI}
+              disabled={!productName.trim() || isAiGen}
+              className="w-full rounded-xl border-2 border-dashed border-garnet/40 bg-garnet-faint/20 p-6 text-center transition hover:bg-garnet-faint/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              ↻ Otro tagline
+              <div className="text-2xl">✦</div>
+              <div className="mt-2 text-sm font-bold text-garnet">
+                {productName.trim()
+                  ? `Generar 5 logos con IA para "${productName}"`
+                  : 'Escribe primero el nombre del producto'}
+              </div>
+              <div className="mt-1 text-[11px] text-neutral-500">
+                Tarda 10-30s · usa tus colores: {primaryColor} + {secondaryColor}
+              </div>
             </button>
           )}
-        </div>
-        {noName ? (
-          <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-4 text-center text-xs text-neutral-500">
-            Escribe primero el nombre del producto para previsualizar las plantillas.
-          </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-3">
-            {variants.map((v) => (
-              <button
-                key={v.key}
-                type="button"
-                onClick={() => handlePickVariant(v)}
-                disabled={isSaving}
-                className="group relative rounded-xl border-2 border-neutral-200 bg-white p-3 transition hover:border-garnet/60 disabled:opacity-50"
-              >
-                <div
-                  className="aspect-[3/2] w-full overflow-hidden rounded-md border border-neutral-100"
-                  // SVG se inserta directamente — son strings construidos a mano
-                  // por logoGenerator.ts (sin user-input crudo, los textos se
-                  // pasan por escapeXml). Seguro.
-                  dangerouslySetInnerHTML={{ __html: v.svg }}
-                />
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-neutral-700">
-                    {v.label}
-                  </span>
-                  <span className="text-[11px] font-bold text-garnet group-hover:underline">
-                    Elegir
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-        {isTagLoading && (
-          <div className="mt-1 text-[11px] text-neutral-500">
-            ✦ Generando taglines con IA…
-          </div>
-        )}
-      </div>
 
-      {error && (
-        <div className="rounded border border-status-red bg-status-red-bg p-3 text-sm text-status-red">
-          {error}
+          {isAiGen && (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="aspect-square animate-pulse rounded-lg border border-neutral-200 bg-neutral-100"
+                />
+              ))}
+            </div>
+          )}
+
+          {aiUrls.length > 0 && !isAiGen && (
+            <>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+                {aiUrls.map((url, i) => (
+                  <button
+                    key={url}
+                    type="button"
+                    onClick={() => pickAi(url)}
+                    disabled={isPick}
+                    className={`group aspect-square overflow-hidden rounded-lg border-2 bg-white transition hover:border-garnet hover:shadow-md disabled:opacity-50 ${
+                      logoUrl === url ? 'border-garnet ring-2 ring-garnet/30' : 'border-neutral-200'
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`Logo opción ${i + 1}`}
+                      className="h-full w-full object-contain p-2"
+                    />
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-neutral-500">
+                  Click en una para usarla. Regeneración {aiAttempts}/{MAX_AI_REGEN + 1}.
+                </span>
+                {aiAttempts <= MAX_AI_REGEN ? (
+                  <button
+                    type="button"
+                    onClick={generateAI}
+                    disabled={isAiGen || isPick}
+                    className="text-xs font-bold text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline"
+                  >
+                    ↻ Generar otras 5
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-neutral-400">
+                    Sin más regeneraciones
+                  </span>
+                )}
+              </div>
+            </>
+          )}
         </div>
       )}
 
-      {/* Hint visual: dataURL queda disponible si luego queremos descargar */}
-      {variants.length > 0 && false && (
-        // (placeholder por si añadimos un "ver más grande" — variants[i] tiene svg)
-        <a href={svgToDataUrl(variants[0].svg)}>preview</a>
+      {error && (
+        <div className="rounded-lg border border-status-red bg-status-red-bg p-3 text-sm text-status-red">
+          {error}
+        </div>
       )}
     </div>
   )

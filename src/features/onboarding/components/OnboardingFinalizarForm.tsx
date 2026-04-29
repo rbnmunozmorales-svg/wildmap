@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ColorPicker } from './ColorPicker'
+import { FontPicker } from './FontPicker'
 import { LogoBlock } from './blocks/LogoBlock'
 import { CreatorPhotosBlock } from './blocks/CreatorPhotosBlock'
 import { EventoBlock } from './blocks/EventoBlock'
@@ -143,6 +144,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   const [tono, setTono] = useState<FinalizarOnboardingInput['tono']>(
     prefill.tono ?? 'cercano_divertido'
   )
+  const [tipografia, setTipografia] = useState<string>(prefill.tipografia ?? 'Inter')
 
   // ─── Validación por bloque ─────────────────────────────────────────────
   const blocks = [
@@ -163,6 +165,12 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
       valid: /^#[0-9A-Fa-f]{6}$/.test(colorPrimario) && /^#[0-9A-Fa-f]{6}$/.test(colorSecundario),
     },
     { key: 'logo', title: 'Logo', subtitle: 'Sube el tuyo o genera con IA', valid: true },
+    {
+      key: 'tipografia',
+      title: 'Tipografía',
+      subtitle: 'Pareja de fuentes para landing, emails y slides',
+      valid: !!tipografia && tipografia.trim().length > 0,
+    },
     { key: 'fotos', title: 'Fotos del creador', subtitle: 'Opcional', valid: true },
     {
       key: 'evento',
@@ -229,7 +237,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
           price_early_bird: evento.price_early_bird,
           slide_template: slideTemplate,
           tono,
-          tipografia: prefill.tipografia ?? 'Inter',
+          tipografia,
         })
       } catch (e) {
         if (e instanceof Error && e.message === 'NEXT_REDIRECT') return
@@ -322,6 +330,49 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
               initialLogoUrl={logoUrl}
               onChange={setLogoUrl}
             />
+          )}
+
+          {currentBlock.key === 'tipografia' && (
+            <div className="space-y-5">
+              <div>
+                <h3 className="font-display text-xl font-bold text-neutral-900">
+                  Tipografía de tu marca
+                </h3>
+                <p className="mt-1 text-sm text-neutral-600">
+                  Se aplicará en tu landing, emails y slides del evento. Busca por
+                  nombre o filtra por categoría.
+                </p>
+              </div>
+              <FontPicker value={tipografia} onChange={setTipografia} />
+              {/* Preview en vivo con los colores ya elegidos */}
+              <div
+                className="overflow-hidden rounded-lg border-2 border-neutral-200"
+                style={{ fontFamily: `'${tipografia}', sans-serif` }}
+              >
+                <div
+                  className="px-6 py-8 text-center"
+                  style={{ background: colorPrimario, color: 'white' }}
+                >
+                  <div className="text-[11px] uppercase tracking-wider opacity-70">
+                    · Preview ·
+                  </div>
+                  <div className="mt-2 text-2xl font-bold">
+                    {productNombre || 'Tu marca'}
+                  </div>
+                  <button
+                    type="button"
+                    className="mt-4 rounded-md px-6 py-2 text-sm font-bold"
+                    style={{ background: colorSecundario, color: colorPrimario }}
+                  >
+                    Reserva tu plaza
+                  </button>
+                </div>
+                <div className="bg-white px-6 py-4 text-[12px] text-neutral-700">
+                  Así se verá tu <strong>landing</strong>, los <strong>emails</strong> y
+                  las <strong>slides del evento</strong> con la tipografía elegida.
+                </div>
+              </div>
+            </div>
           )}
 
           {currentBlock.key === 'fotos' && (

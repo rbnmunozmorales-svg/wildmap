@@ -79,6 +79,12 @@ export async function submitIkigai(answers: IkigaiAnswers): Promise<void> {
   redirect(`/onboarding/sonador/propuestas/${launch.id}`)
 }
 
+/**
+ * V3 (2026-04-29): el Lanzador responde solo 5 preguntas concretas
+ * sobre su negocio (sector + especialidad, cliente+dolor, transformación,
+ * formatos, precio). El resto (evento, branding, slides, fotos) se hace
+ * en `/onboarding/finalizar` que es idéntico al del Soñador (Fase 3).
+ */
 export async function submitLanzador(answers: LanzadorAnswers): Promise<void> {
   const parsed = lanzadorSchema.parse(answers)
 
@@ -86,31 +92,25 @@ export async function submitLanzador(answers: LanzadorAnswers): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('No autenticado')
 
-  const eventDate = parsed.event_date
-    ? new Date(parsed.event_date).toISOString()
-    : null
+  // Tipo de producto canónico (para `products.tipo`) a partir del primer
+  // formato seleccionado — el resto los guardamos en `onboarding_answers`.
+  const tipoCanonical = mapFormatoToTipoProducto(parsed.formatos[0])
+  const launchName = `${parsed.sector} · ${parsed.especialidad}`.slice(0, 80)
 
-  // Precio representativo para el launch (el detalle está en products)
-  const priceForLaunch =
-    parsed.precio_mensual && parsed.precio_mensual > 0
-      ? parsed.precio_mensual
-      : parsed.precio_final || null
-
-  // 1. Crear el LAUNCH (el evento de captación)
+  // 1. Crear el LAUNCH (datos mínimos — el evento se completa en /finalizar)
   const { data: launch, error: launchError } = await supabase
     .from('launches')
     .insert({
       owner_id: user.id,
-      name: parsed.nombre_proyecto, // marca principal
+      name: launchName,
       profile_type: 'lanzador',
       status: 'DRAFT',
-      event_name: parsed.event_name,
-      event_promise: parsed.event_promise,
-      event_duration_days: parsed.event_duration_days,
-      event_date: eventDate,
-      cart_open_days: parsed.cart_open_days,
-      price_final: priceForLaunch,
-      price_early_bird: parsed.precio_early_bird ?? null,
+      // Precio orientativo en EUR si la moneda elegida es EUR; si no, lo
+      // dejamos null (el usuario lo confirma en /finalizar).
+      price_final:
+        parsed.precio_pendiente === true || parsed.precio_moneda !== 'EUR'
+          ? null
+          : parsed.precio_valor ?? null,
     })
     .select('id')
     .single()
@@ -119,48 +119,29 @@ export async function submitLanzador(answers: LanzadorAnswers): Promise<void> {
     throw launchError ?? new Error('No se pudo crear el lanzamiento')
   }
 
-  // 2. Crear el PRODUCT (lo que se vende en el evento)
+  // 2. Pre-crear el PRODUCT con los datos que tenemos (resto se completa
+  //    en /finalizar — `OnboardingFinalizarForm` lee el product existente).
   const { error: productError } = await supabase.from('products').insert({
     launch_id: launch.id,
-    tipo: parsed.tipo_producto,
-    nombre: parsed.product_name,
-    resultado_prometido: parsed.resultado_prometido,
-    para_quien: parsed.para_quien,
-    que_incluye: parsed.que_incluye,
-    precio_final: parsed.precio_final || null,
-    precio_mensual: parsed.precio_mensual ?? null,
-    precio_anual: parsed.precio_anual ?? null,
-    precio_early_bird: parsed.precio_early_bird ?? null,
-    duracion_programa: parsed.duracion_programa || null,
-    duracion_horas: parsed.duracion_horas ?? null,
-    periodicidad: parsed.periodicidad ?? null,
-    num_sesiones: parsed.num_sesiones ?? null,
-    modalidad: parsed.modalidad ?? null,
-    num_plazas: parsed.num_plazas ?? null,
+    tipo: tipoCanonical,
+    nombre: parsed.especialidad.slice(0, 80),
+    resultado_prometido: parsed.transformacion,
+    para_quien: parsed.cliente_dolor,
+    que_incluye: parsed.formatos.join(', '),
+    precio_final:
+      parsed.precio_pendiente === true ? null : parsed.precio_valor ?? null,
   })
   if (productError) throw productError
 
-  // 3. Brand identity con colores + tipografía + tono
-  await supabase.from('brand_identity').insert({
-    launch_id: launch.id,
-    tone: parsed.tono,
-    colors: {
-      primary: parsed.color_primario,
-      secondary: parsed.color_secundario,
-    },
-    fonts: {
-      primary: parsed.tipografia,
-    },
-  })
-
-  // 4. Guardar respuestas
+  // 3. Guardar las respuestas crudas — `/finalizar` puede usarlas para
+  //    pre-rellenar campos.
   await supabase.from('onboarding_answers').insert({
     launch_id: launch.id,
     profile_type: 'lanzador',
     answers: parsed,
   })
 
-  // 5. Actualizar profile (solo profile_type si es el primero)
+  // 4. Actualizar profile (solo profile_type si es el primero)
   const { data: currentProfile } = await supabase
     .from('profiles')
     .select('onboarded_at')
@@ -178,9 +159,28 @@ export async function submitLanzador(answers: LanzadorAnswers): Promise<void> {
     .eq('id', user.id)
 
   revalidatePath('/', 'layout')
-  // V2: el Lanzador también pasa por el onboarding compartido para añadir
-  // logo, fotos del creador y plantilla de slides antes de la generación.
   redirect(`/onboarding/finalizar/${launch.id}`)
+}
+
+function mapFormatoToTipoProducto(
+  f: LanzadorAnswers['formatos'][number]
+): string {
+  switch (f) {
+    case 'curso_online':
+      return 'formacion_curso'
+    case 'mentoria_grupal':
+    case 'mentoria_1_1':
+      return 'mentoria_consultoria'
+    case 'membresia':
+      return 'membresia_suscripcion'
+    case 'taller_workshop':
+      return 'masterclass_taller'
+    case 'ebook_guia':
+      return 'descargable'
+    case 'otro':
+    default:
+      return 'formacion_curso'
+  }
 }
 
 function buildProvisionalName(tema: string): string {

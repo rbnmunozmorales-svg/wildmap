@@ -54,19 +54,20 @@ export function IkigaiForm() {
 
   return (
     <div className="w-full max-w-2xl">
-      {/* Barra de progreso */}
+      {/* Barra de progreso — color cambia por pregunta (rojo/amarillo/verde/azul)
+          para reforzar visualmente las 4 áreas del Ikigai */}
       <div className="mb-8">
-        <div className="mb-2 flex items-center justify-between text-xs font-medium uppercase tracking-wide text-neutral-500">
-          <span>
+        <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-neutral-500">
+          <span style={{ color: current.barColor }}>
             {current.emoji} {current.label} · Pregunta {step + 1} de {total}
           </span>
           <span>{Math.round(progress)}%</span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
           <motion.div
-            className="h-full bg-garnet"
+            className="h-full"
             initial={false}
-            animate={{ width: `${progress}%` }}
+            animate={{ width: `${progress}%`, backgroundColor: current.barColor }}
             transition={{ duration: 0.35 }}
           />
         </div>

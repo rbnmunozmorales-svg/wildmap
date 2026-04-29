@@ -24,7 +24,8 @@ export default async function PropuestasPage({ params }: PageProps) {
       <PropuestasClient
         launchId={launchId}
         launchName={state.launchName}
-        propuestasIniciales={state.propuestas}
+        currentInicial={state.current}
+        previousInicial={state.previous}
         intentoInicial={state.intento}
       />
     </main>

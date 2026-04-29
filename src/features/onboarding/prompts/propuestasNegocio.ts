@@ -1,4 +1,7 @@
-// v2.0 — 2026-04-24: refactor a wrapper con caching
+// v3.0 — 2026-04-29: Schema simplificado con promesa (PUV) + icono
+// (emoji). Quitamos `nicho`, `transformacion` y `por_que_encaja`. La
+// `promesa` ahora condensa persona+resultado en formato "Ayudo a [X]
+// a [Y]" — más legible para el usuario que lee las 3 cards.
 
 import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
@@ -10,12 +13,27 @@ const PDFS = [
 ] as const
 
 export const propuestaNegocioSchema = z.object({
-  titulo: z.string().describe('Nombre del negocio propuesto (máx 8 palabras)'),
-  nicho: z.string().describe('Micro-nicho específico al que va dirigido'),
-  avatar: z.string().describe('Cliente ideal concreto (edad + situación + dolor principal)'),
-  producto: z.string().describe('Qué se vende en concreto (curso, mentoría, membresía...)'),
-  transformacion: z.string().describe('Resultado medible en 30-90 días'),
-  por_que_encaja: z.string().describe('Por qué esta propuesta conecta con las respuestas Ikigai del usuario'),
+  titulo: z
+    .string()
+    .describe('Nombre/etiqueta del nicho propuesto (máx 8 palabras). Ej: "Coach de productividad para emprendedores"'),
+  promesa: z
+    .string()
+    .describe(
+      'Frase PUV en formato literal: "Ayudo a [persona] a conseguir [resultado concreto] en [plazo]". Una sola frase.'
+    ),
+  avatar: z
+    .string()
+    .describe('Cliente ideal en 1-2 frases: edad/perfil + situación + dolor principal.'),
+  producto: z
+    .string()
+    .describe(
+      'Qué se vende en concreto. Formato sugerido (curso, mentoría, taller, membresía…) + lo esencial que incluye.'
+    ),
+  icono: z
+    .string()
+    .describe(
+      'UN SOLO emoji representativo del nicho (sin texto, solo el carácter). Ej: 🎯, 🌿, 💼, 📊, 💪, 🧘, 🎨'
+    ),
 })
 
 export const propuestasNegocioSchema = z.object({
@@ -25,44 +43,50 @@ export const propuestasNegocioSchema = z.object({
 export type PropuestaNegocio = z.infer<typeof propuestaNegocioSchema>
 
 const SYSTEM_ROLE = `Eres el generador de propuestas de negocio para el Soñador de WildsLaunch.
-El usuario ha respondido las 8 preguntas Ikigai. Tu trabajo es cruzar sus respuestas con el método del micro-nicho del curso Emprendimiento Salvaje y proponer 3 negocios digitales viables.
+El usuario ha respondido 4 preguntas Ikigai (pasión / habilidad / misión / mercado). Tu trabajo es cruzar sus respuestas con el método del micro-nicho del curso Emprendimiento Salvaje y proponer 3 negocios digitales viables.
 
 REGLAS:
-- Exactamente 3 propuestas.
-- Cada propuesta debe ser un MICRO-NICHO específico, no un nicho genérico.
+- Exactamente 3 propuestas, distintas entre sí (no variaciones del mismo nicho).
+- Cada propuesta debe ser un MICRO-NICHO específico.
   ✅ "Mentoría de finanzas para mujeres autónomas en México con facturación mixta"
   ❌ "Curso de finanzas personales"
-- El avatar debe ser una persona concreta (edad + situación + dolor).
-- La transformación debe tener un número y un plazo.
-- "por_que_encaja" cita evidencia literal de las respuestas Ikigai (entre comillas si procede).
-- Español neutro hispanohablante.
-- Las 3 propuestas deben ser distintas entre sí (no variaciones del mismo nicho).`
+- TÍTULO: corto, claro, directo (máx 8 palabras).
+- PROMESA: literal en formato "Ayudo a [persona] a conseguir [resultado concreto] en [plazo]". Esto va a leerse como la PUV del negocio. Una sola frase, sin floritura.
+- AVATAR: persona concreta (edad o perfil + situación + dolor principal).
+- PRODUCTO: el formato (curso, mentoría 1:1, mentoría grupal, membresía, taller, ebook…) + lo esencial que incluye.
+- ICONO: UN SOLO emoji que represente el nicho visualmente. Sin texto. Sin más de un emoji. Ejemplos: 🎯 🌿 💼 📊 💪 🧘 🎨 ⚡️ 🚀.
+- Español neutro hispanohablante.`
 
 function formatIkigaiAsPrompt(answers: IkigaiAnswers): string {
   return [
-    `AMAS:`,
-    `- Tema sin parar: ${answers.pasion_tema}`,
-    `- Consumo compulsivo: ${answers.pasion_consumo}`,
-    `SE TE DA BIEN:`,
-    `- Problema propio resuelto: ${answers.habilidad_problema_propio}`,
-    `- Piden ayuda con: ${answers.habilidad_piden_ayuda}`,
-    `EL MUNDO NECESITA:`,
-    `- Yo-pasado: ${answers.mision_yo_pasado}`,
-    `- Frustración con lo que se enseña: ${answers.mision_frustracion}`,
-    `TE PAGARÍAN:`,
-    `- Ha pagado antes: ${answers.mercado_pagaste_antes}`,
-    `- Resultado 30-90 días: ${answers.mercado_resultado_30_90}`,
+    `PASIÓN — De qué hablaría sin parar:`,
+    answers.pasion_tema,
+    ``,
+    `HABILIDAD — Problema que resolvió y otros aún tienen:`,
+    answers.habilidad_problema_propio,
+    ``,
+    `MISIÓN — Quién era hace 3-5 años (= cliente ideal):`,
+    answers.mision_yo_pasado,
+    ``,
+    `MERCADO — Resultado concreto en 30-90 días:`,
+    answers.mercado_resultado_30_90,
   ].join('\n')
 }
 
 export async function generatePropuestasNegocio(
-  answers: IkigaiAnswers
+  answers: IkigaiAnswers,
+  options?: { excludeTitles?: string[] }
 ): Promise<PropuestaNegocio[]> {
-  const userPrompt = `Respuestas Ikigai del Soñador:
+  const exclude = options?.excludeTitles ?? []
+  const excludeBlock = exclude.length
+    ? `\n\nIMPORTANTE: ya hemos generado antes estas propuestas (no las repitas, dame nichos DIFERENTES):\n${exclude.map((t) => `- ${t}`).join('\n')}`
+    : ''
+
+  const userPrompt = `Respuestas Ikigai del Soñador (4 preguntas):
 
 ${formatIkigaiAsPrompt(answers)}
 
-Genera 3 propuestas de negocio digital alineadas con estas respuestas y la metodología de micronicho.`
+Genera 3 propuestas de negocio digital alineadas con estas respuestas y la metodología de micronicho.${excludeBlock}`
 
   const obj = await generateObjectWithMetodologia({
     pdfs: PDFS,
