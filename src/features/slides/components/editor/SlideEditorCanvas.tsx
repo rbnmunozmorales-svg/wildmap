@@ -18,8 +18,14 @@ import type {
   SlideTemplate,
 } from '../../types'
 import { updateSlideEditor, uploadSlideAsset } from '../../services/deckCRUD'
-import { EditorToolbar, type ToolbarStyle } from './EditorToolbar'
+import { type ToolbarStyle } from './EditorToolbar'
 import { BackgroundPanel } from './BackgroundPanel'
+import { AddElementMenu } from './AddElementMenu'
+import { ImagePickerModal } from './ImagePickerModal'
+import { VideoUrlModal } from './VideoUrlModal'
+import { ShapeRenderer } from './ShapeRenderer'
+import { VideoRenderer } from './VideoRenderer'
+import { ResizeHandles } from './ResizeHandles'
 
 /**
  * Editor canvas estilo Canva — V2 (2026-04-29).
@@ -93,11 +99,12 @@ export function SlideEditorCanvas({
   const [selected, setSelected] = useState<SelectedRef>(null)
   const [editingTextRef, setEditingTextRef] = useState<SelectedRef>(null)
   const [bgPanelOpen, setBgPanelOpen] = useState(false)
+  const [imagePickerOpen, setImagePickerOpen] = useState(false)
+  const [videoUrlOpen, setVideoUrlOpen] = useState(false)
   const [selectionStyle, setSelectionStyle] = useState<ToolbarStyle>({})
 
   const stageRef = useRef<HTMLDivElement>(null)
   const elementRefs = useRef<Record<string, HTMLDivElement | null>>({})
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   /**
    * Guardamos el último Range válido dentro de un contentEditable
@@ -297,10 +304,37 @@ export function SlideEditorCanvas({
     if (selected.kind === 'extra') {
       const ex = (editor.extras ?? []).find((e) => e.id === selected.id)
       if (!ex) return null
-      return ex.kind
+      // Solo 'text' tiene controles de fuente/color/etc.
+      // Image, shape y video se tratan como "no-text" para la toolbar.
+      if (ex.kind === 'text') return 'text'
+      return 'image'
     }
     return 'text'
   })()
+
+  /**
+   * Aplica un resize a la posición/tamaño del elemento seleccionado.
+   * Validamos que sea seleccionable (extra, image, title, body) y
+   * persistimos vía queuePatch immediate al soltar.
+   */
+  function applyResize(
+    next: { x: number; y: number; w: number; h: number },
+    ref: SelectedRef,
+    immediate: boolean
+  ) {
+    if (!ref) return
+    const patch: SlideEditorOverrides = {}
+    if (ref.kind === 'title') patch.title = { ...next }
+    else if (ref.kind === 'body') patch.body = { ...next }
+    else if (ref.kind === 'image') patch.image = { ...next }
+    else if (ref.kind === 'extra') {
+      const updated = (editor.extras ?? []).map((e) =>
+        e.id === ref.id ? { ...e, ...next } : e
+      )
+      patch.extras = updated
+    }
+    queuePatch(patch, immediate)
+  }
 
   function getOverrideForSelected(): ElementOverride | undefined {
     if (!selected) return undefined
@@ -556,30 +590,26 @@ export function SlideEditorCanvas({
     const newExtra: ExtraElement = {
       id: newId,
       kind: 'text',
-      x: 200,
+      x: 240,
       y: 320,
-      w: 600,
+      w: 800,
       h: 80,
       z: highestZ(ex) + 1,
-      html: '<p>Nuevo texto</p>',
+      html: '<p>Escribe aquí…</p>',
       color: theme.title,
       fontFamily: brandFont ?? 'Inter',
       fontSize: 32,
-      align: 'left',
+      align: 'center',
     }
     queuePatch({ extras: [...ex, newExtra] }, true)
     setSelected({ kind: 'extra', id: newId })
   }
 
   function addImage() {
-    fileInputRef.current?.click()
+    setImagePickerOpen(true)
   }
 
-  async function handleImageFile(file: File) {
-    const fd = new FormData()
-    fd.append('file', file)
-    const res = await uploadSlideAsset(slide.id, fd)
-    if (res.error || !res.url) return
+  function addImageFromUrl(url: string, credit?: string) {
     const newId = `i_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
     const ex = editor.extras ?? []
     const newExtra: ExtraElement = {
@@ -590,10 +620,63 @@ export function SlideEditorCanvas({
       w: 400,
       h: 300,
       z: highestZ(ex) + 1,
-      src: res.url,
+      src: url,
+      credit,
     }
     queuePatch({ extras: [...ex, newExtra] }, true)
     setSelected({ kind: 'extra', id: newId })
+    setImagePickerOpen(false)
+  }
+
+  async function uploadAssetAndGetUrl(file: File): Promise<string | null> {
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await uploadSlideAsset(slide.id, fd)
+    return res.url
+  }
+
+  function addShape(shape: 'rect' | 'circle' | 'line' | 'arrow') {
+    const newId = `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+    const ex = editor.extras ?? []
+    const isLine = shape === 'line' || shape === 'arrow'
+    const newExtra: ExtraElement = {
+      id: newId,
+      kind: 'shape',
+      shapeKind: shape,
+      x: isLine ? 240 : 440,
+      y: isLine ? 360 : 240,
+      w: isLine ? 800 : 400,
+      h: isLine ? 8 : shape === 'circle' ? 400 : 240,
+      z: highestZ(ex) + 1,
+      fillColor: accent,
+      strokeColor: 'transparent',
+      strokeWidth: isLine ? 6 : 0,
+      cornerRadius: shape === 'rect' ? 8 : 0,
+    }
+    queuePatch({ extras: [...ex, newExtra] }, true)
+    setSelected({ kind: 'extra', id: newId })
+  }
+
+  function addVideo() {
+    setVideoUrlOpen(true)
+  }
+
+  function addVideoFromUrl(url: string) {
+    const newId = `v_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+    const ex = editor.extras ?? []
+    const newExtra: ExtraElement = {
+      id: newId,
+      kind: 'video',
+      x: 240,
+      y: 140,
+      w: 800,
+      h: 450, // 16:9
+      z: highestZ(ex) + 1,
+      videoUrl: url,
+    }
+    queuePatch({ extras: [...ex, newExtra] }, true)
+    setSelected({ kind: 'extra', id: newId })
+    setVideoUrlOpen(false)
   }
 
   // ─── Exponer API al parent ─────────────────────────────────────────────
@@ -777,6 +860,9 @@ export function SlideEditorCanvas({
         />
       )
     }
+    // Image / shape / video — todos comparten el mismo wrapper draggable
+    // con resize handles cuando están seleccionados. El contenido cambia
+    // según `kind`.
     return (
       <div
         key={ex.id}
@@ -792,23 +878,56 @@ export function SlideEditorCanvas({
           cursor: 'move',
           outline: isSelected ? `2px solid ${accent}` : '2px solid transparent',
           outlineOffset: 2,
-          overflow: 'hidden',
+          overflow: ex.kind === 'shape' ? 'visible' : 'hidden',
+          opacity: ex.opacity ?? 1,
         }}
         onPointerDown={(e) => {
           setSelected(ref)
           startDrag(e, ref, { x: ex.x, y: ex.y, w: ex.w, h: ex.h })
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={ex.src}
-          alt=""
-          draggable={false}
-          className="block h-full w-full object-cover"
-          style={{ pointerEvents: 'none' }}
-        />
+        {ex.kind === 'image' && ex.src && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={ex.src}
+            alt=""
+            draggable={false}
+            className="block h-full w-full object-cover"
+            style={{ pointerEvents: 'none' }}
+          />
+        )}
+        {ex.kind === 'shape' && <ShapeRenderer ex={ex} />}
+        {ex.kind === 'video' && <VideoRenderer ex={ex} />}
+
+        {isSelected && (
+          <ResizeHandles
+            pos={{ x: ex.x, y: ex.y, w: ex.w, h: ex.h }}
+            scale={getStageScale()}
+            onResize={(next) => {
+              // Update local optimista sin commit (durante el drag)
+              setEditor((prev) => {
+                const updated = (prev.extras ?? []).map((e) =>
+                  e.id === ex.id ? { ...e, ...next } : e
+                )
+                return { ...prev, extras: updated }
+              })
+            }}
+            onResizeEnd={(next) => {
+              applyResize(next, ref, true)
+            }}
+          />
+        )}
       </div>
     )
+  }
+
+  /** Factor canvas/pantalla actual — leído live para resize correcto. */
+  function getStageScale(): number {
+    const stage = stageRef.current
+    if (!stage) return 1
+    const rect = stage.getBoundingClientRect()
+    if (rect.width === 0) return 1
+    return rect.width / CANVAS_W
   }
 
   return (
@@ -869,8 +988,13 @@ export function SlideEditorCanvas({
           </div>
         </div>
 
-        {/* Botón "+" añadir elementos */}
-        <AddElementButton onAddText={addText} onAddImage={addImage} />
+        {/* Menú "+" para añadir elementos (4 opciones) */}
+        <AddElementMenu
+          onAddText={addText}
+          onAddImage={addImage}
+          onAddShape={addShape}
+          onAddVideo={addVideo}
+        />
 
         {/* Botón "Fondo" */}
         <BgButton
@@ -893,19 +1017,22 @@ export function SlideEditorCanvas({
             onClose={() => setBgPanelOpen(false)}
           />
         )}
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/svg+xml"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) handleImageFile(f)
-            if (e.currentTarget) e.currentTarget.value = ''
-          }}
-        />
       </div>
+
+      {/* Modales — fuera del stage (z-index alto) para no clipearse */}
+      {imagePickerOpen && (
+        <ImagePickerModal
+          onUpload={uploadAssetAndGetUrl}
+          onPick={(url, credit) => addImageFromUrl(url, credit)}
+          onClose={() => setImagePickerOpen(false)}
+        />
+      )}
+      {videoUrlOpen && (
+        <VideoUrlModal
+          onConfirm={addVideoFromUrl}
+          onClose={() => setVideoUrlOpen(false)}
+        />
+      )}
     </div>
   )
 }
@@ -1124,58 +1251,6 @@ function ImageElement({
         className="block h-full w-full object-cover"
         style={{ ...imageTransformStyle(slide), pointerEvents: 'none' }}
       />
-    </div>
-  )
-}
-
-function AddElementButton({
-  onAddText,
-  onAddImage,
-}: {
-  onAddText: () => void
-  onAddImage: () => void
-}) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div
-      className="absolute left-3 top-3 z-30"
-      onClick={(e) => e.stopPropagation()}
-      onMouseDown={(e) => e.stopPropagation()}
-    >
-      <button
-        type="button"
-        onClick={() => setOpen((s) => !s)}
-        title="Añadir elemento"
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-black/60 text-[18px] font-bold text-white shadow-lg backdrop-blur hover:bg-black/80"
-      >
-        +
-      </button>
-      {open && (
-        <div className="absolute left-0 top-full mt-2 w-44 rounded-md border border-neutral-200 bg-white p-1.5 shadow-2xl">
-          <button
-            type="button"
-            onClick={() => {
-              onAddText()
-              setOpen(false)
-            }}
-            className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-[13px] text-neutral-700 hover:bg-neutral-100"
-          >
-            <span className="text-base">𝐓</span>
-            <span>Bloque de texto</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onAddImage()
-              setOpen(false)
-            }}
-            className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-[13px] text-neutral-700 hover:bg-neutral-100"
-          >
-            <span className="text-base">🖼</span>
-            <span>Imagen (subir)</span>
-          </button>
-        </div>
-      )}
     </div>
   )
 }

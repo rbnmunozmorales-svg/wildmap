@@ -114,20 +114,27 @@ export const imageOverrideSchema = z.object({
 export type ImageOverride = z.infer<typeof imageOverrideSchema>
 
 /**
- * Elementos extra añadidos por el usuario con el botón "+". Pueden ser:
- *   - 'text'  → bloque de texto independiente (mismas props que title/body)
- *   - 'image' → imagen subida (URL en `src`)
- * Cada uno tiene `id` único para referenciarlo en selección/duplicar/borrar.
+ * Elementos extra añadidos por el usuario con el botón "+". Tipos:
+ *   - 'text'  → bloque de texto independiente
+ *   - 'image' → imagen subida o de stock (URL en `src`)
+ *   - 'shape' → forma SVG (rect, circle, line, arrow) con fill/stroke
+ *   - 'video' → iframe embebido de YouTube o Vimeo (URL en `videoUrl`)
+ *
+ * Cada uno tiene `id` único para selección/duplicar/borrar.
  */
 export const extraElementSchema = z.object({
   id: z.string(),
-  kind: z.enum(['text', 'image']),
+  kind: z.enum(['text', 'image', 'shape', 'video']),
   x: z.number(),
   y: z.number(),
   w: z.number(),
   h: z.number(),
   z: z.number().default(0),
-  // Texto
+  /** Opacidad 0-1, aplicable a todos los kinds. */
+  opacity: z.number().min(0).max(1).optional(),
+  /** Rotación en grados. */
+  rotation: z.number().optional(),
+  // ─── text ───
   html: z.string().optional(),
   color: z.string().optional(),
   bg: z.string().optional(),
@@ -143,8 +150,18 @@ export const extraElementSchema = z.object({
   listStyle: z.enum(['none', 'bullet', 'number']).optional(),
   shadow: z.boolean().optional(),
   outline: z.string().optional(),
-  // Imagen
+  // ─── image ───
   src: z.string().optional(),
+  /** Crédito (autor) para imágenes de Unsplash/Pexels. */
+  credit: z.string().optional(),
+  // ─── shape ───
+  shapeKind: z.enum(['rect', 'circle', 'line', 'arrow']).optional(),
+  fillColor: z.string().optional(),
+  strokeColor: z.string().optional(),
+  strokeWidth: z.number().optional(),
+  cornerRadius: z.number().optional(),
+  // ─── video ───
+  videoUrl: z.string().optional(),
 })
 export type ExtraElement = z.infer<typeof extraElementSchema>
 
