@@ -543,3 +543,55 @@ export async function moveSlide(
     return { success: false, error: e instanceof Error ? e.message : 'Error' }
   }
 }
+
+// ─── Tema visual del deck (V6 paso 2/6) ─────────────────────────────────────
+
+const THEME_IDS = [
+  'elegante_calido',
+  'dark_luxury',
+  'natural_sereno',
+  'minimal_ethereal',
+  'bold_pop',
+  'corporativo_suave',
+] as const
+
+/**
+ * Persiste el tema visual elegido para un deck. Se llama desde el
+ * selector de temas (onboarding finalizar y/o sidebar del editor).
+ *
+ * Dos formas de uso:
+ *   - Por deckId directo (cuando ya conoces el ID del deck)
+ *   - Por launchId (resuelve el deck del launch activo)
+ */
+export async function updateDeckTheme(
+  themeId: string,
+  options: { deckId?: string; launchId?: string }
+): Promise<{ success: boolean; error?: string }> {
+  if (!THEME_IDS.includes(themeId as (typeof THEME_IDS)[number])) {
+    return { success: false, error: `Tema desconocido: ${themeId}` }
+  }
+  try {
+    const supabase = await createClient()
+    let deckId = options.deckId
+    if (!deckId && options.launchId) {
+      const { data: deck } = await supabase
+        .from('slide_decks')
+        .select('id')
+        .eq('launch_id', options.launchId)
+        .maybeSingle()
+      if (!deck) return { success: false, error: 'No hay deck para este launch' }
+      deckId = deck.id
+    }
+    if (!deckId) return { success: false, error: 'Falta deckId o launchId' }
+
+    const { error } = await supabase
+      .from('slide_decks')
+      .update({ theme_id: themeId, updated_at: new Date().toISOString() })
+      .eq('id', deckId)
+    if (error) throw error
+    revalidatePath('/slides')
+    return { success: true }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : 'Error' }
+  }
+}

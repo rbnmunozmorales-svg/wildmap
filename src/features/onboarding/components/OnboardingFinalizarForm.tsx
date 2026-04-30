@@ -38,6 +38,8 @@ interface PrefillData {
   price_final?: number | null
   price_early_bird?: number | null
   slide_template?: SlideTemplate
+  /** V6 (2026-04-30) — id del nuevo sistema de temas visuales. */
+  theme_id?: import('@/features/slides/themes').ThemeId
   tono?: FinalizarOnboardingInput['tono']
   tipografia?: string
   /** Pre-filled desde la propuesta del Soñador (solo lectura visual). */
@@ -140,6 +142,15 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   const [slideTemplate, setSlideTemplate] = useState<SlideTemplate | null>(
     prefill.slide_template ?? 'minimalist_light'
   )
+  /**
+   * V6 — Tema visual del nuevo sistema (Elegante Cálido, Dark Luxury, etc.).
+   * Convive con `slideTemplate` legacy: en step 3 el renderer preferirá
+   * theme_id cuando esté presente. Si el usuario no elige, default
+   * 'natural_sereno' (tema cremoso elegante — buena base universal).
+   */
+  const [themeId, setThemeId] = useState<
+    import('@/features/slides/themes').ThemeId
+  >(prefill.theme_id ?? 'natural_sereno')
 
   const [tono, setTono] = useState<FinalizarOnboardingInput['tono']>(
     prefill.tono ?? 'cercano_divertido'
@@ -236,6 +247,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
           price_final: evento.price_final,
           price_early_bird: evento.price_early_bird,
           slide_template: slideTemplate,
+          theme_id: themeId,
           tono,
           tipografia,
         })
@@ -395,7 +407,12 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
           )}
 
           {currentBlock.key === 'slides' && (
-            <SlideTemplateBlock value={slideTemplate} onChange={setSlideTemplate} />
+            <SlideTemplateBlock
+              value={themeId}
+              onChange={setThemeId}
+              brandPrimary={colorPrimario}
+              brandSecondary={colorSecundario}
+            />
           )}
 
           {currentBlock.key === 'tono' && (
