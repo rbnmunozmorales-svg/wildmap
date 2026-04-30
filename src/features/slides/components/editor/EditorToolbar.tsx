@@ -60,6 +60,10 @@ interface Props {
     opacity: number
     onOpacityChange: (n: number) => void
     onReplace: () => void
+    /** True si la imagen seleccionada está en modo "Recortar". */
+    isCropMode: boolean
+    /** Toggle del modo recortar. */
+    onToggleCrop: () => void
   }
 }
 
@@ -480,6 +484,24 @@ export function EditorToolbar({
 
       {selectedKind === 'image' && imageControls && (
         <>
+          {/* Recortar — toggle de modo crop */}
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={imageControls.onToggleCrop}
+            title={imageControls.isCropMode ? 'Salir del modo recortar' : 'Recortar imagen'}
+            className={`flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-bold transition ${
+              imageControls.isCropMode
+                ? 'bg-garnet text-white hover:bg-garnet-mid'
+                : 'border border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50'
+            }`}
+          >
+            <CropIcon />
+            <span>{imageControls.isCropMode ? 'Listo' : 'Recortar'}</span>
+          </button>
+
+          <Sep />
+
           {/* Opacidad — slider 0-100% */}
           <div className="flex items-center gap-2 px-1">
             <span className="text-[11px] font-bold text-neutral-700">Opacidad</span>
@@ -1018,6 +1040,26 @@ function TrashIcon() {
       <path d="M2 4h10" />
       <path d="M5 4V2.5h4V4" />
       <path d="M3 4l.5 8c0 .5.5 1 1 1h5c.5 0 1-.5 1-1L11 4" />
+    </svg>
+  )
+}
+
+function CropIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {/* Esquinas de un crop rectangle */}
+      <path d="M3 1v10a1 1 0 001 1h10" />
+      <path d="M1 3h10a1 1 0 011 1v10" />
     </svg>
   )
 }

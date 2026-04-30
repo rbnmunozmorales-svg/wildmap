@@ -95,6 +95,10 @@ export interface CanvasApi {
   setSelectedOpacity: (n: number) => void
   /** Reemplaza el `src` del extra imagen seleccionado por uno nuevo. */
   replaceSelectedImage: () => void
+  /** True si el extra seleccionado está en modo "Recortar". */
+  isCropMode: boolean
+  /** Activa/desactiva el modo recortar para el extra seleccionado. */
+  toggleCropMode: () => void
 }
 
 export function SlideEditorCanvas({
@@ -110,6 +114,11 @@ export function SlideEditorCanvas({
   const [editingTextRef, setEditingTextRef] = useState<SelectedRef>(null)
   const [bgPanelOpen, setBgPanelOpen] = useState(false)
   const [selectionStyle, setSelectionStyle] = useState<ToolbarStyle>({})
+  /**
+   * ID del extra que está actualmente en modo "Recortar". Solo uno a la
+   * vez. El toolbar ofrece toggle vía `cropMode` flag de imageControls.
+   */
+  const [croppingId, setCroppingId] = useState<string | null>(null)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const elementRefs = useRef<Record<string, HTMLDivElement | null>>({})
@@ -780,6 +789,14 @@ export function SlideEditorCanvas({
         )
         queuePatch({ extras: next })
       },
+      isCropMode:
+        croppingId !== null &&
+        selected?.kind === 'extra' &&
+        selected.id === croppingId,
+      toggleCropMode: () => {
+        if (!selected || selected.kind !== 'extra') return
+        setCroppingId((prev) => (prev === selected.id ? null : selected.id))
+      },
       replaceSelectedImage: () => {
         if (!selected || selected.kind !== 'extra') return
         if (typeof document === 'undefined') return
@@ -803,7 +820,7 @@ export function SlideEditorCanvas({
       },
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, selectedKind, toolbarStyle, editor])
+  }, [selected, selectedKind, toolbarStyle, editor, croppingId])
 
   // ─── Background CSS ────────────────────────────────────────────────────
   const bgCss = computeBgCss(editor.bg, theme.background, layout, slide.image_url)
@@ -962,6 +979,12 @@ export function SlideEditorCanvas({
     // Image / shape / video — todos comparten el mismo wrapper draggable
     // con resize handles cuando están seleccionados. El contenido cambia
     // según `kind`.
+    //
+    // CRÍTICO: overflow: visible para que los ResizeHandles (que se
+    // posicionan en -7px desde los bordes) sean visibles. El image
+    // recorta su contenido vía `object-fit: cover` que NO requiere
+    // overflow:hidden en el wrapper.
+    const isCropping = croppingId === ex.id
     return (
       <div
         key={ex.id}
@@ -974,13 +997,14 @@ export function SlideEditorCanvas({
           top: ex.y,
           width: ex.w,
           height: ex.h,
-          cursor: 'move',
+          cursor: isCropping ? 'default' : 'move',
           outline: isSelected ? `2px solid ${accent}` : '2px solid transparent',
           outlineOffset: 2,
-          overflow: ex.kind === 'shape' ? 'visible' : 'hidden',
+          overflow: 'visible',
           opacity: ex.opacity ?? 1,
         }}
         onPointerDown={(e) => {
+          if (isCropping) return // en modo crop no se arrastra
           setSelected(ref)
           startDrag(e, ref, { x: ex.x, y: ex.y, w: ex.w, h: ex.h })
         }}
@@ -992,13 +1016,42 @@ export function SlideEditorCanvas({
             alt=""
             draggable={false}
             className="block h-full w-full object-cover"
-            style={{ pointerEvents: 'none' }}
+            style={{
+              pointerEvents: 'none',
+              // Aplicar crop como clip-path inset SOLO cuando NO está en
+              // modo crop (en modo crop mostramos imagen completa para
+              // que el usuario pueda ajustar el área visible).
+              clipPath: ex.cropInset && !isCropping
+                ? `inset(${ex.cropInset.top}% ${ex.cropInset.right}% ${ex.cropInset.bottom}% ${ex.cropInset.left}%)`
+                : 'none',
+            }}
           />
         )}
         {ex.kind === 'shape' && <ShapeRenderer ex={ex} />}
         {ex.kind === 'video' && <VideoRenderer ex={ex} />}
 
-        {isSelected && (
+        {/* Overlay de modo Recortar — máscara oscura + handles para
+            ajustar el inset. Solo activo si croppingId === ex.id. */}
+        {isCropping && ex.kind === 'image' && (
+          <CropOverlay
+            ex={ex}
+            scale={getStageScale()}
+            onCropChange={(inset) => {
+              const next = (editor.extras ?? []).map((e) =>
+                e.id === ex.id ? { ...e, cropInset: inset } : e
+              )
+              setEditor((prev) => ({ ...prev, extras: next }))
+            }}
+            onCropEnd={(inset) => {
+              const next = (editor.extras ?? []).map((e) =>
+                e.id === ex.id ? { ...e, cropInset: inset } : e
+              )
+              queuePatch({ extras: next }, true)
+            }}
+          />
+        )}
+
+        {isSelected && !isCropping && (
           <ResizeHandles
             pos={{ x: ex.x, y: ex.y, w: ex.w, h: ex.h }}
             scale={getStageScale()}
@@ -1373,6 +1426,160 @@ function BgButton({
       Fondo
     </button>
   )
+}
+
+// ─── Crop Overlay ───────────────────────────────────────────────────────────
+
+/**
+ * Overlay del modo "Recortar" — máscara oscura alrededor del área visible
+ * + 4 handles en las esquinas del área de recorte para ajustarla. La
+ * imagen completa se ve durante el modo (el clip-path está deshabilitado
+ * temporalmente). Al salir del modo se aplica el clip definitivo.
+ */
+function CropOverlay({
+  ex,
+  scale,
+  onCropChange,
+  onCropEnd,
+}: {
+  ex: ExtraElement
+  scale: number
+  onCropChange: (inset: NonNullable<ExtraElement['cropInset']>) => void
+  onCropEnd: (inset: NonNullable<ExtraElement['cropInset']>) => void
+}) {
+  const inset = ex.cropInset ?? { top: 0, right: 0, bottom: 0, left: 0 }
+  // Convertir % a px del bounding box (sistema canvas)
+  const w = ex.w
+  const h = ex.h
+  const cropX = (inset.left / 100) * w
+  const cropY = (inset.top / 100) * h
+  const cropW = w - cropX - (inset.right / 100) * w
+  const cropH = h - cropY - (inset.bottom / 100) * h
+
+  function dragHandle(corner: 'tl' | 'tr' | 'bl' | 'br', e: React.PointerEvent) {
+    e.preventDefault()
+    e.stopPropagation()
+    const startSx = e.clientX
+    const startSy = e.clientY
+    const start = { ...inset }
+
+    function move(ev: PointerEvent) {
+      const dxPct = ((ev.clientX - startSx) / scale / w) * 100
+      const dyPct = ((ev.clientY - startSy) / scale / h) * 100
+      let { top, right, bottom, left } = start
+      if (corner === 'tl' || corner === 'tr') top = clampPct(start.top + dyPct, 0, 90 - start.bottom)
+      if (corner === 'bl' || corner === 'br') bottom = clampPct(start.bottom - dyPct, 0, 90 - start.top)
+      if (corner === 'tl' || corner === 'bl') left = clampPct(start.left + dxPct, 0, 90 - start.right)
+      if (corner === 'tr' || corner === 'br') right = clampPct(start.right - dxPct, 0, 90 - start.left)
+      onCropChange({ top, right, bottom, left })
+    }
+    function up() {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      onCropEnd(inset) // se llamará con el último inset escrito
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
+
+  // Tamaño de los crop handles (en unidades canvas)
+  const HSIZE = 16
+  const handleStyle: React.CSSProperties = {
+    position: 'absolute',
+    width: HSIZE,
+    height: HSIZE,
+    background: '#FFFFFF',
+    border: '3px solid #000000',
+    boxSizing: 'border-box',
+    zIndex: 41,
+  }
+
+  return (
+    <>
+      {/* 4 máscaras oscuras alrededor del crop rectangle */}
+      <div
+        className="pointer-events-none absolute"
+        style={{
+          left: 0,
+          top: 0,
+          width: w,
+          height: cropY,
+          background: 'rgba(0,0,0,0.55)',
+          zIndex: 39,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute"
+        style={{
+          left: 0,
+          top: cropY + cropH,
+          width: w,
+          height: h - (cropY + cropH),
+          background: 'rgba(0,0,0,0.55)',
+          zIndex: 39,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute"
+        style={{
+          left: 0,
+          top: cropY,
+          width: cropX,
+          height: cropH,
+          background: 'rgba(0,0,0,0.55)',
+          zIndex: 39,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute"
+        style={{
+          left: cropX + cropW,
+          top: cropY,
+          width: w - (cropX + cropW),
+          height: cropH,
+          background: 'rgba(0,0,0,0.55)',
+          zIndex: 39,
+        }}
+      />
+
+      {/* Borde del crop rectangle */}
+      <div
+        className="pointer-events-none absolute"
+        style={{
+          left: cropX,
+          top: cropY,
+          width: cropW,
+          height: cropH,
+          border: '2px solid #FFFFFF',
+          zIndex: 40,
+        }}
+      />
+
+      {/* 4 handles en las esquinas del crop area */}
+      <div
+        onPointerDown={(e) => dragHandle('tl', e)}
+        style={{ ...handleStyle, left: cropX - HSIZE / 2, top: cropY - HSIZE / 2, cursor: 'nwse-resize' }}
+      />
+      <div
+        onPointerDown={(e) => dragHandle('tr', e)}
+        style={{ ...handleStyle, left: cropX + cropW - HSIZE / 2, top: cropY - HSIZE / 2, cursor: 'nesw-resize' }}
+      />
+      <div
+        onPointerDown={(e) => dragHandle('bl', e)}
+        style={{ ...handleStyle, left: cropX - HSIZE / 2, top: cropY + cropH - HSIZE / 2, cursor: 'nesw-resize' }}
+      />
+      <div
+        onPointerDown={(e) => dragHandle('br', e)}
+        style={{ ...handleStyle, left: cropX + cropW - HSIZE / 2, top: cropY + cropH - HSIZE / 2, cursor: 'nwse-resize' }}
+      />
+    </>
+  )
+}
+
+function clampPct(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v))
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────

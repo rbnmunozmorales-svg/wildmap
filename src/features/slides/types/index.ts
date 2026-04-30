@@ -154,6 +154,20 @@ export const extraElementSchema = z.object({
   src: z.string().optional(),
   /** Crédito (autor) para imágenes de Unsplash/Pexels. */
   credit: z.string().optional(),
+  /**
+   * Recorte opcional en porcentajes 0-100 desde cada borde. Aplicado
+   * como `clip-path: inset(t% r% b% l%)` sobre el <img>. NO modifica
+   * el bounding box del extra — solo la zona VISIBLE de la imagen.
+   * Usado por el modo "Recortar" del toolbar.
+   */
+  cropInset: z
+    .object({
+      top: z.number().min(0).max(100).default(0),
+      right: z.number().min(0).max(100).default(0),
+      bottom: z.number().min(0).max(100).default(0),
+      left: z.number().min(0).max(100).default(0),
+    })
+    .optional(),
   // ─── shape ───
   shapeKind: z.enum(['rect', 'circle', 'line', 'arrow', 'star']).optional(),
   fillColor: z.string().optional(),

@@ -135,6 +135,8 @@ export function SlideFullscreen({
                 opacity: api.selectedOpacity,
                 onOpacityChange: (n) => api.setSelectedOpacity(n),
                 onReplace: () => api.replaceSelectedImage(),
+                isCropMode: api.isCropMode,
+                onToggleCrop: () => api.toggleCropMode(),
               }
             : undefined
         }
