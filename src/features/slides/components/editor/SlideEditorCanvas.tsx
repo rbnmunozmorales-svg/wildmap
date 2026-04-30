@@ -23,6 +23,8 @@ import { BackgroundPanel } from './BackgroundPanel'
 import { ShapeRenderer } from './ShapeRenderer'
 import { VideoRenderer } from './VideoRenderer'
 import { ResizeHandles } from './ResizeHandles'
+import { getResolvedTheme, type ResolvedTheme } from '../../themes'
+import { ThemeDecorations } from '../themes/ThemeDecorations'
 
 /**
  * Editor canvas estilo Canva — V2 (2026-04-29).
@@ -59,6 +61,13 @@ interface Props {
   template: SlideTemplate
   brandAccent: string
   brandFont?: string
+  /** V6 (paso 4) — color secundario y theme_id para temificar el stage. */
+  brandSecondary?: string
+  themeId?: import('../../themes').ThemeId | null
+  /** Logo del usuario para decoración logoCorner del tema. */
+  logoUrl?: string | null
+  /** Total de slides — para footerBar/numberBadge del tema. */
+  slideTotal?: number
   onChange?: () => void
   /**
    * `expose` — el canvas le da al parent acceso a los handlers de
@@ -106,10 +115,22 @@ export function SlideEditorCanvas({
   template,
   brandAccent,
   brandFont,
+  brandSecondary,
+  themeId,
+  logoUrl,
+  slideTotal,
   onChange,
   expose,
 }: Props) {
   const [editor, setEditor] = useState<SlideEditorOverrides>(slide.editor ?? {})
+
+  // V6 (paso 4): tema resuelto del editor. Solo lo usamos para el
+  // BACKGROUND del stage y las decoraciones overlay — no tocamos la
+  // posición/estilo de los elementos editables (que viven en
+  // editor.title/body/extras y son del usuario).
+  const editorResolvedTheme: ResolvedTheme | null = themeId
+    ? getResolvedTheme(themeId, brandAccent, brandSecondary ?? brandAccent)
+    : null
   const [selected, setSelected] = useState<SelectedRef>(null)
   const [editingTextRef, setEditingTextRef] = useState<SelectedRef>(null)
   const [bgPanelOpen, setBgPanelOpen] = useState(false)
@@ -1086,6 +1107,15 @@ export function SlideEditorCanvas({
     return rect.width / CANVAS_W
   }
 
+  // V6 paso 4: si hay tema, su background reemplaza al template legacy.
+  // Solo se aplica si el usuario NO ha definido un bg custom en
+  // editor.bg (los user overrides siempre ganan).
+  const themedBgCss: React.CSSProperties = editor.bg
+    ? bgCss
+    : editorResolvedTheme
+      ? { background: editorResolvedTheme.colors.background }
+      : bgCss
+
   return (
     <div className="relative h-full w-full">
       <div
@@ -1094,7 +1124,7 @@ export function SlideEditorCanvas({
         style={{
           paddingBottom: '56.25%',
           containerType: 'inline-size',
-          ...bgCss,
+          ...themedBgCss,
         }}
         onMouseDown={() => {
           if (editingTextRef === null) setSelected(null)
@@ -1110,6 +1140,18 @@ export function SlideEditorCanvas({
               transform: `scale(calc(100cqw / ${CANVAS_W}px))`,
             }}
           >
+            {/* V6 paso 4: decoraciones del tema (asterisk, arco, vertical
+                text, etc.) renderizadas debajo de los elementos editables
+                pero encima del background. Solo se ven si hay themeId. */}
+            {editorResolvedTheme && (
+              <ThemeDecorations
+                theme={editorResolvedTheme}
+                slidePosition={slide.position}
+                slideTotal={slideTotal}
+                slideTitle={slide.audience_text?.replace(/<[^>]+>/g, ' ').trim().slice(0, 80)}
+                logoUrl={logoUrl}
+              />
+            )}
             {/* Imagen del layout (NO modificable como elemento extra,
                 pero sí seleccionable y arrastrable) */}
             {slide.image_url && (

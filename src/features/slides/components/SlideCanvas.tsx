@@ -173,6 +173,7 @@ export function SlideCanvas({
               accent={accent}
               editable={editableImage}
               onCommit={onImageTransformChange}
+              resolved={resolved}
             />
           )}
           {layout === 'hero_image_side' && (
@@ -182,6 +183,7 @@ export function SlideCanvas({
               accent={accent}
               editable={editableImage}
               onCommit={onImageTransformChange}
+              resolved={resolved}
             />
           )}
           {layout === 'image_inline' && (
@@ -191,25 +193,26 @@ export function SlideCanvas({
               accent={accent}
               editable={editableImage}
               onCommit={onImageTransformChange}
+              resolved={resolved}
             />
           )}
           {layout === 'data_metrics' && (
-            <DataMetrics slide={slide} theme={theme} accent={accent} />
+            <DataMetrics slide={slide} theme={theme} accent={accent} resolved={resolved} />
           )}
           {layout === 'text_only' && (
-            <TextOnly slide={slide} theme={theme} accent={accent} />
+            <TextOnly slide={slide} theme={theme} accent={accent} resolved={resolved} />
           )}
           {layout === 'quote' && (
-            <QuoteLayout slide={slide} theme={theme} accent={accent} />
+            <QuoteLayout slide={slide} theme={theme} accent={accent} resolved={resolved} />
           )}
           {layout === 'compare' && (
-            <CompareLayout slide={slide} theme={theme} accent={accent} />
+            <CompareLayout slide={slide} theme={theme} accent={accent} resolved={resolved} />
           )}
           {layout === 'question' && (
-            <QuestionLayout slide={slide} theme={theme} accent={accent} />
+            <QuestionLayout slide={slide} theme={theme} accent={accent} resolved={resolved} />
           )}
           {layout === 'module_intro' && (
-            <ModuleIntroLayout slide={slide} theme={theme} accent={accent} />
+            <ModuleIntroLayout slide={slide} theme={theme} accent={accent} resolved={resolved} />
           )}
 
           {/* Decoraciones del tema V6 — overlay con asterisco, arco,
@@ -249,6 +252,29 @@ interface LayoutProps {
   accent: string
   editable?: boolean
   onCommit?: (next: ImageTransform) => void
+  /** V6 — tema resuelto (paso 4/6). Si está, los layouts aplican
+   *  multiplicadores tipográficos, borderRadius y filter de imagen,
+   *  y tweaks específicos por tema (Bold Pop uppercase, etc.). */
+  resolved?: ResolvedTheme | null
+}
+
+/** Multiplica un tamaño base por la escala del título del tema. */
+function ts(base: number, resolved: ResolvedTheme | null | undefined): number {
+  return Math.round(base * (resolved?.base.typography.titleScale ?? 1))
+}
+
+/** Multiplica un tamaño base por la escala del cuerpo del tema. */
+function bs(base: number, resolved: ResolvedTheme | null | undefined): number {
+  return Math.round(base * (resolved?.base.typography.bodyScale ?? 1))
+}
+
+/** Estilo de imagen del tema (borderRadius, filter) o vacío. */
+function imageStyle(resolved: ResolvedTheme | null | undefined): React.CSSProperties {
+  if (!resolved) return {}
+  return {
+    borderRadius: resolved.base.image.borderRadius || undefined,
+    filter: resolved.base.image.filter || undefined,
+  }
 }
 
 interface ParsedContent {
@@ -514,7 +540,7 @@ function ImageLayer({
   )
 }
 
-function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
+function ImageFullOverlay({ slide, accent, editable, onCommit, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   return (
     <>
@@ -525,6 +551,7 @@ function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
             editable={editable}
             onCommit={onCommit}
             className="absolute inset-0 h-full w-full object-cover"
+            style={imageStyle(resolved)}
           />
           {!editable && (
             <div
@@ -545,7 +572,7 @@ function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
           text={(c.subtitle || slide.function_label).toUpperCase()}
           color="rgba(255,255,255,0.85)"
         />
-        <Title text={c.title || slide.function_label} color="#FFFFFF" size={56} centered />
+        <Title text={c.title || slide.function_label} color="#FFFFFF" size={ts(56, resolved)} centered />
         {c.bodyHtml && (
           <div className="mt-4 max-w-[80%] text-center">
             <RichHtml
@@ -564,7 +591,7 @@ function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
 
 // ─── Layout: hero_image_side ────────────────────────────────────────────────
 
-function HeroImageSide({ slide, theme, accent, editable, onCommit }: LayoutProps) {
+function HeroImageSide({ slide, theme, accent, editable, onCommit, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   return (
     <div className="flex h-full w-full overflow-hidden">
@@ -579,7 +606,7 @@ function HeroImageSide({ slide, theme, accent, editable, onCommit }: LayoutProps
       >
         <RichHtmlStyles accent={accent} />
         <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
-        <Title text={c.title || slide.function_label} color={theme.title} size={44} />
+        <Title text={c.title || slide.function_label} color={theme.title} size={ts(44, resolved)} />
         {c.bodyHtml && (
           <div style={{ marginTop: 20 }}>
             <RichHtml html={c.bodyHtml} bodyColor={theme.body} accent={accent} fontSize={18} />
@@ -601,6 +628,7 @@ function HeroImageSide({ slide, theme, accent, editable, onCommit }: LayoutProps
             editable={editable}
             onCommit={onCommit}
             className="absolute inset-0 block h-full w-full object-cover"
+            style={imageStyle(resolved)}
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
@@ -614,20 +642,24 @@ function HeroImageSide({ slide, theme, accent, editable, onCommit }: LayoutProps
 
 // ─── Layout: image_inline ──────────────────────────────────────────────────
 
-function ImageInline({ slide, theme, accent, editable, onCommit }: LayoutProps) {
+function ImageInline({ slide, theme, accent, editable, onCommit, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   return (
     <div className="flex h-full flex-col px-[5%] py-[5%]">
       <RichHtmlStyles accent={accent} />
       <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
-      <Title text={c.title || slide.function_label} color={theme.title} size={42} />
+      <Title text={c.title || slide.function_label} color={theme.title} size={ts(42, resolved)} />
       {slide.image_url ? (
-        <div className="relative mt-4 flex-1 overflow-hidden rounded-md">
+        <div
+          className="relative mt-4 flex-1 overflow-hidden"
+          style={{ borderRadius: resolved?.base.image.borderRadius ?? 6 }}
+        >
           <ImageLayer
             slide={slide}
             editable={editable}
             onCommit={onCommit}
             className="absolute inset-0 block h-full w-full object-cover"
+            style={imageStyle(resolved)}
           />
         </div>
       ) : (
@@ -643,7 +675,7 @@ function ImageInline({ slide, theme, accent, editable, onCommit }: LayoutProps) 
 
 // ─── Layout: data_metrics ───────────────────────────────────────────────────
 
-function DataMetrics({ slide, theme, accent }: LayoutProps) {
+function DataMetrics({ slide, theme, accent, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   const items = c.listItems.slice(0, 6)
 
@@ -651,7 +683,7 @@ function DataMetrics({ slide, theme, accent }: LayoutProps) {
     <div className="flex h-full flex-col px-[5%] py-[5%]">
       <RichHtmlStyles accent={accent} />
       <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
-      <Title text={c.title || slide.function_label} color={theme.title} size={36} />
+      <Title text={c.title || slide.function_label} color={theme.title} size={ts(36, resolved)} />
       {items.length > 0 ? (
         <div
           className="mt-6 grid flex-1 gap-3"
@@ -696,18 +728,25 @@ function DataMetrics({ slide, theme, accent }: LayoutProps) {
 
 // ─── Layout: text_only ──────────────────────────────────────────────────────
 
-function TextOnly({ slide, theme, accent }: LayoutProps) {
+function TextOnly({ slide, theme, accent, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   const isLargeTitle = !c.bodyHtml || stripTags(c.bodyHtml).length < 60
+  // Bold Pop: alineación izquierda con título mucho más grande, ese es
+  // su look editorial. Resto: centrado clásico.
+  const isBoldPop = resolved?.base.id === 'bold_pop'
   return (
-    <div className="flex h-full flex-col items-center justify-center px-[8%] text-center">
+    <div
+      className={`flex h-full flex-col justify-center px-[8%] ${
+        isBoldPop ? 'items-start text-left' : 'items-center text-center'
+      }`}
+    >
       <RichHtmlStyles accent={accent} />
       <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
       <Title
         text={c.title || slide.function_label}
         color={theme.title}
-        size={isLargeTitle ? 60 : 48}
-        centered
+        size={ts(isLargeTitle ? 60 : 48, resolved)}
+        centered={!isBoldPop}
       />
       {c.bodyHtml && (
         <div style={{ marginTop: 24, maxWidth: '80%' }}>
@@ -721,7 +760,7 @@ function TextOnly({ slide, theme, accent }: LayoutProps) {
 
 // ─── Layout V5: quote ───────────────────────────────────────────────────────
 
-function QuoteLayout({ slide, theme, accent }: LayoutProps) {
+function QuoteLayout({ slide, theme, accent, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   const text = c.quote || c.title || stripTags(slide.audience_text)
   return (
@@ -748,7 +787,7 @@ function QuoteLayout({ slide, theme, accent }: LayoutProps) {
       </div>
       <blockquote
         style={{
-          fontSize: 44,
+          fontSize: ts(44, resolved),
           fontWeight: 700,
           fontStyle: 'italic',
           lineHeight: 1.25,
@@ -782,7 +821,7 @@ function QuoteLayout({ slide, theme, accent }: LayoutProps) {
 
 // ─── Layout V5: compare ─────────────────────────────────────────────────────
 
-function CompareLayout({ slide, theme, accent }: LayoutProps) {
+function CompareLayout({ slide, theme, accent, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   // Extraer 2 columnas: si la lista tiene 2+ items, primera y segunda son las
   // dos columnas. Sino dividimos por <hr> o por un separador en el body.
@@ -817,7 +856,7 @@ function CompareLayout({ slide, theme, accent }: LayoutProps) {
     <div className="flex h-full flex-col px-[5%] py-[5%]">
       <RichHtmlStyles accent={accent} />
       <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
-      <Title text={c.title || slide.function_label} color={theme.title} size={36} />
+      <Title text={c.title || slide.function_label} color={theme.title} size={ts(36, resolved)} />
       <div className="mt-6 grid flex-1 gap-4" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <CompareColumn
           label={leftLabel}
@@ -919,7 +958,7 @@ function CompareColumn({
 
 // ─── Layout V5: question ────────────────────────────────────────────────────
 
-function QuestionLayout({ slide, theme, accent }: LayoutProps) {
+function QuestionLayout({ slide, theme, accent, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   const q = c.title || stripTags(slide.audience_text)
   return (
@@ -946,7 +985,7 @@ function QuestionLayout({ slide, theme, accent }: LayoutProps) {
       <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
       <h2
         style={{
-          fontSize: 56,
+          fontSize: ts(56, resolved),
           fontWeight: 900,
           lineHeight: 1.1,
           color: theme.title,
@@ -964,7 +1003,7 @@ function QuestionLayout({ slide, theme, accent }: LayoutProps) {
 
 // ─── Layout V5: module_intro ────────────────────────────────────────────────
 
-function ModuleIntroLayout({ slide, theme, accent }: LayoutProps) {
+function ModuleIntroLayout({ slide, theme, accent, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
   return (
     <div className="flex h-full flex-col items-start justify-center px-[8%]">
@@ -983,7 +1022,7 @@ function ModuleIntroLayout({ slide, theme, accent }: LayoutProps) {
       </p>
       <h2
         style={{
-          fontSize: 96,
+          fontSize: ts(96, resolved),
           fontWeight: 900,
           lineHeight: 1.0,
           color: theme.title,

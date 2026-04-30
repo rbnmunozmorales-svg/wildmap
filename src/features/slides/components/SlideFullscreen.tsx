@@ -176,6 +176,10 @@ export function SlideFullscreen({
               template={template}
               brandAccent={brandAccent}
               brandFont={brandFont}
+              brandSecondary={brandSecondary}
+              themeId={themeId}
+              logoUrl={logoUrl}
+              slideTotal={slides.length}
               onChange={() => router.refresh()}
               expose={setApi}
             />
