@@ -8,45 +8,34 @@ interface Props {
   slide: Slide
   template: SlideTemplate
   brandAccent: string
-  /** Aspecto del canvas. Default 16:9. */
   className?: string
-  /**
-   * @deprecated — el canvas ahora siempre se renderiza a 1280×720 con la
-   * tipografía completa, y se escala vía CSS (`transform: scale`) usando
-   * container queries. La prop se mantiene para compatibilidad pero se
-   * ignora: cualquier contenedor (miniatura grid, carrusel, fullscreen)
-   * recibe una versión proporcional fiel del slide real.
-   */
+  /** @deprecated — el canvas escala automáticamente al contenedor. */
   scale?: 'mini' | 'full'
-  /**
-   * Si true, las imágenes se renderizan con `<ImageEditor>` permitiendo
-   * doble click → encuadre interactivo (estilo Canva). Solo se activa en
-   * la vista fullscreen — las miniaturas siempre son read-only.
-   */
   editableImage?: boolean
-  /** Callback cuando el usuario aplica un nuevo encuadre. */
   onImageTransformChange?: (next: ImageTransform) => void
 }
 
-// Dimensiones canónicas del slide. Todo se renderiza a este tamaño y se
-// escala vía CSS al contenedor real.
 const CANVAS_W = 1280
 const CANVAS_H = 720
 
 /**
- * Renderiza UN slide aplicando su `layout` (estilo Gamma — varios layouts
- * según la función narrativa).
+ * V5 (2026-04-30): jerarquía tipográfica rica.
  *
- * IMPORTANTE: el contenido SIEMPRE se renderiza a 1280×720 con la
- * tipografía completa. El wrapper externo usa `paddingBottom: 56.25%` +
- * `containerType: inline-size` para reservar el ratio 16:9, y un
- * `transform: scale(calc(100cqw / 1280))` aplicado al inner box ajusta
- * todo proporcionalmente al ancho del contenedor.
+ * Antes el canvas extraía título + cuerpo como TEXTO PLANO, perdiendo
+ * todos los `<strong>`, listas `<ul><li>`, citas, etc. Ahora renderiza
+ * el HTML directamente con CSS que aplica:
+ *   - Subtítulo (h3 / .subtitle)  → MAYÚSCULAS, tracking 0.18em, accent
+ *   - Título    (h1, h2)          → 48-72px, bold, color tema, 1.05 lh
+ *   - Cuerpo    (p)               → 22px, color body, margin-top 16px
+ *   - Listas    (ul, ol)          → bullets accent, margin 12px entre items
+ *   - Strong                       → accent + bold
+ *   - Em                           → italic + accent
+ *   - Blockquote                  → 36px, italic, padding-left con borde
  *
- * Esto significa que **una miniatura de 200px de ancho se ve idéntica a
- * la misma slide en fullscreen** — no hay tipografías "mini" diferentes:
- * todo el texto/cards/imágenes se reduce uniformemente como si el usuario
- * se alejara con zoom.
+ * Plus 4 layouts nuevos (V5): quote, compare, question, module_intro.
+ *
+ * COLORES: TODO se basa en `accent` (brand primario del usuario) +
+ * `theme.title/body/background` (tema visual). Nada hardcoded.
  */
 export function SlideCanvas({
   slide,
@@ -75,21 +64,10 @@ export function SlideCanvas({
       style={{
         ...baseStyle,
         paddingBottom: '56.25%',
-        // `inline-size` permite usar `100cqw` dentro como referencia
-        // del ANCHO del contenedor — independiente del viewport.
         containerType: 'inline-size',
       }}
     >
       <div className="absolute inset-0">
-        {/* Inner canvas a tamaño fijo, escalado proporcionalmente al
-            contenedor. transform-origin top-left para que el (0,0) del
-            canvas coincida con el (0,0) del wrapper.
-            CRÍTICO: el divisor lleva unidad `px`. En CSS calc(),
-            `length / number` produce un length (inválido en scale()),
-            mientras que `length / length` produce un number unitless
-            (válido). Sin la `px` el navegador descarta el transform
-            entero y el inner box renderiza a 1280×720 dentro del
-            wrapper pequeño, mostrando solo la esquina superior. */}
         <div
           style={{
             width: CANVAS_W,
@@ -131,8 +109,20 @@ export function SlideCanvas({
           {layout === 'text_only' && (
             <TextOnly slide={slide} theme={theme} accent={accent} />
           )}
+          {layout === 'quote' && (
+            <QuoteLayout slide={slide} theme={theme} accent={accent} />
+          )}
+          {layout === 'compare' && (
+            <CompareLayout slide={slide} theme={theme} accent={accent} />
+          )}
+          {layout === 'question' && (
+            <QuestionLayout slide={slide} theme={theme} accent={accent} />
+          )}
+          {layout === 'module_intro' && (
+            <ModuleIntroLayout slide={slide} theme={theme} accent={accent} />
+          )}
 
-          {/* Barra accent abajo (común a todos) — 6px en canvas 720 */}
+          {/* Barra accent inferior (común). */}
           <div
             className="absolute bottom-0 left-0 right-0"
             style={{ height: 6, background: accent, zIndex: 5 }}
@@ -143,7 +133,7 @@ export function SlideCanvas({
   )
 }
 
-// ─── Layout: image_full_overlay ─────────────────────────────────────────────
+// ─── Render rico de HTML ────────────────────────────────────────────────────
 
 interface LayoutProps {
   slide: Slide
@@ -153,15 +143,229 @@ interface LayoutProps {
   onCommit?: (next: ImageTransform) => void
 }
 
+interface ParsedContent {
+  /** El primer h1/h2 — título principal. */
+  title: string
+  /** Categoría/subtítulo (h3 o p.subtitle o p.meta) si lo hay. */
+  subtitle: string
+  /** Resto del HTML excluyendo title y subtitle. */
+  bodyHtml: string
+  /** Cita aislada si el contenido es predominantemente blockquote. */
+  quote?: string
+  /** Texto detrás de la cita (citado por). */
+  quoteCite?: string
+  /** Lista de items extraída para layouts especiales (compare). */
+  listItems: string[]
+}
+
 /**
- * Render del <img> simple (read-only) o del <ImageEditor> (interactivo)
- * según el flag `editable`.
- *
- * El canvas siempre es 1280×720, así que aplicamos el encuadre del
- * usuario tanto en miniatura como en fullscreen — al estar todo escalado
- * por CSS, el resultado es idéntico (la miniatura es una versión reducida
- * fiel del slide real).
+ * Parser del audience_text. Reconoce:
+ *   - <h1>, <h2> → title
+ *   - <h3> o <p class="subtitle"> o <p class="meta"> → subtitle
+ *   - <blockquote> → quote (con cita opcional al final)
+ *   - <ul>/<ol> → listItems extraídos
+ *   - todo lo demás → bodyHtml
  */
+function parseSlideContent(html: string): ParsedContent {
+  if (!html) return { title: '', subtitle: '', bodyHtml: '', listItems: [] }
+
+  let working = html
+
+  // Extraer y QUITAR el título principal (h1/h2)
+  let title = ''
+  const titleMatch = working.match(/<(h1|h2)[^>]*>([\s\S]*?)<\/\1>/i)
+  if (titleMatch) {
+    title = stripTags(titleMatch[2])
+    working = working.replace(titleMatch[0], '')
+  }
+
+  // Subtítulo: h3 o p con clase subtitle/meta o em corto al inicio
+  let subtitle = ''
+  const subMatch =
+    working.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i) ||
+    working.match(/<p\s[^>]*class="(?:subtitle|meta|category)"[^>]*>([\s\S]*?)<\/p>/i)
+  if (subMatch) {
+    subtitle = stripTags(subMatch[1])
+    working = working.replace(subMatch[0], '')
+  }
+
+  // Cita
+  let quote: string | undefined
+  let quoteCite: string | undefined
+  const qMatch = working.match(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/i)
+  if (qMatch) {
+    const inner = qMatch[1]
+    const citeMatch = inner.match(/<cite[^>]*>([\s\S]*?)<\/cite>/i)
+    if (citeMatch) {
+      quoteCite = stripTags(citeMatch[1])
+      quote = stripTags(inner.replace(citeMatch[0], ''))
+    } else {
+      quote = stripTags(inner)
+    }
+    working = working.replace(qMatch[0], '')
+  }
+
+  // Items de lista (extraídos para layouts que los necesiten como cards)
+  const listItems: string[] = []
+  const liRe = /<li[^>]*>([\s\S]*?)<\/li>/gi
+  let lim: RegExpExecArray | null
+  while ((lim = liRe.exec(html)) !== null) {
+    const t = stripTags(lim[1]).trim()
+    if (t) listItems.push(t)
+  }
+
+  return {
+    title,
+    subtitle,
+    bodyHtml: working.trim(),
+    quote,
+    quoteCite,
+    listItems,
+  }
+}
+
+/**
+ * Container que renderiza HTML rico aplicando estilos de jerarquía
+ * tipográfica via CSS-in-JS. Usa `dangerouslySetInnerHTML` — el HTML
+ * viene de la IA o del editor in-place, ambos son trusted (no input
+ * externo del usuario sin sanear).
+ */
+function RichHtml({
+  html,
+  bodyColor,
+  accent,
+  fontSize = 22,
+}: {
+  html: string
+  bodyColor: string
+  accent: string
+  fontSize?: number
+}) {
+  if (!html.trim()) return null
+  return (
+    <div
+      className="slide-rich-html"
+      style={{
+        color: bodyColor,
+        fontSize,
+        lineHeight: 1.55,
+      }}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
+}
+
+/** Estilos globales para el contenido HTML renderizado. Inyectados como
+ *  <style> dentro del propio canvas — usa CSS variables para que cada
+ *  slide use SU color accent. */
+function RichHtmlStyles({ accent }: { accent: string }) {
+  return (
+    <style>{`
+      .slide-rich-html { font-family: inherit; }
+      .slide-rich-html p { margin: 0 0 12px 0; }
+      .slide-rich-html p:last-child { margin-bottom: 0; }
+      .slide-rich-html strong { color: ${accent}; font-weight: 800; }
+      .slide-rich-html em { color: ${accent}; font-style: italic; }
+      .slide-rich-html ul, .slide-rich-html ol {
+        margin: 8px 0;
+        padding-left: 24px;
+        list-style: none;
+      }
+      .slide-rich-html ul li,
+      .slide-rich-html ol li {
+        position: relative;
+        padding-left: 22px;
+        margin-bottom: 12px;
+        line-height: 1.5;
+      }
+      .slide-rich-html ul li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.55em;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: ${accent};
+      }
+      .slide-rich-html ol {
+        counter-reset: item;
+      }
+      .slide-rich-html ol li::before {
+        counter-increment: item;
+        content: counter(item) ".";
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-weight: 800;
+        color: ${accent};
+      }
+    `}</style>
+  )
+}
+
+function Subtitle({ text, color }: { text: string; color: string }) {
+  if (!text) return null
+  return (
+    <p
+      style={{
+        fontSize: 14,
+        fontWeight: 700,
+        textTransform: 'uppercase',
+        letterSpacing: '0.18em',
+        color,
+        margin: 0,
+        lineHeight: 1.2,
+      }}
+    >
+      {text}
+    </p>
+  )
+}
+
+function Title({
+  text,
+  color,
+  size = 52,
+  centered = false,
+}: {
+  text: string
+  color: string
+  size?: number
+  centered?: boolean
+}) {
+  return (
+    <h2
+      style={{
+        fontSize: size,
+        fontWeight: 900,
+        lineHeight: 1.05,
+        color,
+        margin: '12px 0 0 0',
+        textAlign: centered ? 'center' : 'left',
+      }}
+    >
+      {text}
+    </h2>
+  )
+}
+
+function AccentLine({ color, width = 80, mt = 18 }: { color: string; width?: number; mt?: number }) {
+  return (
+    <span
+      style={{
+        display: 'block',
+        height: 3,
+        width,
+        background: color,
+        marginTop: mt,
+      }}
+    />
+  )
+}
+
+// ─── Layout: image_full_overlay ─────────────────────────────────────────────
+
 function ImageLayer({
   slide,
   editable,
@@ -203,7 +407,7 @@ function ImageLayer({
 }
 
 function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
-  const { title, body } = extractTitleAndBody(slide.audience_text)
+  const c = parseSlideContent(slide.audience_text)
   return (
     <>
       {slide.image_url && (
@@ -225,36 +429,26 @@ function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
           )}
         </>
       )}
+      <RichHtmlStyles accent={accent} />
       <div
         className={`relative z-[1] flex h-full flex-col items-center justify-center px-[6%] text-center ${editable ? 'pointer-events-none opacity-0' : ''}`}
       >
-        <p
-          className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em] opacity-80"
-          style={{ color: '#FFFFFF' }}
-        >
-          {slide.function_label.toUpperCase()}
-        </p>
-        <h2
-          className="mt-2 text-[44px] font-black leading-[1.05]"
-          style={{
-            color: '#FFFFFF',
-            textShadow: '0 1px 6px rgba(0,0,0,0.5)',
-          }}
-        >
-          {title || slide.function_label}
-        </h2>
-        {body && (
-          <p
-            className="mt-3 max-w-[90%] text-[18px] leading-[1.55]"
-            style={{ color: 'rgba(255,255,255,0.85)' }}
-          >
-            {body}
-          </p>
-        )}
-        <span
-          className="mt-4 inline-block h-[2px]"
-          style={{ width: 80, background: accent }}
+        <Subtitle
+          text={(c.subtitle || slide.function_label).toUpperCase()}
+          color="rgba(255,255,255,0.85)"
         />
+        <Title text={c.title || slide.function_label} color="#FFFFFF" size={56} centered />
+        {c.bodyHtml && (
+          <div className="mt-4 max-w-[80%] text-center">
+            <RichHtml
+              html={c.bodyHtml}
+              bodyColor="rgba(255,255,255,0.9)"
+              accent={accent}
+              fontSize={20}
+            />
+          </div>
+        )}
+        <AccentLine color={accent} width={100} />
       </div>
     </>
   )
@@ -263,43 +457,28 @@ function ImageFullOverlay({ slide, accent, editable, onCommit }: LayoutProps) {
 // ─── Layout: hero_image_side ────────────────────────────────────────────────
 
 function HeroImageSide({ slide, theme, accent, editable, onCommit }: LayoutProps) {
-  const { title, body } = extractTitleAndBody(slide.audience_text)
+  const c = parseSlideContent(slide.audience_text)
   return (
     <div className="flex h-full w-full overflow-hidden">
-      {/* Columna texto — 45% */}
       <div
         className="flex h-full flex-col justify-center"
         style={{
           flex: '0 0 45%',
           width: '45%',
-          padding: '48px',
+          padding: '56px 48px',
           background: theme.background,
         }}
       >
-        <p
-          className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
-          style={{ color: accent }}
-        >
-          {slide.function_label.toUpperCase()}
-        </p>
-        <h2
-          className="mt-2 text-[44px] font-black leading-[1.05]"
-          style={{ color: theme.title }}
-        >
-          {title || slide.function_label}
-        </h2>
-        {body && (
-          <p className="mt-3 text-[18px] leading-[1.55]" style={{ color: theme.body }}>
-            {body}
-          </p>
+        <RichHtmlStyles accent={accent} />
+        <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
+        <Title text={c.title || slide.function_label} color={theme.title} size={44} />
+        {c.bodyHtml && (
+          <div style={{ marginTop: 20 }}>
+            <RichHtml html={c.bodyHtml} bodyColor={theme.body} accent={accent} fontSize={18} />
+          </div>
         )}
-        <span
-          className="mt-4 inline-block h-[2px]"
-          style={{ width: 60, background: accent }}
-        />
+        <AccentLine color={accent} width={64} />
       </div>
-
-      {/* Columna imagen — 55% */}
       <div
         className="relative h-full overflow-hidden"
         style={{
@@ -328,23 +507,14 @@ function HeroImageSide({ slide, theme, accent, editable, onCommit }: LayoutProps
 // ─── Layout: image_inline ──────────────────────────────────────────────────
 
 function ImageInline({ slide, theme, accent, editable, onCommit }: LayoutProps) {
-  const { title, body } = extractTitleAndBody(slide.audience_text)
+  const c = parseSlideContent(slide.audience_text)
   return (
-    <div className="flex h-full flex-col px-[6%] py-[6%]">
-      <p
-        className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
-        style={{ color: accent }}
-      >
-        {slide.function_label.toUpperCase()}
-      </p>
-      <h2
-        className="mt-2 text-[44px] font-black leading-[1.05]"
-        style={{ color: theme.title }}
-      >
-        {title || slide.function_label}
-      </h2>
+    <div className="flex h-full flex-col px-[5%] py-[5%]">
+      <RichHtmlStyles accent={accent} />
+      <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
+      <Title text={c.title || slide.function_label} color={theme.title} size={42} />
       {slide.image_url ? (
-        <div className="relative mt-3 flex-1 overflow-hidden rounded-md">
+        <div className="relative mt-4 flex-1 overflow-hidden rounded-md">
           <ImageLayer
             slide={slide}
             editable={editable}
@@ -353,10 +523,10 @@ function ImageInline({ slide, theme, accent, editable, onCommit }: LayoutProps) 
           />
         </div>
       ) : (
-        body && (
-          <p className="mt-3 text-[18px] leading-[1.55]" style={{ color: theme.body }}>
-            {body}
-          </p>
+        c.bodyHtml && (
+          <div style={{ marginTop: 20 }}>
+            <RichHtml html={c.bodyHtml} bodyColor={theme.body} accent={accent} fontSize={20} />
+          </div>
         )
       )}
     </div>
@@ -366,26 +536,17 @@ function ImageInline({ slide, theme, accent, editable, onCommit }: LayoutProps) 
 // ─── Layout: data_metrics ───────────────────────────────────────────────────
 
 function DataMetrics({ slide, theme, accent }: LayoutProps) {
-  const { title } = extractTitleAndBody(slide.audience_text)
-  const items = extractListItems(slide.audience_text).slice(0, 6)
+  const c = parseSlideContent(slide.audience_text)
+  const items = c.listItems.slice(0, 6)
 
   return (
-    <div className="flex h-full flex-col px-[6%] py-[6%]">
-      <p
-        className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
-        style={{ color: accent }}
-      >
-        {slide.function_label.toUpperCase()}
-      </p>
-      <h2
-        className="mt-2 font-black leading-[1.05]"
-        style={{ color: theme.title, fontSize: 36 }}
-      >
-        {title || slide.function_label}
-      </h2>
+    <div className="flex h-full flex-col px-[5%] py-[5%]">
+      <RichHtmlStyles accent={accent} />
+      <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
+      <Title text={c.title || slide.function_label} color={theme.title} size={36} />
       {items.length > 0 ? (
         <div
-          className="mt-4 grid flex-1 gap-3"
+          className="mt-6 grid flex-1 gap-3"
           style={{
             gridTemplateColumns: `repeat(${Math.min(3, Math.max(2, items.length))}, 1fr)`,
           }}
@@ -393,29 +554,31 @@ function DataMetrics({ slide, theme, accent }: LayoutProps) {
           {items.map((it, i) => (
             <div
               key={i}
-              className="flex flex-col items-start justify-center rounded-md p-4"
+              className="flex flex-col items-start justify-start rounded-md p-4"
               style={{
                 background: `${accent}10`,
                 border: `1px solid ${accent}30`,
               }}
             >
-              <span className="text-[56px] font-black" style={{ color: accent }}>
+              <span style={{ fontSize: 56, fontWeight: 900, color: accent, lineHeight: 1 }}>
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span
-                className="mt-1 text-[11px] font-bold uppercase tracking-[0.08em]"
-                style={{ color: theme.body }}
+                style={{
+                  marginTop: 12,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: theme.body,
+                  lineHeight: 1.4,
+                }}
               >
-                {it.slice(0, 70)}
+                {it}
               </span>
             </div>
           ))}
         </div>
       ) : (
-        <p
-          className="mt-3 text-[18px] italic leading-[1.55] opacity-70"
-          style={{ color: theme.body }}
-        >
+        <p style={{ marginTop: 16, fontSize: 18, fontStyle: 'italic', opacity: 0.7, color: theme.body }}>
           (Edita el slide para añadir items en lista)
         </p>
       )}
@@ -426,72 +589,330 @@ function DataMetrics({ slide, theme, accent }: LayoutProps) {
 // ─── Layout: text_only ──────────────────────────────────────────────────────
 
 function TextOnly({ slide, theme, accent }: LayoutProps) {
-  const { title, body } = extractTitleAndBody(slide.audience_text)
-  const isLargeTitle = !body || body.length < 60
+  const c = parseSlideContent(slide.audience_text)
+  const isLargeTitle = !c.bodyHtml || stripTags(c.bodyHtml).length < 60
   return (
     <div className="flex h-full flex-col items-center justify-center px-[8%] text-center">
-      <p
-        className="text-[14px] font-bold uppercase leading-tight tracking-[0.18em]"
-        style={{ color: accent }}
-      >
-        {slide.function_label.toUpperCase()}
-      </p>
-      <h2
-        className="mt-2 font-black leading-[1.05]"
+      <RichHtmlStyles accent={accent} />
+      <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
+      <Title
+        text={c.title || slide.function_label}
+        color={theme.title}
+        size={isLargeTitle ? 60 : 48}
+        centered
+      />
+      {c.bodyHtml && (
+        <div style={{ marginTop: 24, maxWidth: '80%' }}>
+          <RichHtml html={c.bodyHtml} bodyColor={theme.body} accent={accent} fontSize={20} />
+        </div>
+      )}
+      <AccentLine color={accent} width={80} />
+    </div>
+  )
+}
+
+// ─── Layout V5: quote ───────────────────────────────────────────────────────
+
+function QuoteLayout({ slide, theme, accent }: LayoutProps) {
+  const c = parseSlideContent(slide.audience_text)
+  const text = c.quote || c.title || stripTags(slide.audience_text)
+  return (
+    <div
+      className="relative flex h-full flex-col items-center justify-center px-[10%] text-center"
+      style={{ background: `linear-gradient(135deg, ${theme.background} 0%, ${accent}08 100%)` }}
+    >
+      {/* Comilla decorativa grande */}
+      <div
+        aria-hidden
         style={{
-          color: theme.title,
-          fontSize: isLargeTitle ? 56 : 44,
+          position: 'absolute',
+          top: 60,
+          left: '8%',
+          fontSize: 200,
+          fontFamily: 'Georgia, serif',
+          fontWeight: 900,
+          lineHeight: 0.8,
+          color: accent,
+          opacity: 0.18,
         }}
       >
-        {title || slide.function_label}
-      </h2>
-      {body && (
+        “
+      </div>
+      <blockquote
+        style={{
+          fontSize: 44,
+          fontWeight: 700,
+          fontStyle: 'italic',
+          lineHeight: 1.25,
+          color: theme.title,
+          margin: 0,
+          maxWidth: '90%',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
+        {text}
+      </blockquote>
+      {c.quoteCite && (
         <p
-          className="mt-3 max-w-[80%] text-[18px] leading-[1.55]"
-          style={{ color: theme.body }}
+          style={{
+            marginTop: 24,
+            fontSize: 16,
+            fontWeight: 700,
+            color: accent,
+            textTransform: 'uppercase',
+            letterSpacing: '0.18em',
+          }}
         >
-          {body}
+          — {c.quoteCite}
         </p>
       )}
+      <AccentLine color={accent} width={80} mt={28} />
+    </div>
+  )
+}
+
+// ─── Layout V5: compare ─────────────────────────────────────────────────────
+
+function CompareLayout({ slide, theme, accent }: LayoutProps) {
+  const c = parseSlideContent(slide.audience_text)
+  // Extraer 2 columnas: si la lista tiene 2+ items, primera y segunda son las
+  // dos columnas. Sino dividimos por <hr> o por un separador en el body.
+  let leftLabel = 'ANTES'
+  let rightLabel = 'DESPUÉS'
+  let leftItems: string[] = []
+  let rightItems: string[] = []
+
+  // Buscar dos <ul> en el HTML
+  const ulMatches = Array.from(slide.audience_text.matchAll(/<ul[^>]*>([\s\S]*?)<\/ul>/gi))
+  if (ulMatches.length >= 2) {
+    leftItems = extractLi(ulMatches[0][0])
+    rightItems = extractLi(ulMatches[1][0])
+    // Buscar h3/h4 cerca de cada ul como label
+    const before1 = slide.audience_text.slice(0, ulMatches[0].index)
+    const between = slide.audience_text.slice(
+      (ulMatches[0].index ?? 0) + ulMatches[0][0].length,
+      ulMatches[1].index
+    )
+    const m1 = before1.match(/<h[34][^>]*>([\s\S]*?)<\/h[34]>/i)
+    const m2 = between.match(/<h[34][^>]*>([\s\S]*?)<\/h[34]>/i)
+    if (m1) leftLabel = stripTags(m1[1]).toUpperCase()
+    if (m2) rightLabel = stripTags(m2[1]).toUpperCase()
+  } else if (c.listItems.length >= 2) {
+    // Fallback: split list in half
+    const half = Math.ceil(c.listItems.length / 2)
+    leftItems = c.listItems.slice(0, half)
+    rightItems = c.listItems.slice(half)
+  }
+
+  return (
+    <div className="flex h-full flex-col px-[5%] py-[5%]">
+      <RichHtmlStyles accent={accent} />
+      <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
+      <Title text={c.title || slide.function_label} color={theme.title} size={36} />
+      <div className="mt-6 grid flex-1 gap-4" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        <CompareColumn
+          label={leftLabel}
+          items={leftItems}
+          variant="negative"
+          theme={theme}
+          accent={accent}
+        />
+        <CompareColumn
+          label={rightLabel}
+          items={rightItems}
+          variant="positive"
+          theme={theme}
+          accent={accent}
+        />
+      </div>
+    </div>
+  )
+}
+
+function CompareColumn({
+  label,
+  items,
+  variant,
+  theme,
+  accent,
+}: {
+  label: string
+  items: string[]
+  variant: 'negative' | 'positive'
+  theme: LayoutProps['theme']
+  accent: string
+}) {
+  const isPos = variant === 'positive'
+  const tint = isPos ? `${accent}12` : '#9CA3AF15'
+  const border = isPos ? `${accent}40` : '#9CA3AF40'
+  const dotColor = isPos ? accent : '#9CA3AF'
+  return (
+    <div
+      style={{
+        background: tint,
+        border: `1px solid ${border}`,
+        borderRadius: 10,
+        padding: 24,
+      }}
+    >
+      <p
+        style={{
+          fontSize: 13,
+          fontWeight: 800,
+          letterSpacing: '0.18em',
+          textTransform: 'uppercase',
+          color: dotColor,
+          margin: 0,
+        }}
+      >
+        {label}
+      </p>
+      <ul style={{ marginTop: 14, padding: 0, listStyle: 'none' }}>
+        {items.slice(0, 6).map((it, i) => (
+          <li
+            key={i}
+            style={{
+              position: 'relative',
+              paddingLeft: 22,
+              marginBottom: 10,
+              fontSize: 16,
+              lineHeight: 1.5,
+              color: theme.body,
+            }}
+          >
+            <span
+              aria-hidden
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 4,
+                width: 14,
+                height: 14,
+                borderRadius: 4,
+                background: dotColor,
+                color: '#FFFFFF',
+                fontSize: 10,
+                fontWeight: 900,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {isPos ? '✓' : '✕'}
+            </span>
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// ─── Layout V5: question ────────────────────────────────────────────────────
+
+function QuestionLayout({ slide, theme, accent }: LayoutProps) {
+  const c = parseSlideContent(slide.audience_text)
+  const q = c.title || stripTags(slide.audience_text)
+  return (
+    <div
+      className="relative flex h-full flex-col items-center justify-center px-[10%] text-center"
+      style={{ background: `linear-gradient(135deg, ${theme.background} 0%, ${accent}10 100%)` }}
+    >
+      {/* Interrogantes decorativos */}
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          fontSize: 280,
+          fontWeight: 900,
+          color: accent,
+          opacity: 0.07,
+          top: 20,
+          right: '10%',
+          lineHeight: 0.8,
+        }}
+      >
+        ?
+      </div>
+      <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
+      <h2
+        style={{
+          fontSize: 56,
+          fontWeight: 900,
+          lineHeight: 1.1,
+          color: theme.title,
+          marginTop: 16,
+          maxWidth: '85%',
+          textAlign: 'center',
+        }}
+      >
+        {q}
+      </h2>
+      <AccentLine color={accent} width={80} mt={28} />
+    </div>
+  )
+}
+
+// ─── Layout V5: module_intro ────────────────────────────────────────────────
+
+function ModuleIntroLayout({ slide, theme, accent }: LayoutProps) {
+  const c = parseSlideContent(slide.audience_text)
+  return (
+    <div className="flex h-full flex-col items-start justify-center px-[8%]">
+      <RichHtmlStyles accent={accent} />
+      <p
+        style={{
+          fontSize: 13,
+          fontWeight: 800,
+          letterSpacing: '0.32em',
+          textTransform: 'uppercase',
+          color: accent,
+          margin: 0,
+        }}
+      >
+        {(c.subtitle || slide.function_label).toUpperCase()}
+      </p>
+      <h2
+        style={{
+          fontSize: 96,
+          fontWeight: 900,
+          lineHeight: 1.0,
+          color: theme.title,
+          marginTop: 8,
+          marginBottom: 0,
+        }}
+      >
+        {c.title || slide.function_label}
+      </h2>
       <span
-        className="mt-4 inline-block h-[2px]"
-        style={{ width: 60, background: accent }}
+        style={{
+          display: 'block',
+          height: 4,
+          width: 240,
+          background: accent,
+          marginTop: 24,
+          marginBottom: 24,
+        }}
       />
+      {c.bodyHtml && (
+        <div style={{ maxWidth: '70%' }}>
+          <RichHtml html={c.bodyHtml} bodyColor={theme.body} accent={accent} fontSize={22} />
+        </div>
+      )}
     </div>
   )
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-function extractTitleAndBody(html: string): { title: string; body: string } {
-  if (!html) return { title: '', body: '' }
-  const m = html.match(/<(h1|h2|h3)[^>]*>([\s\S]*?)<\/\1>/i)
-  let title = ''
-  let bodyHtml = html
-  if (m) {
-    title = stripTags(m[2])
-    bodyHtml = html.replace(m[0], '')
-  } else {
-    const plain = stripTags(html).trim()
-    const idx = plain.indexOf('\n')
-    if (idx > 0) {
-      title = plain.slice(0, idx)
-      return { title, body: plain.slice(idx + 1).trim() }
-    }
-    title = plain.split('. ')[0] ?? plain
-    return { title, body: '' }
-  }
-  return { title, body: stripTags(bodyHtml).trim() }
-}
-
-function extractListItems(html: string): string[] {
-  if (!html) return []
+function extractLi(html: string): string[] {
   const items: string[] = []
   const re = /<li[^>]*>([\s\S]*?)<\/li>/gi
   let m: RegExpExecArray | null
   while ((m = re.exec(html)) !== null) {
-    const text = stripTags(m[1]).trim()
-    if (text) items.push(text)
+    const t = stripTags(m[1]).trim()
+    if (t) items.push(t)
   }
   return items
 }
@@ -501,6 +922,8 @@ function stripTags(s: string): string {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     .replace(/\s+/g, ' ')
     .trim()
 }

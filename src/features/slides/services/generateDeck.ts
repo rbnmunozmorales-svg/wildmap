@@ -31,7 +31,25 @@ const generatedSlideSchema = z.object({
   position: z.number().describe('Posición del slide en el deck, entero 1..42'),
   audience_text: z
     .string()
-    .describe('Texto/HTML que ve la audiencia. 1 idea por slide. Frases cortas. Puede usar <h1>, <h2>, <p>, <ul>/<li>, <strong>, <em>.'),
+    .describe(
+      'HTML que ve la audiencia. SIEMPRE jerarquía tipográfica: <h3>SUBTÍTULO</h3><h2>Título con <strong>palabras clave</strong></h2><ul><li>item</li></ul>. NUNCA todo en un párrafo.'
+    ),
+  layout: z
+    .enum([
+      'text_only',
+      'hero_image_side',
+      'image_full_overlay',
+      'image_inline',
+      'data_metrics',
+      'quote',
+      'compare',
+      'question',
+      'module_intro',
+    ])
+    .optional()
+    .describe(
+      'Layout que MEJOR encaja con el contenido: question si es pregunta, compare si es antes/después con 2 listas, quote si es cita con <blockquote>, data_metrics si lista 3+ items, module_intro si introduce nueva sección, etc.'
+    ),
   script_text: z.string().describe('Guión del presentador en 1ª persona, 80-160 palabras.'),
   duration_estimate: z.string().describe('Ej. "~2 min", "~90 seg".'),
   direction_notes: z
@@ -191,7 +209,11 @@ export async function generateDeck(input: GenerateInput): Promise<{
         position: planSlide.position,
         phase: planSlide.phase,
         function_label: planSlide.function_label,
-        layout: getLayoutForFunction(planSlide.function_label, planSlide.position),
+        // V5: si la IA eligió layout explícitamente, lo respetamos.
+        // Si no (campo opcional vacío), aplicamos el default por función.
+        layout:
+          generated?.layout ??
+          getLayoutForFunction(planSlide.function_label, planSlide.position),
         audience_text: generated?.audience_text ?? '',
         script_text: generated?.script_text ?? '',
         duration_estimate: generated?.duration_estimate ?? '~2 min',
@@ -440,10 +462,41 @@ ${PHASE_GUIDELINES[phase]}
 
 ${GUION_GUIDELINES}
 
-REGLAS para audience_text:
+REGLAS para audience_text — HTML CON JERARQUÍA TIPOGRÁFICA:
 - Es lo que se PROYECTA en pantalla. NUNCA un párrafo largo: máx 1-3 frases o lista corta.
-- Usa <h1>, <h2>, <p>, <ul>/<li>, <strong>, <em>.
 - Cada slide tiene UNA idea. Si necesitas más, divídelo en varios slides.
+- ESTRUCTURA OBLIGATORIA del HTML:
+  1. SUBTÍTULO/CATEGORÍA: \`<h3>CATEGORÍA EN MAYÚSCULAS</h3>\` (corto, 1-3 palabras)
+  2. TÍTULO: \`<h2>Título principal</h2>\` (palabras CLAVE rodeadas con <strong>palabra</strong>)
+  3. CUERPO opcional: \`<p>texto…</p>\` o \`<ul><li>item</li><li>item</li></ul>\`
+- TAGS PERMITIDOS: <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote>, <cite>.
+- CITAS: usar \`<blockquote>texto…<cite>autor</cite></blockquote>\` cuando sea una cita real.
+- LISTAS: SIEMPRE como <ul><li>…</li></ul> con un item por elemento. NUNCA todo junto en un párrafo separado por comas.
+- PALABRAS CLAVE: rodear con <strong> para que se rendericen en color de marca.
+- EJEMPLO BUENO:
+  <h3>EL MÉTODO</h3><h2>De <strong>caos</strong> a <strong>claridad</strong> en 3 pasos</h2><ul><li>Define tu micro-nicho</li><li>Crea una promesa medible</li><li>Valida con 5 conversaciones</li></ul>
+- EJEMPLO MALO (NO HACER):
+  <p>El método: define tu micro-nicho, crea una promesa medible, valida con 5 conversaciones.</p>
+
+LAYOUT (campo opcional en el JSON, si no lo incluyes el sistema elige uno):
+- 'text_only'           → idea en grande sin imagen
+- 'hero_image_side'     → imagen al lado, texto al otro
+- 'image_full_overlay'  → imagen full + texto sobre overlay (bienvenida/cierre)
+- 'image_inline'        → título arriba, imagen abajo
+- 'data_metrics'        → grid de cards numéricas (cuando hay listado de pasos/beneficios)
+- 'quote'               → cita potente centrada
+- 'compare'             → 2 columnas (antes/después, mito/realidad)
+- 'question'            → pregunta retórica al público en grande
+- 'module_intro'        → intro de sección/módulo con título XL
+ELIGE el layout SEGÚN EL CONTENIDO de la slide:
+- Si la slide ES una pregunta retórica → 'question'
+- Si introduce un nuevo módulo o capítulo → 'module_intro'
+- Si compara antes/después → 'compare' (con 2 <ul>)
+- Si es testimonial o frase potente → 'quote' (con <blockquote>)
+- Si lista 3+ items numerables (pasos, beneficios) → 'data_metrics'
+- Si tiene imagen contextual → 'hero_image_side' o 'image_inline'
+- Si es bienvenida/cierre → 'image_full_overlay'
+- Resto: 'text_only'
 
 REGLAS para script_text: 80-160 palabras, 1ª persona, ritmo, transiciones naturales.
 REGLAS para direction_notes: 1-3 indicaciones entre corchetes.`

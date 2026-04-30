@@ -54,6 +54,10 @@ const updateSlideSchema = z.object({
       'image_full_overlay',
       'image_inline',
       'data_metrics',
+      'quote',
+      'compare',
+      'question',
+      'module_intro',
     ])
     .optional(),
 })

@@ -34,6 +34,15 @@ export const slideLayoutSchema = z.enum([
   'image_full_overlay',
   'image_inline',
   'data_metrics',
+  // V5 (2026-04-30) — layouts inteligentes basados en contenido:
+  /** Frase potente o cita centrada con comillas decorativas grandes. */
+  'quote',
+  /** Comparación dos columnas (antes/después, mito/realidad). */
+  'compare',
+  /** Pregunta al público — texto centrado XL con interrogantes. */
+  'question',
+  /** Intro de módulo/sección — título grande + línea + subtítulo. */
+  'module_intro',
 ])
 export type SlideLayout = z.infer<typeof slideLayoutSchema>
 
