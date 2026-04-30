@@ -20,7 +20,7 @@ export default async function PropuestasPage({ params }: PageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-off-white">
+    <main className="min-h-screen" style={{ backgroundColor: '#F0EBE1' }}>
       <PropuestasClient
         launchId={launchId}
         launchName={state.launchName}

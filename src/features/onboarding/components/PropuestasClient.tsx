@@ -22,9 +22,21 @@ interface SelectedRef {
   index: number
 }
 
+const PAGE_BG = '#F0EBE1'
+const GARNET_DEEP = '#6B1A1A'
+const GARNET_BORDER = '#7B2D2D'
+const SUBTITLE_GRAY = '#6E6258'
+
+const fontSerif = "'Playfair Display', Georgia, serif"
+const fontScript = "'Caveat', 'Pacifico', cursive"
+const fontSans = "'Inter', system-ui, sans-serif"
+
+const MOTIVATIONAL =
+  'En alguna de estas propuestas está el negocio que dentro de un año te alegrará haber elegido.'
+
 export function PropuestasClient({
   launchId,
-  launchName,
+  launchName: _launchName,
   currentInicial,
   previousInicial,
   intentoInicial,
@@ -36,11 +48,9 @@ export function PropuestasClient({
   const [error, setError] = useState<string | null>(null)
   const [isRegen, startRegen] = useTransition()
   const [isSelect, startSelect] = useTransition()
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   const max = MAX_REGEN_INTENTOS
-  // Permitimos hasta 3 REGENERACIONES (intento 1 = primera tirada, intento
-  // 2/3/4 son las 3 regeneraciones permitidas). Tras intento 4 (= 3 regen
-  // hechas), el botón desaparece.
   const canRegen = intento <= max
 
   function pickedPropuesta(): Propuesta | null {
@@ -56,7 +66,6 @@ export function PropuestasClient({
     startRegen(async () => {
       try {
         const res = await regeneratePropuestas(launchId)
-        // Las anteriores `current` pasan a engrosar `previous`.
         setPrevious(res.previous)
         setCurrent(res.current)
         setIntento(res.intento)
@@ -82,92 +91,260 @@ export function PropuestasClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-6 py-10">
-      <header className="mb-8 text-center">
-        <div className="mx-auto mb-3 inline-block rounded-full bg-garnet-faint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-garnet">
-          ✦ Tu Ikigai · {launchName}
-        </div>
-        <h1 className="font-display text-3xl font-bold text-neutral-900 sm:text-4xl">
-          Tres caminos posibles para tu negocio digital
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-neutral-600">
-          A partir de tus respuestas y la metodología del micronicho hemos generado 3
-          propuestas concretas. Elige la que más te resuene; si ninguna encaja, regenera
-          (hasta {max} regeneraciones — las anteriores se mantienen visibles).
-        </p>
-      </header>
-
-      <div className="mb-6 flex items-center justify-between">
-        <div className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-          {previous.length === 0
-            ? 'Propuestas iniciales'
-            : `Regeneración ${intento - 1}/${max}`}
-        </div>
-        {canRegen ? (
-          <button
-            type="button"
-            onClick={handleRegen}
-            disabled={isRegen || isSelect}
-            className="rounded-full border border-garnet/40 bg-white px-4 py-1.5 text-xs font-bold text-garnet transition hover:bg-garnet-faint disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400"
+    <div
+      className="min-h-screen w-full"
+      style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
+    >
+      <div className="mx-auto w-full max-w-6xl px-6 py-14 sm:py-20">
+        {/* CABECERA ──────────────────────────────────────────────── */}
+        <header className="text-center">
+          <p
+            style={{
+              fontFamily: fontSerif,
+              fontWeight: 700,
+              color: GARNET_DEEP,
+              fontSize: 'clamp(1.6rem, 3.4vw, 2.4rem)',
+              lineHeight: 1.15,
+              letterSpacing: '-0.005em',
+            }}
           >
-            {isRegen ? '✦ Regenerando…' : '↻ Regenerar ideas'}
-          </button>
-        ) : (
-          <div className="rounded-full border border-neutral-200 bg-neutral-50 px-4 py-1.5 text-xs font-bold text-neutral-500">
-            Elige una de las opciones para continuar
-          </div>
-        )}
-      </div>
-
-      {/* Grupo activo (las 3 nuevas, destacadas) */}
-      <PropuestasGrid
-        propuestas={current}
-        source="current"
-        selected={selected}
-        onPick={(i) => setSelected({ source: 'current', index: i })}
-        disabled={isRegen || isSelect}
-        intentoKey={intento}
-      />
-
-      {/* Histórico acumulado (las anteriores, atenuadas) */}
-      {previous.length > 0 && (
-        <div className="mt-10">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-              Propuestas anteriores
+            Aquí comienza la{' '}
+            <span
+              style={{
+                fontFamily: fontScript,
+                fontWeight: 600,
+                fontStyle: 'italic',
+                fontSize: '1.35em',
+                color: GARNET_DEEP,
+              }}
+            >
+              Magia
             </span>
-            <span className="h-px flex-1 bg-neutral-200" />
-            <span className="text-[11px] text-neutral-400">
-              {previous.length} acumuladas — también puedes elegir cualquiera de estas
-            </span>
-          </div>
+          </p>
+
+          <h1
+            className="mt-3"
+            style={{
+              fontFamily: fontSerif,
+              fontWeight: 700,
+              color: GARNET_DEEP,
+              fontSize: 'clamp(2rem, 4.4vw, 3.4rem)',
+              lineHeight: 1.1,
+              letterSpacing: '-0.01em',
+            }}
+          >
+            Elige el camino de tu negocio digital
+          </h1>
+
+          <p
+            className="mx-auto mt-6 max-w-2xl"
+            style={{
+              fontFamily: fontSans,
+              fontWeight: 400,
+              color: SUBTITLE_GRAY,
+              fontSize: '15.5px',
+              lineHeight: 1.6,
+            }}
+          >
+            En alguna de estas propuestas está el negocio que dentro de un año te
+            alegrará haber elegido.
+          </p>
+
+          <p
+            className="mx-auto mt-3 max-w-2xl"
+            style={{
+              fontFamily: fontSerif,
+              fontStyle: 'italic',
+              fontWeight: 400,
+              color: SUBTITLE_GRAY,
+              opacity: 0.85,
+              fontSize: '13.5px',
+              lineHeight: 1.55,
+            }}
+          >
+            No te preocupes si algo no te encaja al 100%, más adelante podrás
+            editar lo que quieras.
+          </p>
+        </header>
+
+        {/* TARJETAS (grupo activo) ───────────────────────────────── */}
+        <div className="mt-12">
           <PropuestasGrid
-            propuestas={previous}
-            source="previous"
+            propuestas={current}
+            source="current"
             selected={selected}
-            onPick={(i) => setSelected({ source: 'previous', index: i })}
+            onPick={(i) => setSelected({ source: 'current', index: i })}
             disabled={isRegen || isSelect}
-            intentoKey={-1}
-            muted
+            intentoKey={intento}
           />
         </div>
-      )}
 
-      {error && (
-        <div className="mt-5 rounded-lg border border-status-red bg-status-red-bg p-3 text-sm text-status-red">
-          {error}
+        {/* CTA principal + REGENERAR ─────────────────────────────── */}
+        {error && (
+          <div
+            className="mx-auto mt-6 max-w-2xl rounded-lg px-4 py-3 text-center text-sm"
+            style={{
+              backgroundColor: 'rgba(181,59,46,0.08)',
+              color: '#B53B2E',
+              fontFamily: fontSans,
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={!selected || isSelect || isRegen}
+            className="transition-all"
+            style={{
+              backgroundColor: GARNET_DEEP,
+              color: '#FFFFFF',
+              fontFamily: fontSans,
+              fontWeight: 600,
+              fontSize: '13.5px',
+              letterSpacing: '0.02em',
+              padding: '14px 38px',
+              borderRadius: '999px',
+              border: 'none',
+              cursor:
+                !selected || isSelect || isRegen ? 'not-allowed' : 'pointer',
+              opacity: !selected || isSelect || isRegen ? 0.42 : 1,
+              boxShadow:
+                !selected || isSelect || isRegen
+                  ? 'none'
+                  : '0 6px 18px -8px rgba(107,26,26,0.55)',
+            }}
+          >
+            {isSelect ? 'Avanzando…' : 'Elegir esta propuesta →'}
+          </button>
+
+          {canRegen ? (
+            <button
+              type="button"
+              onClick={handleRegen}
+              disabled={isRegen || isSelect}
+              className="transition-all disabled:cursor-not-allowed"
+              style={{
+                fontFamily: fontSans,
+                fontWeight: 500,
+                fontSize: '12.5px',
+                color: GARNET_DEEP,
+                background: 'transparent',
+                border: `1px solid ${GARNET_BORDER}`,
+                borderRadius: '999px',
+                padding: '9px 22px',
+                opacity: isRegen || isSelect ? 0.5 : 1,
+                cursor: isRegen || isSelect ? 'wait' : 'pointer',
+              }}
+              title={
+                isRegen
+                  ? 'Regenerando…'
+                  : `Regenerar propuestas (${intento - 1}/${max} usadas)`
+              }
+            >
+              {isRegen
+                ? '✦ Regenerando…'
+                : `↻ Regenerar propuestas · ${Math.max(max - (intento - 1), 0)} restantes`}
+            </button>
+          ) : (
+            <p
+              style={{
+                fontFamily: fontSans,
+                fontSize: '11.5px',
+                color: SUBTITLE_GRAY,
+                opacity: 0.75,
+              }}
+            >
+              Has agotado las {max} regeneraciones — elige una de las propuestas
+              acumuladas para continuar.
+            </p>
+          )}
         </div>
-      )}
 
-      <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-end">
-        <button
-          type="button"
-          onClick={handleConfirm}
-          disabled={!selected || isSelect || isRegen}
-          className="rounded-full bg-garnet-deep px-8 py-3 text-sm font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
-        >
-          {isSelect ? 'Avanzando…' : 'Elegir esta propuesta →'}
-        </button>
+        {/* HISTORIAL COLAPSABLE ──────────────────────────────────── */}
+        {previous.length > 0 && (
+          <div className="mt-14">
+            <button
+              type="button"
+              onClick={() => setHistoryOpen((v) => !v)}
+              className="mx-auto flex w-full max-w-3xl items-center justify-between rounded-xl px-5 py-4 transition-colors"
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.45)',
+                border: `1px dashed ${GARNET_BORDER}`,
+                fontFamily: fontSans,
+                color: GARNET_DEEP,
+                cursor: 'pointer',
+              }}
+            >
+              <span className="flex items-center gap-3 text-left">
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  Propuestas anteriores · {previous.length}
+                </span>
+                <span
+                  className="hidden sm:inline"
+                  style={{
+                    fontFamily: fontSerif,
+                    fontStyle: 'italic',
+                    fontSize: '13px',
+                    fontWeight: 400,
+                    color: SUBTITLE_GRAY,
+                    opacity: 0.85,
+                  }}
+                >
+                  «{MOTIVATIONAL}»
+                </span>
+              </span>
+              <span
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  transform: historyOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.25s ease',
+                  display: 'inline-block',
+                }}
+              >
+                ▾
+              </span>
+            </button>
+
+            <AnimatePresence initial={false}>
+              {historyOpen && (
+                <motion.div
+                  key="history-grid"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3 }}
+                  style={{ overflow: 'hidden' }}
+                >
+                  <div className="mt-6">
+                    <PropuestasGrid
+                      propuestas={previous}
+                      source="previous"
+                      selected={selected}
+                      onPick={(i) =>
+                        setSelected({ source: 'previous', index: i })
+                      }
+                      disabled={isRegen || isSelect}
+                      intentoKey={-1}
+                      muted
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -191,46 +368,72 @@ function PropuestasGrid({
   muted?: boolean
 }) {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-5 md:grid-cols-3">
       <AnimatePresence mode="popLayout">
         {propuestas.map((p, idx) => {
-          const isSelected = selected?.source === source && selected.index === idx
+          const isSelected =
+            selected?.source === source && selected.index === idx
           return (
             <motion.button
               key={`${source}-${intentoKey}-${idx}-${p.titulo}`}
               type="button"
               onClick={() => onPick(idx)}
               disabled={disabled}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.25, delay: idx * 0.06 }}
-              className={`group relative flex h-full flex-col rounded-2xl border-2 p-5 text-left transition ${
-                isSelected
-                  ? 'border-garnet bg-garnet-faint/40 shadow-lg ring-2 ring-garnet/20'
-                  : muted
-                    ? 'border-neutral-200 bg-neutral-50/60 hover:border-garnet/40 hover:bg-white hover:shadow-md'
-                    : 'border-neutral-200 bg-white hover:border-garnet/40 hover:shadow-md'
-              } disabled:cursor-not-allowed disabled:opacity-50`}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.28, delay: idx * 0.06 }}
+              className="group relative flex h-full flex-col text-left disabled:cursor-not-allowed"
+              style={{
+                backgroundColor: muted
+                  ? 'rgba(255,255,255,0.55)'
+                  : '#FFFFFF',
+                border: isSelected
+                  ? `2px solid ${GARNET_DEEP}`
+                  : `1.5px solid ${GARNET_BORDER}`,
+                borderRadius: '16px',
+                padding: '26px 24px 24px',
+                boxShadow: isSelected
+                  ? '0 10px 30px -14px rgba(107,26,26,0.35)'
+                  : 'none',
+                opacity: disabled ? 0.55 : 1,
+                margin: isSelected ? '-0.5px' : 0,
+              }}
             >
               {isSelected && (
-                <span className="absolute -top-3 right-3 rounded-full bg-garnet px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cream">
+                <span
+                  className="absolute -top-2.5 right-4 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5"
+                  style={{
+                    backgroundColor: GARNET_DEEP,
+                    color: '#FFFFFF',
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                  }}
+                >
                   ✓ Elegida
                 </span>
               )}
 
-              {/* Icono grande arriba */}
-              <div className="mb-2 text-[32px] leading-none" aria-hidden>
-                {p.icono || '✨'}
-              </div>
-
-              <h2 className="mb-3 font-display text-lg font-bold leading-tight text-neutral-900">
+              {/* TÍTULO (sin etiqueta) */}
+              <h2
+                style={{
+                  fontFamily: fontSerif,
+                  fontWeight: 700,
+                  color: GARNET_DEEP,
+                  fontSize: '18.5px',
+                  lineHeight: 1.25,
+                  letterSpacing: '-0.005em',
+                }}
+              >
                 {p.titulo}
               </h2>
 
               <Field label="Promesa">{p.promesa}</Field>
               <Field label="Avatar">{p.avatar}</Field>
-              <Field label="Qué vende">{p.producto}</Field>
+              <Field label="Qué vende">{p.que_vende}</Field>
             </motion.button>
           )
         })}
@@ -247,11 +450,32 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div className="mt-2">
-      <div className="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-garnet">
+    <div className="mt-4">
+      <div
+        style={{
+          fontFamily: "'Inter', system-ui, sans-serif",
+          fontSize: '10px',
+          fontWeight: 700,
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+          color: GARNET_DEEP,
+          opacity: 0.85,
+          marginBottom: '6px',
+        }}
+      >
         {label}
       </div>
-      <div className="text-sm leading-snug text-neutral-800">{children}</div>
+      <div
+        style={{
+          fontFamily: "'Inter', system-ui, sans-serif",
+          fontSize: '13px',
+          fontWeight: 400,
+          color: '#2A1F1B',
+          lineHeight: 1.55,
+        }}
+      >
+        {children}
+      </div>
     </div>
   )
 }

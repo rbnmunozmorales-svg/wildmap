@@ -20,15 +20,43 @@ interface PropuestasState {
 
 interface CachedShape {
   /** Histórico completo: cada entrada es un grupo de 3 generadas en un intento. */
-  history?: Propuesta[][]
+  history?: LegacyPropuesta[][]
   intento?: number
   /** Compat V2: caché legacy con un solo grupo. */
-  candidates?: Propuesta[]
+  candidates?: LegacyPropuesta[]
 }
 
-function flattenPrevious(history: Propuesta[][], currentIdx: number): Propuesta[] {
+/**
+ * Forma "ancha" para deserializar propuestas viejas (V1/V2/V3) que
+ * pueden tener `producto` (V3) o `icono` (V3) y la nueva V4 con
+ * `que_vende`. Normalizamos en `normalizePropuesta`.
+ */
+interface LegacyPropuesta {
+  titulo: string
+  promesa: string
+  avatar: string
+  que_vende?: string
+  /** V3 — antes se llamaba `producto`. */
+  producto?: string
+  /** V3 — emoji. La V4 ya no lo muestra pero puede venir en BD. */
+  icono?: string
+}
+
+function normalizePropuesta(p: LegacyPropuesta): Propuesta {
+  return {
+    titulo: p.titulo,
+    promesa: p.promesa,
+    avatar: p.avatar,
+    que_vende: p.que_vende ?? p.producto ?? '',
+  }
+}
+
+function flattenPrevious(
+  history: LegacyPropuesta[][],
+  currentIdx: number
+): Propuesta[] {
   // Aplanamos todos los grupos EXCEPTO el último (que va en `current`).
-  return history.slice(0, currentIdx).flat()
+  return history.slice(0, currentIdx).flat().map(normalizePropuesta)
 }
 
 /** Cargar propuestas o generar las primeras 3. */
@@ -47,11 +75,11 @@ export async function loadPropuestasForLaunch(launchId: string): Promise<Propues
 
   const cached = launch.selected_proposal as CachedShape | null
 
-  // Caché V3 — `history` array de grupos
+  // Caché V3/V4 — `history` array de grupos
   if (cached?.history && cached.history.length > 0) {
     const lastIdx = cached.history.length - 1
     return {
-      current: cached.history[lastIdx],
+      current: cached.history[lastIdx].map(normalizePropuesta),
       previous: flattenPrevious(cached.history, lastIdx),
       intento: cached.intento ?? cached.history.length,
       max: MAX_REGEN_INTENTOS,
@@ -62,7 +90,7 @@ export async function loadPropuestasForLaunch(launchId: string): Promise<Propues
   // Caché V2 legacy — un solo grupo en `candidates`
   if (cached?.candidates && cached.candidates.length === 3) {
     return {
-      current: cached.candidates,
+      current: cached.candidates.map(normalizePropuesta),
       previous: [],
       intento: cached.intento ?? 1,
       max: MAX_REGEN_INTENTOS,
@@ -114,7 +142,7 @@ export async function regeneratePropuestas(launchId: string): Promise<Propuestas
 
   const cached = (launch.selected_proposal as CachedShape | null) ?? {}
   // Soporte legacy: si solo hay `candidates`, lo migramos a `history`.
-  const history: Propuesta[][] =
+  const history: LegacyPropuesta[][] =
     cached.history ?? (cached.candidates ? [cached.candidates] : [])
 
   const currentIntento = cached.intento ?? history.length
@@ -137,7 +165,7 @@ export async function regeneratePropuestas(launchId: string): Promise<Propuestas
     { excludeTitles: previousTitles }
   )
 
-  const newHistory = [...history, propuestas]
+  const newHistory: LegacyPropuesta[][] = [...history, propuestas]
   const nuevoIntento = currentIntento + 1
 
   await supabase
@@ -148,8 +176,8 @@ export async function regeneratePropuestas(launchId: string): Promise<Propuestas
     .eq('id', launchId)
 
   return {
-    current: propuestas,
-    previous: history.flat(),
+    current: propuestas.map(normalizePropuesta),
+    previous: history.flat().map(normalizePropuesta),
     intento: nuevoIntento,
     max: MAX_REGEN_INTENTOS,
     launchName: launch.name,
@@ -188,7 +216,10 @@ export async function selectPropuesta(
     .eq('id', launchId)
 
   // Pre-crear product con los datos de la propuesta.
-  const tipo = guessTipoProducto(propuesta.producto)
+  // V4: ya no inferimos tipo desde `que_vende` (la IA tiene prohibido
+  // mencionar formato de entrega). Default a 'formacion_curso' — el
+  // cliente lo confirma luego en /finalizar.
+  const tipo = 'formacion_curso'
   const { data: existingProduct } = await supabase
     .from('products')
     .select('id')
@@ -204,7 +235,7 @@ export async function selectPropuesta(
     nombre: propuesta.titulo,
     resultado_prometido: propuesta.promesa,
     para_quien: propuesta.avatar,
-    que_incluye: propuesta.producto,
+    que_incluye: propuesta.que_vende,
   }
   if (existingProduct) {
     await supabase.from('products').update(productPayload).eq('id', existingProduct.id)
@@ -214,15 +245,4 @@ export async function selectPropuesta(
 
   revalidatePath('/', 'layout')
   redirect(`/onboarding/finalizar/${launchId}`)
-}
-
-function guessTipoProducto(descripcion: string): string {
-  const d = descripcion.toLowerCase()
-  if (d.includes('mentor') || d.includes('consultor') || d.includes('coaching')) return 'mentoria_consultoria'
-  if (d.includes('membres') || d.includes('suscrip')) return 'membresia_suscripcion'
-  if (d.includes('masterclass') || d.includes('taller') || d.includes('workshop')) return 'masterclass_taller'
-  if (d.includes('plantilla') || d.includes('ebook') || d.includes('descargable') || d.includes('pdf') || d.includes('guía') || d.includes('guia')) return 'descargable'
-  if (d.includes('comunidad')) return 'comunidad_privada'
-  if (d.includes('programa')) return 'programa_resultados'
-  return 'formacion_curso'
 }

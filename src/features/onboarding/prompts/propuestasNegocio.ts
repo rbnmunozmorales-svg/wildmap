@@ -1,7 +1,9 @@
-// v3.0 — 2026-04-29: Schema simplificado con promesa (PUV) + icono
-// (emoji). Quitamos `nicho`, `transformacion` y `por_que_encaja`. La
-// `promesa` ahora condensa persona+resultado en formato "Ayudo a [X]
-// a [Y]" — más legible para el usuario que lee las 3 cards.
+// v4.0 — 2026-04-30: Schema condensado a 4 campos (titulo / promesa /
+// avatar / que_vende). Renombramos `producto` → `que_vende` y
+// quitamos `icono` (la nueva UI no lo muestra). La PROMESA sigue la
+// fórmula de Hormozi (Resultado × Probabilidad / Tiempo × Esfuerzo) en
+// formato literal "Ayudo a [avatar] a [resultado] en [tiempo] sin/aunque
+// [obstáculo]".
 
 import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
@@ -15,24 +17,23 @@ const PDFS = [
 export const propuestaNegocioSchema = z.object({
   titulo: z
     .string()
-    .describe('Nombre/etiqueta del nicho propuesto (máx 8 palabras). Ej: "Coach de productividad para emprendedores"'),
+    .describe(
+      'Nicho concreto en 4-6 palabras (sin etiqueta delante). Ej: "Adiestramiento express para dueños de perros reactivos"'
+    ),
   promesa: z
     .string()
     .describe(
-      'Frase PUV en formato literal: "Ayudo a [persona] a conseguir [resultado concreto] en [plazo]". Una sola frase.'
+      'Frase literal en formato Hormozi: "Ayudo a [avatar específico] a [resultado concreto] en [tiempo] sin/aunque [obstáculo]". Una sola frase, sin floritura.'
     ),
   avatar: z
     .string()
-    .describe('Cliente ideal en 1-2 frases: edad/perfil + situación + dolor principal.'),
-  producto: z
-    .string()
     .describe(
-      'Qué se vende en concreto. Formato sugerido (curso, mentoría, taller, membresía…) + lo esencial que incluye.'
+      'Cliente ideal muy específico — incluye edad, situación actual, dolor concreto y creencia limitante.'
     ),
-  icono: z
+  que_vende: z
     .string()
     .describe(
-      'UN SOLO emoji representativo del nicho (sin texto, solo el carácter). Ej: 🎯, 🌿, 💼, 📊, 💪, 🧘, 🎨'
+      'Lista de 3-4 elementos concretos separados por comas. Suena a CONTENIDO/MÉTODO. NUNCA mencionar si es mentoría, curso, formación, taller, membresía u otro formato — eso lo decide el cliente más adelante en el flujo.'
     ),
 })
 
@@ -43,32 +44,57 @@ export const propuestasNegocioSchema = z.object({
 export type PropuestaNegocio = z.infer<typeof propuestaNegocioSchema>
 
 const SYSTEM_ROLE = `Eres el generador de propuestas de negocio para el Soñador de WildsLaunch.
-El usuario ha respondido 4 preguntas Ikigai (pasión / habilidad / misión / mercado). Tu trabajo es cruzar sus respuestas con el método del micro-nicho del curso Emprendimiento Salvaje y proponer 3 negocios digitales viables.
+El usuario ha respondido 4 preguntas Ikigai (pasión / habilidades / misión / mercado). Tu trabajo es cruzar sus respuestas con el método del micro-nicho del curso Emprendimiento Salvaje y proponer 3 negocios digitales viables.
 
-REGLAS:
-- Exactamente 3 propuestas, distintas entre sí (no variaciones del mismo nicho).
+REGLAS GENERALES
+- Exactamente 3 propuestas, NICHOS DISTINTOS entre sí (no variaciones del mismo).
 - Cada propuesta debe ser un MICRO-NICHO específico.
-  ✅ "Mentoría de finanzas para mujeres autónomas en México con facturación mixta"
-  ❌ "Curso de finanzas personales"
-- TÍTULO: corto, claro, directo (máx 8 palabras).
-- PROMESA: literal en formato "Ayudo a [persona] a conseguir [resultado concreto] en [plazo]". Esto va a leerse como la PUV del negocio. Una sola frase, sin floritura.
-- AVATAR: persona concreta (edad o perfil + situación + dolor principal).
-- PRODUCTO: el formato (curso, mentoría 1:1, mentoría grupal, membresía, taller, ebook…) + lo esencial que incluye.
-- ICONO: UN SOLO emoji que represente el nicho visualmente. Sin texto. Sin más de un emoji. Ejemplos: 🎯 🌿 💼 📊 💪 🧘 🎨 ⚡️ 🚀.
-- Español neutro hispanohablante.`
+  ✅ "Adiestramiento express para dueños de perros reactivos"
+  ❌ "Curso de adiestramiento canino"
+- Español neutro hispanohablante, sin floritura.
+
+CADA PROPUESTA TIENE 4 CAMPOS:
+
+1) TITULO — Nicho concreto en 4-6 palabras. Sin etiqueta delante.
+   Ejemplos reales:
+   · "Personas que quieren vivir del adiestramiento canino"
+   · "Adiestramiento express para dueños de perros reactivos"
+   · "Transición profesional: del empleo convencional al mundo animal"
+
+2) PROMESA — Sigue ESTRICTAMENTE la fórmula de valor de Hormozi:
+   Valor = Resultado Deseado × Probabilidad de Logro / Tiempo de espera × Esfuerzo y sacrificio
+   Estructura literal OBLIGATORIA:
+     "Ayudo a [avatar específico] a [resultado concreto] en [tiempo] sin/aunque [obstáculo]"
+   Ejemplos reales:
+   · "Ayudo a amantes de perros sin experiencia profesional a convertirse en adiestradores con clientes de pago en 90 días"
+   · "Ayudo a dueños de perros que tiran de la correa o ladran a otros perros a pasear tranquilos en 60 días"
+   · "Ayudo a profesionales atrapados en trabajos sin sentido a crear su negocio en el sector animal en 90 días"
+
+3) AVATAR — Descripción detallada del cliente ideal: edad o rango de edad, situación actual, dolor específico y creencia limitante. Datos demográficos + psicográficos reales.
+   Ejemplos:
+   · "Personas 25-40 años que aman los animales, trabajan en empleos que no les apasionan, y no saben cómo monetizar su pasión por los perros sin ser veterinarios"
+   · "Dueños primerizos de perros adultos rescatados o razas enérgicas (20-50 años) que sienten vergüenza en los paseos y no pueden controlar a su mascota"
+   · "Profesionales 28-45 años que aman los animales, se sienten desconectados de su carrera actual, y creen que dedicarse a animales es imposible o poco rentable"
+
+4) QUE_VENDE — Lista de 3-4 elementos concretos separados por comas. Suena a CONTENIDO/MÉTODO (técnicas, plantillas, plan, comunidad, casos prácticos, mapa, validación, …).
+   ⚠️ NUNCA mencionar formato de entrega: nada de "mentoría", "curso", "formación", "taller", "membresía", "ebook", "1:1". El cliente lo decide más adelante en el flujo.
+   Ejemplos:
+   · "Método de adiestramiento paso a paso, plantillas para conseguir primeros clientes, casos prácticos con perros reales y acompañamiento semanal"
+   · "Videos de técnicas específicas, plan de entrenamiento diario de 15 minutos, grupo privado para dudas y sesión de revisión"
+   · "Mapa de nichos rentables en sector animal, validación de idea de negocio, plan de primeros ingresos y guía de salida del empleo actual"`
 
 function formatIkigaiAsPrompt(answers: IkigaiAnswers): string {
   return [
     `PASIÓN — De qué hablaría sin parar:`,
     answers.pasion_tema,
     ``,
-    `HABILIDAD — Problema que resolvió y otros aún tienen:`,
+    `HABILIDADES — Problema que resolvió y otros aún tienen:`,
     answers.habilidad_problema_propio,
     ``,
-    `MISIÓN — Quién era hace 3-5 años (= cliente ideal):`,
+    `MISIÓN — Qué hubiese necesitado saber hace 5 años:`,
     answers.mision_yo_pasado,
     ``,
-    `MERCADO — Resultado concreto en 30-90 días:`,
+    `MERCADO — Qué resultado conseguiría alguien que aplicase lo que sabe:`,
     answers.mercado_resultado_30_90,
   ].join('\n')
 }
@@ -86,7 +112,7 @@ export async function generatePropuestasNegocio(
 
 ${formatIkigaiAsPrompt(answers)}
 
-Genera 3 propuestas de negocio digital alineadas con estas respuestas y la metodología de micronicho.${excludeBlock}`
+Genera 3 propuestas de negocio digital alineadas con estas respuestas y la metodología de micronicho. Cumple las 4 reglas de campos (TITULO / PROMESA Hormozi / AVATAR detallado / QUE_VENDE sin formato de entrega).${excludeBlock}`
 
   const obj = await generateObjectWithMetodologia({
     pdfs: PDFS,
