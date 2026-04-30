@@ -8,6 +8,25 @@ import { ImproveWithAI } from './ImproveWithAI'
 
 type Answers = Partial<IkigaiAnswers>
 
+const PAGE_BG = '#F0EBE1'
+const GARNET_DEEP = '#6B1A1A'
+const GARNET_BORDER = '#7B2D2D'
+const SUBTITLE_GRAY = '#6E6258'
+const TEXT_DARK = '#2A1F1B'
+
+const fontSerif = "'Playfair Display', Georgia, serif"
+const fontSans = "'Inter', system-ui, sans-serif"
+
+/**
+ * Cuestionario Ikigai (Soñador) — V4 visual (2026-04-30).
+ *
+ * 4 preguntas (PASIÓN / HABILIDADES / MISIÓN / MERCADO) con barra de
+ * progreso lineal cuyo color cambia por sección (rojo / ámbar / verde
+ * / azul). Diseño editorial sobre fondo crema #F0EBE1, pregunta serif
+ * granate centrada, textarea ancho con borde granate, dos pills:
+ * "Mejorar con la IA ✦" (granate medio #A85565) y "Continuar →"
+ * (granate oscuro #6B1A1A).
+ */
 export function IkigaiForm() {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Answers>({})
@@ -53,91 +72,207 @@ export function IkigaiForm() {
   const progress = ((step + 1) / total) * 100
 
   return (
-    <div className="w-full max-w-2xl">
-      {/* Barra de progreso — color cambia por pregunta (rojo/amarillo/verde/azul)
-          para reforzar visualmente las 4 áreas del Ikigai */}
-      <div className="mb-8">
-        <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-neutral-500">
-          <span style={{ color: current.barColor }}>
-            {current.emoji} {current.label} · Pregunta {step + 1} de {total}
-          </span>
-          <span>{Math.round(progress)}%</span>
-        </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
-          <motion.div
-            className="h-full"
-            initial={false}
-            animate={{ width: `${progress}%`, backgroundColor: current.barColor }}
-            transition={{ duration: 0.35 }}
-          />
-        </div>
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current.key}
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -40 }}
-          transition={{ duration: 0.3 }}
-          className="space-y-4"
-        >
-          <h2 className="font-display text-2xl font-bold text-neutral-900 sm:text-3xl">
-            {current.question}
-          </h2>
-          <p className="text-sm text-neutral-600">{current.helper}</p>
-
-          <textarea
-            autoFocus
-            rows={6}
-            value={value}
-            onChange={(e) => updateCurrent(e.target.value)}
-            placeholder="Escribe con detalle, sin prisa..."
-            className="block w-full resize-none rounded-lg border border-neutral-300 px-4 py-3 text-base shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault()
-                next()
-              }
+    <div
+      className="flex min-h-screen w-full flex-col items-center px-6 py-12 sm:py-16"
+      style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
+    >
+      <div className="w-full max-w-3xl">
+        {/* Indicador + barra de progreso ─────────────────────────── */}
+        <div className="mb-12">
+          <div
+            className="mb-3 flex items-center justify-between"
+            style={{
+              fontSize: '11.5px',
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+              fontFamily: fontSans,
             }}
-          />
-          <div className="flex items-start justify-between gap-4">
-            <p className="text-xs text-neutral-400">
-              ⌘/Ctrl + Enter para avanzar · Mínimo 10 caracteres
-            </p>
-            <ImproveWithAI
-              pregunta={current.question}
-              helper={current.helper}
-              value={value}
-              onApply={(text) => updateCurrent(text)}
+          >
+            <span
+              className="uppercase"
+              style={{ color: current.barColor }}
+            >
+              <span style={{ marginRight: '8px', fontSize: '14px' }}>●</span>
+              {current.label} – Pregunta {step + 1}/{total}
+            </span>
+            <span
+              className="uppercase"
+              style={{ color: current.barColor, opacity: 0.85 }}
+            >
+              {Math.round(progress)}%
+            </span>
+          </div>
+          <div
+            className="h-[3px] w-full overflow-hidden rounded-full"
+            style={{ backgroundColor: 'rgba(0,0,0,0.06)' }}
+          >
+            <motion.div
+              className="h-full rounded-full"
+              initial={false}
+              animate={{
+                width: `${progress}%`,
+                backgroundColor: current.barColor,
+              }}
+              transition={{ duration: 0.45, ease: 'easeOut' }}
             />
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
 
-      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        {/* Pregunta + subtítulo + textarea ─────────────────────────── */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.key}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -18 }}
+            transition={{ duration: 0.35 }}
+          >
+            <h2
+              className="text-center"
+              style={{
+                fontFamily: fontSerif,
+                fontWeight: 700,
+                color: GARNET_DEEP,
+                fontSize: 'clamp(1.6rem, 3.4vw, 2.5rem)',
+                lineHeight: 1.2,
+                letterSpacing: '-0.005em',
+              }}
+            >
+              {current.question}
+            </h2>
 
-      <div className="mt-8 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={back}
-          disabled={step === 0 || isPending}
-          className="text-sm font-medium text-neutral-600 hover:text-neutral-900 disabled:opacity-30"
-        >
-          ← Atrás
-        </button>
-        <button
-          type="button"
-          onClick={next}
-          disabled={!canAdvance || isPending}
-          className="rounded-md bg-garnet px-8 py-2.5 font-display font-bold text-white transition-colors hover:bg-garnet-deep disabled:opacity-40"
-        >
-          {isPending
-            ? 'Guardando...'
-            : isLast
-              ? 'Terminar onboarding →'
-              : 'Siguiente →'}
-        </button>
+            <p
+              className="mx-auto mt-4 max-w-2xl text-center"
+              style={{
+                fontFamily: fontSans,
+                fontWeight: 300,
+                color: SUBTITLE_GRAY,
+                fontSize: '15px',
+                lineHeight: 1.55,
+              }}
+            >
+              {current.helper}
+            </p>
+
+            <div className="mt-10">
+              <textarea
+                autoFocus
+                rows={7}
+                value={value}
+                onChange={(e) => updateCurrent(e.target.value)}
+                placeholder="Escribe con detalle, sin prisa... antes de continuar dale a mejorar con la IA"
+                className="block w-full resize-none transition-all focus:outline-none"
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: `1.5px solid ${GARNET_BORDER}`,
+                  borderRadius: '14px',
+                  padding: '18px 22px',
+                  fontSize: '15px',
+                  lineHeight: 1.6,
+                  fontFamily: fontSans,
+                  color: TEXT_DARK,
+                  // El placeholder italic se controla con un className dedicado
+                  boxShadow: 'none',
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                    e.preventDefault()
+                    next()
+                  }
+                }}
+              />
+              <style jsx>{`
+                textarea::placeholder {
+                  color: #9a8c82;
+                  font-style: italic;
+                  opacity: 1;
+                }
+              `}</style>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {error && (
+          <p
+            className="mt-4 text-sm"
+            style={{ color: '#B53B2E', fontFamily: fontSans }}
+          >
+            {error}
+          </p>
+        )}
+
+        {/* Botones — Mejorar con la IA + Continuar (alineados derecha) */}
+        <div className="mt-6 flex flex-col items-end gap-3">
+          <ImproveWithAI
+            variant="pill"
+            pregunta={current.question}
+            helper={current.helper}
+            value={value}
+            onApply={(text) => updateCurrent(text)}
+          />
+
+          <button
+            type="button"
+            onClick={next}
+            disabled={!canAdvance || isPending}
+            className="transition-all"
+            style={{
+              backgroundColor: GARNET_DEEP,
+              color: '#FFFFFF',
+              fontFamily: fontSans,
+              fontWeight: 600,
+              fontSize: '13px',
+              letterSpacing: '0.02em',
+              padding: '13px 36px',
+              borderRadius: '999px',
+              border: 'none',
+              cursor: !canAdvance || isPending ? 'not-allowed' : 'pointer',
+              opacity: !canAdvance || isPending ? 0.42 : 1,
+              boxShadow:
+                !canAdvance || isPending
+                  ? 'none'
+                  : '0 6px 18px -8px rgba(107,26,26,0.55)',
+            }}
+          >
+            {isPending
+              ? 'Guardando…'
+              : isLast
+                ? 'Ver propuestas →'
+                : 'Continuar →'}
+          </button>
+        </div>
+
+        {/* Atrás (sutil, abajo a la izquierda) ────────────────────── */}
+        <div className="mt-8 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={back}
+            disabled={step === 0 || isPending}
+            className="transition-opacity disabled:opacity-0"
+            style={{
+              fontFamily: fontSans,
+              fontSize: '12.5px',
+              fontWeight: 500,
+              color: SUBTITLE_GRAY,
+              background: 'transparent',
+              border: 'none',
+              cursor: step === 0 || isPending ? 'default' : 'pointer',
+              padding: 0,
+            }}
+          >
+            ← Atrás
+          </button>
+          <p
+            style={{
+              fontFamily: fontSans,
+              fontSize: '11px',
+              color: SUBTITLE_GRAY,
+              opacity: 0.6,
+            }}
+          >
+            ⌘/Ctrl + Enter para continuar
+          </p>
+        </div>
       </div>
     </div>
   )

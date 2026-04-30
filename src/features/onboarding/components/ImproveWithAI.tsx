@@ -10,6 +10,13 @@ interface Props {
   value: string
   onApply: (text: string) => void
   contextoExtra?: string
+  /**
+   * Visual variant. `default` = pequeño botón con borde y bg-faint
+   * (LanzadorForm). `pill` = pill granate medio #A85565 alineado para
+   * el nuevo IkigaiForm 2026-04-30. El panel de propuesta es idéntico
+   * en ambas variantes.
+   */
+  variant?: 'default' | 'pill'
 }
 
 /**
@@ -23,6 +30,7 @@ export function ImproveWithAI({
   value,
   onApply,
   contextoExtra,
+  variant = 'default',
 }: Props) {
   const [isPending, startTransition] = useTransition()
   const [proposal, setProposal] = useState<string | null>(null)
@@ -57,8 +65,32 @@ export function ImproveWithAI({
 
   const disabled = isPending || value.trim().length < 3
 
-  return (
-    <div className="mt-2">
+  const triggerButton =
+    variant === 'pill' ? (
+      <button
+        type="button"
+        onClick={trigger}
+        disabled={disabled}
+        className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-semibold text-white transition-all disabled:cursor-not-allowed"
+        style={{
+          backgroundColor: '#A85565',
+          opacity: disabled ? 0.45 : 1,
+          fontFamily: "'Inter', system-ui, sans-serif",
+          letterSpacing: '0.01em',
+          boxShadow: disabled ? 'none' : '0 4px 12px -6px rgba(168,85,101,0.55)',
+        }}
+        title={value.trim().length < 3 ? 'Escribe algo primero' : 'Mejora tu respuesta con IA'}
+      >
+        {isPending ? (
+          <>
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-white" />
+            Pensando…
+          </>
+        ) : (
+          <>Mejorar con la IA ✦</>
+        )}
+      </button>
+    ) : (
       <button
         type="button"
         onClick={trigger}
@@ -75,6 +107,11 @@ export function ImproveWithAI({
           <>✦ Mejorar con IA</>
         )}
       </button>
+    )
+
+  return (
+    <div className={variant === 'pill' ? '' : 'mt-2'}>
+      {triggerButton}
       {error && (
         <p className="mt-1 text-[11px] text-status-red">{error}</p>
       )}

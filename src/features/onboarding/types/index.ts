@@ -50,40 +50,40 @@ export const ikigaiQuestions = [
   {
     key: 'pasion_tema' as const,
     area: 'PASIÓN',
-    label: 'Pasión',
-    emoji: '🔴',
-    barColor: '#EF4444', // red-500
+    label: 'PASIÓN',
+    emoji: '●',
+    barColor: '#C0392B', // rojo
     question: '¿De qué tema hablarías sin parar aunque nadie te pagara?',
     helper:
       'Piensa en lo que te obsesiona: lo que lees, ves, investigas y no puedes dejar de hablar sobre ello.',
   },
   {
     key: 'habilidad_problema_propio' as const,
-    area: 'HABILIDAD',
-    label: 'Habilidad',
-    emoji: '🟡',
-    barColor: '#EAB308', // yellow-500
+    area: 'HABILIDADES',
+    label: 'HABILIDADES',
+    emoji: '●',
+    barColor: '#E8A020', // ámbar
     question: '¿Qué problema has resuelto para ti que ves que otros siguen teniendo?',
     helper: 'Algo que tú ya dominas pero a otros les cuesta. Ahí está tu superpoder.',
   },
   {
     key: 'mision_yo_pasado' as const,
     area: 'MISIÓN',
-    label: 'Misión',
-    emoji: '🟢',
-    barColor: '#22C55E', // green-500
-    question: '¿Quién eras tú hace 3-5 años que hoy necesitaría lo que tú ya sabes?',
+    label: 'MISIÓN',
+    emoji: '●',
+    barColor: '#27AE60', // verde
+    question: '¿Qué hubieses necesitado saber hace 5 años que hoy sabes?',
     helper: 'Describe a tu yo del pasado — será tu cliente ideal.',
   },
   {
     key: 'mercado_resultado_30_90' as const,
     area: 'MERCADO',
-    label: 'Mercado',
-    emoji: '🔵',
-    barColor: '#3B82F6', // blue-500
+    label: 'MERCADO',
+    emoji: '●',
+    barColor: '#2980B9', // azul
     question:
-      'Si alguien aplicara lo que tú sabes, ¿qué resultado concreto conseguiría en 30-90 días?',
-    helper: 'Ponle números si puedes. Eso es lo que venderás.',
+      'Si alguien aplicara lo que tú sabes, ¿qué resultado concreto conseguiría?',
+    helper: 'Cuál esa transformación que podría conseguir.',
   },
 ] as const
 
