@@ -5,6 +5,7 @@ import { TEMPLATES, imageTransformStyle } from '../types'
 import { ImageEditor, type ImageTransform } from './ImageEditor'
 import { getResolvedTheme, type ThemeId, type ResolvedTheme } from '../themes'
 import { ThemeDecorations } from './themes/ThemeDecorations'
+import { ImagePlaceholder } from './themes/ImagePlaceholder'
 
 interface Props {
   slide: Slide
@@ -540,11 +541,18 @@ function ImageLayer({
   )
 }
 
-function ImageFullOverlay({ slide, accent, editable, onCommit, resolved }: LayoutProps) {
+function ImageFullOverlay({ slide, theme, accent, editable, onCommit, resolved }: LayoutProps) {
   const c = parseSlideContent(slide.audience_text)
+  // Si hay imagen → overlay oscuro y texto blanco. Si NO hay imagen,
+  // mostramos placeholder elegante con texto en color del tema (legible
+  // sobre el fondo del tema, no blanco invisible sobre cremoso).
+  const hasImage = !!slide.image_url
+  const titleColor = hasImage ? '#FFFFFF' : theme.title
+  const subtitleColor = hasImage ? 'rgba(255,255,255,0.85)' : accent
+  const bodyColor = hasImage ? 'rgba(255,255,255,0.9)' : theme.body
   return (
     <>
-      {slide.image_url && (
+      {hasImage ? (
         <>
           <ImageLayer
             slide={slide}
@@ -563,6 +571,8 @@ function ImageFullOverlay({ slide, accent, editable, onCommit, resolved }: Layou
             />
           )}
         </>
+      ) : (
+        <ImagePlaceholder resolved={resolved} />
       )}
       <RichHtmlStyles accent={accent} />
       <div
@@ -570,14 +580,14 @@ function ImageFullOverlay({ slide, accent, editable, onCommit, resolved }: Layou
       >
         <Subtitle
           text={(c.subtitle || slide.function_label).toUpperCase()}
-          color="rgba(255,255,255,0.85)"
+          color={subtitleColor}
         />
-        <Title text={c.title || slide.function_label} color="#FFFFFF" size={ts(56, resolved)} centered />
+        <Title text={c.title || slide.function_label} color={titleColor} size={ts(56, resolved)} centered />
         {c.bodyHtml && (
           <div className="mt-4 max-w-[80%] text-center">
             <RichHtml
               html={c.bodyHtml}
-              bodyColor="rgba(255,255,255,0.9)"
+              bodyColor={bodyColor}
               accent={accent}
               fontSize={20}
             />
@@ -631,9 +641,7 @@ function HeroImageSide({ slide, theme, accent, editable, onCommit, resolved }: L
             style={imageStyle(resolved)}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-[12px] text-neutral-400">◳</span>
-          </div>
+          <ImagePlaceholder resolved={resolved} />
         )}
       </div>
     </div>
@@ -649,11 +657,19 @@ function ImageInline({ slide, theme, accent, editable, onCommit, resolved }: Lay
       <RichHtmlStyles accent={accent} />
       <Subtitle text={(c.subtitle || slide.function_label).toUpperCase()} color={accent} />
       <Title text={c.title || slide.function_label} color={theme.title} size={ts(42, resolved)} />
-      {slide.image_url ? (
-        <div
-          className="relative mt-4 flex-1 overflow-hidden"
-          style={{ borderRadius: resolved?.base.image.borderRadius ?? 6 }}
-        >
+      {/* Si hay body, va arriba (texto descriptivo). La imagen ocupa
+          el espacio inferior. Si NO hay imagen, mostramos placeholder
+          elegante en lugar de un espacio vacío. */}
+      {c.bodyHtml && (
+        <div style={{ marginTop: 16 }}>
+          <RichHtml html={c.bodyHtml} bodyColor={theme.body} accent={accent} fontSize={18} />
+        </div>
+      )}
+      <div
+        className="relative mt-4 flex-1 overflow-hidden"
+        style={{ borderRadius: resolved?.base.image.borderRadius ?? 6 }}
+      >
+        {slide.image_url ? (
           <ImageLayer
             slide={slide}
             editable={editable}
@@ -661,14 +677,10 @@ function ImageInline({ slide, theme, accent, editable, onCommit, resolved }: Lay
             className="absolute inset-0 block h-full w-full object-cover"
             style={imageStyle(resolved)}
           />
-        </div>
-      ) : (
-        c.bodyHtml && (
-          <div style={{ marginTop: 20 }}>
-            <RichHtml html={c.bodyHtml} bodyColor={theme.body} accent={accent} fontSize={20} />
-          </div>
-        )
-      )}
+        ) : (
+          <ImagePlaceholder resolved={resolved} />
+        )}
+      </div>
     </div>
   )
 }

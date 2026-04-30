@@ -54,6 +54,8 @@ const eleganteCalido: SlideTheme = {
   },
   decorations: [
     { kind: 'asterisk', position: 'tr', symbol: '✦', size: 28 },
+    // Logo del usuario en TL si está disponible (estilo Fradel & Spies)
+    { kind: 'logoCorner', position: 'tl', maxWidth: 90, opacity: 0.7 },
     { kind: 'footerBar', height: 50, lineColor: 'accent' },
   ],
   padding: 80,
@@ -240,6 +242,8 @@ const boldPop: SlideTheme = {
   },
   decorations: [
     { kind: 'numberBadge', position: 'br', size: 96 },
+    // Logo en esquina inferior izquierda (look editorial Pop)
+    { kind: 'logoCorner', position: 'bl', maxWidth: 80, opacity: 0.85 },
   ],
   padding: 64,
   radius: 24,
