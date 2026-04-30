@@ -1034,7 +1034,9 @@ function ModuleIntroLayout({ slide, theme, accent, resolved }: LayoutProps) {
       </p>
       <h2
         style={{
-          fontSize: ts(96, resolved),
+          // Clamp: el ModuleIntro es ya muy grande (96 base). Con themes
+          // de titleScale 1.5-1.8 se sale del canvas. Limitar a 140px.
+          fontSize: Math.min(140, ts(96, resolved)),
           fontWeight: 900,
           lineHeight: 1.0,
           color: theme.title,

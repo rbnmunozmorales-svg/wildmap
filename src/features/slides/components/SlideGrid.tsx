@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { SlideCard } from './SlideCard'
 import { ScriptPanel } from './ScriptPanel'
 import { SlideFullscreen } from './SlideFullscreen'
+import { ThemeChangeButton } from './themes/ThemeChangeButton'
 import { deleteDeckForActiveLaunch } from '../services/deckCRUD'
 import type { DeckWithSlides } from '../types'
 import { PHASE_LABELS } from '../types'
@@ -112,6 +113,19 @@ export function SlideGrid({
     <div className="flex flex-1">
       {/* Columna principal */}
       <main className="flex-1 overflow-y-auto pb-24">
+        {/* Header del deck — nombre + botón "Cambiar estilo" del tema. */}
+        <div className="mb-5 flex items-center justify-between">
+          <div className="text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+            {data.slides.length} slides · 4 fases
+          </div>
+          <ThemeChangeButton
+            launchId={data.deck.launch_id}
+            currentThemeId={themeId ?? null}
+            brandPrimary={brandAccent}
+            brandSecondary={brandSecondary ?? '#F1E8DC'}
+          />
+        </div>
+
         {error && (
           <div className="mb-4 rounded-[10px] border border-status-red/30 bg-status-red-bg px-3.5 py-2 text-[12.5px] text-status-red">
             {error}
