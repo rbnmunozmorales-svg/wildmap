@@ -2,13 +2,18 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { TemplateSelector } from './TemplateSelector'
+import { ThemeSelectorGrid } from './themes/ThemeSelectorGrid'
 import { ImageSelector } from './ImageSelector'
 import { generateDeck } from '../services/generateDeck'
-import type { ImageMode, SlideTemplate } from '../types'
+import { DEFAULT_THEME_ID, type ThemeId } from '../themes'
+import type { ImageMode } from '../types'
 
 interface Props {
   brandAccent?: string
+  /** V6 — color secundario para los previews del selector de temas. */
+  brandSecondary?: string
+  /** V6 — tema actualmente elegido (de launches.theme_id). */
+  currentThemeId?: ThemeId | null
 }
 
 const PROGRESS_BASE = [
@@ -38,10 +43,17 @@ const PROGRESS_WITH_IMAGES = [
  * Generación con barra de progreso). Al terminar, redirige a /slides para
  * mostrar la cuadrícula con el deck recién creado.
  */
-export function SlideCreationFlow({ brandAccent }: Props) {
+export function SlideCreationFlow({
+  brandAccent,
+  brandSecondary,
+  currentThemeId,
+}: Props) {
   const router = useRouter()
   const [step, setStep] = useState<1 | 2 | 3>(1)
-  const [template, setTemplate] = useState<SlideTemplate>('minimalist_light')
+  // V6: el wizard ahora elige TEMAS visuales (Elegante Cálido, Dark Luxury…)
+  // en lugar de los 6 templates legacy. La elección se persiste en
+  // launches.theme_id + slide_decks.theme_id vía generateDeck.
+  const [themeId, setThemeId] = useState<ThemeId>(currentThemeId ?? DEFAULT_THEME_ID)
   const [imageMode, setImageMode] = useState<ImageMode>('none')
   const [error, setError] = useState<string | null>(null)
   const [progressIdx, setProgressIdx] = useState(0)
@@ -78,8 +90,15 @@ export function SlideCreationFlow({ brandAccent }: Props) {
       // redirect, el usuario ve el error en pantalla en vez de quedarse
       // colgado en silencio.
       try {
-        console.log('[Slides] 1. Llamando a generateDeck...', { template, imageMode })
-        const res = await generateDeck({ template, imageMode })
+        console.log('[Slides] 1. Llamando a generateDeck...', { themeId, imageMode })
+        // template legacy queda en 'minimalist_light' por compat de schema —
+        // el renderer prioriza theme_id cuando está presente, así que no
+        // afecta visualmente.
+        const res = await generateDeck({
+          template: 'minimalist_light',
+          imageMode,
+          themeId,
+        })
         console.log('[Slides] 2. generateDeck devolvió:', res)
 
         if (!res.success) {
@@ -157,11 +176,26 @@ export function SlideCreationFlow({ brandAccent }: Props) {
       )}
 
       {step === 1 && (
-        <TemplateSelector
-          value={template}
-          onChange={setTemplate}
-          brandAccent={brandAccent}
-        />
+        <div>
+          <header className="mb-5">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+              Paso 1 / 3
+            </p>
+            <h2 className="mt-0.5 text-[24px] font-black text-garnet-deep">
+              Elige tu estilo visual
+            </h2>
+            <p className="mt-1 text-[13px] text-neutral-500">
+              Cada estilo tiene una composición y decoraciones propias. Los
+              colores se aplican desde tu marca automáticamente.
+            </p>
+          </header>
+          <ThemeSelectorGrid
+            value={themeId}
+            onChange={setThemeId}
+            brandPrimary={brandAccent ?? '#7A1F2B'}
+            brandSecondary={brandSecondary ?? '#F1E8DC'}
+          />
+        </div>
       )}
       {step === 2 && (
         <ImageSelector value={imageMode} onChange={setImageMode} />

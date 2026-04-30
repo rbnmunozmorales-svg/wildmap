@@ -76,6 +76,15 @@ const PHASE_GUIDELINES: Record<SlidePhase, string> = {
 interface GenerateInput {
   template: SlideTemplate
   imageMode: ImageMode
+  /**
+   * V6: id del tema visual del nuevo sistema (Elegante Cálido,
+   * Dark Luxury, etc.). Si se pasa:
+   *   - Persiste en launches.theme_id (para que futuras regeneraciones
+   *     hereden la elección)
+   *   - Persiste en slide_decks.theme_id del deck creado
+   *   - Override explícito del launch.theme_id existente
+   */
+  themeId?: string | null
 }
 
 export async function generateDeck(input: GenerateInput): Promise<{
@@ -104,9 +113,21 @@ export async function generateDeck(input: GenerateInput): Promise<{
       .maybeSingle()
 
     // V6 (2026-04-30): el deck hereda el theme_id elegido por el usuario
-    // durante el onboarding (guardado en launches.theme_id). Si no eligió,
-    // queda null y el renderer aplica el default.
-    const launchThemeId = (launch as { theme_id?: string | null }).theme_id ?? null
+    // durante el onboarding (guardado en launches.theme_id) o el override
+    // explícito que llega en input.themeId (cuando el usuario lo elige
+    // desde el wizard /slides/new).
+    const overrideThemeId = input.themeId ?? null
+    const launchThemeId =
+      overrideThemeId ?? (launch as { theme_id?: string | null }).theme_id ?? null
+
+    // Si vino override, persistimos también en launches.theme_id para que
+    // futuras regeneraciones hereden la nueva elección.
+    if (overrideThemeId) {
+      await supabase
+        .from('launches')
+        .update({ theme_id: overrideThemeId, updated_at: new Date().toISOString() })
+        .eq('id', launch.id)
+    }
 
     let deckId: string
     if (existing) {

@@ -25,15 +25,26 @@ export default async function SlidesNewPage() {
     .select('colors')
     .eq('launch_id', launch.id)
     .maybeSingle()
-  // El acento mostrado en las miniaturas del wizard viene de brand_identity
-  // (read-only). El wizard NUNCA escribe en brand_identity — solo persiste
-  // su elección en `slide_decks.template`.
+  // V6: brandAccent + brandSecondary se usan para que las cards del
+  // selector de TEMAS se rendericen con los colores REALES del usuario,
+  // no con mocks. Y `currentThemeId` precarga el tema ya elegido en
+  // onboarding (si lo hay) para que aparezca seleccionado por defecto.
   const colors = (brand?.colors ?? {}) as Record<string, string>
   const brandAccent = colors.primary || '#6B1426'
+  const brandSecondary = colors.secondary || '#F1E8DC'
+  const currentThemeId = (launch as { theme_id?: string | null }).theme_id ?? null
 
   return (
     <AppShell title="Slides del Evento — Nuevo deck" showGenerateButton={false}>
-      <SlideCreationFlow brandAccent={brandAccent} />
+      <SlideCreationFlow
+        brandAccent={brandAccent}
+        brandSecondary={brandSecondary}
+        currentThemeId={
+          currentThemeId as
+            | import('@/features/slides/themes').ThemeId
+            | null
+        }
+      />
     </AppShell>
   )
 }
