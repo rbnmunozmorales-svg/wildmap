@@ -103,6 +103,11 @@ export async function generateDeck(input: GenerateInput): Promise<{
       .eq('launch_id', launch.id)
       .maybeSingle()
 
+    // V6 (2026-04-30): el deck hereda el theme_id elegido por el usuario
+    // durante el onboarding (guardado en launches.theme_id). Si no eligió,
+    // queda null y el renderer aplica el default.
+    const launchThemeId = (launch as { theme_id?: string | null }).theme_id ?? null
+
     let deckId: string
     if (existing) {
       deckId = existing.id as string
@@ -110,6 +115,7 @@ export async function generateDeck(input: GenerateInput): Promise<{
         .from('slide_decks')
         .update({
           template: input.template,
+          theme_id: launchThemeId,
           image_mode: input.imageMode,
           status: 'generating',
           updated_at: new Date().toISOString(),
@@ -122,6 +128,7 @@ export async function generateDeck(input: GenerateInput): Promise<{
         .insert({
           launch_id: launch.id,
           template: input.template,
+          theme_id: launchThemeId,
           image_mode: input.imageMode,
           status: 'generating',
         })

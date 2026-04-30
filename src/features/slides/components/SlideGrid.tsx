@@ -14,6 +14,12 @@ interface Props {
   data: DeckWithSlides
   eventName: string
   brandAccent: string
+  /** V6 — color secundario de marca, requerido por el sistema de temas. */
+  brandSecondary?: string
+  /** V6 — id del tema visual del deck (null = sistema legacy). */
+  themeId?: import('../themes').ThemeId | null
+  /** Logo del usuario para decoración logoCorner. */
+  logoUrl?: string | null
 }
 
 /**
@@ -22,7 +28,14 @@ interface Props {
  *   · Click en miniatura → abre ScriptPanel a la derecha
  *   · Barra inferior fija con: Descargar PPTX · Descargar PDF · Regenerar
  */
-export function SlideGrid({ data, eventName, brandAccent }: Props) {
+export function SlideGrid({
+  data,
+  eventName,
+  brandAccent,
+  brandSecondary,
+  themeId,
+  logoUrl,
+}: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -124,6 +137,10 @@ export function SlideGrid({ data, eventName, brandAccent }: Props) {
                   slide={slide}
                   template={data.deck.template}
                   brandAccent={brandAccent}
+                  brandSecondary={brandSecondary}
+                  themeId={themeId}
+                  logoUrl={logoUrl}
+                  slideTotal={data.slides.length}
                   selected={slide.id === selectedId}
                   onClick={() => setSelectedId(slide.id)}
                   onDoubleClick={() => setFullscreenId(slide.id)}
@@ -146,6 +163,9 @@ export function SlideGrid({ data, eventName, brandAccent }: Props) {
         initialSlideId={fullscreenId}
         template={data.deck.template}
         brandAccent={brandAccent}
+        brandSecondary={brandSecondary}
+        themeId={themeId}
+        logoUrl={logoUrl}
         onClose={() => setFullscreenId(null)}
       />
 

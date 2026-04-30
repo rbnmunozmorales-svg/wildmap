@@ -19,6 +19,10 @@ interface Props {
   template: SlideTemplate
   brandAccent: string
   brandFont?: string
+  /** V6 — color secundario y tema visual (opcionales, fallback legacy). */
+  brandSecondary?: string
+  themeId?: import('../themes').ThemeId | null
+  logoUrl?: string | null
   onClose: () => void
 }
 
@@ -38,6 +42,9 @@ export function SlideFullscreen({
   template,
   brandAccent,
   brandFont,
+  brandSecondary,
+  themeId,
+  logoUrl,
   onClose,
 }: Props) {
   const router = useRouter()
@@ -183,6 +190,9 @@ export function SlideFullscreen({
         slides={slides}
         template={template}
         brandAccent={brandAccent}
+        brandSecondary={brandSecondary}
+        themeId={themeId}
+        logoUrl={logoUrl}
         currentId={currentId}
         onPick={setCurrentId}
         onAfterMutation={(navTo) => {
@@ -290,6 +300,9 @@ function Thumbnails({
   slides,
   template,
   brandAccent,
+  brandSecondary,
+  themeId,
+  logoUrl,
   currentId,
   onPick,
   onAfterMutation,
@@ -297,6 +310,9 @@ function Thumbnails({
   slides: Slide[]
   template: SlideTemplate
   brandAccent: string
+  brandSecondary?: string
+  themeId?: import('../themes').ThemeId | null
+  logoUrl?: string | null
   currentId: string | null
   onPick: (id: string) => void
   /** Llamado tras duplicate / addAfter / delete / move. Si pasa un id,
@@ -356,6 +372,10 @@ function Thumbnails({
                 active={active}
                 template={template}
                 brandAccent={brandAccent}
+                brandSecondary={brandSecondary}
+                themeId={themeId}
+                logoUrl={logoUrl}
+                slideTotal={slides.length}
                 onPick={() => onPick(s.id)}
                 onContextMenu={(e) => openMenuFromContext(s, idx, e)}
                 onOpenMenu={(btn) => openMenuFromButton(s, idx, btn)}
@@ -396,6 +416,10 @@ function ThumbnailItem({
   active,
   template,
   brandAccent,
+  brandSecondary,
+  themeId,
+  logoUrl,
+  slideTotal,
   onPick,
   onContextMenu,
   onOpenMenu,
@@ -405,6 +429,10 @@ function ThumbnailItem({
   active: boolean
   template: SlideTemplate
   brandAccent: string
+  brandSecondary?: string
+  themeId?: import('../themes').ThemeId | null
+  logoUrl?: string | null
+  slideTotal?: number
   onPick: () => void
   onContextMenu: (e: React.MouseEvent) => void
   onOpenMenu: (btn: HTMLButtonElement) => void
@@ -441,6 +469,10 @@ function ThumbnailItem({
               slide={slide}
               template={template}
               brandAccent={brandAccent}
+              brandSecondary={brandSecondary}
+              themeId={themeId}
+              slideTotal={slideTotal}
+              logoUrl={logoUrl}
             />
           </div>
           <span className="absolute left-1 top-1 z-10 rounded bg-black/50 px-1 py-0.5 font-mono text-[8.5px] font-black text-white/90">

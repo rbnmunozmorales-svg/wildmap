@@ -55,6 +55,19 @@ export const slideDeckSchema = z.object({
   id: z.string().uuid(),
   launch_id: z.string().uuid(),
   template: slideTemplateSchema,
+  /** V6 (2026-04-30) — id del nuevo sistema de temas. NULL para decks
+   *  pre-V6; el renderer cae al template legacy. */
+  theme_id: z
+    .enum([
+      'elegante_calido',
+      'dark_luxury',
+      'natural_sereno',
+      'minimal_ethereal',
+      'bold_pop',
+      'corporativo_suave',
+    ])
+    .nullable()
+    .optional(),
   image_mode: imageModeSchema,
   status: deckStatusSchema,
   created_at: z.string(),

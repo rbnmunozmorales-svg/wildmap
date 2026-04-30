@@ -4,10 +4,17 @@ import { SlideCanvas } from './SlideCanvas'
 import type { Slide, SlideTemplate } from '../types'
 import { PHASE_BADGE, PHASE_LABELS } from '../types'
 
+import type { ThemeId } from '../themes'
+
 interface Props {
   slide: Slide
   template: SlideTemplate
   brandAccent: string
+  /** V6 — color secundario y tema visual (opcionales, fallback legacy). */
+  brandSecondary?: string
+  themeId?: ThemeId | null
+  slideTotal?: number
+  logoUrl?: string | null
   selected: boolean
   onClick: () => void
   /** Doble clic abre la vista fullscreen (estilo Canva/Gamma). */
@@ -26,6 +33,10 @@ export function SlideCard({
   slide,
   template,
   brandAccent,
+  brandSecondary,
+  themeId,
+  slideTotal,
+  logoUrl,
   selected,
   onClick,
   onDoubleClick,
@@ -50,6 +61,10 @@ export function SlideCard({
           slide={slide}
           template={template}
           brandAccent={brandAccent}
+          brandSecondary={brandSecondary}
+          themeId={themeId}
+          slideTotal={slideTotal}
+          logoUrl={logoUrl}
           scale="mini"
         />
         {/* Número (sup-izq) */}

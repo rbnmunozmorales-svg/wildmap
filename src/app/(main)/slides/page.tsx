@@ -35,20 +35,24 @@ export default async function SlidesPage() {
     redirect('/slides/new')
   }
 
-  // Color de marca para acentos del deck
+  // Color de marca para acentos del deck + tema visual del nuevo
+  // sistema V6 (theme_id en slide_decks). Si el deck no tiene tema
+  // (decks viejos), `themeId` es null y el renderer cae al template
+  // legacy.
   const supabase = await createClient()
   const { data: brand } = await supabase
     .from('brand_identity')
-    .select('colors')
+    .select('colors, logo_url')
     .eq('launch_id', launch.id)
     .maybeSingle()
-  // El acento de marca viene de brand_identity.colors.primary — la MISMA
-  // fuente que usan las landings y el resto de la app. La plantilla elegida
-  // en el wizard de slides (`slide_decks.template`) es INDEPENDIENTE: solo
-  // afecta al render de las slides (SlideCard, exportPPTX/PDF) y nunca toca
-  // `brand_identity`.
   const colors = (brand?.colors ?? {}) as Record<string, string>
   const brandAccent = colors.primary || '#6B1426'
+  const brandSecondary = colors.secondary || '#F1E8DC'
+  const logoUrl = brand?.logo_url ?? null
+  // V6 — el theme_id del deck (null si no se eligió)
+  const themeId = (data?.deck?.theme_id ?? null) as
+    | import('@/features/slides/themes').ThemeId
+    | null
 
   // El título del deck usa el nombre del LANZAMIENTO (campo `name` en
   // launches) — ej. "Diosas". El campo `event_name` es el título del evento
@@ -65,6 +69,9 @@ export default async function SlidesPage() {
         data={data}
         eventName={deckTitle}
         brandAccent={brandAccent}
+        brandSecondary={brandSecondary}
+        themeId={themeId}
+        logoUrl={logoUrl}
       />
     </AppShell>
   )

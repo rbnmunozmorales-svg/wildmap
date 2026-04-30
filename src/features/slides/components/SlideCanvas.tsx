@@ -3,6 +3,8 @@
 import type { Slide, SlideTemplate } from '../types'
 import { TEMPLATES, imageTransformStyle } from '../types'
 import { ImageEditor, type ImageTransform } from './ImageEditor'
+import { getResolvedTheme, type ThemeId, type ResolvedTheme } from '../themes'
+import { ThemeDecorations } from './themes/ThemeDecorations'
 
 interface Props {
   slide: Slide
@@ -13,6 +15,20 @@ interface Props {
   scale?: 'mini' | 'full'
   editableImage?: boolean
   onImageTransformChange?: (next: ImageTransform) => void
+  /**
+   * V6 (2026-04-30) — id del nuevo sistema de temas. Cuando está
+   * presente, el canvas aplica colores/tipografía/decoraciones del
+   * tema resuelto en LUGAR del template legacy. Si es null/undefined
+   * el comportamiento es idéntico al pre-V6 (compat 100% con decks
+   * existentes).
+   */
+  themeId?: ThemeId | null
+  /** Color secundario de marca — necesario para resolver el tema. */
+  brandSecondary?: string | null
+  /** Total de slides en el deck — usado por footer/numberBadge. */
+  slideTotal?: number
+  /** Logo del usuario para decoración 'logoCorner'. */
+  logoUrl?: string | null
 }
 
 const CANVAS_W = 1280
@@ -44,29 +60,103 @@ export function SlideCanvas({
   className = '',
   editableImage = false,
   onImageTransformChange,
+  themeId,
+  brandSecondary,
+  slideTotal,
+  logoUrl,
 }: Props) {
   const tplMeta = TEMPLATES.find((t) => t.key === template) ?? TEMPLATES[0]
-  const theme = tplMeta.theme
-  const accent = brandAccent || theme.accent
+  const legacyTheme = tplMeta.theme
   const layout = slide.layout ?? 'text_only'
+
+  // V6: si hay themeId resolvemos el tema con los colores del usuario.
+  // Si no, usamos el tema legacy (5 templates antiguos) — comportamiento
+  // idéntico a pre-V6 para slides existentes sin theme_id.
+  const resolved: ResolvedTheme | null = themeId
+    ? getResolvedTheme(themeId, brandAccent, brandSecondary ?? brandAccent)
+    : null
+
+  // Colores efectivos — del tema V6 si presente, sino del template legacy.
+  const themeColors = resolved
+    ? {
+        background: resolved.colors.background,
+        title: resolved.colors.text,
+        body: resolved.colors.text,
+        bodyMuted: resolved.colors.textMuted,
+        accent: resolved.colors.accent,
+      }
+    : {
+        background: legacyTheme.background,
+        title: legacyTheme.title,
+        body: legacyTheme.body,
+        bodyMuted: legacyTheme.body,
+        accent: brandAccent || legacyTheme.accent,
+      }
+  const accent = themeColors.accent
+
+  // Para retrocompatibilidad mantenemos `theme` con la misma forma que
+  // antes — los layouts existentes lo siguen leyendo. Ahora viene del
+  // tema V6 cuando aplica.
+  const theme = {
+    background: themeColors.background,
+    title: themeColors.title,
+    body: themeColors.body,
+    accent: themeColors.accent,
+  }
 
   const baseStyle: React.CSSProperties = {
     background:
       layout === 'image_full_overlay' && slide.image_url
         ? '#000'
-        : theme.background,
-    color: theme.body,
+        : themeColors.background,
+    color: themeColors.body,
+    // Aplicar fontFamily del tema si lo especifica (afecta a todo el slide
+    // por herencia salvo que un layout lo sobrescriba en su título).
+    fontFamily: 'inherit',
   }
+
+  // Generamos un id único de scope CSS para el título tematizado.
+  // Si el tema especifica titleFontFamily, lo cargamos vía Google Fonts
+  // y lo aplicamos a TODOS los <h2> de este slide vía un <style> scoped.
+  const themedScopeId = resolved
+    ? `theme-${resolved.base.id}-${slide.id?.slice(0, 6) ?? 'x'}`
+    : null
+  const titleFont = resolved?.base.typography.titleFontFamily
+  const titleWeight = resolved?.base.typography.titleWeight
+  const titleStyleProp = resolved?.base.typography.titleStyle
+  const titleTransform = resolved?.base.typography.titleTransform
+  const fontHref = titleFont
+    ? `https://fonts.googleapis.com/css2?family=${titleFont.replace(/ /g, '+')}:wght@400;500;600;700;800;900&display=swap`
+    : null
 
   return (
     <div
-      className={`relative w-full overflow-hidden ${className}`}
+      className={`relative w-full overflow-hidden ${className} ${themedScopeId ?? ''}`}
       style={{
         ...baseStyle,
         paddingBottom: '56.25%',
         containerType: 'inline-size',
       }}
     >
+      {/* Carga de Google Font si el tema lo especifica, + override CSS
+          para títulos. Usamos !important para ganar a los inline styles
+          de los layouts existentes. La fontFamily/peso/transform se
+          aplican a todos los h1/h2 del slide. */}
+      {fontHref && (
+        // eslint-disable-next-line @next/next/no-css-tags
+        <link rel="stylesheet" href={fontHref} />
+      )}
+      {resolved && themedScopeId && (
+        <style>{`
+          .${themedScopeId} h1,
+          .${themedScopeId} h2 {
+            ${titleFont ? `font-family: '${titleFont}', serif !important;` : ''}
+            ${titleWeight ? `font-weight: ${titleWeight} !important;` : ''}
+            ${titleStyleProp ? `font-style: ${titleStyleProp} !important;` : ''}
+            ${titleTransform ? `text-transform: ${titleTransform} !important;` : ''}
+          }
+        `}</style>
+      )}
       <div className="absolute inset-0">
         <div
           style={{
@@ -122,11 +212,29 @@ export function SlideCanvas({
             <ModuleIntroLayout slide={slide} theme={theme} accent={accent} />
           )}
 
-          {/* Barra accent inferior (común). */}
-          <div
-            className="absolute bottom-0 left-0 right-0"
-            style={{ height: 6, background: accent, zIndex: 5 }}
-          />
+          {/* Decoraciones del tema V6 — overlay con asterisco, arco,
+              vertical text, giant bg text, sidebar, footer bar, etc.
+              Solo se renderiza si hay themeId; los slides legacy NO
+              ven decoraciones (compat). */}
+          {resolved && (
+            <ThemeDecorations
+              theme={resolved}
+              slidePosition={slide.position}
+              slideTotal={slideTotal}
+              slideTitle={slide.audience_text?.replace(/<[^>]+>/g, ' ').trim().slice(0, 80)}
+              logoUrl={logoUrl}
+            />
+          )}
+
+          {/* Barra accent inferior (común a slides legacy). En V6
+              sustituimos por la `accentLine` decoración del tema; si el
+              tema no la pide, no se dibuja. */}
+          {!resolved && (
+            <div
+              className="absolute bottom-0 left-0 right-0"
+              style={{ height: 6, background: accent, zIndex: 5 }}
+            />
+          )}
         </div>
       </div>
     </div>
