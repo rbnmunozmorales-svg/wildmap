@@ -11,16 +11,24 @@ import {
 } from '../types'
 
 export async function setProfileType(
-  profileType: 'sonador' | 'lanzador'
+  profileType: 'sonador' | 'creador' | 'lanzador'
 ): Promise<void> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('No autenticado')
 
+  // V6.1: 'creador' es una variante UI del flow Lanzador (psicólogo,
+  // coach, terapeuta que ya hace 1:1 y quiere su primera formación
+  // escalable). En BD lo guardamos como 'lanzador' para evitar que
+  // los 10+ consumers que asumen 2 valores rompan. En el futuro se
+  // puede ampliar a tipo propio si las preguntas divergen.
+  const stored: 'sonador' | 'lanzador' =
+    profileType === 'sonador' ? 'sonador' : 'lanzador'
+
   const { error } = await supabase
     .from('profiles')
     .update({
-      profile_type: profileType,
+      profile_type: stored,
       updated_at: new Date().toISOString(),
     })
     .eq('id', user.id)
@@ -28,7 +36,7 @@ export async function setProfileType(
   if (error) throw error
 
   revalidatePath('/', 'layout')
-  redirect(`/onboarding/${profileType}`)
+  redirect(`/onboarding/${stored}`)
 }
 
 export async function submitIkigai(answers: IkigaiAnswers): Promise<void> {

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { setProfileType } from '../services/onboardingService'
 
-type Perfil = 'sonador' | 'lanzador'
+type Perfil = 'sonador' | 'creador' | 'lanzador'
 
 interface Props {
   mode?: 'initial' | 'new-launch'
@@ -27,6 +27,14 @@ const perfiles: Array<{
       'Todavía no sé bien qué producto crear o por dónde empezar. Quiero que la plataforma me guíe desde cero para descubrir mi nicho y construir mi primer lanzamiento.',
   },
   {
+    value: 'creador',
+    emoji: '✨',
+    title: 'Soy Creador',
+    tagline: 'Ya hago 1:1 y quiero escalar',
+    description:
+      'Soy psicólogo, coach o terapeuta. Ya trabajo con clientes uno a uno y quiero crear mi primera formación o programa escalable para llegar a más personas sin perder calidad.',
+  },
+  {
     value: 'lanzador',
     emoji: '🚀',
     title: 'Soy Experto',
@@ -36,10 +44,22 @@ const perfiles: Array<{
   },
 ]
 
+const GARNET = '#6B1A1A'
+const GARNET_BORDER = '#7B2D2D'
+const CARD_SELECTED_BG = '#F5EDE6'
+const PAGE_BG = '#F0EBE1'
+
+const fontSerif = "'Playfair Display', Georgia, serif"
+const fontScript = "'Caveat', 'Pacifico', cursive"
+const fontSans = "'Inter', system-ui, sans-serif"
+
 /**
- * Selector de perfil. Dos modos:
+ * Selector de perfil. Tres modos visuales (Soñador / Creador / Experto).
  * - initial: onboarding inicial, guarda profile_type en profiles y redirige
  * - new-launch: nuevo lanzamiento adicional, solo redirige (no sobrescribe perfil)
+ *
+ * Diseño 2026-04-30: hero editorial con fuentes Playfair + Caveat, fondo
+ * crema #F0EBE1, 3 tarjetas blancas con borde granate, botón pill granate.
  */
 export function ProfileSelector({ mode = 'initial' }: Props) {
   const [selected, setSelected] = useState<Perfil | null>(null)
@@ -65,69 +85,237 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
   }
 
   return (
-    <div className="w-full max-w-4xl">
-      <div className="mb-10 text-center">
-        <h1 className="text-3xl font-bold text-garnet sm:text-4xl">
-          {mode === 'initial' ? '¿Con cuál te identificas?' : '¿Cómo enfocamos este nuevo lanzamiento?'}
-        </h1>
-        <p className="mt-3 text-base text-neutral-600">
-          {mode === 'initial'
-            ? 'Tu experiencia en WildsLaunch cambia según el perfil que elijas.'
-            : 'Puedes crear cada lanzamiento con un enfoque distinto — aunque ya seas experto en otro, aquí empiezas desde cero si quieres.'}
-        </p>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        {perfiles.map((p, i) => {
-          const isSelected = selected === p.value
-          return (
-            <motion.button
-              key={p.value}
-              type="button"
-              onClick={() => setSelected(p.value)}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08, duration: 0.35 }}
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.98 }}
-              className={`group relative rounded-2xl border-2 bg-white p-7 text-left shadow-sm transition-all ${
-                isSelected
-                  ? 'border-garnet shadow-lg ring-4 ring-garnet-faint'
-                  : 'border-neutral-200 hover:border-garnet-border'
-              }`}
+    <div
+      className="flex min-h-screen w-full flex-col items-center justify-start px-6 py-14 sm:py-20"
+      style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
+    >
+      <div className="w-full max-w-5xl">
+        {/* HERO ─────────────────────────────────────────────────────── */}
+        <header className="text-center">
+          {mode === 'initial' ? (
+            <h1
+              className="leading-[1.05]"
+              style={{
+                fontFamily: fontSerif,
+                fontWeight: 700,
+                color: GARNET,
+                fontSize: 'clamp(2.4rem, 5.6vw, 4.2rem)',
+                letterSpacing: '-0.01em',
+              }}
             >
-              <div className="text-5xl">{p.emoji}</div>
-              <h2 className="mt-4 text-xl font-bold text-neutral-900">{p.title}</h2>
-              <p className="mt-1 text-sm font-bold text-garnet">{p.tagline}</p>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-                {p.description}
-              </p>
-              {isSelected && (
-                <motion.div
-                  layoutId="selected-badge"
-                  className="absolute right-4 top-4 h-6 w-6 rounded-full bg-garnet text-white"
+              <span className="block">
+                Despertemos el{' '}
+                <span
+                  style={{
+                    fontFamily: fontScript,
+                    fontWeight: 600,
+                    fontStyle: 'italic',
+                    fontSize: '1.18em',
+                    color: GARNET,
+                  }}
                 >
-                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={3}>
-                    <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </motion.div>
-              )}
-            </motion.button>
-          )
-        })}
-      </div>
+                  poder
+                </span>
+              </span>
+              <span className="block">
+                que vive en ti, sin importar{' '}
+                <span
+                  style={{
+                    fontFamily: fontScript,
+                    fontWeight: 600,
+                    fontStyle: 'italic',
+                    fontSize: '1.18em',
+                    color: GARNET,
+                  }}
+                >
+                  donde partes.
+                </span>
+              </span>
+            </h1>
+          ) : (
+            <h1
+              className="leading-[1.1]"
+              style={{
+                fontFamily: fontSerif,
+                fontWeight: 700,
+                color: GARNET,
+                fontSize: 'clamp(2rem, 4.6vw, 3.4rem)',
+              }}
+            >
+              ¿Cómo enfocamos este nuevo lanzamiento?
+            </h1>
+          )}
 
-      {error && <p className="mt-4 text-center text-sm text-red-600">{error}</p>}
+          <div className="mt-8">
+            <p
+              style={{
+                fontFamily: fontSerif,
+                fontWeight: 600,
+                color: GARNET,
+                fontSize: 'clamp(1.05rem, 1.6vw, 1.35rem)',
+                letterSpacing: '0.01em',
+              }}
+            >
+              ¿Con cuál te identificas?
+            </p>
+            <p
+              className="mx-auto mt-3 max-w-xl"
+              style={{
+                fontFamily: fontSerif,
+                fontStyle: 'italic',
+                fontWeight: 400,
+                color: GARNET,
+                opacity: 0.78,
+                fontSize: '14.5px',
+                lineHeight: 1.55,
+              }}
+            >
+              «Tu experiencia en WildsLaunch cambia según el perfil que elijas —
+              elige el que más se acerque a donde estás hoy.»
+            </p>
+          </div>
+        </header>
 
-      <div className="mt-10 flex justify-center">
-        <button
-          type="button"
-          onClick={handleContinue}
-          disabled={!selected || isPending}
-          className="rounded-md bg-garnet px-10 py-3 font-bold text-white transition-colors hover:bg-garnet-deep disabled:opacity-40"
-        >
-          {isPending ? 'Cargando...' : 'Continuar →'}
-        </button>
+        {/* TARJETAS ─────────────────────────────────────────────────── */}
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {perfiles.map((p, i) => {
+            const isSelected = selected === p.value
+            return (
+              <motion.button
+                key={p.value}
+                type="button"
+                onClick={() => setSelected(p.value)}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.07, duration: 0.32 }}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.985 }}
+                className="group relative flex flex-col text-left transition-all"
+                style={{
+                  backgroundColor: isSelected ? CARD_SELECTED_BG : '#FFFFFF',
+                  border: isSelected
+                    ? `2px solid ${GARNET}`
+                    : `1.5px solid ${GARNET_BORDER}`,
+                  borderRadius: '16px',
+                  padding: '28px 24px 26px',
+                  boxShadow: 'none',
+                  // Compensa el +0.5px del borde al seleccionar para que no
+                  // se desplace la tarjeta
+                  margin: isSelected ? '-0.5px' : 0,
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: '38px',
+                    lineHeight: 1,
+                  }}
+                >
+                  {p.emoji}
+                </div>
+
+                <h2
+                  className="mt-5"
+                  style={{
+                    fontFamily: fontSerif,
+                    fontWeight: 700,
+                    color: GARNET,
+                    fontSize: '22px',
+                    letterSpacing: '-0.005em',
+                  }}
+                >
+                  {p.title}
+                </h2>
+
+                <p
+                  className="mt-1.5"
+                  style={{
+                    fontFamily: fontSerif,
+                    fontStyle: 'italic',
+                    fontWeight: 500,
+                    color: GARNET,
+                    opacity: 0.85,
+                    fontSize: '14px',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {p.tagline}
+                </p>
+
+                <p
+                  className="mt-4"
+                  style={{
+                    fontFamily: fontSans,
+                    fontWeight: 400,
+                    color: '#3D2A24',
+                    fontSize: '13.5px',
+                    lineHeight: 1.6,
+                  }}
+                >
+                  {p.description}
+                </p>
+
+                {isSelected && (
+                  <span
+                    className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full"
+                    style={{ backgroundColor: GARNET, color: '#FFFFFF' }}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={3}
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+              </motion.button>
+            )
+          })}
+        </div>
+
+        {error && (
+          <p
+            className="mt-5 text-center text-sm"
+            style={{ color: '#B53B2E', fontFamily: fontSans }}
+          >
+            {error}
+          </p>
+        )}
+
+        {/* CTA ─────────────────────────────────────────────────────── */}
+        <div className="mt-12 flex justify-center">
+          <button
+            type="button"
+            onClick={handleContinue}
+            disabled={!selected || isPending}
+            className="transition-all"
+            style={{
+              backgroundColor: GARNET,
+              color: '#FFFFFF',
+              fontFamily: fontSans,
+              fontWeight: 600,
+              fontSize: '14px',
+              letterSpacing: '0.02em',
+              padding: '14px 44px',
+              borderRadius: '999px',
+              border: 'none',
+              cursor: !selected || isPending ? 'not-allowed' : 'pointer',
+              opacity: !selected || isPending ? 0.42 : 1,
+              boxShadow:
+                !selected || isPending
+                  ? 'none'
+                  : '0 6px 18px -8px rgba(107,26,26,0.55)',
+            }}
+          >
+            {isPending ? 'Cargando…' : 'Continuar →'}
+          </button>
+        </div>
       </div>
     </div>
   )
