@@ -153,7 +153,7 @@ export function PropuestasClient({
           <p
             className="mx-auto mt-3 max-w-2xl"
             style={{
-              fontFamily: fontSerif,
+              fontFamily: "'Lato', system-ui, sans-serif",
               fontStyle: 'italic',
               fontWeight: 400,
               color: SUBTITLE_GRAY,
@@ -293,7 +293,7 @@ export function PropuestasClient({
                 <span
                   className="hidden sm:inline"
                   style={{
-                    fontFamily: fontSerif,
+                    fontFamily: "'Lato', system-ui, sans-serif",
                     fontStyle: 'italic',
                     fontSize: '13px',
                     fontWeight: 400,

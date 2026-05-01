@@ -1147,7 +1147,7 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
           <p
             className="mx-auto mt-3 max-w-xl"
             style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
+              fontFamily: "'Lato', system-ui, sans-serif",
               fontStyle: 'italic',
               fontWeight: 400,
               color: '#6E6258',

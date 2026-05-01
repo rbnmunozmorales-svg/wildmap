@@ -161,7 +161,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
             <p
               className="mx-auto mt-3 max-w-xl"
               style={{
-                fontFamily: fontSerif,
+                fontFamily: "'Lato', system-ui, sans-serif",
                 fontStyle: 'italic',
                 fontWeight: 400,
                 color: GARNET,
@@ -229,9 +229,9 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 <p
                   className="mt-1.5"
                   style={{
-                    fontFamily: fontSerif,
+                    fontFamily: "'Lato', system-ui, sans-serif",
                     fontStyle: 'italic',
-                    fontWeight: 500,
+                    fontWeight: 700,
                     color: GARNET,
                     opacity: 0.85,
                     fontSize: '14px',
