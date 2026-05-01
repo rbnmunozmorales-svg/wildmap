@@ -45,70 +45,7 @@ export default async function FinalizarPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen" style={{ backgroundColor: '#F0EBE1' }}>
-      <header
-        className="px-6 pt-14 pb-8 text-center sm:pt-20 sm:pb-12"
-        style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
-      >
-        <div className="mx-auto max-w-3xl">
-          <h1
-            style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              fontWeight: 700,
-              color: '#6B1A1A',
-              fontSize: 'clamp(2rem, 4.6vw, 3.4rem)',
-              lineHeight: 1.1,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            <span className="block">
-              Ya tienes tu idea.{' '}
-              <span
-                style={{
-                  fontFamily: "'Caveat', 'Pacifico', cursive",
-                  fontWeight: 600,
-                  fontStyle: 'italic',
-                  fontSize: '1.32em',
-                  color: '#6B1A1A',
-                }}
-              >
-                Ahora
-              </span>
-            </span>
-            <span className="block">vamos a construirla.</span>
-          </h1>
-
-          <p
-            className="mx-auto mt-6 max-w-2xl"
-            style={{
-              fontFamily: "'Inter', system-ui, sans-serif",
-              fontWeight: 400,
-              color: '#6E6258',
-              fontSize: '15.5px',
-              lineHeight: 1.6,
-            }}
-          >
-            Unos minutos más y tendrás todo lo que necesitas para lanzarte.
-            Nosotros nos encargamos del resto.
-          </p>
-
-          <p
-            className="mx-auto mt-3 max-w-xl"
-            style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              fontStyle: 'italic',
-              fontWeight: 400,
-              color: '#6E6258',
-              opacity: 0.85,
-              fontSize: '13.5px',
-              lineHeight: 1.55,
-            }}
-          >
-            Puedes editar todo esto más adelante. No tiene que ser perfecto,
-            tiene que ser tuyo.
-          </p>
-        </div>
-      </header>
-
+      {/* Header editorial vive ahora dentro del Form (cambia por bloque). */}
       <OnboardingFinalizarForm
         launchId={launchId}
         prefill={{

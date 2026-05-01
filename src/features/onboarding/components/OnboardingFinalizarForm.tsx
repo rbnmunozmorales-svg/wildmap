@@ -298,8 +298,11 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   const currentBlock = blocks[step]
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-8">
-      {/* Header */}
+    <div className="mx-auto w-full max-w-3xl px-6 pb-8">
+      {/* Cabecera editorial — cambia por bloque. */}
+      <BlockHeader blockKey={currentBlock.key} />
+
+      {/* Barra de progreso */}
       <div className="mb-6">
         <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-500">
           <span>{currentBlock.title} · Paso {step + 1} de {totalSteps}</span>
@@ -1019,3 +1022,144 @@ function NombreProductoField({
   )
 }
 
+// ─── Cabecera editorial por bloque ────────────────────────────────────
+//
+// El header cambia copy por paso del onboarding. Estructura común:
+//   · Línea 1: serif Playfair bold + UNA palabra en Caveat italic
+//   · Línea 2: serif Playfair bold (continuación)
+//   · Subtítulo: Inter 400 gris
+//   · Nota italic Playfair muy fina (opcional)
+//
+// Regla de tono: nunca mencionar IA, avatar, landing, funnel, CRM,
+// oferta, automation, slides, emails. Habla del resultado/sensación,
+// no del mecanismo.
+
+interface BlockHeaderCopy {
+  /** Primera parte de la línea 1 — serif bold. */
+  line1Pre: string
+  /** Palabra script (Caveat) que cierra la línea 1. */
+  line1Script: string
+  /** Línea 2 — serif bold (más pequeña). */
+  line2: string
+  /** Subtítulo gris fino. */
+  subtitle: string
+  /** Nota italic muy fina (opcional). */
+  italicNote?: string
+}
+
+const BLOCK_HEADERS: Record<string, BlockHeaderCopy> = {
+  producto: {
+    line1Pre: 'Ya tienes tu idea.',
+    line1Script: 'Ahora',
+    line2: 'vamos a construirla.',
+    subtitle:
+      'Unos minutos más y tendrás todo lo que necesitas para lanzarte. Nosotros nos encargamos del resto.',
+    italicNote:
+      'Puedes editar todo esto más adelante. No tiene que ser perfecto, tiene que ser tuyo.',
+  },
+  colores: {
+    line1Pre: 'Tu marca empieza',
+    line1Script: 'aquí.',
+    line2: 'Elige los colores que van a representarte.',
+    subtitle:
+      'Los colores que elijas ahora van a estar en todo lo que crees. Tómate un momento para elegir los que de verdad te representen.',
+    italicNote: 'Podrás cambiarlos más adelante cuando quieras.',
+  },
+}
+
+function BlockHeader({ blockKey }: { blockKey: string }) {
+  // `producto` y `colores` tienen copy editorial específico. Para los
+  // bloques 3-8 (logo, tipografia, fotos, evento, slides, tono) usamos
+  // el copy del bloque producto como fallback — mantiene la pantalla
+  // visualmente idéntica al deploy anterior. Cuando se rediseñe cada
+  // uno, se añade su entrada a BLOCK_HEADERS.
+  const copy = BLOCK_HEADERS[blockKey] ?? BLOCK_HEADERS.producto
+
+  // Tamaños distintos para línea 1 vs línea 2 (la 2 es ligeramente
+  // más pequeña, como pide el spec del bloque colores).
+  const line1Size =
+    blockKey === 'colores'
+      ? 'clamp(1.9rem, 4.4vw, 3.2rem)'
+      : 'clamp(2rem, 4.6vw, 3.4rem)'
+  const line2Size =
+    blockKey === 'colores'
+      ? 'clamp(1.4rem, 3vw, 2.1rem)'
+      : 'clamp(2rem, 4.6vw, 3.4rem)'
+
+  return (
+    <header
+      className="px-2 pt-12 pb-8 text-center sm:pt-16 sm:pb-10"
+      style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
+    >
+      <div className="mx-auto max-w-3xl">
+        <h1
+          style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontWeight: 700,
+            color: '#6B1A1A',
+            lineHeight: 1.12,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          <span
+            className="block"
+            style={{ fontSize: line1Size }}
+          >
+            {copy.line1Pre}{' '}
+            <span
+              style={{
+                fontFamily: "'Caveat', 'Pacifico', cursive",
+                fontWeight: 600,
+                fontStyle: 'italic',
+                fontSize: '1.32em',
+                color: '#6B1A1A',
+              }}
+            >
+              {copy.line1Script}
+            </span>
+          </span>
+          <span
+            className="block"
+            style={{
+              fontSize: line2Size,
+              fontWeight: 700,
+              marginTop: blockKey === 'colores' ? '0.4em' : 0,
+            }}
+          >
+            {copy.line2}
+          </span>
+        </h1>
+
+        <p
+          className="mx-auto mt-6 max-w-2xl"
+          style={{
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontWeight: 400,
+            color: '#6E6258',
+            fontSize: '15.5px',
+            lineHeight: 1.6,
+          }}
+        >
+          {copy.subtitle}
+        </p>
+
+        {copy.italicNote && (
+          <p
+            className="mx-auto mt-3 max-w-xl"
+            style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontStyle: 'italic',
+              fontWeight: 400,
+              color: '#6E6258',
+              opacity: 0.85,
+              fontSize: '13.5px',
+              lineHeight: 1.55,
+            }}
+          >
+            {copy.italicNote}
+          </p>
+        )}
+      </div>
+    </header>
+  )
+}
