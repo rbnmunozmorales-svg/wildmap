@@ -13,6 +13,7 @@ import {
   type FinalizarOnboardingInput,
 } from '../services/finalizarOnboarding'
 import { generateProductNames } from '../services/generateNames'
+import { MicButton } from './MicButton'
 import type { SlideTemplate } from '@/features/slides/types'
 
 interface PrefillData {
@@ -625,23 +626,26 @@ function ProductoBlock({
         label="Resultado prometido"
         hint="¿Qué consigue tu cliente exactamente al terminar? Sé concreto: quién, qué logra, en cuánto tiempo y sin qué obstáculo."
       >
-        <textarea
-          rows={3}
-          value={resultado}
-          onChange={(e) => onResultado(e.target.value)}
-          placeholder="Ej: Amantes de los perros sin experiencia que quieren convertirse en adiestradores con clientes de pago en 90 días, sin necesidad de tener estudios previos…"
-          className="block w-full resize-none focus:outline-none"
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1.5px solid #7B2D2D',
-            borderRadius: '12px',
-            padding: '14px 16px',
-            fontSize: '14px',
-            lineHeight: 1.55,
-            fontFamily: "'Inter', system-ui, sans-serif",
-            color: '#2A1F1B',
-          }}
-        />
+        <div className="relative">
+          <textarea
+            rows={3}
+            value={resultado}
+            onChange={(e) => onResultado(e.target.value)}
+            placeholder="Ej: Amantes de los perros sin experiencia que quieren convertirse en adiestradores con clientes de pago en 90 días, sin necesidad de tener estudios previos…"
+            className="block w-full resize-none focus:outline-none"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1.5px solid #7B2D2D',
+              borderRadius: '12px',
+              padding: '14px 16px 48px',
+              fontSize: '14px',
+              lineHeight: 1.55,
+              fontFamily: "'Inter', system-ui, sans-serif",
+              color: '#2A1F1B',
+            }}
+          />
+          <MicButton value={resultado} onChange={onResultado} />
+        </div>
       </FieldRow>
 
       {/* BLOQUE 4 — PARA QUIÉN ES */}
@@ -649,23 +653,26 @@ function ProductoBlock({
         label="Para quién es"
         hint="Describe a tu cliente ideal en una frase. Cuanto más específico, mejor convierte."
       >
-        <textarea
-          rows={3}
-          value={paraQuien}
-          onChange={(e) => onParaQuien(e.target.value)}
-          placeholder="Ej: Personas 25-40 años que aman los animales, trabajan en empleos que no les apasionan y no saben cómo monetizar su pasión por los perros…"
-          className="block w-full resize-none focus:outline-none"
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1.5px solid #7B2D2D',
-            borderRadius: '12px',
-            padding: '14px 16px',
-            fontSize: '14px',
-            lineHeight: 1.55,
-            fontFamily: "'Inter', system-ui, sans-serif",
-            color: '#2A1F1B',
-          }}
-        />
+        <div className="relative">
+          <textarea
+            rows={3}
+            value={paraQuien}
+            onChange={(e) => onParaQuien(e.target.value)}
+            placeholder="Ej: Personas 25-40 años que aman los animales, trabajan en empleos que no les apasionan y no saben cómo monetizar su pasión por los perros…"
+            className="block w-full resize-none focus:outline-none"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1.5px solid #7B2D2D',
+              borderRadius: '12px',
+              padding: '14px 16px 48px',
+              fontSize: '14px',
+              lineHeight: 1.55,
+              fontFamily: "'Inter', system-ui, sans-serif",
+              color: '#2A1F1B',
+            }}
+          />
+          <MicButton value={paraQuien} onChange={onParaQuien} />
+        </div>
       </FieldRow>
 
       {/* BLOQUE 5 — QUÉ INCLUYE (chips + textarea) */}
@@ -703,23 +710,26 @@ function ProductoBlock({
             )
           })}
         </div>
-        <textarea
-          rows={2}
-          value={incluyeExtra}
-          onChange={(e) => onIncluyeExtra(e.target.value)}
-          placeholder="Añade detalles o elementos extra…"
-          className="mt-3 block w-full resize-none focus:outline-none"
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1.5px solid #7B2D2D',
-            borderRadius: '12px',
-            padding: '12px 16px',
-            fontSize: '13.5px',
-            lineHeight: 1.55,
-            fontFamily: "'Inter', system-ui, sans-serif",
-            color: '#2A1F1B',
-          }}
-        />
+        <div className="relative mt-3">
+          <textarea
+            rows={2}
+            value={incluyeExtra}
+            onChange={(e) => onIncluyeExtra(e.target.value)}
+            placeholder="Añade detalles o elementos extra…"
+            className="block w-full resize-none focus:outline-none"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1.5px solid #7B2D2D',
+              borderRadius: '12px',
+              padding: '12px 16px 46px',
+              fontSize: '13.5px',
+              lineHeight: 1.55,
+              fontFamily: "'Inter', system-ui, sans-serif",
+              color: '#2A1F1B',
+            }}
+          />
+          <MicButton value={incluyeExtra} onChange={onIncluyeExtra} />
+        </div>
       </FieldRow>
     </div>
   )
@@ -855,23 +865,37 @@ function NombreProductoField({
 
       {/* Input + botón inline a la derecha */}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
-        <input
-          type="text"
-          required
-          value={nombre}
-          onChange={(e) => onNombre(e.target.value)}
-          placeholder="Ej: De cero a adiestrador"
-          className="block w-full focus:outline-none"
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1.5px solid #7B2D2D',
-            borderRadius: '12px',
-            padding: '13px 16px',
-            fontSize: '14px',
-            fontFamily: "'Inter', system-ui, sans-serif",
-            color: '#2A1F1B',
-          }}
-        />
+        <div className="relative w-full">
+          <input
+            type="text"
+            required
+            value={nombre}
+            onChange={(e) => onNombre(e.target.value)}
+            placeholder="Ej: De cero a adiestrador"
+            className="block w-full focus:outline-none"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1.5px solid #7B2D2D',
+              borderRadius: '12px',
+              // pr extra para que el botón de micrófono no tape el texto
+              padding: '13px 50px 13px 16px',
+              fontSize: '14px',
+              fontFamily: "'Inter', system-ui, sans-serif",
+              color: '#2A1F1B',
+            }}
+          />
+          <MicButton
+            value={nombre}
+            onChange={onNombre}
+            // Centrado vertical (input de una sola línea)
+            style={{
+              top: '50%',
+              bottom: 'auto',
+              right: '8px',
+              transform: 'translateY(-50%)',
+            }}
+          />
+        </div>
         <button
           type="button"
           onClick={handleGenerate}

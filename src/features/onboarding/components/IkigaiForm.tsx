@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ikigaiQuestions, type IkigaiAnswers } from '../types'
 import { submitIkigai } from '../services/onboardingService'
 import { ImproveWithAI } from './ImproveWithAI'
+import { MicButton } from './MicButton'
 
 type Answers = Partial<IkigaiAnswers>
 
@@ -154,7 +155,7 @@ export function IkigaiForm() {
               {current.helper}
             </p>
 
-            <div className="mt-10">
+            <div className="relative mt-10">
               <textarea
                 autoFocus
                 rows={7}
@@ -166,12 +167,12 @@ export function IkigaiForm() {
                   backgroundColor: '#FFFFFF',
                   border: `1.5px solid ${GARNET_BORDER}`,
                   borderRadius: '14px',
-                  padding: '18px 22px',
+                  // pb extra para que el botón de micrófono no tape el texto
+                  padding: '18px 22px 52px',
                   fontSize: '15px',
                   lineHeight: 1.6,
                   fontFamily: fontSans,
                   color: TEXT_DARK,
-                  // El placeholder italic se controla con un className dedicado
                   boxShadow: 'none',
                 }}
                 onKeyDown={(e) => {
@@ -181,6 +182,7 @@ export function IkigaiForm() {
                   }
                 }}
               />
+              <MicButton value={value} onChange={updateCurrent} />
               <style jsx>{`
                 textarea::placeholder {
                   color: #9a8c82;
