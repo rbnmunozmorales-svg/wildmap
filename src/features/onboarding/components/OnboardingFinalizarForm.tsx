@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ColorPicker } from './ColorPicker'
 import { FontPicker } from './FontPicker'
@@ -51,50 +51,79 @@ interface Props {
   prefill?: PrefillData
 }
 
+// V5 (2026-05-01): reducido a 3 tipos. Los 4 antiguos legacy
+// (masterclass_taller, mentoria_consultoria, programa_resultados,
+// comunidad_privada) siguen aceptados por la BD pero ya no son
+// elegibles desde la UI — si vienen del histórico, el page.tsx los
+// remapea a 'formacion_curso'.
 const TIPOS_PRODUCTO = [
   {
     key: 'formacion_curso',
-    label: 'Curso · formación',
+    label: 'Formación',
     icon: '🎓',
-    description: 'Contenido grabado en módulos que el alumno consume a su ritmo',
-  },
-  {
-    key: 'masterclass_taller',
-    label: 'Masterclass · taller',
-    icon: '🎯',
-    description: 'Sesión en directo de 1 a 3 horas con contenido concentrado',
+    description:
+      'Contenido grabado en módulos que el alumno consume a su ritmo.',
   },
   {
     key: 'membresia_suscripcion',
     label: 'Membresía',
-    icon: '🔁',
-    description: 'Acceso recurrente con pago mensual o anual, contenido continuo',
-  },
-  {
-    key: 'mentoria_consultoria',
-    label: 'Mentoría · consultoría',
-    icon: '🧭',
-    description: 'Acompañamiento personalizado 1:1 o en grupo con sesiones en directo',
+    icon: '♻️',
+    description:
+      'Acceso recurrente con contenido continuo y comunidad privada.',
   },
   {
     key: 'descargable',
     label: 'Descargable',
     icon: '📦',
-    description: 'Ebook, plantillas, recursos o herramientas en PDF o formato digital',
-  },
-  {
-    key: 'programa_resultados',
-    label: 'Programa de resultados',
-    icon: '🚀',
-    description: 'Proceso intensivo con promesa de resultado concreto y seguimiento',
-  },
-  {
-    key: 'comunidad_privada',
-    label: 'Comunidad',
-    icon: '🤝',
-    description: 'Espacio privado con interacción entre miembros y contenido exclusivo',
+    description:
+      'Ebook, plantillas o recursos digitales de acceso inmediato.',
   },
 ] as const
+
+const QUE_INCLUYE_CHIPS = [
+  'Módulos grabados',
+  'Sesiones en directo',
+  'Comunidad privada',
+  'Plantillas',
+  'Acompañamiento semanal',
+  'Casos prácticos',
+  'Soporte por chat',
+  'Certificado',
+] as const
+
+/**
+ * Parsea un texto libre y extrae qué chips conocidos contiene + el resto.
+ * Permite pre-rellenar desde la propuesta del Soñador (que_vende texto
+ * libre coma-separado) sin perder información: lo que matchea va a chips,
+ * el resto se queda en el textarea de extras.
+ */
+function splitQueIncluye(raw: string): {
+  chips: string[]
+  extra: string
+} {
+  if (!raw) return { chips: [], extra: '' }
+  const parts = raw
+    .split(/[·,]\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  const chipsLower = QUE_INCLUYE_CHIPS.map((c) => c.toLowerCase())
+  const matched: string[] = []
+  const rest: string[] = []
+  for (const part of parts) {
+    const idx = chipsLower.indexOf(part.toLowerCase())
+    if (idx >= 0) {
+      matched.push(QUE_INCLUYE_CHIPS[idx])
+    } else {
+      rest.push(part)
+    }
+  }
+  return { chips: matched, extra: rest.join(', ') }
+}
+
+function joinQueIncluye(chips: string[], extra: string): string {
+  const all = [...chips, ...(extra.trim() ? [extra.trim()] : [])]
+  return all.join(' · ')
+}
 
 const TONOS = [
   { key: 'cercano_divertido', label: 'Cercano y divertido' },
@@ -116,7 +145,14 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   const [productNombre, setProductNombre] = useState(prefill.product_nombre ?? '')
   const [productResultado, setProductResultado] = useState(prefill.product_resultado_prometido ?? '')
   const [productParaQuien, setProductParaQuien] = useState(prefill.product_para_quien ?? '')
-  const [productQueIncluye, setProductQueIncluye] = useState(prefill.product_que_incluye ?? '')
+
+  // QUÉ INCLUYE: chips + textarea de extras. Si la prefill viene de la
+  // propuesta del Soñador (que_vende), `splitQueIncluye` extrae chips
+  // conocidos (Módulos grabados, Plantillas…) y deja el resto como extra.
+  const initialIncluye = splitQueIncluye(prefill.product_que_incluye ?? '')
+  const [incluyeChips, setIncluyeChips] = useState<string[]>(initialIncluye.chips)
+  const [incluyeExtra, setIncluyeExtra] = useState<string>(initialIncluye.extra)
+  const productQueIncluye = joinQueIncluye(incluyeChips, incluyeExtra)
 
   const [colorPrimario, setColorPrimario] = useState(prefill.color_primario ?? '#7A1F2B')
   const [colorSecundario, setColorSecundario] = useState(prefill.color_secundario ?? '#F1E8DC')
@@ -294,12 +330,20 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
               nombre={productNombre}
               resultado={productResultado}
               paraQuien={productParaQuien}
-              queIncluye={productQueIncluye}
+              incluyeChips={incluyeChips}
+              incluyeExtra={incluyeExtra}
               onTipo={setProductTipo}
               onNombre={setProductNombre}
               onResultado={setProductResultado}
               onParaQuien={setProductParaQuien}
-              onQueIncluye={setProductQueIncluye}
+              onToggleChip={(chip) =>
+                setIncluyeChips((cur) =>
+                  cur.includes(chip)
+                    ? cur.filter((c) => c !== chip)
+                    : [...cur, chip]
+                )
+              }
+              onIncluyeExtra={setIncluyeExtra}
             />
           )}
 
@@ -483,63 +527,88 @@ function ProductoBlock({
   nombre,
   resultado,
   paraQuien,
-  queIncluye,
+  incluyeChips,
+  incluyeExtra,
   onTipo,
   onNombre,
   onResultado,
   onParaQuien,
-  onQueIncluye,
+  onToggleChip,
+  onIncluyeExtra,
 }: {
   tipo: FinalizarOnboardingInput['product_tipo']
   nombre: string
   resultado: string
   paraQuien: string
-  queIncluye: string
+  incluyeChips: string[]
+  incluyeExtra: string
   onTipo: (t: FinalizarOnboardingInput['product_tipo']) => void
   onNombre: (s: string) => void
   onResultado: (s: string) => void
   onParaQuien: (s: string) => void
-  onQueIncluye: (s: string) => void
+  onToggleChip: (chip: string) => void
+  onIncluyeExtra: (s: string) => void
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
+      {/* BLOQUE 1 — TIPO DE PRODUCTO (3 columnas iguales) */}
       <div>
-        <h3 className="font-display text-xl font-bold text-neutral-900">
-          ¿Qué vendes en tu lanzamiento?
-        </h3>
-        <p className="mt-1 text-sm text-neutral-600">
-          Define el producto que se compra al final del evento.
-        </p>
-      </div>
-
-      <div>
-        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-neutral-700">
-          Tipo de producto *
-        </label>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {TIPOS_PRODUCTO.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => onTipo(t.key)}
-              className={`flex items-start gap-3 rounded-lg border-2 px-3 py-3 text-left transition ${
-                tipo === t.key
-                  ? 'border-garnet bg-garnet-faint/30'
-                  : 'border-neutral-200 bg-white hover:border-garnet/40'
-              }`}
-            >
-              <span className="mt-0.5 text-lg">{t.icon}</span>
-              <span className="flex-1">
-                <span className="block text-sm font-bold text-neutral-900">{t.label}</span>
-                <span className="mt-0.5 block text-xs leading-snug text-neutral-500">
+        <FieldLabel>Tipo de producto</FieldLabel>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {TIPOS_PRODUCTO.map((t) => {
+            const active = tipo === t.key
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => onTipo(t.key)}
+                className="flex h-full flex-col items-start text-left transition-all"
+                style={{
+                  backgroundColor: active ? '#F5EDE6' : '#FFFFFF',
+                  border: active
+                    ? '2px solid #6B1A1A'
+                    : '1.5px solid #7B2D2D',
+                  borderRadius: '14px',
+                  padding: '18px 16px',
+                  boxShadow: active
+                    ? '0 6px 18px -10px rgba(107,26,26,0.45)'
+                    : 'none',
+                  margin: active ? '-0.5px' : 0,
+                }}
+              >
+                <span style={{ fontSize: '26px', lineHeight: 1 }}>
+                  {t.icon}
+                </span>
+                <span
+                  className="mt-3"
+                  style={{
+                    fontFamily: "'Playfair Display', Georgia, serif",
+                    fontWeight: 700,
+                    fontSize: '16px',
+                    color: '#6B1A1A',
+                  }}
+                >
+                  {t.label}
+                </span>
+                <span
+                  className="mt-1.5"
+                  style={{
+                    fontFamily: "'Inter', system-ui, sans-serif",
+                    fontSize: '12px',
+                    fontWeight: 400,
+                    color: '#3D2A24',
+                    lineHeight: 1.5,
+                  }}
+                >
                   {t.description}
                 </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            )
+          })}
         </div>
       </div>
 
+      {/* BLOQUE 2 — NOMBRE DEL PRODUCTO */}
       <NombreProductoField
         nombre={nombre}
         onNombre={onNombre}
@@ -548,47 +617,166 @@ function ProductoBlock({
         paraQuien={paraQuien}
       />
 
-      <Field label="Resultado prometido *" hint="¿Qué consigue tu cliente al terminar? Sé concreto.">
-        <textarea
-          rows={2}
-          value={resultado}
-          onChange={(e) => onResultado(e.target.value)}
-          placeholder="Ej. Tu mensaje de marca clarísimo y tu primera oferta validada en 21 días."
-          className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
-        />
-      </Field>
-
-      <Field label="Para quién es *" hint="Describe a tu cliente ideal en una frase.">
-        <textarea
-          rows={2}
-          value={paraQuien}
-          onChange={(e) => onParaQuien(e.target.value)}
-          placeholder="Ej. Mujeres entre 35 y 50 que dejaron su carrera corporativa y quieren reinventarse pero no saben por dónde empezar."
-          className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
-        />
-      </Field>
-
-      <Field label="Qué incluye *" hint="Sesiones, módulos, materiales, soporte…">
+      {/* BLOQUE 3 — RESULTADO PROMETIDO */}
+      <FieldRow
+        label="Resultado prometido"
+        hint="¿Qué consigue tu cliente exactamente al terminar? Sé concreto: quién, qué logra, en cuánto tiempo y sin qué obstáculo."
+      >
         <textarea
           rows={3}
-          value={queIncluye}
-          onChange={(e) => onQueIncluye(e.target.value)}
-          placeholder="Ej. 8 sesiones live · 4 módulos grabados · grupo de WhatsApp privado · plantillas + auditoría 1:1."
-          className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+          value={resultado}
+          onChange={(e) => onResultado(e.target.value)}
+          placeholder="Ej: Amantes de los perros sin experiencia que quieren convertirse en adiestradores con clientes de pago en 90 días, sin necesidad de tener estudios previos…"
+          className="block w-full resize-none focus:outline-none"
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1.5px solid #7B2D2D',
+            borderRadius: '12px',
+            padding: '14px 16px',
+            fontSize: '14px',
+            lineHeight: 1.55,
+            fontFamily: "'Inter', system-ui, sans-serif",
+            color: '#2A1F1B',
+          }}
         />
-      </Field>
+      </FieldRow>
+
+      {/* BLOQUE 4 — PARA QUIÉN ES */}
+      <FieldRow
+        label="Para quién es"
+        hint="Describe a tu cliente ideal en una frase. Cuanto más específico, mejor convierte."
+      >
+        <textarea
+          rows={3}
+          value={paraQuien}
+          onChange={(e) => onParaQuien(e.target.value)}
+          placeholder="Ej: Personas 25-40 años que aman los animales, trabajan en empleos que no les apasionan y no saben cómo monetizar su pasión por los perros…"
+          className="block w-full resize-none focus:outline-none"
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1.5px solid #7B2D2D',
+            borderRadius: '12px',
+            padding: '14px 16px',
+            fontSize: '14px',
+            lineHeight: 1.55,
+            fontFamily: "'Inter', system-ui, sans-serif",
+            color: '#2A1F1B',
+          }}
+        />
+      </FieldRow>
+
+      {/* BLOQUE 5 — QUÉ INCLUYE (chips + textarea) */}
+      <FieldRow
+        label="Qué incluye"
+        hint="Selecciona los elementos que ya tienes en mente y añade detalles."
+      >
+        <div className="flex flex-wrap gap-2">
+          {QUE_INCLUYE_CHIPS.map((chip) => {
+            const active = incluyeChips.includes(chip)
+            return (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => onToggleChip(chip)}
+                className="transition-all"
+                style={{
+                  fontFamily: "'Inter', system-ui, sans-serif",
+                  fontSize: '12.5px',
+                  fontWeight: 500,
+                  padding: '8px 14px',
+                  borderRadius: '999px',
+                  backgroundColor: active ? '#6B1A1A' : '#FFFFFF',
+                  color: active ? '#FFFFFF' : '#6B1A1A',
+                  border: active
+                    ? '1.5px solid #6B1A1A'
+                    : '1.5px solid #7B2D2D',
+                  cursor: 'pointer',
+                  letterSpacing: '0.005em',
+                }}
+              >
+                {active ? '✓ ' : ''}
+                {chip}
+              </button>
+            )
+          })}
+        </div>
+        <textarea
+          rows={2}
+          value={incluyeExtra}
+          onChange={(e) => onIncluyeExtra(e.target.value)}
+          placeholder="Añade detalles o elementos extra…"
+          className="mt-3 block w-full resize-none focus:outline-none"
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1.5px solid #7B2D2D',
+            borderRadius: '12px',
+            padding: '12px 16px',
+            fontSize: '13.5px',
+            lineHeight: 1.55,
+            fontFamily: "'Inter', system-ui, sans-serif",
+            color: '#2A1F1B',
+          }}
+        />
+      </FieldRow>
+    </div>
+  )
+}
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fontSize: '10.5px',
+        fontWeight: 700,
+        letterSpacing: '0.14em',
+        textTransform: 'uppercase',
+        color: '#6B1A1A',
+        opacity: 0.9,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function FieldRow({
+  label,
+  hint,
+  children,
+}: {
+  label: string
+  hint?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div>
+      <FieldLabel>{label}</FieldLabel>
+      {hint && (
+        <p
+          className="mt-1.5"
+          style={{
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontSize: '12.5px',
+            fontWeight: 400,
+            color: '#6E6258',
+            lineHeight: 1.55,
+          }}
+        >
+          {hint}
+        </p>
+      )}
+      <div className="mt-3">{children}</div>
     </div>
   )
 }
 
 /**
- * Campo "Nombre del producto" con asistente IA:
- *  · Botón "✦ Generar nombre corto con IA" SIEMPRE visible (proactivo)
- *  · Debounce 800ms detecta >3 palabras → CTA pasa a destacarse y reemplaza
- *    el aviso de texto que había antes
- *  · Click → 3 propuestas como chips clicables
- *  · "Generar otras 3" hasta 3 intentos máximo
- *  · Click chip → setea el nombre y oculta los chips
+ * Campo "Nombre del producto" — V5 (2026-05-01):
+ *  · Hint: "Máximo 4 palabras. Tiene que sonar a resultado, no a proceso."
+ *  · Botón "✦ Generar con IA" inline a la derecha del input
+ *  · Contador de palabras en tiempo real (verde ≤4, ámbar 5-6, rojo >6)
+ *  · Click → 3 propuestas como chips clicables (hasta 3 intentos)
  */
 function NombreProductoField({
   nombre,
@@ -603,26 +791,27 @@ function NombreProductoField({
   resultadoPrometido: string
   paraQuien: string
 }) {
-  const [debouncedNombre, setDebouncedNombre] = useState(nombre)
   const [propuestas, setPropuestas] = useState<string[]>([])
   const [intentos, setIntentos] = useState(0)
   const [isLoading, startLoading] = useTransition()
-  const [error, setError] = useState<string | null>(null)
+  const [genError, setGenError] = useState<string | null>(null)
 
-  // Debounce 800ms desde el último cambio de input para evaluar el largo
-  useEffect(() => {
-    const t = setTimeout(() => setDebouncedNombre(nombre), 800)
-    return () => clearTimeout(t)
-  }, [nombre])
+  const wordCount =
+    nombre.trim() === '' ? 0 : nombre.trim().split(/\s+/).length
+  const counterColor =
+    wordCount === 0
+      ? '#9A8C82'
+      : wordCount <= 4
+        ? '#1F8A4E' // verde
+        : wordCount <= 6
+          ? '#D08B17' // ámbar
+          : '#C0392B' // rojo
 
-  const debouncedWords =
-    debouncedNombre.trim() === '' ? 0 : debouncedNombre.trim().split(/\s+/).length
-  const isTooLong = debouncedWords > 3
   const MAX_INTENTOS = 3
 
   function handleGenerate() {
     if (intentos >= MAX_INTENTOS) return
-    setError(null)
+    setGenError(null)
     startLoading(async () => {
       const res = await generateProductNames({
         rawName: nombre,
@@ -631,7 +820,7 @@ function NombreProductoField({
         paraQuien,
       })
       if (res.error || res.names.length === 0) {
-        setError(res.error ?? 'No se pudieron generar nombres')
+        setGenError(res.error ?? 'No se pudieron generar nombres')
         return
       }
       setPropuestas(res.names)
@@ -641,59 +830,122 @@ function NombreProductoField({
 
   function handlePick(name: string) {
     onNombre(name)
-    setDebouncedNombre(name)
     setPropuestas([])
-    setError(null)
+    setGenError(null)
   }
 
   return (
-    <label className="block">
-      <div className="mb-1 text-xs font-bold uppercase tracking-wider text-neutral-700">
-        Nombre del producto *
-      </div>
-      <p className="mb-1 text-xs text-neutral-500">
-        Máximo 3 palabras. Corto y memorable.
+    <div>
+      <FieldLabel>Nombre del producto</FieldLabel>
+      <p
+        className="mt-1.5"
+        style={{
+          fontFamily: "'Inter', system-ui, sans-serif",
+          fontSize: '12.5px',
+          fontWeight: 400,
+          color: '#6E6258',
+          lineHeight: 1.55,
+        }}
+      >
+        Máximo 4 palabras. Tiene que sonar a resultado, no a proceso.
       </p>
-      <input
-        type="text"
-        required
-        value={nombre}
-        onChange={(e) => onNombre(e.target.value)}
-        placeholder="ej: Diosas, Automatube, Método Salvaje"
-        className={`block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 ${
-          isTooLong
-            ? 'border-status-orange focus:border-status-orange focus:ring-status-orange'
-            : 'border-neutral-300 focus:border-garnet focus:ring-garnet'
-        }`}
-      />
 
-      {/* CTA IA — siempre visible, se enfatiza si hay >3 palabras */}
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      {/* Input + botón inline a la derecha */}
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <input
+          type="text"
+          required
+          value={nombre}
+          onChange={(e) => onNombre(e.target.value)}
+          placeholder="Ej: De cero a adiestrador"
+          className="block w-full focus:outline-none"
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1.5px solid #7B2D2D',
+            borderRadius: '12px',
+            padding: '13px 16px',
+            fontSize: '14px',
+            fontFamily: "'Inter', system-ui, sans-serif",
+            color: '#2A1F1B',
+          }}
+        />
         <button
           type="button"
           onClick={handleGenerate}
           disabled={isLoading || intentos >= MAX_INTENTOS}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-            isTooLong
-              ? 'bg-garnet-deep text-cream shadow hover:bg-garnet-mid'
-              : 'border border-garnet/40 bg-white text-garnet hover:bg-garnet-faint'
-          }`}
+          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all"
+          style={{
+            backgroundColor: '#A85565',
+            color: '#FFFFFF',
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontWeight: 600,
+            fontSize: '13px',
+            padding: '12px 22px',
+            borderRadius: '999px',
+            border: 'none',
+            opacity: isLoading || intentos >= MAX_INTENTOS ? 0.45 : 1,
+            cursor:
+              isLoading || intentos >= MAX_INTENTOS ? 'not-allowed' : 'pointer',
+            boxShadow:
+              isLoading || intentos >= MAX_INTENTOS
+                ? 'none'
+                : '0 4px 12px -6px rgba(168,85,101,0.55)',
+          }}
         >
-          <span>✦</span>
-          <span>{isLoading ? 'Generando…' : 'Generar nombre corto con IA'}</span>
+          {isLoading ? 'Generando…' : '✦ Generar con IA'}
         </button>
-        {isTooLong && (
-          <span className="text-xs text-status-orange">
-            llevas {debouncedWords} palabras
-          </span>
-        )}
       </div>
 
-      {/* Chips de propuestas */}
+      {/* Contador de palabras */}
+      <div
+        className="mt-2 flex items-center justify-end gap-1.5"
+        style={{
+          fontFamily: "'Inter', system-ui, sans-serif",
+          fontSize: '11.5px',
+          fontWeight: 500,
+          color: counterColor,
+          letterSpacing: '0.01em',
+        }}
+      >
+        <span
+          aria-hidden
+          style={{
+            display: 'inline-block',
+            width: '7px',
+            height: '7px',
+            borderRadius: '50%',
+            backgroundColor: counterColor,
+          }}
+        />
+        {wordCount === 0
+          ? 'Empieza a escribir tu nombre…'
+          : `${wordCount} ${wordCount === 1 ? 'palabra' : 'palabras'}${
+              wordCount > 4 ? ' · acórtalo' : ''
+            }`}
+      </div>
+
+      {/* Chips de propuestas IA */}
       {propuestas.length > 0 && (
-        <div className="mt-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-            Propuestas IA · click para usar
+        <div
+          className="mt-4 rounded-xl p-4"
+          style={{
+            backgroundColor: '#FAF4EB',
+            border: '1px dashed #7B2D2D',
+          }}
+        >
+          <div
+            className="mb-2.5"
+            style={{
+              fontFamily: "'Inter', system-ui, sans-serif",
+              fontSize: '10.5px',
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              color: '#6B1A1A',
+              opacity: 0.85,
+            }}
+          >
+            Elige uno · click para usar
           </div>
           <div className="flex flex-wrap gap-2">
             {propuestas.map((p, i) => (
@@ -701,49 +953,69 @@ function NombreProductoField({
                 key={`${intentos}-${i}-${p}`}
                 type="button"
                 onClick={() => handlePick(p)}
-                className="rounded-full border-2 border-garnet/40 bg-white px-3 py-1.5 text-sm font-bold text-garnet-deep transition hover:border-garnet hover:bg-garnet-faint"
+                className="transition-all"
+                style={{
+                  fontFamily: "'Playfair Display', Georgia, serif",
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  color: '#6B1A1A',
+                  padding: '8px 16px',
+                  borderRadius: '999px',
+                  backgroundColor: '#FFFFFF',
+                  border: '1.5px solid #6B1A1A',
+                  cursor: 'pointer',
+                }}
               >
                 {p}
               </button>
             ))}
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-neutral-500">
-            <span>Intento {intentos}/{MAX_INTENTOS}</span>
+          <div
+            className="mt-3 flex items-center justify-between"
+            style={{
+              fontFamily: "'Inter', system-ui, sans-serif",
+              fontSize: '11px',
+              color: '#6E6258',
+            }}
+          >
+            <span>
+              Intento {intentos}/{MAX_INTENTOS}
+            </span>
             <button
               type="button"
               onClick={handleGenerate}
               disabled={isLoading || intentos >= MAX_INTENTOS}
-              className="font-bold text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline"
+              style={{
+                fontWeight: 600,
+                color: '#6B1A1A',
+                background: 'transparent',
+                border: 'none',
+                cursor:
+                  isLoading || intentos >= MAX_INTENTOS
+                    ? 'not-allowed'
+                    : 'pointer',
+                opacity: isLoading || intentos >= MAX_INTENTOS ? 0.4 : 1,
+              }}
             >
-              {intentos >= MAX_INTENTOS ? 'Sin más intentos' : '↻ Generar otras 3'}
+              {intentos >= MAX_INTENTOS ? 'Sin más intentos' : '↻ Otras 3'}
             </button>
           </div>
         </div>
       )}
 
-      {error && (
-        <p className="mt-1 text-xs text-status-red">{error}</p>
+      {genError && (
+        <p
+          className="mt-2"
+          style={{
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontSize: '12px',
+            color: '#B53B2E',
+          }}
+        >
+          {genError}
+        </p>
       )}
-    </label>
+    </div>
   )
 }
 
-function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string
-  hint?: string
-  children: React.ReactNode
-}) {
-  return (
-    <label className="block">
-      <div className="mb-1 text-xs font-bold uppercase tracking-wider text-neutral-700">
-        {label}
-      </div>
-      {hint && <p className="mb-1 text-xs text-neutral-500">{hint}</p>}
-      {children}
-    </label>
-  )
-}

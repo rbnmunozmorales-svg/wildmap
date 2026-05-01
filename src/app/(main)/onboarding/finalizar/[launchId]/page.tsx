@@ -32,38 +32,100 @@ export default async function FinalizarPage({ params }: PageProps) {
   const colors = (brand?.colors ?? {}) as { primary?: string; secondary?: string }
   const fonts = (brand?.fonts ?? {}) as { primary?: string }
   const selectedProposal = launch.selected_proposal as
-    | { elegida?: { nicho?: string } }
+    | {
+        elegida?: {
+          titulo?: string
+          /** legacy v3 — antes se llamaba `nicho`. */
+          nicho?: string
+        }
+      }
     | null
+  const nichoFromProposal =
+    selectedProposal?.elegida?.titulo ?? selectedProposal?.elegida?.nicho
 
   return (
-    <main className="min-h-screen bg-off-white">
-      <div className="border-b border-neutral-100 bg-white">
-        <div className="mx-auto max-w-3xl px-6 py-5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-garnet">
-            ✦ Finaliza tu lanzamiento · {launch.name}
-          </div>
-          <h1 className="mt-1 font-display text-2xl font-bold text-neutral-900 sm:text-3xl">
-            Últimos detalles antes de que la IA construya todo
+    <main className="min-h-screen" style={{ backgroundColor: '#F0EBE1' }}>
+      <header
+        className="px-6 pt-14 pb-8 text-center sm:pt-20 sm:pb-12"
+        style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
+      >
+        <div className="mx-auto max-w-3xl">
+          <h1
+            style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontWeight: 700,
+              color: '#6B1A1A',
+              fontSize: 'clamp(2rem, 4.6vw, 3.4rem)',
+              lineHeight: 1.1,
+              letterSpacing: '-0.01em',
+            }}
+          >
+            <span className="block">
+              Ya tienes tu idea.{' '}
+              <span
+                style={{
+                  fontFamily: "'Caveat', 'Pacifico', cursive",
+                  fontWeight: 600,
+                  fontStyle: 'italic',
+                  fontSize: '1.32em',
+                  color: '#6B1A1A',
+                }}
+              >
+                Ahora
+              </span>
+            </span>
+            <span className="block">vamos a construirla.</span>
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
-            7 bloques rápidos. Al finalizar, generamos automáticamente tu oferta, avatar, slides,
-            landings, emails y CRM.
+
+          <p
+            className="mx-auto mt-6 max-w-2xl"
+            style={{
+              fontFamily: "'Inter', system-ui, sans-serif",
+              fontWeight: 400,
+              color: '#6E6258',
+              fontSize: '15.5px',
+              lineHeight: 1.6,
+            }}
+          >
+            Unos minutos más y tendrás todo lo que necesitas para lanzarte.
+            Nosotros nos encargamos del resto.
+          </p>
+
+          <p
+            className="mx-auto mt-3 max-w-xl"
+            style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontStyle: 'italic',
+              fontWeight: 400,
+              color: '#6E6258',
+              opacity: 0.85,
+              fontSize: '13.5px',
+              lineHeight: 1.55,
+            }}
+          >
+            Puedes editar todo esto más adelante. No tiene que ser perfecto,
+            tiene que ser tuyo.
           </p>
         </div>
-      </div>
+      </header>
 
       <OnboardingFinalizarForm
         launchId={launchId}
         prefill={{
-          product_tipo: product?.tipo as
-            | 'formacion_curso'
-            | 'masterclass_taller'
-            | 'membresia_suscripcion'
-            | 'mentoria_consultoria'
-            | 'descargable'
-            | 'programa_resultados'
-            | 'comunidad_privada'
-            | undefined,
+          // V5 (2026-05-01): los 7 tipos legacy se reducen a 3 (formación,
+          // membresía, descargable). Si la BD trae un valor viejo
+          // (masterclass_taller, mentoria_consultoria, programa_resultados,
+          // comunidad_privada), lo mapeamos a `formacion_curso` por defecto
+          // — el usuario puede cambiarlo en el bloque 1.
+          product_tipo:
+            product?.tipo === 'membresia_suscripcion' ||
+            product?.tipo === 'descargable' ||
+            product?.tipo === 'formacion_curso'
+              ? (product.tipo as
+                  | 'formacion_curso'
+                  | 'membresia_suscripcion'
+                  | 'descargable')
+              : 'formacion_curso',
           product_nombre: product?.nombre ?? launch.name ?? undefined,
           product_resultado_prometido: product?.resultado_prometido ?? undefined,
           product_para_quien: product?.para_quien ?? undefined,
