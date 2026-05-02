@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ikigaiQuestions, type IkigaiAnswers } from '../types'
 import { submitIkigai } from '../services/onboardingService'
@@ -53,6 +53,24 @@ export function IkigaiForm() {
     }
     setStep((s) => Math.min(s + 1, total - 1))
   }
+
+  // Listener global de teclado para ⌘/Ctrl + Enter — funciona aunque
+  // el foco no esté en el textarea (p.ej. tras dictar por voz, abrir
+  // la propuesta de "Mejorar con la IA" o pulsar fuera).
+  // Usamos una ref para llamar siempre a la versión más reciente de
+  // `next()` sin reattach del listener en cada render.
+  const nextRef = useRef(next)
+  nextRef.current = next
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        nextRef.current()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   function back() {
     setError(null)
