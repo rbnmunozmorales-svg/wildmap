@@ -183,14 +183,24 @@ export function IkigaiForm() {
                 value={value}
                 onChange={(e) => updateCurrent(e.target.value)}
                 placeholder="Escribe con detalle, sin prisa... antes de continuar dale a mejorar con la IA"
-                className="block w-full resize-none transition-all focus:outline-none"
+                className="ob-input block w-full resize-none transition-all focus:outline-none"
+                onFocus={(e) => {
+                  // En mobile el teclado virtual puede tapar el textarea.
+                  // Pequeño delay para dejar que iOS abra el teclado y
+                  // luego scrollIntoView centra el campo en la viewport.
+                  if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+                    const el = e.currentTarget
+                    setTimeout(() => {
+                      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    }, 250)
+                  }
+                }}
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: `1.5px solid ${GARNET_BORDER}`,
                   borderRadius: '14px',
                   // pb extra para que el botón de micrófono no tape el texto
                   padding: '18px 22px 52px',
-                  fontSize: '15px',
                   lineHeight: 1.6,
                   fontFamily: fontSans,
                   color: TEXT_DARK,
@@ -224,8 +234,11 @@ export function IkigaiForm() {
           </p>
         )}
 
-        {/* Botones — Mejorar con la IA + Continuar (alineados derecha) */}
-        <div className="mt-6 flex flex-col items-end gap-3">
+        {/* Botones — Mejorar con la IA + Continuar.
+            En mobile (max-width: 768px) ob-btn-primary fuerza w-100% en
+            el Continuar; en desktop se queda alineado a la derecha por
+            items-end. */}
+        <div className="mt-6 flex flex-col items-stretch gap-3 sm:items-end">
           <ImproveWithAI
             variant="pill"
             pregunta={current.question}
@@ -238,7 +251,7 @@ export function IkigaiForm() {
             type="button"
             onClick={next}
             disabled={!canAdvance || isPending}
-            className="transition-all"
+            className="ob-btn-primary transition-all"
             style={{
               backgroundColor: GARNET_DEEP,
               color: '#FFFFFF',

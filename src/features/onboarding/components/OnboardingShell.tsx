@@ -87,10 +87,7 @@ export function OnboardingShell({
           permite ocupar todo el ancho disponible (queda centrado por
           text-center). El subtítulo mantiene `max-w-xl` solo para
           que su tipografía pequeña no se desparrame en líneas largas. */}
-      <header
-        className="px-6 pt-16 pb-10 text-center sm:px-10 sm:pt-24 sm:pb-14"
-        style={{ width: '100%', maxWidth: '100%' }}
-      >
+      <header className="ob-header pt-16 pb-10 sm:pt-24 sm:pb-14">
         <p
           style={{
             fontFamily: FONT_SANS,
@@ -105,12 +102,11 @@ export function OnboardingShell({
           {kicker}
         </p>
         <h1
-          className="mt-4"
+          className="ob-header-h1 mt-4"
           style={{
             fontFamily: FONT_SERIF,
             fontWeight: 700,
             color: ONBOARDING_GARNET,
-            fontSize: 'clamp(2.2rem, 5.4vw, 4rem)',
             lineHeight: 1.05,
             letterSpacing: '-0.015em',
           }}
@@ -129,13 +125,11 @@ export function OnboardingShell({
           {titlePost ? <> {titlePost}</> : null}
         </h1>
         <p
-          className="mx-auto mt-5 max-w-xl"
+          className="ob-header-subtitle mt-5"
           style={{
             fontFamily: FONT_SANS,
             fontWeight: 400,
             color: ONBOARDING_GRAY,
-            fontSize: '14px',
-            lineHeight: 1.6,
           }}
         >
           {subtitle}
@@ -143,17 +137,16 @@ export function OnboardingShell({
       </header>
 
       {/* Tarjeta de respuesta — surface diferenciada */}
-      <main className="px-4 pb-16 sm:px-6">
+      <main className="pb-16">
         {cardless ? (
-          <div className={`mx-auto ${cardMaxWidth}`}>{children}</div>
+          <div className={`mx-auto ${cardMaxWidth} px-4 sm:px-6`}>{children}</div>
         ) : (
           <div
-            className={`mx-auto ${cardMaxWidth}`}
+            className="ob-card"
             style={{
               backgroundColor: ONBOARDING_CARD_BG,
               border: '1px solid rgba(107,26,26,0.08)',
               borderRadius: '20px',
-              padding: 'clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px)',
               boxShadow:
                 '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
             }}

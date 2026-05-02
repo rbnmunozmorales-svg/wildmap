@@ -101,12 +101,11 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
       >
           {mode === 'initial' ? (
             <h1
-              className="leading-[1.05]"
+              className="ob-header-h1 leading-[1.05]"
               style={{
                 fontFamily: fontSerif,
                 fontWeight: 700,
                 color: GARNET,
-                fontSize: 'clamp(2.4rem, 5.6vw, 4.2rem)',
                 letterSpacing: '-0.01em',
               }}
             >
@@ -145,12 +144,11 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
             </h1>
           ) : (
             <h1
-              className="leading-[1.1]"
+              className="ob-header-h1 leading-[1.1]"
               style={{
                 fontFamily: fontSerif,
                 fontWeight: 700,
                 color: GARNET,
-                fontSize: 'clamp(2rem, 4.6vw, 3.4rem)',
               }}
             >
               ¿Cómo enfocamos este nuevo lanzamiento?
@@ -190,7 +188,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
         {/* CONTENIDO INTERACTIVO — contenedor con max-width centrado */}
         <div className="mx-auto w-full max-w-5xl px-6">
         {/* TARJETAS ─────────────────────────────────────────────────── */}
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="ob-cards-grid ob-cards-grid-three mt-12">
           {perfiles.map((p, i) => {
             const isSelected = selected === p.value
             return (
@@ -203,7 +201,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 transition={{ delay: i * 0.07, duration: 0.32 }}
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.985 }}
-                className="group relative flex flex-col text-left transition-all"
+                className="ob-tap-card group relative flex flex-col text-left transition-all"
                 style={{
                   backgroundColor: isSelected ? CARD_SELECTED_BG : '#FFFFFF',
                   border: isSelected

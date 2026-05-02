@@ -48,12 +48,11 @@ export default function Loading() {
           </span>
         </p>
         <h1
-          className="mt-3"
+          className="ob-header-h1 mt-3"
           style={{
             fontFamily: fontSerif,
             fontWeight: 700,
             color: GARNET_DEEP,
-            fontSize: 'clamp(1.6rem, 3.6vw, 2.4rem)',
             lineHeight: 1.15,
           }}
         >

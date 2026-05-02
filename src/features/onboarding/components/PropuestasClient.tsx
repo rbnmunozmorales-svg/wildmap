@@ -132,12 +132,11 @@ export function PropuestasClient({
           </p>
 
           <h1
-            className="mt-3"
+            className="ob-header-h1 mt-3"
             style={{
               fontFamily: fontSerif,
               fontWeight: 700,
               color: GARNET_DEEP,
-              fontSize: 'clamp(2rem, 4.4vw, 3.4rem)',
               lineHeight: 1.1,
               letterSpacing: '-0.01em',
             }}
@@ -379,7 +378,7 @@ function PropuestasGrid({
   muted?: boolean
 }) {
   return (
-    <div className="grid gap-5 md:grid-cols-3">
+    <div className="ob-cards-grid ob-cards-grid-three">
       <AnimatePresence mode="popLayout">
         {propuestas.map((p, idx) => {
           const isSelected =

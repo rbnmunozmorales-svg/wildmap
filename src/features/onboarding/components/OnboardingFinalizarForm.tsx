@@ -308,23 +308,20 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
           contiene la barra de progreso + el bloque interactivo +
           botones de navegación. Igual que OnboardingShell para que
           la composición sea consistente en todo el onboarding. */}
-      <div className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6">
+      <div className="pb-16">
         <div
+          className="ob-card"
           style={{
-            // Más saturado/cálido que antes para que la tarjeta se
-            // separe claramente del fondo crema #F0EBE1 de la página
-            // (antes #E5DBC7 era casi idéntico al fondo).
             backgroundColor: '#DCCFB4',
             border: '1px solid rgba(107,26,26,0.08)',
             borderRadius: '20px',
-            padding: 'clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px)',
             boxShadow:
               '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
           }}
         >
           {/* Barra de progreso — DENTRO de la tarjeta */}
           <div className="mb-6">
-            <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-500">
+            <div className="ob-progress-label mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-500">
               <span>{currentBlock.title} · Paso {step + 1} de {totalSteps}</span>
               <span>{Math.round(progress)}%</span>
             </div>
@@ -518,12 +515,12 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
         </div>
       )}
 
-          <div className="mt-6 flex items-center justify-between">
+          <div className="ob-nav-buttons mt-6">
             <button
               type="button"
               onClick={back}
               disabled={step === 0 || isSubmitting}
-              className="text-sm font-bold text-neutral-500 underline-offset-2 hover:text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-300 disabled:no-underline"
+              className="ob-btn-back text-sm font-bold text-neutral-500 underline-offset-2 hover:text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-300 disabled:no-underline"
             >
               ← Atrás
             </button>
@@ -531,7 +528,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
               type="button"
               onClick={next}
               disabled={!canAdvance || isSubmitting}
-              className="rounded-full bg-garnet-deep px-8 py-3 text-sm font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
+              className="ob-btn-primary rounded-full bg-garnet-deep px-8 py-3 text-sm font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
             >
               {isSubmitting
                 ? 'Guardando…'
@@ -578,7 +575,7 @@ function ProductoBlock({
       {/* BLOQUE 1 — TIPO DE PRODUCTO (3 columnas iguales) */}
       <div>
         <FieldLabel>Tipo de producto</FieldLabel>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="ob-cards-grid ob-cards-grid-three mt-3">
           {TIPOS_PRODUCTO.map((t) => {
             const active = tipo === t.key
             return (

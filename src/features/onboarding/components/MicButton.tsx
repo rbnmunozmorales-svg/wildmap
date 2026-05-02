@@ -281,7 +281,7 @@ export function MicButton({
       onClick={toggle}
       aria-label={listening ? 'Parar dictado' : ariaLabel}
       title={listening ? 'Parar dictado (o espera 3s en silencio)' : ariaLabel}
-      className={className}
+      className={`ob-mic-button${className ? ` ${className}` : ''}`}
       style={baseStyle}
     >
       <span

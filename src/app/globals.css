@@ -264,3 +264,180 @@
     pointer-events: none;
   }
 }
+
+/* ─── Responsive global del onboarding ────────────────────────────
+   Breakpoints fijos (no Tailwind defaults — ajustados al spec):
+     Mobile  : ≤ 768px
+     Tablet  : 769px – 1024px
+     Desktop : ≥ 1025px
+
+   Clases reutilizables en todo el onboarding. Inline styles en TSX
+   pueden coexistir, pero los media queries solo viven aquí. */
+
+@layer base {
+  /* Red de seguridad anti-overflow horizontal y zoom de iOS */
+  html, body {
+    overflow-x: hidden;
+  }
+
+  /* iOS hace zoom automático cuando el font-size del input es < 16px.
+     Forzamos 16px en mobile para impedirlo. */
+  @media (max-width: 768px) {
+    .ob-input,
+    .ob-input input,
+    .ob-input textarea,
+    textarea.ob-input,
+    input.ob-input {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── Cabecera del onboarding ─────────────────────────────── */
+  .ob-header {
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+  }
+  .ob-header-h1 {
+    font-size: clamp(1.75rem, 5vw, 3rem);
+    line-height: 1.1;
+  }
+  .ob-header-subtitle {
+    font-size: 1rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.55;
+  }
+  @media (min-width: 1025px) {
+    .ob-header-h1 { font-size: 3rem; }
+    .ob-header-subtitle { font-size: 1.1rem; }
+  }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .ob-header-h1 { font-size: 2.2rem; }
+  }
+  @media (max-width: 768px) {
+    .ob-header-h1 { font-size: 1.75rem; }
+    .ob-header-subtitle {
+      font-size: 1rem;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+  }
+
+  /* ── Tarjeta del formulario ──────────────────────────────── */
+  .ob-card {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 780px;
+    padding: 2rem;
+    /* iOS — botón principal no tapado por la home indicator */
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .ob-card {
+      max-width: 90%;
+      padding: 1.5rem;
+    }
+  }
+  @media (max-width: 768px) {
+    .ob-card {
+      max-width: 100%;
+      margin-left: 0;
+      margin-right: 0;
+      border-radius: 16px 16px 0 0;
+      padding: 1.25rem;
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+  }
+
+  /* ── Grid de tarjetas (avatares, tipos de producto, propuestas) */
+  .ob-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .ob-cards-grid.ob-cards-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .ob-cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    /* Si hay exactamente 3 tarjetas, mantenemos 3 columnas en
+       tablet — caben holgadamente y la simetría 1:1:1 funciona */
+    .ob-cards-grid.ob-cards-grid-three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 768px) {
+    .ob-cards-grid,
+    .ob-cards-grid.ob-cards-grid-2,
+    .ob-cards-grid.ob-cards-grid-three {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  /* Cada tarjeta seleccionable mínimo 48px alto en mobile —
+     área tapeable cómoda */
+  @media (max-width: 768px) {
+    .ob-tap-card {
+      min-height: 48px;
+    }
+  }
+
+  /* ── Botones de navegación ───────────────────────────────── */
+  .ob-nav-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+  }
+  @media (max-width: 768px) {
+    .ob-nav-buttons {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    .ob-btn-primary {
+      width: 100%;
+      text-align: center;
+    }
+    .ob-btn-back {
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  /* Mínima área tapeable de 44x44 (Apple HIG) en mobile */
+  @media (max-width: 768px) {
+    .ob-mic-button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  /* Chips "Qué incluye" — wrap garantizado, sin overflow */
+  .ob-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (max-width: 768px) {
+    .ob-chips {
+      gap: 6px;
+    }
+  }
+
+  /* ── Barra de progreso ───────────────────────────────────── */
+  @media (max-width: 768px) {
+    .ob-progress-label {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+  }
+}
+
