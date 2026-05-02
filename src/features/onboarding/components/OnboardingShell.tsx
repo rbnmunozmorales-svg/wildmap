@@ -23,7 +23,6 @@ export const ONBOARDING_GARNET = '#6B1A1A'
 export const ONBOARDING_GRAY = '#6E6258'
 
 const FONT_SERIF = "'Playfair Display', Georgia, serif"
-const FONT_SCRIPT = "'Caveat', 'Pacifico', cursive"
 const FONT_SANS = "'Inter', system-ui, sans-serif"
 
 interface Props {
@@ -109,23 +108,17 @@ export function OnboardingShell({
             {titlePre}{' '}
             <span
               style={{
-                fontFamily: FONT_SCRIPT,
-                fontWeight: 600,
+                // Mismo Playfair que el resto del título — uniforme y
+                // estable en todos los viewports. La palabra clave se
+                // destaca SOLO con color (granate rosado del sistema)
+                // + italic. Antes mezclábamos Caveat (script
+                // manuscrito) pero el cambio de tipografía rompía el
+                // ritmo visual de la línea, sobre todo cuando la
+                // palabra caía en posiciones distintas según viewport.
+                fontFamily: FONT_SERIF,
+                fontWeight: 700,
                 fontStyle: 'italic',
-                fontSize: '1.32em',
-                // Color distinto al granate de los textos serif para
-                // reforzar la diferenciación tipográfica con un guiño
-                // cromático (granate rosado del sistema).
                 color: '#A85565',
-                // Margen visual: las métricas de Caveat son más
-                // ajustadas que las del Playfair, así que añadimos un
-                // pequeño aire para que la palabra script no quede
-                // pegada a las palabras vecinas.
-                // Caveat tiene métricas más ajustadas que Playfair —
-                // un margen pequeño compensa, sin abrir un hueco
-                // visible en torno a la palabra script.
-                margin: '0 0.06em',
-                display: 'inline-block',
               }}
             >
               {titleScript}
