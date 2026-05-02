@@ -280,6 +280,14 @@
     overflow-x: hidden;
   }
 
+  /* En las pantallas del onboarding, el body comparte el fondo crema
+     #F0EBE1 — así no asoma la franja brandbook off-white #F7F3ED
+     entre body y la tarjeta del formulario. Activado vía atributo
+     data-ob-canvas en el wrapper de cada pantalla del onboarding. */
+  body:has([data-ob-canvas]) {
+    background: #F0EBE1;
+  }
+
   /* iOS hace zoom automático cuando el font-size del input es < 16px.
      Forzamos 16px en mobile para impedirlo. */
   @media (max-width: 768px) {

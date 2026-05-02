@@ -70,6 +70,7 @@ export function OnboardingShell({
 }: Props) {
   return (
     <div
+      data-ob-canvas
       className="relative min-h-screen"
       style={{
         backgroundColor: ONBOARDING_PAGE_BG,

@@ -87,7 +87,11 @@ export function GenerandoClient({ launchId, launchName }: Props) {
   const overallProgress = stage === 'done' ? 100 : Math.min(95, (elapsed / Math.max(totalEta * 0.6, 30)) * 100)
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-off-white px-6 py-10">
+    <div
+      data-ob-canvas
+      className="flex min-h-screen flex-col items-center justify-center px-6 py-10"
+      style={{ backgroundColor: '#F0EBE1' }}
+    >
       <div className="w-full max-w-2xl">
         <header className="mb-8 text-center">
           <motion.div

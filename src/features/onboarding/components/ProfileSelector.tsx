@@ -86,6 +86,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
 
   return (
     <div
+      data-ob-canvas
       className="flex min-h-screen w-full flex-col items-center justify-start py-14 sm:py-20"
       style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
     >

@@ -92,6 +92,7 @@ export function PropuestasClient({
 
   return (
     <div
+      data-ob-canvas
       className="min-h-screen w-full"
       style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
     >

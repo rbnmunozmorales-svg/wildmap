@@ -44,7 +44,11 @@ export default async function FinalizarPage({ params }: PageProps) {
     selectedProposal?.elegida?.titulo ?? selectedProposal?.elegida?.nicho
 
   return (
-    <main className="min-h-screen" style={{ backgroundColor: '#F0EBE1' }}>
+    <main
+      data-ob-canvas
+      className="min-h-screen"
+      style={{ backgroundColor: '#F0EBE1' }}
+    >
       {/* Header editorial vive ahora dentro del Form (cambia por bloque). */}
       <OnboardingFinalizarForm
         launchId={launchId}

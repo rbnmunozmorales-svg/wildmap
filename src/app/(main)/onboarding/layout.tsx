@@ -1,25 +1,22 @@
-import Link from 'next/link'
-
+/**
+ * Layout del onboarding.
+ *
+ * Antes este layout añadía un wrapper con `bg-neutral-50` y una barra
+ * superior blanca con el branding "WildsLaunch · Onboarding". Esa
+ * cadena (body → wrapper neutral-50 → header blanco → main) creaba
+ * una "caja dentro de caja" visible: la franja gris claro asomaba
+ * entre el fondo de página y la tarjeta del formulario.
+ *
+ * Ahora el layout es completamente transparente: cada pantalla del
+ * onboarding monta su propio shell (OnboardingShell, OnboardingFinalizarForm
+ * o page.tsx con `<main bg #F0EBE1>`) que cubre la pantalla con el
+ * crema canvas. Así el único fondo diferenciado posible es la
+ * tarjeta interior del formulario.
+ */
 export default function OnboardingLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <div className="min-h-screen bg-neutral-50">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="font-display text-xl font-bold text-garnet">
-            WildsLaunch
-          </Link>
-          <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">
-            Onboarding
-          </span>
-        </div>
-      </header>
-      <main className="flex min-h-[calc(100vh-65px)] items-start justify-center px-6 py-12 sm:items-center">
-        {children}
-      </main>
-    </div>
-  )
+  return <>{children}</>
 }

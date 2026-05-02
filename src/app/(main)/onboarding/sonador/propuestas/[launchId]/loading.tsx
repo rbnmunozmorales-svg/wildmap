@@ -13,6 +13,7 @@ const fontSans = "'Inter', system-ui, sans-serif"
 export default function Loading() {
   return (
     <main
+      data-ob-canvas
       className="flex min-h-screen flex-col items-center justify-center px-6 py-12"
       style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
     >

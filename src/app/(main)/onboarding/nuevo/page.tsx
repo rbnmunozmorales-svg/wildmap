@@ -19,27 +19,29 @@ export default async function NuevoLanzamientoPage() {
   const capacity = await getLaunchCapacity()
   if (!capacity.canCreate) redirect('/cuenta?upgrade=1')
 
+  const planPill = `Plan ${capacity.plan.label} · ${capacity.used + 1}/${
+    capacity.max === 999 ? '∞' : capacity.max
+  }`
+
   return (
-    <div className="min-h-screen bg-off-white">
-      <header className="border-b border-neutral-100 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-upper text-neutral-400">
-              Nuevo lanzamiento
-            </div>
-            <h1 className="text-xl font-bold text-garnet-deep">
-              Crea otro lanzamiento para tu cuenta
-            </h1>
-          </div>
-          <div className="rounded-full bg-garnet-faint px-3 py-1.5 text-[11px] font-bold text-garnet">
-            Plan {capacity.plan.label} · {capacity.used + 1}/
-            {capacity.max === 999 ? '∞' : capacity.max}
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-5xl items-start justify-center px-6 py-12">
-        <ProfileSelector mode="new-launch" />
-      </main>
+    <div className="relative">
+      {/* Plan pill — fijado top-right, fuera del flujo del banner */}
+      <span
+        className="absolute right-6 top-6 z-10 rounded-full sm:right-10 sm:top-8"
+        style={{
+          backgroundColor: 'rgba(107,26,26,0.08)',
+          color: '#6B1A1A',
+          fontFamily: "'Inter', system-ui, sans-serif",
+          fontSize: '11px',
+          fontWeight: 700,
+          letterSpacing: '0.02em',
+          padding: '6px 12px',
+          display: 'inline-block',
+        }}
+      >
+        {planPill}
+      </span>
+      <ProfileSelector mode="new-launch" />
     </div>
   )
 }
