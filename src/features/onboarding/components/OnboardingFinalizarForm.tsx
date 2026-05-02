@@ -1137,7 +1137,7 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
                 fontStyle: 'italic',
                 fontSize: '1.32em',
                 color: '#A85565',
-                margin: '0 0.18em',
+                margin: '0 0.06em',
                 display: 'inline-block',
               }}
             >

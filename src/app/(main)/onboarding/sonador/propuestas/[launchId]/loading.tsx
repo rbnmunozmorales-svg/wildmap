@@ -39,7 +39,7 @@ export default function Loading() {
               fontStyle: 'italic',
               fontSize: '1.35em',
               color: '#A85565',
-              marginLeft: '0.18em',
+              marginLeft: '0.06em',
               display: 'inline-block',
             }}
           >

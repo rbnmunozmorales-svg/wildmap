@@ -112,7 +112,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                     fontStyle: 'italic',
                     fontSize: '1.18em',
                     color: '#A85565',
-                    marginLeft: '0.18em',
+                    marginLeft: '0.06em',
                     display: 'inline-block',
                   }}
                 >
@@ -128,7 +128,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                     fontStyle: 'italic',
                     fontSize: '1.18em',
                     color: '#A85565',
-                    marginLeft: '0.18em',
+                    marginLeft: '0.06em',
                     display: 'inline-block',
                   }}
                 >

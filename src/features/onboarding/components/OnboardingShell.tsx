@@ -121,7 +121,10 @@ export function OnboardingShell({
                 // ajustadas que las del Playfair, así que añadimos un
                 // pequeño aire para que la palabra script no quede
                 // pegada a las palabras vecinas.
-                margin: '0 0.18em',
+                // Caveat tiene métricas más ajustadas que Playfair —
+                // un margen pequeño compensa, sin abrir un hueco
+                // visible en torno a la palabra script.
+                margin: '0 0.06em',
                 display: 'inline-block',
               }}
             >
