@@ -20,7 +20,8 @@ export default function Loading() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="text-center"
+        className="w-full text-center"
+        style={{ maxWidth: '100%' }}
       >
         <p
           style={{

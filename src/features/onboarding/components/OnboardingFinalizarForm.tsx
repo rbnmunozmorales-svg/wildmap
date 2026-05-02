@@ -1132,10 +1132,16 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
 
   return (
     <header
-      className="px-2 pt-12 pb-8 text-center sm:pt-16 sm:pb-10"
-      style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
+      className="px-6 pt-12 pb-8 text-center sm:px-10 sm:pt-16 sm:pb-10"
+      style={{
+        fontFamily: "'Inter', system-ui, sans-serif",
+        // Cabecera al 100% del ancho de la página, no constreñida al
+        // ancho de la tarjeta del formulario.
+        width: '100%',
+        maxWidth: '100%',
+      }}
     >
-      <div className="mx-auto max-w-3xl">
+      <div>
         <h1
           style={{
             fontFamily: "'Playfair Display', Georgia, serif",

@@ -50,6 +50,7 @@ interface Props {
    */
   cardless?: boolean
   /** Ancho máximo del banner (default 5xl). */
+  /** @deprecated — el banner ahora siempre ocupa el 100% del ancho. */
   bannerMaxWidth?: string
   /** Ancho máximo de la tarjeta (default 3xl). */
   cardMaxWidth?: string
@@ -64,7 +65,7 @@ export function OnboardingShell({
   topRight,
   children,
   cardless = false,
-  bannerMaxWidth = 'max-w-5xl',
+  bannerMaxWidth: _bannerMaxWidth,
   cardMaxWidth = 'max-w-3xl',
 }: Props) {
   return (
@@ -81,66 +82,64 @@ export function OnboardingShell({
         </div>
       )}
 
-      {/* Banner editorial full-width */}
-      <header className="px-6 pt-16 pb-10 text-center sm:px-10 sm:pt-24 sm:pb-14">
-        <div className={`mx-auto ${bannerMaxWidth}`}>
-          <p
-            style={{
-              fontFamily: FONT_SANS,
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              color: ONBOARDING_GARNET,
-              opacity: 0.8,
-            }}
-          >
-            {kicker}
-          </p>
-          <h1
-            className="mt-4"
+      {/* Banner editorial — ancho 100% de la página, sin contenedor
+          interno que constriña su anchura. La línea del título se
+          permite ocupar todo el ancho disponible (queda centrado por
+          text-center). El subtítulo mantiene `max-w-xl` solo para
+          que su tipografía pequeña no se desparrame en líneas largas. */}
+      <header
+        className="px-6 pt-16 pb-10 text-center sm:px-10 sm:pt-24 sm:pb-14"
+        style={{ width: '100%', maxWidth: '100%' }}
+      >
+        <p
+          style={{
+            fontFamily: FONT_SANS,
+            fontSize: '11px',
+            fontWeight: 700,
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            color: ONBOARDING_GARNET,
+            opacity: 0.8,
+          }}
+        >
+          {kicker}
+        </p>
+        <h1
+          className="mt-4"
+          style={{
+            fontFamily: FONT_SERIF,
+            fontWeight: 700,
+            color: ONBOARDING_GARNET,
+            fontSize: 'clamp(2.2rem, 5.4vw, 4rem)',
+            lineHeight: 1.05,
+            letterSpacing: '-0.015em',
+          }}
+        >
+          {titlePre}{' '}
+          <span
             style={{
               fontFamily: FONT_SERIF,
               fontWeight: 700,
-              color: ONBOARDING_GARNET,
-              fontSize: 'clamp(2.2rem, 5.4vw, 4rem)',
-              lineHeight: 1.05,
-              letterSpacing: '-0.015em',
+              fontStyle: 'italic',
+              color: '#A85565',
             }}
           >
-            {titlePre}{' '}
-            <span
-              style={{
-                // Mismo Playfair que el resto del título — uniforme y
-                // estable en todos los viewports. La palabra clave se
-                // destaca SOLO con color (granate rosado del sistema)
-                // + italic. Antes mezclábamos Caveat (script
-                // manuscrito) pero el cambio de tipografía rompía el
-                // ritmo visual de la línea, sobre todo cuando la
-                // palabra caía en posiciones distintas según viewport.
-                fontFamily: FONT_SERIF,
-                fontWeight: 700,
-                fontStyle: 'italic',
-                color: '#A85565',
-              }}
-            >
-              {titleScript}
-            </span>
-            {titlePost ? <> {titlePost}</> : null}
-          </h1>
-          <p
-            className="mx-auto mt-5 max-w-xl"
-            style={{
-              fontFamily: FONT_SANS,
-              fontWeight: 400,
-              color: ONBOARDING_GRAY,
-              fontSize: '14px',
-              lineHeight: 1.6,
-            }}
-          >
-            {subtitle}
-          </p>
-        </div>
+            {titleScript}
+          </span>
+          {titlePost ? <> {titlePost}</> : null}
+        </h1>
+        <p
+          className="mx-auto mt-5 max-w-xl"
+          style={{
+            fontFamily: FONT_SANS,
+            fontWeight: 400,
+            color: ONBOARDING_GRAY,
+            fontSize: '14px',
+            lineHeight: 1.6,
+          }}
+        >
+          {subtitle}
+        </p>
       </header>
 
       {/* Tarjeta de respuesta — surface diferenciada */}

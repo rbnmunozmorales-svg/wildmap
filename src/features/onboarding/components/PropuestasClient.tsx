@@ -95,9 +95,16 @@ export function PropuestasClient({
       className="min-h-screen w-full"
       style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
     >
-      <div className="mx-auto w-full max-w-6xl px-6 py-14 sm:py-20">
-        {/* CABECERA ──────────────────────────────────────────────── */}
-        <header className="text-center">
+      {/* CABECERA — fuera del contenedor con max-width. Ocupa el
+          ancho completo de la página. */}
+      <header
+        className="text-center"
+        style={{
+          width: '100%',
+          maxWidth: '100%',
+          padding: '56px 24px 0',
+        }}
+      >
           <p
             style={{
               fontFamily: fontSerif,
@@ -167,8 +174,10 @@ export function PropuestasClient({
             No te preocupes si algo no te encaja al 100%, más adelante podrás
             editar lo que quieras.
           </p>
-        </header>
+      </header>
 
+      {/* CONTENIDO INTERACTIVO — contenedor con max-width centrado */}
+      <div className="mx-auto w-full max-w-6xl px-6 pb-14 sm:pb-20">
         {/* TARJETAS (grupo activo) ───────────────────────────────── */}
         <div className="mt-12">
           <PropuestasGrid

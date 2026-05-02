@@ -86,12 +86,19 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
 
   return (
     <div
-      className="flex min-h-screen w-full flex-col items-center justify-start px-6 py-14 sm:py-20"
+      className="flex min-h-screen w-full flex-col items-center justify-start py-14 sm:py-20"
       style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
     >
-      <div className="w-full max-w-5xl">
-        {/* HERO ─────────────────────────────────────────────────────── */}
-        <header className="text-center">
+      {/* HERO — fuera de cualquier contenedor con max-width. Ocupa
+          el 100% del ancho de la página, con su propia padding lateral. */}
+      <header
+        className="text-center"
+        style={{
+          width: '100%',
+          maxWidth: '100%',
+          padding: '0 24px',
+        }}
+      >
           {mode === 'initial' ? (
             <h1
               className="leading-[1.05]"
@@ -180,6 +187,8 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
           </div>
         </header>
 
+        {/* CONTENIDO INTERACTIVO — contenedor con max-width centrado */}
+        <div className="mx-auto w-full max-w-5xl px-6">
         {/* TARJETAS ─────────────────────────────────────────────────── */}
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {perfiles.map((p, i) => {
