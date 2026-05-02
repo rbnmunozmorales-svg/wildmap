@@ -140,7 +140,9 @@ export function LanzadorForm() {
   const progress = ((step + 1) / total) * 100
 
   return (
-    <div className="w-full max-w-2xl">
+    // El form se monta dentro de OnboardingShell — la card del Shell
+    // ya define el ancho y la surface sandier.
+    <div className="w-full">
       {/* Barra de progreso (granate, estándar de la app) */}
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-neutral-500">

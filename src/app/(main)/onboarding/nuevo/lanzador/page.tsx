@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getLaunchCapacity } from '@/features/launch/services/launchService'
-import { LanzadorForm } from '@/features/onboarding/components'
+import { LanzadorForm, OnboardingShell } from '@/features/onboarding/components'
 
 export default async function NuevoLanzadorPage() {
   const supabase = await createClient()
@@ -19,27 +19,36 @@ export default async function NuevoLanzadorPage() {
   const capacity = await getLaunchCapacity()
   if (!capacity.canCreate) redirect('/cuenta?upgrade=1')
 
+  const planPill = `Plan ${capacity.plan.label} · ${capacity.used + 1}/${
+    capacity.max === 999 ? '∞' : capacity.max
+  }`
+
   return (
-    <div className="min-h-screen bg-off-white">
-      <header className="border-b border-neutral-100 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-upper text-neutral-400">
-              Nuevo lanzamiento · 🚀 Experto
-            </div>
-            <h1 className="text-xl font-bold text-garnet-deep">
-              Define tu producto en 5 bloques
-            </h1>
-          </div>
-          <div className="rounded-full bg-garnet-faint px-3 py-1.5 text-[11px] font-bold text-garnet">
-            Plan {capacity.plan.label} · {capacity.used + 1}/
-            {capacity.max === 999 ? '∞' : capacity.max}
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-5xl items-start justify-center px-6 py-12">
-        <LanzadorForm />
-      </main>
-    </div>
+    <OnboardingShell
+      kicker="Experto · Ya vendes, ahora escalas"
+      titlePre="Tu negocio merece"
+      titleScript="brillar"
+      titlePost="en su mejor versión."
+      subtitle="Cuéntanos lo esencial — el resto lo construimos juntos para que tu próximo lanzamiento llegue más lejos."
+      topRight={
+        <span
+          className="rounded-full"
+          style={{
+            backgroundColor: 'rgba(107,26,26,0.08)',
+            color: '#6B1A1A',
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontSize: '11px',
+            fontWeight: 700,
+            letterSpacing: '0.02em',
+            padding: '6px 12px',
+            display: 'inline-block',
+          }}
+        >
+          {planPill}
+        </span>
+      }
+    >
+      <LanzadorForm />
+    </OnboardingShell>
   )
 }

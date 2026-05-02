@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { LanzadorForm } from '@/features/onboarding/components'
+import { LanzadorForm, OnboardingShell } from '@/features/onboarding/components'
 
 export default async function OnboardingLanzadorPage() {
   const supabase = await createClient()
@@ -16,5 +16,15 @@ export default async function OnboardingLanzadorPage() {
   if (profile?.onboarded_at) redirect('/dashboard')
   if (!profile?.profile_type) redirect('/onboarding')
 
-  return <LanzadorForm />
+  return (
+    <OnboardingShell
+      kicker="Experto · Ya vendes, ahora escalas"
+      titlePre="Tu negocio merece"
+      titleScript="brillar"
+      titlePost="en su mejor versión."
+      subtitle="Cuéntanos lo esencial — el resto lo construimos juntos para que tu próximo lanzamiento llegue más lejos."
+    >
+      <LanzadorForm />
+    </OnboardingShell>
+  )
 }

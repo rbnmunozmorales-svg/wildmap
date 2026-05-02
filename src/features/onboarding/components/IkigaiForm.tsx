@@ -9,7 +9,7 @@ import { MicButton } from './MicButton'
 
 type Answers = Partial<IkigaiAnswers>
 
-const PAGE_BG = '#F0EBE1'
+// PAGE_BG ahora vive en OnboardingShell — el form ya no pinta fondo
 const GARNET_DEEP = '#6B1A1A'
 const GARNET_BORDER = '#7B2D2D'
 const SUBTITLE_GRAY = '#6E6258'
@@ -73,15 +73,11 @@ export function IkigaiForm() {
   const progress = ((step + 1) / total) * 100
 
   return (
-    <div
-      // El form se usa standalone en /onboarding/sonador (necesita
-      // ocupar la pantalla) y embebido bajo un banner en
-      // /onboarding/nuevo/sonador. min-h-screen cubre ambos casos
-      // sin pintar el bg blanco por debajo en el caso standalone.
-      className="flex min-h-screen w-full flex-col items-center px-6 py-8 sm:py-12"
-      style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
-    >
-      <div className="w-full max-w-3xl">
+    // El form NO pinta su propio fondo ni min-h. Se monta dentro de
+    // OnboardingShell, que provee el bg crema, el banner editorial y
+    // la "card" sandier que envuelve todo este contenido.
+    <div className="w-full" style={{ fontFamily: fontSans }}>
+      <div className="w-full">
         {/* Indicador + barra de progreso ─────────────────────────── */}
         <div className="mb-12">
           <div

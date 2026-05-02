@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { IkigaiForm } from '@/features/onboarding/components'
+import { IkigaiForm, OnboardingShell } from '@/features/onboarding/components'
 
 export default async function OnboardingSonadorPage() {
   const supabase = await createClient()
@@ -16,5 +16,15 @@ export default async function OnboardingSonadorPage() {
   if (profile?.onboarded_at) redirect('/dashboard')
   if (!profile?.profile_type) redirect('/onboarding')
 
-  return <IkigaiForm />
+  return (
+    <OnboardingShell
+      kicker="Soñador · Tu punto de partida"
+      titlePre="Todo gran negocio"
+      titleScript="nació"
+      titlePost="de una respuesta honesta."
+      subtitle="Responde desde el corazón. Lo que escribas aquí es la semilla de todo lo que viene."
+    >
+      <IkigaiForm />
+    </OnboardingShell>
+  )
 }
