@@ -113,13 +113,75 @@ export function MicButton({
     }, SILENCE_TIMEOUT_MS)
   }
 
-  function start() {
+  /**
+   * Garantiza que el origen tenga permiso de micrófono ANTES de
+   * arrancar SpeechRecognition. Esto importa porque algunos navegadores
+   * (sobre todo Safari) muestran el popup de permiso CADA VEZ que
+   * `SpeechRecognition.start()` se llama desde una pantalla nueva,
+   * mientras que `getUserMedia` + `Permissions API` mantienen el
+   * permiso "granted" entre páginas del mismo origen durante toda la
+   * sesión.
+   *
+   * Estrategia:
+   *   1. Permissions API → si ya está 'granted', skip y arrancamos
+   *      directo (no se ve popup).
+   *   2. Si está 'prompt' o no hay Permissions API: pedimos vía
+   *      getUserMedia y soltamos el stream inmediatamente. El browser
+   *      "marca" el origen como autorizado y SpeechRecognition.start
+   *      ya NO pide permiso en navegaciones posteriores.
+   *   3. Si el usuario lo deniega: false y abortamos.
+   */
+  async function ensureMicPermission(): Promise<boolean> {
+    try {
+      const perms = (
+        navigator as Navigator & {
+          permissions?: {
+            query: (q: { name: string }) => Promise<{ state: string }>
+          }
+        }
+      ).permissions
+      if (perms) {
+        try {
+          const status = await perms.query({ name: 'microphone' })
+          if (status.state === 'granted') return true
+        } catch {
+          // Algunos navegadores (Safari) no soportan 'microphone' en
+          // Permissions API — caemos al getUserMedia.
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      // Sin mediaDevices disponemos, dejamos que SpeechRecognition
+      // pida permiso por su cuenta (Safari antiguo).
+      return true
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      })
+      // Soltamos el stream inmediatamente — solo lo usamos para que
+      // el browser persista el permiso del origen.
+      stream.getTracks().forEach((t) => t.stop())
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  async function start() {
     const w = window as typeof window & {
       SpeechRecognition?: SpeechRecognitionCtor
       webkitSpeechRecognition?: SpeechRecognitionCtor
     }
     const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition
     if (!Ctor) return
+
+    const granted = await ensureMicPermission()
+    if (!granted) return
 
     const rec = new Ctor()
     rec.lang = 'es-ES'
@@ -186,7 +248,7 @@ export function MicButton({
 
   function toggle() {
     if (listening) stop()
-    else start()
+    else void start()
   }
 
   if (!supported) return null
