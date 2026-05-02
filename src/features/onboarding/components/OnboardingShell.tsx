@@ -18,7 +18,10 @@ import type { ReactNode } from 'react'
  */
 
 export const ONBOARDING_PAGE_BG = '#F0EBE1'
-export const ONBOARDING_CARD_BG = '#E5DBC7'
+// 2026-05-02: subimos saturación/calidez (#E5DBC7 → #DCCFB4) para
+// que la tarjeta se SEPARE visualmente del fondo crema de la página
+// — antes el contraste era casi imperceptible.
+export const ONBOARDING_CARD_BG = '#DCCFB4'
 export const ONBOARDING_GARNET = '#6B1A1A'
 export const ONBOARDING_GRAY = '#6E6258'
 
@@ -149,10 +152,11 @@ export function OnboardingShell({
             className={`mx-auto ${cardMaxWidth}`}
             style={{
               backgroundColor: ONBOARDING_CARD_BG,
+              border: '1px solid rgba(107,26,26,0.08)',
               borderRadius: '20px',
               padding: 'clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px)',
               boxShadow:
-                '0 1px 0 rgba(107,26,26,0.04), 0 12px 36px -22px rgba(107,26,26,0.18)',
+                '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
             }}
           >
             {children}

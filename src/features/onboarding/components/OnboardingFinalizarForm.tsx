@@ -311,11 +311,15 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
       <div className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6">
         <div
           style={{
-            backgroundColor: '#E5DBC7',
+            // Más saturado/cálido que antes para que la tarjeta se
+            // separe claramente del fondo crema #F0EBE1 de la página
+            // (antes #E5DBC7 era casi idéntico al fondo).
+            backgroundColor: '#DCCFB4',
+            border: '1px solid rgba(107,26,26,0.08)',
             borderRadius: '20px',
             padding: 'clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px)',
             boxShadow:
-              '0 1px 0 rgba(107,26,26,0.04), 0 12px 36px -22px rgba(107,26,26,0.18)',
+              '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
           }}
         >
           {/* Barra de progreso — DENTRO de la tarjeta */}
@@ -1148,13 +1152,15 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
             {copy.line1Pre}{' '}
             <span
               style={{
-                fontFamily: "'Caveat', 'Pacifico', cursive",
-                fontWeight: 600,
+                // Mismo Playfair que el resto del título — uniforme y
+                // estable. Antes mezclábamos Caveat (script
+                // manuscrito) pero el cambio de tipografía rompía el
+                // ritmo visual de la línea (mismo fix aplicado en
+                // OnboardingShell).
+                fontFamily: "'Playfair Display', Georgia, serif",
+                fontWeight: 700,
                 fontStyle: 'italic',
-                fontSize: '1.32em',
                 color: '#A85565',
-                margin: '0 0.06em',
-                display: 'inline-block',
               }}
             >
               {copy.line1Script}
