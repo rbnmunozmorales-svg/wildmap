@@ -113,17 +113,21 @@ export function OnboardingShell({
                 fontWeight: 600,
                 fontStyle: 'italic',
                 fontSize: '1.32em',
-                color: ONBOARDING_GARNET,
+                // Color distinto al granate de los textos serif para
+                // reforzar la diferenciación tipográfica con un guiño
+                // cromático (granate rosado del sistema).
+                color: '#A85565',
+                // Margen visual: las métricas de Caveat son más
+                // ajustadas que las del Playfair, así que añadimos un
+                // pequeño aire para que la palabra script no quede
+                // pegada a las palabras vecinas.
+                margin: '0 0.18em',
+                display: 'inline-block',
               }}
             >
               {titleScript}
             </span>
-            {titlePost ? (
-              <>
-                {' '}
-                {titlePost}
-              </>
-            ) : null}
+            {titlePost ? <> {titlePost}</> : null}
           </h1>
           <p
             className="mx-auto mt-5 max-w-xl"

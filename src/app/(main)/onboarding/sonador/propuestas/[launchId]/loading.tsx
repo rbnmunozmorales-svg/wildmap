@@ -38,7 +38,9 @@ export default function Loading() {
               fontWeight: 600,
               fontStyle: 'italic',
               fontSize: '1.35em',
-              color: GARNET_DEEP,
+              color: '#A85565',
+              marginLeft: '0.18em',
+              display: 'inline-block',
             }}
           >
             Magia

@@ -111,7 +111,9 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                     fontWeight: 600,
                     fontStyle: 'italic',
                     fontSize: '1.18em',
-                    color: GARNET,
+                    color: '#A85565',
+                    marginLeft: '0.18em',
+                    display: 'inline-block',
                   }}
                 >
                   poder
@@ -125,7 +127,9 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                     fontWeight: 600,
                     fontStyle: 'italic',
                     fontSize: '1.18em',
-                    color: GARNET,
+                    color: '#A85565',
+                    marginLeft: '0.18em',
+                    display: 'inline-block',
                   }}
                 >
                   donde partes.
