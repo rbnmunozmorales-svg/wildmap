@@ -299,35 +299,49 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   const currentBlock = blocks[step]
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 pb-8">
-      {/* Cabecera editorial — cambia por bloque. */}
+    <>
+      {/* CABECERA EDITORIAL — flota sobre el fondo crema de la página,
+          fuera de la tarjeta de contenido. */}
       <BlockHeader blockKey={currentBlock.key} />
 
-      {/* Barra de progreso */}
-      <div className="mb-6">
-        <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-500">
-          <span>{currentBlock.title} · Paso {step + 1} de {totalSteps}</span>
-          <span>{Math.round(progress)}%</span>
-        </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
-          <motion.div
-            className="h-full bg-garnet"
-            initial={false}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.35 }}
-          />
-        </div>
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentBlock.key}
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }}
-          transition={{ duration: 0.25 }}
-          className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-soft sm:p-8"
+      {/* TARJETA DE CONTENIDO — surface diferenciada (sandier) que
+          contiene la barra de progreso + el bloque interactivo +
+          botones de navegación. Igual que OnboardingShell para que
+          la composición sea consistente en todo el onboarding. */}
+      <div className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6">
+        <div
+          style={{
+            backgroundColor: '#E5DBC7',
+            borderRadius: '20px',
+            padding: 'clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px)',
+            boxShadow:
+              '0 1px 0 rgba(107,26,26,0.04), 0 12px 36px -22px rgba(107,26,26,0.18)',
+          }}
         >
+          {/* Barra de progreso — DENTRO de la tarjeta */}
+          <div className="mb-6">
+            <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-neutral-500">
+              <span>{currentBlock.title} · Paso {step + 1} de {totalSteps}</span>
+              <span>{Math.round(progress)}%</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
+              <motion.div
+                className="h-full bg-garnet"
+                initial={false}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.35 }}
+              />
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentBlock.key}
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -30 }}
+              transition={{ duration: 0.25 }}
+            >
           {currentBlock.key === 'producto' && (
             <ProductoBlock
               tipo={productTipo}
@@ -500,29 +514,31 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
         </div>
       )}
 
-      <div className="mt-6 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={back}
-          disabled={step === 0 || isSubmitting}
-          className="text-sm font-bold text-neutral-500 underline-offset-2 hover:text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-300 disabled:no-underline"
-        >
-          ← Atrás
-        </button>
-        <button
-          type="button"
-          onClick={next}
-          disabled={!canAdvance || isSubmitting}
-          className="rounded-full bg-garnet-deep px-8 py-3 text-sm font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
-        >
-          {isSubmitting
-            ? 'Guardando…'
-            : isLast
-              ? '✦ Finalizar y construir lanzamiento'
-              : 'Continuar →'}
-        </button>
+          <div className="mt-6 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={back}
+              disabled={step === 0 || isSubmitting}
+              className="text-sm font-bold text-neutral-500 underline-offset-2 hover:text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-300 disabled:no-underline"
+            >
+              ← Atrás
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              disabled={!canAdvance || isSubmitting}
+              className="rounded-full bg-garnet-deep px-8 py-3 text-sm font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
+            >
+              {isSubmitting
+                ? 'Guardando…'
+                : isLast
+                  ? '✦ Finalizar y construir lanzamiento'
+                  : 'Continuar →'}
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 
