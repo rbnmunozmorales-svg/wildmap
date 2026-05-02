@@ -56,7 +56,7 @@ export default function Loading() {
             lineHeight: 1.15,
           }}
         >
-          Analizando tu perfil y generando propuestas…
+          Estamos encontrando tu camino.
         </h1>
         <p
           className="mx-auto mt-4 max-w-md"
@@ -68,22 +68,43 @@ export default function Loading() {
             lineHeight: 1.55,
           }}
         >
-          Estamos cruzando tus respuestas Ikigai con la metodología del
-          micronicho. Suele tardar 15-30 segundos.
+          En unos segundos verás las opciones que más encajan con quién eres y
+          a dónde quieres llegar.
         </p>
-        <motion.div
-          className="mx-auto mt-8 h-1.5 w-72 overflow-hidden rounded-full"
-          style={{ backgroundColor: 'rgba(0,0,0,0.06)' }}
-          aria-hidden
+
+        {/* Tres puntos pulsantes en granate — sensación de calma y
+            anticipación, no de proceso técnico ejecutándose. Cada
+            punto tiene un delay distinto para crear la cadencia
+            "respiración" del trío. */}
+        <div
+          className="mx-auto mt-10 flex items-center justify-center gap-3"
+          aria-label="Cargando"
+          role="status"
         >
-          <motion.div
-            className="h-full"
-            style={{ backgroundColor: GARNET_DEEP, width: '40%' }}
-            initial={{ x: '-100%' }}
-            animate={{ x: '100%' }}
-            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </motion.div>
+          {[0, 1, 2].map((i) => (
+            <motion.span
+              key={i}
+              aria-hidden
+              style={{
+                display: 'inline-block',
+                width: '10px',
+                height: '10px',
+                borderRadius: '50%',
+                backgroundColor: '#993C1D',
+              }}
+              animate={{
+                opacity: [0.25, 1, 0.25],
+                scale: [0.85, 1.15, 0.85],
+              }}
+              transition={{
+                duration: 1.4,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: i * 0.22,
+              }}
+            />
+          ))}
+        </div>
       </motion.div>
     </main>
   )
