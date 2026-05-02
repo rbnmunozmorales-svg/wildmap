@@ -74,7 +74,11 @@ export function IkigaiForm() {
 
   return (
     <div
-      className="flex min-h-screen w-full flex-col items-center px-6 py-12 sm:py-16"
+      // El form se usa standalone en /onboarding/sonador (necesita
+      // ocupar la pantalla) y embebido bajo un banner en
+      // /onboarding/nuevo/sonador. min-h-screen cubre ambos casos
+      // sin pintar el bg blanco por debajo en el caso standalone.
+      className="flex min-h-screen w-full flex-col items-center px-6 py-8 sm:py-12"
       style={{ backgroundColor: PAGE_BG, fontFamily: fontSans }}
     >
       <div className="w-full max-w-3xl">
@@ -132,10 +136,13 @@ export function IkigaiForm() {
               className="text-center"
               style={{
                 fontFamily: fontSerif,
-                fontWeight: 700,
+                // Peso 600 (no 700) y tamaño claramente menor que el H1
+                // del banner — establece jerarquía: la pregunta es
+                // subordinada al título de la pantalla.
+                fontWeight: 600,
                 color: GARNET_DEEP,
-                fontSize: 'clamp(1.6rem, 3.4vw, 2.5rem)',
-                lineHeight: 1.2,
+                fontSize: 'clamp(1.25rem, 2.4vw, 1.75rem)',
+                lineHeight: 1.3,
                 letterSpacing: '-0.005em',
               }}
             >
