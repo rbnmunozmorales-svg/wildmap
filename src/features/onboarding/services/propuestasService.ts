@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { generatePropuestasNegocio } from '../prompts/propuestasNegocio'
+import { generateProductNames } from './generateNames'
 import type { IkigaiAnswers } from '../types'
 import { MAX_REGEN_INTENTOS, type Propuesta } from '../types/propuestas'
 
@@ -220,6 +221,28 @@ export async function selectPropuesta(
   // mencionar formato de entrega). Default a 'formacion_curso' — el
   // cliente lo confirma luego en /finalizar.
   const tipo = 'formacion_curso'
+
+  // V7 (2026-05-02): generamos un nombre corto branded SIGUIENDO las 4
+  // fórmulas de naming (Método+Acrónimo / Método+Beneficio / Método+
+  // Palabra clave / Nombre evocador) ANTES de redirigir al finalizar.
+  // Así el usuario llega al paso 1 con un nombre ya propuesto en el
+  // input — no con la frase larga descriptiva del nicho.
+  // Si la IA falla, fallback al titulo de la propuesta (no rompe).
+  let initialName = propuesta.titulo
+  try {
+    const namesRes = await generateProductNames({
+      rawName: '',
+      productType: tipo,
+      resultadoPrometido: propuesta.promesa,
+      paraQuien: propuesta.avatar,
+    })
+    if (namesRes.names && namesRes.names.length > 0) {
+      initialName = namesRes.names[0]
+    }
+  } catch (e) {
+    console.error('[selectPropuesta] generateProductNames falló:', e)
+  }
+
   const { data: existingProduct } = await supabase
     .from('products')
     .select('id')
@@ -232,7 +255,7 @@ export async function selectPropuesta(
   const productPayload = {
     launch_id: launchId,
     tipo,
-    nombre: propuesta.titulo,
+    nombre: initialName,
     resultado_prometido: propuesta.promesa,
     para_quien: propuesta.avatar,
     que_incluye: propuesta.que_vende,
