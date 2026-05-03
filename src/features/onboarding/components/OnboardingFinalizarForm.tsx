@@ -52,18 +52,20 @@ interface Props {
   prefill?: PrefillData
 }
 
-// V5 (2026-05-01): reducido a 3 tipos. Los 4 antiguos legacy
-// (masterclass_taller, mentoria_consultoria, programa_resultados,
-// comunidad_privada) siguen aceptados por la BD pero ya no son
-// elegibles desde la UI — si vienen del histórico, el page.tsx los
-// remapea a 'formacion_curso'.
+// V6 (2026-05-02): 4 tipos. La descripción de Formación cambia para
+// reflejar que es un PROGRAMA COMPLETO (academia + sesiones en directo
+// + acompañamiento). Curso grabado se separa como tipo propio: solo
+// contenido grabado a ritmo del alumno. Lead magnet entra como gancho
+// gratuito. Los 4 tipos legacy (masterclass_taller, mentoria_consultoria,
+// programa_resultados, comunidad_privada) siguen aceptados por la BD
+// pero ya no son elegibles desde la UI — el page.tsx los remapea.
 const TIPOS_PRODUCTO = [
   {
     key: 'formacion_curso',
     label: 'Formación',
     icon: '🎓',
     description:
-      'Contenido grabado en módulos que el alumno consume a su ritmo.',
+      'Programa completo con academia, sesiones en directo y acompañamiento.',
   },
   {
     key: 'membresia_suscripcion',
@@ -73,11 +75,18 @@ const TIPOS_PRODUCTO = [
       'Acceso recurrente con contenido continuo y comunidad privada.',
   },
   {
-    key: 'descargable',
-    label: 'Descargable',
-    icon: '📦',
+    key: 'curso_grabado',
+    label: 'Curso grabado',
+    icon: '🎬',
     description:
-      'Ebook, plantillas o recursos digitales de acceso inmediato.',
+      'Contenido grabado en módulos que el alumno consume a su ritmo.',
+  },
+  {
+    key: 'lead_magnet',
+    label: 'Lead magnet',
+    icon: '🧲',
+    description:
+      'Recurso gratuito de alto valor para atraer a tu cliente ideal.',
   },
 ] as const
 
@@ -1078,9 +1087,11 @@ function NombreProductoField({
 interface BlockHeaderCopy {
   /** Primera parte de la línea 1 — serif bold. */
   line1Pre: string
-  /** Palabra script (Caveat) que cierra la línea 1. */
-  line1Script: string
-  /** Línea 2 — serif bold (más pequeña). */
+  /** Palabra italic-color que cierra la línea 1 (opcional). */
+  line1Script?: string
+  /** Palabra italic-color al inicio de la línea 2 (opcional). */
+  line2Script?: string
+  /** Línea 2 — serif bold. */
   line2: string
   /** Subtítulo gris fino. */
   subtitle: string
@@ -1090,8 +1101,11 @@ interface BlockHeaderCopy {
 
 const BLOCK_HEADERS: Record<string, BlockHeaderCopy> = {
   producto: {
+    // Salto de línea forzado:
+    //   Línea 1 → "Ya tienes tu idea."
+    //   Línea 2 → "Ahora vamos a construirla." (Ahora en italic+color)
     line1Pre: 'Ya tienes tu idea.',
-    line1Script: 'Ahora',
+    line2Script: 'Ahora',
     line2: 'vamos a construirla.',
     subtitle:
       'Unos minutos más y tendrás todo lo que necesitas para lanzarte. Nosotros nos encargamos del resto.',
@@ -1152,22 +1166,22 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
             className="block"
             style={{ fontSize: line1Size }}
           >
-            {copy.line1Pre}{' '}
-            <span
-              style={{
-                // Mismo Playfair que el resto del título — uniforme y
-                // estable. Antes mezclábamos Caveat (script
-                // manuscrito) pero el cambio de tipografía rompía el
-                // ritmo visual de la línea (mismo fix aplicado en
-                // OnboardingShell).
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontWeight: 700,
-                fontStyle: 'italic',
-                color: '#A85565',
-              }}
-            >
-              {copy.line1Script}
-            </span>
+            {copy.line1Pre}
+            {copy.line1Script && (
+              <>
+                {' '}
+                <span
+                  style={{
+                    fontFamily: "'Playfair Display', Georgia, serif",
+                    fontWeight: 700,
+                    fontStyle: 'italic',
+                    color: '#A85565',
+                  }}
+                >
+                  {copy.line1Script}
+                </span>
+              </>
+            )}
           </span>
           <span
             className="block"
@@ -1177,6 +1191,20 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
               marginTop: blockKey === 'colores' ? '0.4em' : 0,
             }}
           >
+            {copy.line2Script && (
+              <>
+                <span
+                  style={{
+                    fontFamily: "'Playfair Display', Georgia, serif",
+                    fontWeight: 700,
+                    fontStyle: 'italic',
+                    color: '#A85565',
+                  }}
+                >
+                  {copy.line2Script}
+                </span>{' '}
+              </>
+            )}
             {copy.line2}
           </span>
         </h1>

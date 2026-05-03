@@ -15,7 +15,7 @@ const namesSchema = z.object({
         .max(40)
         .describe('Nombre de marca de 1-3 palabras')
     )
-    .describe('Exactamente 3 propuestas distintas'),
+    .describe('Exactamente 6 propuestas distintas'),
 })
 
 const taglinesSchema = z.object({
@@ -43,6 +43,16 @@ function pickThree<T>(items: T[]): T[] {
   return out
 }
 
+function pickSix<T>(items: T[]): T[] {
+  if (items.length >= 6) return items.slice(0, 6)
+  // Pad con duplicados solo si la IA respondió menos de 6
+  const out = [...items]
+  while (out.length < 6 && items.length > 0) {
+    out.push(items[out.length % items.length])
+  }
+  return out
+}
+
 function wordCount(s: string): number {
   return s.trim().split(/\s+/).filter(Boolean).length
 }
@@ -56,27 +66,41 @@ interface NameInput {
   paraQuien: string
 }
 
-const SYSTEM_NAMES = `Eres el generador de nombres de marca para infoproductos
-de WildsLaunch.
+const SYSTEM_NAMES = `Eres el generador de nombres para productos digitales de
+WildsLaunch.
 
 REGLAS INVIOLABLES:
 - Cada nombre tiene como MÁXIMO 3 palabras (1, 2 o 3 palabras).
 - En español neutro hispanohablante.
 - Que suene a marca real, evocador y memorable.
-- Que conecte con el resultado prometido o con el método.
 - NO usar genéricos vacíos ("Curso de…", "Programa Online", "Mi Curso").
 - NO incluir el tipo de producto en el nombre ("Mentoría X", "Curso Y").
-- Las 3 propuestas deben ser claramente distintas entre sí en estilo
-  (una más poética, una más directa, una más conceptual).
+- Devuelve EXACTAMENTE 6 propuestas, distintas entre sí.
 
-EJEMPLOS DEL ESTILO BUSCADO:
-- "Diosas" (1 palabra, evocador)
-- "Método Salvaje" (2 palabras, identidad fuerte)
-- "Automatube" (1 palabra, neologismo)
-- "Flow 90" (2 elementos, número como branding)
-- "Código Libre" (2 palabras, manifiesto)
-- "11.10K" (cifra como marca)
-- "Reset" (1 palabra, transformación)`
+USA ESTAS 4 FÓRMULAS DE NAMING (idealmente una o dos propuestas por
+fórmula para que las 6 cubran un abanico amplio):
+
+1. Método + Acrónimo
+   El nombre forma una palabra con significado donde cada letra
+   representa una fase/pilar del método.
+   Ejemplos: "Método S.E.E.D.", "Método A.L.V.A.", "Método A.U.R.A."
+
+2. Método + Beneficio
+   Describe el resultado directo que el cliente conseguirá.
+   Ejemplos: "Método CreceTUBE", "Método Libertad Digital",
+   "Método Vuelo Propio", "Método Cuerpos en Calma"
+
+3. Método + Palabra clave memorable
+   Palabra potente, latín o evocadora directamente relacionada con el
+   nicho.
+   Ejemplos: "Método Abundantia", "Método 11.10K", "Método Salvaje",
+   "Método Fénix"
+
+4. Nombre evocador corto
+   1-2 palabras con fuerza emocional ligadas al destino del cliente.
+   Sin la palabra "Método" delante.
+   Ejemplos: "Diosas", "Reset", "Vuelo Propio", "Reinas",
+   "Despierta", "Cumbre"`
 
 export async function generateProductNames(
   input: NameInput
@@ -88,7 +112,7 @@ export async function generateProductNames(
       input.resultadoPrometido ? `Resultado prometido: ${input.resultadoPrometido}` : null,
       input.paraQuien ? `Para quién es: ${input.paraQuien}` : null,
       '',
-      'Genera 3 nombres de marca de 1-3 palabras máximo. Responde SOLO el JSON con la clave "names".',
+      'Genera EXACTAMENTE 6 nombres distintos siguiendo las 4 fórmulas (cubre las 4 con al menos una propuesta cada una). Máximo 3 palabras cada nombre. Responde SOLO el JSON con la clave "names" — array de 6 strings.',
     ]
       .filter(Boolean)
       .join('\n')
@@ -103,9 +127,9 @@ export async function generateProductNames(
       ],
     })
 
-    // Filtrar a los que respeten el límite de 3 palabras
-    const filtered = (object.names ?? []).filter((n) => wordCount(n) <= 3 && n.length >= 2)
-    const names = pickThree(filtered.length >= 3 ? filtered : object.names ?? [])
+    // Validamos: máx 4 palabras (acepta "Método" + 3) y mínimo 2 chars
+    const filtered = (object.names ?? []).filter((n) => wordCount(n) <= 4 && n.length >= 2)
+    const names = pickSix(filtered.length >= 6 ? filtered : object.names ?? [])
 
     return { names }
   } catch (e) {

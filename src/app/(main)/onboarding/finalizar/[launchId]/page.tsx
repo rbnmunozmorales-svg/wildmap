@@ -53,20 +53,26 @@ export default async function FinalizarPage({ params }: PageProps) {
       <OnboardingFinalizarForm
         launchId={launchId}
         prefill={{
-          // V5 (2026-05-01): los 7 tipos legacy se reducen a 3 (formación,
-          // membresía, descargable). Si la BD trae un valor viejo
-          // (masterclass_taller, mentoria_consultoria, programa_resultados,
-          // comunidad_privada), lo mapeamos a `formacion_curso` por defecto
-          // — el usuario puede cambiarlo en el bloque 1.
-          product_tipo:
-            product?.tipo === 'membresia_suscripcion' ||
-            product?.tipo === 'descargable' ||
-            product?.tipo === 'formacion_curso'
-              ? (product.tipo as
-                  | 'formacion_curso'
-                  | 'membresia_suscripcion'
-                  | 'descargable')
-              : 'formacion_curso',
+          // V6 (2026-05-02): 4 tipos visibles en UI (formacion_curso,
+          // membresia_suscripcion, curso_grabado, lead_magnet). Los
+          // antiguos legacy + 'descargable' se remapean a un tipo
+          // visible para que el bloque 1 nunca quede en un valor que
+          // no aparece en las cards.
+          product_tipo: ((): 'formacion_curso' | 'membresia_suscripcion' | 'curso_grabado' | 'lead_magnet' => {
+            switch (product?.tipo) {
+              case 'formacion_curso':
+              case 'membresia_suscripcion':
+              case 'curso_grabado':
+              case 'lead_magnet':
+                return product.tipo
+              case 'descargable':
+                // 'descargable' ya no es elegible — lead_magnet es lo
+                // más cercano (recurso descargable de gancho)
+                return 'lead_magnet'
+              default:
+                return 'formacion_curso'
+            }
+          })(),
           product_nombre: product?.nombre ?? launch.name ?? undefined,
           product_resultado_prometido: product?.resultado_prometido ?? undefined,
           product_para_quien: product?.para_quien ?? undefined,

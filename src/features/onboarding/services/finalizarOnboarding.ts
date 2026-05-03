@@ -15,6 +15,9 @@ const finalizarSchema = z.object({
     'descargable',
     'programa_resultados',
     'comunidad_privada',
+    // V6 (2026-05-02): 2 tipos nuevos visibles en UI
+    'curso_grabado',
+    'lead_magnet',
   ]),
   product_nombre: z.string().min(2),
   product_resultado_prometido: z.string().min(10),
