@@ -369,6 +369,7 @@
   }
   .ob-cards-grid.ob-cards-grid-2 {
     grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
   @media (min-width: 769px) and (max-width: 1024px) {
     .ob-cards-grid {

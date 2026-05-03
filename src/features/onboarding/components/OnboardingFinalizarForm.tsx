@@ -581,10 +581,11 @@ function ProductoBlock({
 }) {
   return (
     <div className="space-y-7">
-      {/* BLOQUE 1 — TIPO DE PRODUCTO (3 columnas iguales) */}
+      {/* BLOQUE 1 — TIPO DE PRODUCTO (4 tarjetas en 2×2 desktop/tablet,
+          1 col mobile — vía .ob-cards-grid-2 + media query global) */}
       <div>
         <FieldLabel>Tipo de producto</FieldLabel>
-        <div className="ob-cards-grid ob-cards-grid-three mt-3">
+        <div className="ob-cards-grid ob-cards-grid-2 mt-3">
           {TIPOS_PRODUCTO.map((t) => {
             const active = tipo === t.key
             return (
