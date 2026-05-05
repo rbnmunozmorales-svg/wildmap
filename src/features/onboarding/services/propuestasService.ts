@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { generatePropuestasNegocio } from '../prompts/propuestasNegocio'
-import { generateProductNames } from './generateNames'
 import type { IkigaiAnswers } from '../types'
 import { MAX_REGEN_INTENTOS, type Propuesta } from '../types/propuestas'
 
@@ -222,40 +221,21 @@ export async function selectPropuesta(
   // cliente lo confirma luego en /finalizar.
   const tipo = 'formacion_curso'
 
-  // V7 (2026-05-02): generamos un nombre corto branded SIGUIENDO las 4
-  // fórmulas de naming (Método+Acrónimo / Método+Beneficio / Método+
-  // Palabra clave / Nombre evocador) ANTES de redirigir al finalizar.
-  // Así el usuario llega al paso 1 con un nombre ya propuesto en el
-  // input — no con la frase larga descriptiva del nicho.
-  // Si la IA falla, fallback al titulo de la propuesta (no rompe).
-  let initialName = propuesta.titulo
-  try {
-    const namesRes = await generateProductNames({
-      rawName: '',
-      productType: tipo,
-      resultadoPrometido: propuesta.promesa,
-      paraQuien: propuesta.avatar,
-    })
-    if (namesRes.names && namesRes.names.length > 0) {
-      initialName = namesRes.names[0]
-    }
-  } catch (e) {
-    console.error('[selectPropuesta] generateProductNames falló:', e)
-  }
-
   const { data: existingProduct } = await supabase
     .from('products')
     .select('id')
     .eq('launch_id', launchId)
     .maybeSingle()
 
-  // En V3 la `transformacion` desaparece — usamos `promesa` para el
-  // resultado prometido (que en formato "Ayudo a X a conseguir Y" ya
-  // contiene tanto persona como resultado).
+  // V8 (2026-05-03): el campo NOMBRE DEL PRODUCTO debe llegar siempre
+  // VACÍO al paso 1 del finalizar — nunca pre-rellenado con el titulo
+  // de la propuesta (que es una frase descriptiva del nicho, no un
+  // nombre de producto). El usuario lo escribe manual o lo genera con
+  // el botón "+ Generar con IA" usando las 4 fórmulas de naming.
   const productPayload = {
     launch_id: launchId,
     tipo,
-    nombre: initialName,
+    nombre: '',
     resultado_prometido: propuesta.promesa,
     para_quien: propuesta.avatar,
     que_incluye: propuesta.que_vende,

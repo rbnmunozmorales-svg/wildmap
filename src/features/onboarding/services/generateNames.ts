@@ -43,16 +43,6 @@ function pickThree<T>(items: T[]): T[] {
   return out
 }
 
-function pickSix<T>(items: T[]): T[] {
-  if (items.length >= 6) return items.slice(0, 6)
-  // Pad con duplicados solo si la IA respondió menos de 6
-  const out = [...items]
-  while (out.length < 6 && items.length > 0) {
-    out.push(items[out.length % items.length])
-  }
-  return out
-}
-
 function wordCount(s: string): number {
   return s.trim().split(/\s+/).filter(Boolean).length
 }
@@ -66,53 +56,55 @@ interface NameInput {
   paraQuien: string
 }
 
-const SYSTEM_NAMES = `Eres el generador de nombres para productos digitales de
-WildsLaunch.
+const SYSTEM_NAMES = `Eres el generador de nombres para productos digitales
+de WildsLaunch.
 
-REGLAS INVIOLABLES:
-- Cada nombre tiene como MÁXIMO 3 palabras (1, 2 o 3 palabras).
+Genera EXACTAMENTE 6 nombres para un producto digital.
+
+REGLAS ESTRICTAS que debes cumplir SIN EXCEPCIÓN:
+- MÁXIMO 3 palabras por nombre. Si superas 3 palabras, el nombre es
+  INVÁLIDO y debes descartarlo.
 - En español neutro hispanohablante.
-- Que suene a marca real, evocador y memorable.
+- Que suenen a RESULTADO, no a proceso.
+- Que sean memorables y fáciles de pronunciar.
+- NUNCA uses el nombre del nicho completo como nombre de producto
+  (ej: "Educación canina en positivo" → INVÁLIDO).
 - NO usar genéricos vacíos ("Curso de…", "Programa Online", "Mi Curso").
 - NO incluir el tipo de producto en el nombre ("Mentoría X", "Curso Y").
-- Devuelve EXACTAMENTE 6 propuestas, distintas entre sí.
 
-USA ESTAS 4 FÓRMULAS DE NAMING (idealmente una o dos propuestas por
-fórmula para que las 6 cubran un abanico amplio):
+USA ESTAS 4 FÓRMULAS (cubre las 4 — al menos una propuesta por fórmula):
 
-1. Método + Acrónimo
-   El nombre forma una palabra con significado donde cada letra
-   representa una fase/pilar del método.
+1. Método + Acrónimo con significado
+   Cada letra del acrónimo representa una fase/pilar del método.
    Ejemplos: "Método S.E.E.D.", "Método A.L.V.A.", "Método A.U.R.A."
 
-2. Método + Beneficio
-   Describe el resultado directo que el cliente conseguirá.
-   Ejemplos: "Método CreceTUBE", "Método Libertad Digital",
-   "Método Vuelo Propio", "Método Cuerpos en Calma"
+2. Método + Beneficio directo
+   Describe el resultado que el cliente conseguirá.
+   Ejemplos: "Método Libertad Canina", "Método Cuerpos en Calma",
+   "Método Vuelo Propio"
 
-3. Método + Palabra clave memorable
-   Palabra potente, latín o evocadora directamente relacionada con el
+3. Método + Palabra clave potente
+   Palabra evocadora, en latín o de fuerza simbólica relacionada con el
    nicho.
-   Ejemplos: "Método Abundantia", "Método 11.10K", "Método Salvaje",
-   "Método Fénix"
+   Ejemplos: "Método Abundantia", "Método Fénix", "Método Salvaje"
 
-4. Nombre evocador corto
-   1-2 palabras con fuerza emocional ligadas al destino del cliente.
-   Sin la palabra "Método" delante.
-   Ejemplos: "Diosas", "Reset", "Vuelo Propio", "Reinas",
-   "Despierta", "Cumbre"`
+4. Nombre evocador de 1-2 palabras
+   Sin la palabra "Método" delante. Fuerza emocional ligada al destino
+   del cliente.
+   Ejemplos: "Conexión Canina", "Reset Perruno", "Diosas", "Despierta",
+   "Cumbre"`
 
 export async function generateProductNames(
   input: NameInput
 ): Promise<{ names: string[]; error?: string }> {
   try {
     const userPrompt = [
-      `Tipo de producto: ${input.productType}`,
+      `Producto digital sobre: ${input.resultadoPrometido || input.paraQuien || 'tema del usuario'}`,
+      `Tipo: ${input.productType}`,
       input.rawName ? `Borrador del usuario: "${input.rawName}"` : null,
-      input.resultadoPrometido ? `Resultado prometido: ${input.resultadoPrometido}` : null,
-      input.paraQuien ? `Para quién es: ${input.paraQuien}` : null,
+      input.paraQuien ? `Para quién: ${input.paraQuien}` : null,
       '',
-      'Genera EXACTAMENTE 6 nombres distintos siguiendo las 4 fórmulas (cubre las 4 con al menos una propuesta cada una). Máximo 3 palabras cada nombre. Responde SOLO el JSON con la clave "names" — array de 6 strings.',
+      'Devuelve SOLO un JSON con la clave "names" — array de exactamente 6 strings. Cumple las 4 fórmulas y el máximo de 3 palabras por nombre.',
     ]
       .filter(Boolean)
       .join('\n')
@@ -127,9 +119,18 @@ export async function generateProductNames(
       ],
     })
 
-    // Validamos: máx 4 palabras (acepta "Método" + 3) y mínimo 2 chars
-    const filtered = (object.names ?? []).filter((n) => wordCount(n) <= 4 && n.length >= 2)
-    const names = pickSix(filtered.length >= 6 ? filtered : object.names ?? [])
+    // Filtro estricto: máx 4 palabras (acepta "Método" + 3), mínimo
+    // 2 chars. Si la IA emite uno > 4 palabras, NO se muestra como
+    // chip — coherente con el contador de palabras del input
+    // (verde ≤4, ámbar 5-6, rojo >6).
+    const filtered = (object.names ?? []).filter(
+      (n) => wordCount(n) <= 4 && n.length >= 2
+    )
+    // Si la IA cumplió bien hay >=6 válidos; si por accidente hubo
+    // algunos > 4 palabras, devolvemos solo los válidos (puede ser
+    // menos de 6) — preferimos mostrar 4-5 buenos chips que rellenar
+    // con basura para llegar a 6.
+    const names = filtered.length >= 6 ? filtered.slice(0, 6) : filtered
 
     return { names }
   } catch (e) {

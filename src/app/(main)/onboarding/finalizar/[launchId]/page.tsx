@@ -73,7 +73,14 @@ export default async function FinalizarPage({ params }: PageProps) {
                 return 'formacion_curso'
             }
           })(),
-          product_nombre: product?.nombre ?? launch.name ?? undefined,
+          // V8 (2026-05-03): el nombre del producto NO se pre-rellena con el
+          // launch.name (que en flow Soñador contiene el titulo largo de la
+          // propuesta). Solo usamos product.nombre si el usuario lo escribió
+          // explícitamente — vacío o ausente → undefined → input vacío.
+          product_nombre:
+            product?.nombre && product.nombre.trim().length > 0
+              ? product.nombre
+              : undefined,
           product_resultado_prometido: product?.resultado_prometido ?? undefined,
           product_para_quien: product?.para_quien ?? undefined,
           product_que_incluye: product?.que_incluye ?? undefined,
