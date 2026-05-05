@@ -37,6 +37,7 @@ export function LogoBlock({
   productName,
   primaryColor,
   secondaryColor,
+  nicho,
   initialLogoUrl,
   onChange,
 }: Props) {
@@ -104,6 +105,9 @@ export function LogoBlock({
         primaryColor,
         secondaryColor,
         count: 5,
+        // Inyectamos el nicho/sector si lo tenemos (skill logo-generation
+        // lo usa para anclar el feel del logo al sector).
+        sector: nicho?.trim() || undefined,
       })
       if (res.error || res.urls.length === 0) {
         setError(res.error ?? 'No se generaron logos')

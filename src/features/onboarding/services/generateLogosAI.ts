@@ -52,12 +52,54 @@ function parseDataUrl(url: string): ImgBytes | null {
   return { mime: m[1], base64: m[2] }
 }
 
+// V2 (2026-05-03): alineado con la skill `logo-generation` — los logos
+// deben tener CARÁCTER, no ser tipografía plana. 4 categorías
+// canónicas + bloque de estilo detallado por cada una. Ver:
+// .claude/skills/logo-generation/SKILL.md
 const LOGO_STYLES = [
-  'minimalist wordmark with negative space play, single weight bold sans-serif',
-  'monogram inside circular badge with thin outer ring',
-  'geometric icon (abstract shape) paired with the brand name in clean type',
-  'editorial serif logo with elegant kerning, refined and timeless',
-  'modern stacked logo with the icon centered above the brand name',
+  {
+    key: 'monograma',
+    block: `STYLE: elegant monogram. Use the initials of "${''}"
+as the primary visual element, set in refined serif typography or bold
+sans with wide kerning. Add a subtle geometric symbol (circle, diamond,
+crown line, or triangle) above or surrounding the initials. Place the
+full brand name in much smaller secondary typography below (max 30%
+of the monogram size).`,
+  },
+  {
+    key: 'tipografico',
+    block: `STYLE: distinctive typographic wordmark. Render the brand
+name in a typeface with character — could be organic, hand-lettered,
+or have one modified letter that becomes the visual signature (a leaf
+replacing a dot, an extended terminal, a custom ligature). Intentional
+spacing and weight. The wordmark IS the logo — no separate icon.`,
+  },
+  {
+    key: 'simbolo',
+    block: `STYLE: abstract symbol + wordmark. Design a clean abstract
+geometric icon (circle composition, intersecting shapes, abstract mark)
+— NEVER literal illustration of the niche. Pair it with the brand name
+in clean sans-serif typography. Vertical layout (symbol above name) or
+lateral (symbol left, name right). The symbol should work standalone as
+an avatar or favicon.`,
+  },
+  {
+    key: 'composicion',
+    block: `STYLE: lettermark composition where the letters of the
+brand name form a single geometric structure. Letters touch, align or
+interlock. All letters share the same weight and height. Overall shape
+should fit inside a square or circle. Minimal or zero spacing between
+letters.`,
+  },
+  {
+    // Variante: segundo monograma con un acento distinto para que las
+    // 5 propuestas no repitan exactamente las 4 categorías base
+    key: 'tipografico_acento',
+    block: `STYLE: distinctive typographic wordmark with a single
+ornamental accent — a thin underline, a small circle marker over the
+final letter, or a delicate seal above the wordmark. Tipografía con
+personalidad pero respirada y editorial.`,
+  },
 ] as const
 
 function buildLogoPrompt(params: {
@@ -65,18 +107,18 @@ function buildLogoPrompt(params: {
   primaryColor: string
   secondaryColor: string
   variantIdx: number
+  sector?: string
 }): string {
-  const { productName, primaryColor, secondaryColor, variantIdx } = params
+  const { productName, primaryColor, secondaryColor, variantIdx, sector } = params
   const style = LOGO_STYLES[variantIdx % LOGO_STYLES.length]
   return [
-    `Design a professional brand logo for "${productName}".`,
-    `Style: ${style}.`,
-    `Color palette: primary ${primaryColor}, secondary ${secondaryColor} as accent. White background, NO color outside the palette.`,
-    'Centered composition, square 1:1 aspect ratio, ample white margin around the logo.',
-    'High contrast, vector-quality look, sharp clean edges, suitable for printing on white paper and on dark backgrounds.',
-    'The brand name MUST be readable, correctly spelled, and rendered in clean professional typography.',
-    'NO photographs, NO 3D rendering, NO gradients except subtle, NO shadows, NO mockups, NO frames, NO additional text beyond the brand name and an optional short tagline (max 4 words).',
-    'NO watermarks, NO author signatures.',
+    `Minimal professional logo for "${productName}", a ${sector || 'digital'} brand.`,
+    style.block,
+    `COLOR PALETTE: only ${primaryColor} and white — NO other colors. NO gradients, NO shadows, NO textures, NO 3D effects.`,
+    'COMPOSITION: square 1:1 aspect ratio. Generous breathing space around the logo. High contrast. Vector-quality flat design.',
+    `TYPOGRAPHY: the brand name "${productName}" must be readable, correctly spelled, and rendered with clean professional typography that matches the chosen style.`,
+    'CONSTRAINTS: NO photographs, NO 3D rendering, NO realistic illustrations. NO mockups, NO frames, NO watermarks, NO signatures. NO tagline beyond the brand name (unless the style explicitly includes a small tagline ≤4 words underneath). The output is the logo only.',
+    `Secondary accent color (sparingly, only if the style demands it): ${secondaryColor}.`,
     'Output: only the generated logo image, no explanation.',
   ].join(' ')
 }
@@ -229,6 +271,8 @@ export async function generateLogosWithAI(params: {
   secondaryColor: string
   /** Cuántos logos generar (default 5). */
   count?: number
+  /** Sector/nicho — inyectado en el prompt para anclar el feel del logo. */
+  sector?: string
 }): Promise<GenerateLogosResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -252,6 +296,7 @@ export async function generateLogosWithAI(params: {
       primaryColor: params.primaryColor,
       secondaryColor: params.secondaryColor,
       variantIdx: i,
+      sector: params.sector,
     })
     tasks.push(
       callOpenRouterImage(prompt).then(async (result) => {
