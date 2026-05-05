@@ -678,14 +678,14 @@ function ProductoBlock({
       {/* BLOQUE 4 — PARA QUIÉN ES */}
       <FieldRow
         label="Para quién es"
-        hint="Describe a tu cliente ideal en una frase. Cuanto más específico, mejor convierte."
+        hint="Sigue la fórmula: Ayudo a [quién] a [qué logra] en [cuánto tiempo] aunque [su mayor excusa]."
       >
         <div className="relative">
           <textarea
             rows={3}
             value={paraQuien}
             onChange={(e) => onParaQuien(e.target.value)}
-            placeholder="Ej: Personas 25-40 años que aman los animales, trabajan en empleos que no les apasionan y no saben cómo monetizar su pasión por los perros…"
+            placeholder="Ej: Ayudo a dueños de perros nerviosos a conseguir paseos tranquilos en 60 días aunque ahora no puedan ni cruzar la calle sin que tire de la correa."
             className="block w-full resize-none focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
@@ -700,6 +700,7 @@ function ProductoBlock({
           />
           <MicButton value={paraQuien} onChange={onParaQuien} />
         </div>
+        <ParaQuienFormulaHint value={paraQuien} />
       </FieldRow>
 
       {/* BLOQUE 5 — QUÉ INCLUYE (chips + textarea) */}
@@ -777,6 +778,41 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
     >
       {children}
     </div>
+  )
+}
+
+/**
+ * Sugerencia silenciosa bajo el textarea de "Para quién es" — si el
+ * texto no contiene los marcadores mínimos de la fórmula ("ayudo a"
+ * y "aunque"), aparece debajo en granate rosado #A85565 sugerente,
+ * NO bloqueante. El usuario puede ignorarla y avanzar igualmente.
+ *
+ * No se muestra si:
+ *   · el campo está vacío (el placeholder ya guía)
+ *   · el texto sí cumple ambos marcadores
+ */
+function ParaQuienFormulaHint({ value }: { value: string }) {
+  const v = (value ?? '').toLowerCase().trim()
+  if (v.length === 0) return null
+  const hasAyudo = v.includes('ayudo a')
+  const hasAunque = v.includes('aunque')
+  if (hasAyudo && hasAunque) return null
+  return (
+    <p
+      className="mt-2"
+      style={{
+        fontFamily: "'Lato', system-ui, sans-serif",
+        fontStyle: 'italic',
+        fontSize: '12.5px',
+        lineHeight: 1.5,
+        color: '#A85565',
+      }}
+    >
+      💡 Tu frase funcionará mejor si sigue la fórmula:{' '}
+      <strong style={{ fontWeight: 700 }}>
+        Ayudo a [quién] a [qué logra] en [tiempo] aunque [su mayor excusa].
+      </strong>
+    </p>
   )
 }
 
