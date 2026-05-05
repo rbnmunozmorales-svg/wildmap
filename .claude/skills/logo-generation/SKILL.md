@@ -63,11 +63,22 @@ Características:
 
 ### 3. Símbolo + nombre
 
-Ícono abstracto o geométrico acompañado del nombre en tipografía limpia.
+Ícono **estilizado del sector** o abstracto-geométrico acompañado del
+nombre en tipografía limpia.
 
 Características:
-- Símbolo abstracto, NO ilustrativo (nada de cara de perro literal,
-  por ejemplo)
+- El símbolo PUEDE evocar el sector — pero siempre de forma minimal:
+  silueta de una sola línea, geometría reducida, contorno limpio.
+  Evitar ilustración fotorrealista o cartoon.
+- Ejemplos válidos por sector:
+  · educación canina → silueta minimal de perro de una línea, una
+    huella estilizada, una pluma de correa abstracta
+  · bienestar/yoga → onda, hoja simple, círculo concéntrico
+  · finanzas → flecha ascendente abstracta, semilla geométrica
+  · cocina/comida → llama estilizada, círculo plato, hoja de menta
+  · animales en general → huella minimal, silueta orgánica
+- También se admite símbolo 100% abstracto si el sector es ambiguo
+  o el cliente prefiere distancia conceptual.
 - Tipografía sans clean, peso medio o bold
 - Composición vertical (símbolo arriba, nombre abajo) o lateral
   (símbolo izquierda, nombre derecha)
@@ -172,10 +183,13 @@ Output: only the generated logo image, no explanation.
 ```
 Style: elegant monogram. Use the initials [PRIMERA_LETRA + última si hay]
 as the primary visual element, set in refined serif typography or bold
-sans with wide kerning. Add a subtle geometric symbol (circle, diamond,
-crown line, or triangle) above or surrounding the initials. Place the
-full brand name in much smaller secondary typography below (max 30% of
-the monogram size).
+sans with wide kerning. Add a subtle ornament above or surrounding the
+initials — preferably a small element that evokes the sector (a tiny
+crown for premium brands, a paw print or leash arc for dog niches, a
+leaf for wellness, a flame for energy/cooking, a wave for water/calm)
+OR a pure geometric shape (circle, diamond, triangle, line) when the
+sector is abstract. Place the full brand name in much smaller secondary
+typography below (max 30% of the monogram size).
 ```
 
 #### Logotipo tipográfico con personalidad
@@ -191,12 +205,19 @@ weight. The wordmark IS the logo — no separate icon.
 #### Símbolo + nombre
 
 ```
-Style: abstract symbol + wordmark. Design a clean abstract geometric
-icon (circle composition, intersecting shapes, abstract mark) — NEVER
-literal illustration of the niche. Pair it with the brand name in clean
-sans-serif typography. Vertical layout (symbol above name) or lateral
-(symbol left, name right). The symbol should work standalone as an
-avatar or favicon.
+Style: minimal stylized symbol + wordmark. Design a clean icon that
+visually evokes the sector — single-line silhouette, simplified geometric
+shape, or abstract mark hinting at the niche. NOT photorealistic, NOT
+cartoon, but the sector connection should be readable. If the sector is
+"educación canina" or "perros", use a minimal one-line dog silhouette,
+a simplified paw print, or a stylized leash curve. If the sector is
+"bienestar" or "yoga", use a leaf, wave or concentric circle. If the
+sector is ambiguous or the brand wants distance from the niche, fall back
+to a pure geometric abstract mark.
+
+Pair the symbol with the brand name in clean sans-serif typography.
+Vertical layout (symbol above name) or lateral (symbol left, name right).
+The symbol should work standalone as an avatar or favicon.
 ```
 
 #### Composición de letras con forma

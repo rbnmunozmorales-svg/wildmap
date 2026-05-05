@@ -59,12 +59,15 @@ function parseDataUrl(url: string): ImgBytes | null {
 const LOGO_STYLES = [
   {
     key: 'monograma',
-    block: `STYLE: elegant monogram. Use the initials of "${''}"
+    block: `STYLE: elegant monogram. Use the initials of the brand name
 as the primary visual element, set in refined serif typography or bold
-sans with wide kerning. Add a subtle geometric symbol (circle, diamond,
-crown line, or triangle) above or surrounding the initials. Place the
-full brand name in much smaller secondary typography below (max 30%
-of the monogram size).`,
+sans with wide kerning. Add a subtle ornament above or surrounding the
+initials — preferably a small element that evokes the sector (a paw
+print or leash arc for dog niches, a leaf for wellness, a flame for
+cooking, a wave for water/calm, a crown for premium) OR a pure geometric
+shape (circle, diamond, triangle, thin line) when the sector is abstract.
+Place the full brand name in much smaller secondary typography below
+(max 30% of the monogram size).`,
   },
   {
     key: 'tipografico',
@@ -76,12 +79,17 @@ spacing and weight. The wordmark IS the logo — no separate icon.`,
   },
   {
     key: 'simbolo',
-    block: `STYLE: abstract symbol + wordmark. Design a clean abstract
-geometric icon (circle composition, intersecting shapes, abstract mark)
-— NEVER literal illustration of the niche. Pair it with the brand name
-in clean sans-serif typography. Vertical layout (symbol above name) or
-lateral (symbol left, name right). The symbol should work standalone as
-an avatar or favicon.`,
+    block: `STYLE: minimal stylized symbol + wordmark. Design a clean
+icon that visually EVOKES THE SECTOR — single-line silhouette, simplified
+geometric shape, or abstract mark hinting at the niche. NOT photorealistic,
+NOT cartoon, but the sector connection should be readable. If the sector
+is "educación canina" or relates to dogs, use a minimal one-line dog
+silhouette, a simplified paw print, or a stylized leash curve. If the
+sector is wellness/yoga/calma, use a leaf, wave or concentric circle. If
+the sector is ambiguous, fall back to a pure geometric abstract mark.
+Pair the symbol with the brand name in clean sans-serif typography.
+Vertical layout (symbol above name) or lateral (symbol left, name right).
+The symbol must work standalone as an avatar or favicon.`,
   },
   {
     key: 'composicion',

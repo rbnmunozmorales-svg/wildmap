@@ -112,7 +112,11 @@ export default async function FinalizarPage({ params }: PageProps) {
               | 'agresivo'
               | undefined) ?? 'cercano_divertido',
           tipografia: fonts.primary ?? 'Inter',
-          nicho: selectedProposal?.elegida?.nicho,
+          // V4 renombró `nicho` → `titulo` en la Propuesta; mantenemos
+          // `nichoFromProposal` que ya cubre ambas formas (titulo nuevo
+          // o nicho legacy). Esto se inyecta en LogoBlock → generateLogos
+          // como `sector`, anclando el feel del logo al nicho real.
+          nicho: nichoFromProposal,
         }}
       />
     </main>
