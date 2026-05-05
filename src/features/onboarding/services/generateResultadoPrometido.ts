@@ -4,8 +4,8 @@ import { generateText, type LanguageModel } from 'ai'
 import { pickModel } from '@/features/ai/services/aiClient'
 
 /**
- * Genera el campo "Para quién es" del paso 1 del finalizar siguiendo
- * la fórmula obligatoria del onboarding:
+ * Genera el campo "Resultado prometido" del paso 1 del finalizar
+ * siguiendo la fórmula obligatoria del onboarding:
  *
  *   Ayudo a [AVATAR] a [DESTINO] en [TIEMPO] aunque [OBJECIÓN COMÚN]
  *
@@ -14,9 +14,15 @@ import { pickModel } from '@/features/ai/services/aiClient'
  *   DESTINO   — el resultado concreto y deseable que va a conseguir
  *   TIEMPO    — el plazo realista en el que lo consigue
  *   OBJECIÓN  — la creencia limitante o barrera principal
+ *
+ * Nota: cuando el usuario llega desde la selección de propuesta, el
+ * campo ya viene pre-rellenado con `propuesta.promesa`, que se generó
+ * en `propuestasNegocio.ts` con esta misma fórmula Hormozi. Este
+ * servicio queda disponible para un futuro botón "+ Generar con IA"
+ * en el textarea del resultado.
  */
 
-const SYSTEM_PROMPT = `Escribe una frase de "para quién es" para un producto
+const SYSTEM_PROMPT = `Escribe el resultado prometido para un producto
 digital siguiendo ESTRICTAMENTE esta fórmula sin excepción:
 
 "Ayudo a [avatar específico] a [destino concreto y deseable] en [tiempo realista] aunque [objeción o creencia limitante principal]."
@@ -43,17 +49,17 @@ FORMATO DE SALIDA:
 - Empieza obligatoriamente con "Ayudo a".
 - Devuelve SOLO la frase. Sin comillas, sin explicación, sin markdown.`
 
-interface ParaQuienInput {
+interface ResultadoPrometidoInput {
   /** Nicho o tema del producto. */
   nicho?: string
-  /** Avatar de la propuesta de micronicho (descripción demográfica + dolor). */
+  /** Avatar/cliente ideal — descripción demográfica + psicográfica. */
   avatar?: string
-  /** Promesa Hormozi del nicho (Ayudo a X a Y en Z) — opcional. */
+  /** Promesa preexistente (Hormozi) si la hay — sirve como semilla. */
   promesa?: string
 }
 
-export async function generateParaQuien(
-  input: ParaQuienInput
+export async function generateResultadoPrometido(
+  input: ResultadoPrometidoInput
 ): Promise<{ text: string; error?: string }> {
   try {
     const userPrompt = [
@@ -82,10 +88,10 @@ export async function generateParaQuien(
 
     return { text: cleaned }
   } catch (e) {
-    console.error('[generateParaQuien]', e instanceof Error ? e.message : e)
+    console.error('[generateResultadoPrometido]', e instanceof Error ? e.message : e)
     return {
       text: '',
-      error: e instanceof Error ? e.message : 'Error generando para quién es',
+      error: e instanceof Error ? e.message : 'Error generando resultado prometido',
     }
   }
 }

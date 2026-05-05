@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { generatePropuestasNegocio } from '../prompts/propuestasNegocio'
-import { generateParaQuien } from './generateParaQuien'
 import type { IkigaiAnswers } from '../types'
 import { MAX_REGEN_INTENTOS, type Propuesta } from '../types/propuestas'
 
@@ -228,35 +227,25 @@ export async function selectPropuesta(
     .eq('launch_id', launchId)
     .maybeSingle()
 
-  // V9 (2026-05-03): pre-generamos el campo "Para quién es" siguiendo
-  // la fórmula obligatoria "Ayudo a [avatar] a [destino] en [tiempo]
-  // aunque [objeción]". Si la IA falla, fallback al avatar crudo de la
-  // propuesta (no rompe el flujo — el usuario puede editar).
-  let paraQuienText = propuesta.avatar
-  try {
-    const pqRes = await generateParaQuien({
-      nicho: propuesta.titulo,
-      avatar: propuesta.avatar,
-      promesa: propuesta.promesa,
-    })
-    if (pqRes.text && pqRes.text.toLowerCase().includes('ayudo a')) {
-      paraQuienText = pqRes.text
-    }
-  } catch (e) {
-    console.error('[selectPropuesta] generateParaQuien falló:', e)
-  }
-
   // V8 (2026-05-03): el campo NOMBRE DEL PRODUCTO debe llegar siempre
   // VACÍO al paso 1 del finalizar — nunca pre-rellenado con el titulo
   // de la propuesta (que es una frase descriptiva del nicho, no un
   // nombre de producto). El usuario lo escribe manual o lo genera con
   // el botón "+ Generar con IA" usando las 4 fórmulas de naming.
+  //
+  // V10 (2026-05-03): RESULTADO PROMETIDO ahora es el campo que sigue
+  // la fórmula "Ayudo a [avatar] a [destino] en [tiempo] aunque
+  // [objeción]". propuesta.promesa ya viene de propuestasNegocio.ts
+  // generada exactamente con esa estructura Hormozi → la usamos
+  // directamente como pre-relleno. PARA QUIÉN ES vuelve a ser un
+  // campo libre con el avatar demográfico/psicográfico crudo de la
+  // propuesta (sin fórmula).
   const productPayload = {
     launch_id: launchId,
     tipo,
     nombre: '',
     resultado_prometido: propuesta.promesa,
-    para_quien: paraQuienText,
+    para_quien: propuesta.avatar,
     que_incluye: propuesta.que_vende,
   }
   if (existingProduct) {

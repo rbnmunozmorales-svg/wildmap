@@ -648,17 +648,17 @@ function ProductoBlock({
         paraQuien={paraQuien}
       />
 
-      {/* BLOQUE 3 — RESULTADO PROMETIDO */}
+      {/* BLOQUE 3 — RESULTADO PROMETIDO (sigue la fórmula Ayudo a... aunque) */}
       <FieldRow
         label="Resultado prometido"
-        hint="¿Qué consigue tu cliente exactamente al terminar? Sé concreto: quién, qué logra, en cuánto tiempo y sin qué obstáculo."
+        hint="Sigue la fórmula: Ayudo a [quién] a [qué logra] en [cuánto tiempo] aunque [su mayor excusa]."
       >
         <div className="relative">
           <textarea
             rows={3}
             value={resultado}
             onChange={(e) => onResultado(e.target.value)}
-            placeholder="Ej: Amantes de los perros sin experiencia que quieren convertirse en adiestradores con clientes de pago en 90 días, sin necesidad de tener estudios previos…"
+            placeholder="Ej: Ayudo a dueños de perros nerviosos a conseguir paseos tranquilos en 60 días aunque ahora no puedan ni cruzar la calle sin que tire de la correa."
             className="block w-full resize-none focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
@@ -673,19 +673,20 @@ function ProductoBlock({
           />
           <MicButton value={resultado} onChange={onResultado} />
         </div>
+        <ResultadoFormulaHint value={resultado} />
       </FieldRow>
 
-      {/* BLOQUE 4 — PARA QUIÉN ES */}
+      {/* BLOQUE 4 — PARA QUIÉN ES (campo libre, sin fórmula) */}
       <FieldRow
         label="Para quién es"
-        hint="Sigue la fórmula: Ayudo a [quién] a [qué logra] en [cuánto tiempo] aunque [su mayor excusa]."
+        hint="Describe a tu cliente ideal en una frase. Cuanto más específico, mejor convierte."
       >
         <div className="relative">
           <textarea
             rows={3}
             value={paraQuien}
             onChange={(e) => onParaQuien(e.target.value)}
-            placeholder="Ej: Ayudo a dueños de perros nerviosos a conseguir paseos tranquilos en 60 días aunque ahora no puedan ni cruzar la calle sin que tire de la correa."
+            placeholder="Ej: Dueños primerizos de perros rescatados o razas nerviosas, 25-45 años, que sienten vergüenza y estrés cada vez que salen a pasear porque su perro reacciona mal ante otros perros o personas."
             className="block w-full resize-none focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
@@ -700,7 +701,6 @@ function ProductoBlock({
           />
           <MicButton value={paraQuien} onChange={onParaQuien} />
         </div>
-        <ParaQuienFormulaHint value={paraQuien} />
       </FieldRow>
 
       {/* BLOQUE 5 — QUÉ INCLUYE (chips + textarea) */}
@@ -782,16 +782,17 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Sugerencia silenciosa bajo el textarea de "Para quién es" — si el
- * texto no contiene los marcadores mínimos de la fórmula ("ayudo a"
- * y "aunque"), aparece debajo en granate rosado #A85565 sugerente,
- * NO bloqueante. El usuario puede ignorarla y avanzar igualmente.
+ * Sugerencia silenciosa bajo el textarea de "Resultado prometido" —
+ * si el texto no contiene los marcadores mínimos de la fórmula
+ * ("ayudo a" y "aunque"), aparece debajo en granate rosado #A85565
+ * sugerente, NO bloqueante. El usuario puede ignorarla y avanzar
+ * igualmente.
  *
  * No se muestra si:
  *   · el campo está vacío (el placeholder ya guía)
  *   · el texto sí cumple ambos marcadores
  */
-function ParaQuienFormulaHint({ value }: { value: string }) {
+function ResultadoFormulaHint({ value }: { value: string }) {
   const v = (value ?? '').toLowerCase().trim()
   if (v.length === 0) return null
   const hasAyudo = v.includes('ayudo a')
@@ -808,7 +809,7 @@ function ParaQuienFormulaHint({ value }: { value: string }) {
         color: '#A85565',
       }}
     >
-      💡 Tu frase funcionará mejor si sigue la fórmula:{' '}
+      💡 Tu promesa funcionará mejor si sigue la fórmula:{' '}
       <strong style={{ fontWeight: 700 }}>
         Ayudo a [quién] a [qué logra] en [tiempo] aunque [su mayor excusa].
       </strong>
