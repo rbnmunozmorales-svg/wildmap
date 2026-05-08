@@ -37,7 +37,14 @@ const sections: NavSectionConfig[] = [
     label: 'Principal',
     items: [
       { href: '/dashboard', label: 'Dashboard', icon: '⊞', mvp: true },
-      { href: '/mi-lanzamiento/evento', label: 'Mi Lanzamiento', icon: '◈', mvp: true },
+    ],
+  },
+  {
+    label: 'Mi Lanzamiento',
+    items: [
+      { href: '/mi-lanzamiento/evento', label: 'Evento', icon: '◈', mvp: true },
+      { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇', mvp: true },
+      { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉', mvp: true },
       { href: '/slides', label: 'Slides del Evento', icon: '▭', mvp: true },
     ],
   },

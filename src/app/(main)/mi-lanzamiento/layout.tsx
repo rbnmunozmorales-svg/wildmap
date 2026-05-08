@@ -6,7 +6,7 @@ import { Tabs } from '@/shared/components/layout/Tabs'
 
 const TABS = [
   { href: '/mi-lanzamiento/evento', label: 'Evento' },
-  { href: '/mi-lanzamiento/oferta', label: 'Producto · Servicio' },
+  { href: '/mi-lanzamiento/oferta', label: 'Oferta' },
   { href: '/mi-lanzamiento/avatar', label: 'Avatar' },
 ]
 
