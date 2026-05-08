@@ -45,6 +45,8 @@ const sections: NavSectionConfig[] = [
       { href: '/mi-lanzamiento/evento', label: 'Evento', icon: '◈', mvp: true },
       { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇', mvp: true },
       { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉', mvp: true },
+      { href: '/mi-lanzamiento/captacion', label: 'Captación', icon: '⬚', mvp: true },
+      { href: '/mi-lanzamiento/calentamiento', label: 'Calentamiento', icon: '◍', mvp: true },
       { href: '/slides', label: 'Slides del Evento', icon: '▭', mvp: true },
     ],
   },
