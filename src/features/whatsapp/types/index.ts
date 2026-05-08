@@ -1,7 +1,15 @@
 // Tipos del módulo Calendario WhatsApp.
 // Schema en supabase/migrations/20260428020000_whatsapp_messages.sql
 
-export type WhatsAppPhase = 'pre_evento' | 'evento' | 'carrito' | 'cierre'
+// 'calentamiento' es la semana ANTES del pre-evento — encuestas
+// participativas para que la audiencia vote y se sienta parte del
+// proceso (V3, 2026-05-08).
+export type WhatsAppPhase =
+  | 'calentamiento'
+  | 'pre_evento'
+  | 'evento'
+  | 'carrito'
+  | 'cierre'
 export type WhatsAppSendWindow = 'morning' | 'afternoon' | 'evening'
 
 export interface WhatsAppMessage {
@@ -25,6 +33,12 @@ export interface WhatsAppMessage {
 
 /** Color de la pastilla en el calendario según fase. */
 export const PHASE_BADGE: Record<WhatsAppPhase, { bg: string; border: string; text: string; label: string }> = {
+  calentamiento: {
+    bg: 'bg-status-blue-bg',
+    border: 'border-status-blue/40',
+    text: 'text-status-blue',
+    label: 'Calentamiento',
+  },
   pre_evento: {
     bg: 'bg-neutral-200',
     border: 'border-neutral-300',

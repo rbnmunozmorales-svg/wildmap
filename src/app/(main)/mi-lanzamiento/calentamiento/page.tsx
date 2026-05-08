@@ -30,10 +30,14 @@ export default async function CalentamientoPage() {
     .order('send_window', { ascending: true })
 
   const list = (messages ?? []) as WhatsAppMessage[]
+  // V3 (2026-05-08): si existen mensajes pero ninguno de fase
+  // 'calentamiento' (lanzamiento creado antes de añadir las encuestas),
+  // disparamos un patch para insertar SOLO los slots nuevos.
+  const hasCalentamiento = list.some((m) => m.phase === 'calentamiento')
 
   // Si no hay mensajes y el evento ya tiene fecha, disparamos generación
   // automática vía bootstrap (client component que llama al server action).
-  if (list.length === 0 && launch.event_date) {
+  if ((list.length === 0 || !hasCalentamiento) && launch.event_date) {
     return (
       <div className="mx-auto max-w-5xl py-4">
         <WhatsappBootstrap launchId={launch.id} />

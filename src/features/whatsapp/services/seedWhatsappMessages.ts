@@ -44,6 +44,14 @@ REGLAS INVIOLABLES DE CADA MENSAJE:
    (un detalle, un giro, un dato distinto).
 
 REGLAS DE LA SECUENCIA:
+- La fase CALENTAMIENTO (kind = encuesta_dia_minus_*): es una semana de
+  ENCUESTAS WhatsApp participativas (-10 a -4 días antes del evento).
+  Cada mensaje DEBE tener formato encuesta:
+    Línea 1: pregunta directa al avatar (acaba en "?")
+    Líneas 2-N: opciones numeradas, una por línea (1️⃣ Opción A, 2️⃣ Opción B…)
+    Última línea: invitación corta a votar respondiendo con el número
+  La pregunta debe usar el lenguaje del avatar y conectar con su dolor
+  o creencia limitante. NO hay link, NO hay CTA al evento todavía.
 - La pre-evento construye anticipación SIN spoilear el evento entero.
 - El evento mantiene energía y refuerza compromiso.
 - El carrito vende sin ser cargante: valor → testimonio → objeción → escasez.
@@ -123,15 +131,26 @@ export async function seedWhatsappMessages(
       }
     }
 
-    // 2. Idempotencia
-    const { count: existingCount } = await supabase
+    // 2. Idempotencia + patch de fase calentamiento (V3 2026-05-08)
+    // Si ya hay mensajes pero NINGUNO de fase 'calentamiento', metemos
+    // solo los slots de calentamiento (los 7 nuevos) sin tocar el resto.
+    // Si no hay mensajes, generamos todo desde cero (caso más común).
+    const { data: existing } = await supabase
       .from('whatsapp_messages')
-      .select('id', { count: 'exact', head: true })
+      .select('phase')
       .eq('launch_id', launchId)
-    if ((existingCount ?? 0) > 0) {
-      console.log(`[seedWhatsappMessages] ya hay ${existingCount} mensajes — skip`)
+    const existingPhases = new Set((existing ?? []).map((m) => m.phase))
+    const hasAny = (existing ?? []).length > 0
+    const hasCalentamiento = existingPhases.has('calentamiento')
+    if (hasAny && hasCalentamiento) {
+      console.log(
+        `[seedWhatsappMessages] ya hay mensajes con fase calentamiento — skip total`
+      )
       return { success: true, insertedCount: 0 }
     }
+    // Si hay mensajes pero falta calentamiento, marcamos el modo "patch"
+    // — solo insertaremos los slots de fase calentamiento.
+    const onlyCalentamientoPatch = hasAny && !hasCalentamiento
 
     // 3. Cargar product + brand para enriquecer el contexto
     const [{ data: product }, { data: brand }] = await Promise.all([
@@ -151,11 +170,16 @@ export async function seedWhatsappMessages(
     }
 
     // 4. Plan de slots
-    const plan = planWhatsAppMessages({
+    const fullPlan = planWhatsAppMessages({
       eventDate: launch.event_date as string,
       eventDurationDays: (launch.event_duration_days as number | null) ?? 3,
       cartOpenDays: (launch.cart_open_days as number | null) ?? 5,
     })
+    // Si estamos en modo patch (lanzamiento legacy sin calentamiento),
+    // solo metemos los slots nuevos. Si no, plan completo.
+    const plan = onlyCalentamientoPatch
+      ? fullPlan.filter((p) => p.phase === 'calentamiento')
+      : fullPlan
 
     // 5. Llamada a la IA
     const userPrompt = `Lanzamiento:

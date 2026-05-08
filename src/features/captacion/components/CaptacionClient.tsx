@@ -2,18 +2,13 @@
 
 import { useState, useTransition } from 'react'
 import { motion } from 'framer-motion'
+import type { ReelEstructura } from '../services/generateContenidoOrganico'
+import type { MetaAd } from '../services/generateMetaAds'
+import type { DiaCalendario } from '../services/generateCalendarioContenido'
 import {
-  generateContenidoOrganico,
-  type ReelEstructura,
-} from '../services/generateContenidoOrganico'
-import {
-  generateMetaAds,
-  type MetaAd,
-} from '../services/generateMetaAds'
-import {
-  generateCalendarioContenido,
-  type DiaCalendario,
-} from '../services/generateCalendarioContenido'
+  regenerateCaptacionBlock,
+  type CaptacionContent,
+} from '../services/captacionService'
 
 const GARNET_DEEP = '#6B1A1A'
 const GARNET_BORDER = '#7B2D2D'
@@ -24,17 +19,23 @@ const fontSans = "'Inter', system-ui, sans-serif"
 const fontMono = "'DM Mono', ui-monospace, monospace"
 
 interface Props {
+  launchId: string
   avatar: string
   resultadoPrometido: string
   nombreEvento: string
   nicho?: string
+  initialContent: CaptacionContent
+  initialError?: string | null
 }
 
 export function CaptacionClient({
+  launchId,
   avatar,
   resultadoPrometido,
   nombreEvento,
   nicho,
+  initialContent,
+  initialError,
 }: Props) {
   return (
     <div className="mx-auto w-full max-w-5xl pb-16">
@@ -80,23 +81,45 @@ export function CaptacionClient({
         </p>
       </header>
 
+      {initialError && initialContent.reels.length === 0 && (
+        <div
+          className="mb-6 rounded-lg px-4 py-3 text-sm"
+          style={{
+            backgroundColor: 'rgba(181,59,46,0.08)',
+            color: '#B53B2E',
+            fontFamily: fontSans,
+          }}
+        >
+          La generación inicial falló parcialmente. Pulsa "Regenerar" en
+          el bloque correspondiente para reintentar.
+          <span className="block opacity-70">{initialError}</span>
+        </div>
+      )}
+
       <div className="space-y-8">
         <BloqueOrganico
+          launchId={launchId}
           avatar={avatar}
           resultadoPrometido={resultadoPrometido}
           nombreEvento={nombreEvento}
           nicho={nicho}
+          initialReels={initialContent.reels}
         />
         <BloqueAds
-          avatar={avatar}
-          resultadoPrometido={resultadoPrometido}
-          nombreEvento={nombreEvento}
-        />
-        <BloqueCalendario
+          launchId={launchId}
           avatar={avatar}
           resultadoPrometido={resultadoPrometido}
           nombreEvento={nombreEvento}
           nicho={nicho}
+          initialAds={initialContent.ads}
+        />
+        <BloqueCalendario
+          launchId={launchId}
+          avatar={avatar}
+          resultadoPrometido={resultadoPrometido}
+          nombreEvento={nombreEvento}
+          nicho={nicho}
+          initialDias={initialContent.dias}
         />
       </div>
     </div>
@@ -106,34 +129,40 @@ export function CaptacionClient({
 // ─── Bloque 1: Contenido orgánico (Reels) ────────────────────────────
 
 function BloqueOrganico({
+  launchId,
   avatar,
   resultadoPrometido,
   nombreEvento,
   nicho,
+  initialReels,
 }: {
+  launchId: string
   avatar: string
   resultadoPrometido: string
   nombreEvento: string
   nicho?: string
+  initialReels: ReelEstructura[]
 }) {
-  const [reels, setReels] = useState<ReelEstructura[]>([])
+  const [reels, setReels] = useState<ReelEstructura[]>(initialReels)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
-  const [openIdx, setOpenIdx] = useState<number | null>(null)
+  const [openIdx, setOpenIdx] = useState<number | null>(
+    initialReels.length > 0 ? 0 : null
+  )
   const [scriptOpenIdx, setScriptOpenIdx] = useState<number | null>(null)
 
   function generar() {
     setError(null)
     startTransition(async () => {
-      const res = await generateContenidoOrganico({
+      const res = await regenerateCaptacionBlock(launchId, 'organico', {
         avatar,
         resultadoPrometido,
         nombreEvento,
         nicho,
       })
       if (res.error) setError(res.error)
-      else {
-        setReels(res.reels)
+      if (res.content && res.content.reels.length > 0) {
+        setReels(res.content.reels)
         setOpenIdx(0)
       }
     })
@@ -385,28 +414,35 @@ function BloqueOrganico({
 // ─── Bloque 2: Meta Ads ──────────────────────────────────────────────
 
 function BloqueAds({
+  launchId,
   avatar,
   resultadoPrometido,
   nombreEvento,
+  nicho,
+  initialAds,
 }: {
+  launchId: string
   avatar: string
   resultadoPrometido: string
   nombreEvento: string
+  nicho?: string
+  initialAds: MetaAd[]
 }) {
-  const [ads, setAds] = useState<MetaAd[]>([])
+  const [ads, setAds] = useState<MetaAd[]>(initialAds)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
   function generar() {
     setError(null)
     startTransition(async () => {
-      const res = await generateMetaAds({
+      const res = await regenerateCaptacionBlock(launchId, 'ads', {
         avatar,
         resultadoPrometido,
         nombreEvento,
+        nicho,
       })
       if (res.error) setError(res.error)
-      else setAds(res.ads)
+      if (res.content && res.content.ads.length > 0) setAds(res.content.ads)
     })
   }
 
@@ -553,17 +589,21 @@ function BloqueAds({
 // ─── Bloque 3: Calendario ────────────────────────────────────────────
 
 function BloqueCalendario({
+  launchId,
   avatar,
   resultadoPrometido,
   nombreEvento,
   nicho,
+  initialDias,
 }: {
+  launchId: string
   avatar: string
   resultadoPrometido: string
   nombreEvento: string
   nicho?: string
+  initialDias: DiaCalendario[]
 }) {
-  const [dias, setDias] = useState<DiaCalendario[]>([])
+  const [dias, setDias] = useState<DiaCalendario[]>(initialDias)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const [openDay, setOpenDay] = useState<number | null>(null)
@@ -571,14 +611,15 @@ function BloqueCalendario({
   function generar() {
     setError(null)
     startTransition(async () => {
-      const res = await generateCalendarioContenido({
+      const res = await regenerateCaptacionBlock(launchId, 'calendario', {
         avatar,
         resultadoPrometido,
         nombreEvento,
         nicho,
       })
       if (res.error) setError(res.error)
-      else setDias(res.dias)
+      if (res.content && res.content.dias.length > 0)
+        setDias(res.content.dias)
     })
   }
 

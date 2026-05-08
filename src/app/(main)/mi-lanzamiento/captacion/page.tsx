@@ -2,17 +2,21 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { CaptacionClient } from '@/features/captacion/components/CaptacionClient'
+import { loadOrGenerateCaptacion } from '@/features/captacion/services/captacionService'
 
 /**
- * /mi-lanzamiento/captacion — Estrategia de captación generada con IA
- * a partir del avatar del lanzamiento activo.
+ * /mi-lanzamiento/captacion — Estrategia de captación
  *
- * 3 bloques:
- *   1) Estrategia de contenido orgánico (5 reels)
- *   2) Estrategia de publicidad de pago (3 anuncios Meta)
- *   3) Calendario de contenido (7 días previos al evento)
+ * V2 (2026-05-08): pre-carga server-side. Si el lanzamiento no tiene
+ * captacion guardada, la genera al montar la página (3 servicios IA en
+ * paralelo) y la persiste en launches.selected_proposal.captacion. La
+ * UI siempre llega con datos — no muestra estado vacío con botón
+ * "Generar". El botón "Regenerar" sigue disponible por bloque.
  */
 export const dynamic = 'force-dynamic'
+// Captación puede llegar a tardar 15-25s en su PRIMER render (3 AI
+// calls en paralelo). En cargas siguientes lee de DB y es instantáneo.
+export const maxDuration = 60
 
 export default async function CaptacionPage() {
   const launch = await getActiveLaunchServer()
@@ -20,10 +24,6 @@ export default async function CaptacionPage() {
 
   const supabase = await createClient()
 
-  // Necesitamos avatar y resultado_prometido para personalizar la
-  // generación. Vienen del producto activo. El nicho lo intentamos
-  // recuperar desde la propuesta elegida (selected_proposal.elegida)
-  // del flow Soñador, o caemos al nombre del producto.
   const { data: product } = await supabase
     .from('products')
     .select('para_quien, resultado_prometido, nombre')
@@ -71,12 +71,24 @@ export default async function CaptacionPage() {
     )
   }
 
+  // Pre-genera o carga (cache) la captación. En primera visita esto
+  // bloquea ~15-25s. En visitas siguientes es instantáneo (lee de DB).
+  const { content, error } = await loadOrGenerateCaptacion(launch.id, {
+    avatar,
+    resultadoPrometido,
+    nombreEvento,
+    nicho,
+  })
+
   return (
     <CaptacionClient
+      launchId={launch.id}
       avatar={avatar}
       resultadoPrometido={resultadoPrometido}
       nombreEvento={nombreEvento}
       nicho={nicho}
+      initialContent={content}
+      initialError={error ?? null}
     />
   )
 }
