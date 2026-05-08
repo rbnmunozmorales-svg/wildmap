@@ -198,25 +198,45 @@ ${formatPlanForPrompt(plan)}
 Responde SOLO con el JSON: { "messages": [...] } con ${plan.length} items
 en el MISMO orden que los slots. Cada item: { kind, title, body }.`
 
-    const model = pickModel(ctx.ai_model) as LanguageModel
-    const { object } = await generateObject({
-      model,
-      schema: messageOutputSchema,
-      messages: [
-        { role: 'system', content: SYSTEM_ROLE },
-        { role: 'user', content: userPrompt },
-      ],
-    })
-
-    // 6. Validación post-respuesta — la IA podría devolver menos mensajes
-    // o saltarse el orden. Reconstruimos a partir del plan.
+    // 5. Llamada a la IA (separada en su propio try/catch para que un
+    //    fallo de IA NO bloquee la inserción — los slots se persisten
+    //    igual con plantillas por defecto y el usuario los edita).
     const aiByKind = new Map<string, { title: string; body: string }>()
-    for (const m of object.messages ?? []) {
-      if (m.kind && m.title && m.body) {
-        aiByKind.set(m.kind, { title: m.title.trim(), body: m.body.trim() })
+    let aiFailed = false
+    let aiErrorMsg: string | null = null
+    try {
+      const model = pickModel(ctx.ai_model) as LanguageModel
+      const { object } = await generateObject({
+        model,
+        schema: messageOutputSchema,
+        messages: [
+          { role: 'system', content: SYSTEM_ROLE },
+          { role: 'user', content: userPrompt },
+        ],
+      })
+      for (const m of object.messages ?? []) {
+        if (m.kind && m.title && m.body) {
+          aiByKind.set(m.kind, { title: m.title.trim(), body: m.body.trim() })
+        }
       }
+    } catch (aiError) {
+      aiFailed = true
+      aiErrorMsg =
+        aiError instanceof Error
+          ? aiError.message
+          : typeof aiError === 'object' &&
+              aiError !== null &&
+              'message' in aiError
+            ? String((aiError as { message: unknown }).message)
+            : 'Error desconocido en la IA'
+      console.error(
+        '[seedWhatsappMessages] IA falló — usando plantillas por defecto',
+        aiErrorMsg
+      )
     }
 
+    // 6. Construimos las filas. Si la IA falló los slots usan
+    //    defaultBodyFor (plantillas placeholder específicas por kind).
     const rows = plan.map((p) => {
       const ai = aiByKind.get(p.kind)
       return {
@@ -236,7 +256,16 @@ en el MISMO orden que los slots. Cada item: { kind, title, body }.`
 
     revalidatePath('/whatsapp')
     revalidatePath('/mi-lanzamiento/calentamiento')
-    return { success: true, insertedCount: rows.length }
+    return {
+      success: true,
+      insertedCount: rows.length,
+      // Si la IA falló pero los slots se insertaron, lo señalamos para
+      // que la UI pueda mostrar un banner sugerente — el usuario sabe
+      // que tiene que editar los textos placeholder.
+      error: aiFailed
+        ? `IA no disponible (${aiErrorMsg}). Mensajes creados con plantillas por defecto — pulsa cada uno para editarlo.`
+        : undefined,
+    }
   } catch (e) {
     // Serialización robusta — antes hacía String(e) y devolvía
     // "[object Object]" para errores de la AI SDK que no son Error.
@@ -307,9 +336,34 @@ export async function markWhatsappMessageCopied(
 // ─── Defaults por si la IA falla — placeholder que el usuario edita ──────
 
 function defaultTitleFor(kind: string): string {
+  // Títulos amigables por slot (3-5 palabras para la pastilla del calendario).
+  const titles: Record<string, string> = {
+    encuesta_dia_minus_10_dolor: 'Encuesta · tu mayor reto',
+    encuesta_dia_minus_9_intentos: 'Encuesta · qué probaste',
+    encuesta_dia_minus_8_objecion: 'Encuesta · qué te frena',
+    encuesta_dia_minus_7_resultado: 'Encuesta · resultado deseado',
+    encuesta_dia_minus_6_formato: 'Encuesta · formato preferido',
+    encuesta_dia_minus_5_creencia: 'Encuesta · ¿mito o realidad?',
+    encuesta_dia_minus_4_compromiso: 'Encuesta · ¿estás dispuesto?',
+  }
+  if (titles[kind]) return titles[kind]
   return kind.replace(/_/g, ' ')
 }
 
 function defaultBodyFor(kind: string, eventName: string): string {
+  // Plantillas específicas para las 7 encuestas semanales (V3
+  // 2026-05-08). Si la IA falla, al menos el usuario ve un placeholder
+  // útil con la estructura correcta de encuesta WhatsApp y solo tiene
+  // que ajustar las opciones a su nicho.
+  const polls: Record<string, string> = {
+    encuesta_dia_minus_10_dolor: `Hola {{nombre}} 👋 Quiero conocerte mejor antes de [evento].\n\n¿Cuál es tu MAYOR reto ahora mismo?\n\n1️⃣ [Reto A]\n2️⃣ [Reto B]\n3️⃣ [Reto C]\n4️⃣ [Otro — cuéntamelo]\n\nResponde con el número 👇`,
+    encuesta_dia_minus_9_intentos: `Una pregunta rápida {{nombre}}:\n\n¿Qué has probado ya para resolver eso?\n\n1️⃣ Cursos online\n2️⃣ Libros / podcasts\n3️⃣ Profesional 1:1\n4️⃣ Nada todavía\n\nVota con el número, me ayudas mucho 🙏`,
+    encuesta_dia_minus_8_objecion: `{{nombre}}, sé sincero 💛\n\n¿Qué crees que te impide conseguir el resultado que quieres?\n\n1️⃣ Tiempo\n2️⃣ Dinero\n3️⃣ No sé por dónde empezar\n4️⃣ Miedo / inseguridad\n\nResponde con el número 👇`,
+    encuesta_dia_minus_7_resultado: `Imagina que en 60 días consigues UNA sola cosa.\n\n¿Cuál te cambiaría más la vida?\n\n1️⃣ [Resultado A]\n2️⃣ [Resultado B]\n3️⃣ [Resultado C]\n4️⃣ [Otro]\n\nEscribe el número, {{nombre}} 👇`,
+    encuesta_dia_minus_6_formato: `{{nombre}}, ¿cómo aprendes mejor?\n\n1️⃣ Vídeo en directo\n2️⃣ Vídeo grabado a mi ritmo\n3️⃣ Leyendo\n4️⃣ En grupo / mastermind\n\nVota con el número 👇`,
+    encuesta_dia_minus_5_creencia: `Pregunta polémica del día 🔥\n\n¿[Creencia común del nicho] es CIERTO o un mito?\n\n1️⃣ Es verdad\n2️⃣ Es mito\n3️⃣ Depende\n\nDime tu voto, {{nombre}} 👇`,
+    encuesta_dia_minus_4_compromiso: `{{nombre}}, ¿estarías dispuesto a dedicar [tiempo/día] durante [N días] para conseguir [resultado]?\n\n1️⃣ Sí, sin dudarlo\n2️⃣ Quizás, según el formato\n3️⃣ No me veo capaz ahora\n\nResponde con el número 👇`,
+  }
+  if (polls[kind]) return polls[kind]
   return `[Plantilla — edita este texto]\n\nMensaje WhatsApp para ${eventName}: ${kind.replace(/_/g, ' ')}.\n\n{{nombre}}, complétalo con tu copy 👇`
 }
