@@ -32,12 +32,15 @@ export default async function CalentamientoPage() {
   const list = (messages ?? []) as WhatsAppMessage[]
   // V3 (2026-05-08): si existen mensajes pero ninguno de fase
   // 'calentamiento' (lanzamiento creado antes de añadir las encuestas),
-  // disparamos un patch para insertar SOLO los slots nuevos.
+  // disparamos un patch para insertar SOLO los slots nuevos. PERO
+  // mantenemos visible el calendario actual debajo — el patch corre en
+  // background y un banner avisa del estado. Antes esto bloqueaba la
+  // pantalla mientras el bootstrap fallaba con error opaco.
   const hasCalentamiento = list.some((m) => m.phase === 'calentamiento')
 
-  // Si no hay mensajes y el evento ya tiene fecha, disparamos generación
-  // automática vía bootstrap (client component que llama al server action).
-  if ((list.length === 0 || !hasCalentamiento) && launch.event_date) {
+  // Caso 1: lanzamiento totalmente vacío (recién creado). Aún no hay
+  // calendario que mostrar — el bootstrap es la única vista posible.
+  if (list.length === 0 && launch.event_date) {
     return (
       <div className="mx-auto max-w-5xl py-4">
         <WhatsappBootstrap launchId={launch.id} />
@@ -69,6 +72,16 @@ export default async function CalentamientoPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
+      {/* Caso 2: hay calendario PERO falta la fase calentamiento (V3
+          patch). Mostramos el calendario completo + banner discreto
+          que informa de que se están generando las encuestas. Si el
+          patch falla, el banner muestra error pero el resto sigue
+          navegable. */}
+      {!hasCalentamiento && launch.event_date && (
+        <div className="mb-4">
+          <WhatsappBootstrap launchId={launch.id} variant="banner" />
+        </div>
+      )}
       <WhatsappCalendar messages={list} launchName={launch.name} />
     </div>
   )

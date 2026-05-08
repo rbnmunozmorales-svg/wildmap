@@ -235,10 +235,26 @@ en el MISMO orden que los slots. Cada item: { kind, title, body }.`
     if (insertErr) throw insertErr
 
     revalidatePath('/whatsapp')
+    revalidatePath('/mi-lanzamiento/calentamiento')
     return { success: true, insertedCount: rows.length }
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e)
-    console.error('[seedWhatsappMessages] excepción', msg)
+    // Serialización robusta — antes hacía String(e) y devolvía
+    // "[object Object]" para errores de la AI SDK que no son Error.
+    let msg: string
+    if (e instanceof Error) {
+      msg = e.message
+    } else if (typeof e === 'object' && e !== null && 'message' in e) {
+      msg = String((e as { message: unknown }).message)
+    } else if (typeof e === 'string') {
+      msg = e
+    } else {
+      try {
+        msg = JSON.stringify(e)
+      } catch {
+        msg = 'Error desconocido'
+      }
+    }
+    console.error('[seedWhatsappMessages] excepción', msg, e)
     return { success: false, insertedCount: 0, error: msg }
   }
 }
