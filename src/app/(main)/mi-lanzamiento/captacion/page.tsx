@@ -21,12 +21,29 @@ export default async function CaptacionPage() {
   const supabase = await createClient()
 
   // Necesitamos avatar y resultado_prometido para personalizar la
-  // generación. Vienen del producto activo.
+  // generación. Vienen del producto activo. El nicho lo intentamos
+  // recuperar desde la propuesta elegida (selected_proposal.elegida)
+  // del flow Soñador, o caemos al nombre del producto.
   const { data: product } = await supabase
     .from('products')
-    .select('para_quien, resultado_prometido')
+    .select('para_quien, resultado_prometido, nombre')
     .eq('launch_id', launch.id)
     .maybeSingle()
+
+  const { data: launchFull } = await supabase
+    .from('launches')
+    .select('selected_proposal')
+    .eq('id', launch.id)
+    .maybeSingle()
+
+  const selectedProposal = launchFull?.selected_proposal as
+    | { elegida?: { titulo?: string; nicho?: string } }
+    | null
+  const nicho =
+    selectedProposal?.elegida?.titulo ??
+    selectedProposal?.elegida?.nicho ??
+    product?.nombre ??
+    ''
 
   const avatar = product?.para_quien ?? ''
   const resultadoPrometido = product?.resultado_prometido ?? ''
@@ -59,6 +76,7 @@ export default async function CaptacionPage() {
       avatar={avatar}
       resultadoPrometido={resultadoPrometido}
       nombreEvento={nombreEvento}
+      nicho={nicho}
     />
   )
 }

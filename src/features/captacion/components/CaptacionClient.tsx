@@ -21,17 +21,20 @@ const GARNET_ROSE = '#A85565'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"
+const fontMono = "'DM Mono', ui-monospace, monospace"
 
 interface Props {
   avatar: string
   resultadoPrometido: string
   nombreEvento: string
+  nicho?: string
 }
 
 export function CaptacionClient({
   avatar,
   resultadoPrometido,
   nombreEvento,
+  nicho,
 }: Props) {
   return (
     <div className="mx-auto w-full max-w-5xl pb-16">
@@ -81,6 +84,8 @@ export function CaptacionClient({
         <BloqueOrganico
           avatar={avatar}
           resultadoPrometido={resultadoPrometido}
+          nombreEvento={nombreEvento}
+          nicho={nicho}
         />
         <BloqueAds
           avatar={avatar}
@@ -91,30 +96,41 @@ export function CaptacionClient({
           avatar={avatar}
           resultadoPrometido={resultadoPrometido}
           nombreEvento={nombreEvento}
+          nicho={nicho}
         />
       </div>
     </div>
   )
 }
 
-// ─── Bloque 1: Contenido orgánico ────────────────────────────────────
+// ─── Bloque 1: Contenido orgánico (Reels) ────────────────────────────
 
 function BloqueOrganico({
   avatar,
   resultadoPrometido,
+  nombreEvento,
+  nicho,
 }: {
   avatar: string
   resultadoPrometido: string
+  nombreEvento: string
+  nicho?: string
 }) {
   const [reels, setReels] = useState<ReelEstructura[]>([])
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const [openIdx, setOpenIdx] = useState<number | null>(null)
+  const [scriptOpenIdx, setScriptOpenIdx] = useState<number | null>(null)
 
   function generar() {
     setError(null)
     startTransition(async () => {
-      const res = await generateContenidoOrganico({ avatar, resultadoPrometido })
+      const res = await generateContenidoOrganico({
+        avatar,
+        resultadoPrometido,
+        nombreEvento,
+        nicho,
+      })
       if (res.error) setError(res.error)
       else {
         setReels(res.reels)
@@ -127,7 +143,7 @@ function BloqueOrganico({
     <BlockShell
       label="Bloque 1"
       title="Estrategia de contenido orgánico"
-      description="5 estructuras de reels y vídeos cortos pensadas para tu avatar. Cada estructura tiene gancho, desarrollo y CTA listos para grabar."
+      description="5 estructuras de reels y vídeos cortos pensadas para tu avatar — gancho, amplificador, desarrollo, CTA + guion completo listo para grabar."
       onRegen={generar}
       regenLabel={
         reels.length === 0 ? 'Generar estrategia' : 'Regenerar estrategia'
@@ -138,110 +154,228 @@ function BloqueOrganico({
       {reels.length === 0 && !pending && (
         <EmptyHint>
           Pulsa "Generar estrategia" y la IA creará 5 estructuras de reels
-          adaptadas a tu avatar.
+          con sus 4 partes + guion completo + caption + hashtags.
         </EmptyHint>
       )}
       {reels.length > 0 && (
-        <div className="space-y-2.5">
-          {reels.map((r, i) => (
-            <div
-              key={i}
-              style={{
-                border: `1.5px solid ${openIdx === i ? GARNET_DEEP : GARNET_BORDER}`,
-                borderRadius: '12px',
-                backgroundColor: '#FFFFFF',
-                overflow: 'hidden',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setOpenIdx(openIdx === i ? null : i)}
-                className="flex w-full items-start gap-3 p-4 text-left"
+        <div className="space-y-3">
+          {reels.map((r, i) => {
+            const isOpen = openIdx === i
+            const isScriptOpen = scriptOpenIdx === i
+            return (
+              <div
+                key={i}
+                style={{
+                  border: `1.5px solid ${isOpen ? GARNET_DEEP : GARNET_BORDER}`,
+                  borderRadius: '12px',
+                  backgroundColor: '#FFFFFF',
+                  overflow: 'hidden',
+                }}
               >
-                <span
-                  style={{
-                    fontFamily: fontSans,
-                    fontSize: '10.5px',
-                    fontWeight: 700,
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: GARNET_DEEP,
-                    opacity: 0.85,
-                    flexShrink: 0,
-                    marginTop: 4,
-                  }}
+                <button
+                  type="button"
+                  onClick={() => setOpenIdx(isOpen ? null : i)}
+                  className="flex w-full items-start gap-3 p-4 text-left"
                 >
-                  R{i + 1}
-                </span>
-                <div className="flex-1">
-                  <p
+                  <span
                     style={{
-                      fontFamily: fontSerif,
+                      fontFamily: fontSans,
+                      fontSize: '10.5px',
                       fontWeight: 700,
-                      fontSize: '15.5px',
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
                       color: GARNET_DEEP,
-                      lineHeight: 1.35,
+                      opacity: 0.85,
+                      flexShrink: 0,
+                      marginTop: 4,
                     }}
                   >
-                    {r.gancho}
-                  </p>
-                </div>
-                <span
-                  style={{
-                    color: GARNET_DEEP,
-                    fontSize: '13px',
-                    transform:
-                      openIdx === i ? 'rotate(180deg)' : 'rotate(0deg)',
-                    transition: 'transform 0.2s',
-                    marginTop: 6,
-                  }}
-                >
-                  ▾
-                </span>
-              </button>
-              {openIdx === i && (
-                <div
-                  className="border-t px-4 pb-4 pt-3"
-                  style={{ borderColor: '#EFE5D2' }}
-                >
-                  <SubLabel>Desarrollo</SubLabel>
-                  <ul
-                    className="mt-1.5 space-y-1.5"
+                    R{i + 1}
+                  </span>
+                  <div className="flex-1">
+                    <p
+                      style={{
+                        fontFamily: fontSerif,
+                        fontWeight: 700,
+                        fontSize: '15.5px',
+                        color: GARNET_DEEP,
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      {r.gancho}
+                    </p>
+                  </div>
+                  <span
                     style={{
-                      fontFamily: fontSans,
-                      fontSize: '13.5px',
-                      color: '#2A1F1B',
-                      lineHeight: 1.55,
-                      listStyle: 'none',
-                      padding: 0,
+                      color: GARNET_DEEP,
+                      fontSize: '13px',
+                      transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.2s',
+                      marginTop: 6,
                     }}
                   >
-                    {r.desarrollo.map((p, j) => (
-                      <li key={j} className="flex gap-2.5">
-                        <span style={{ color: GARNET_ROSE, fontWeight: 700 }}>
-                          {j + 1}.
-                        </span>
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <SubLabel className="mt-3.5">CTA</SubLabel>
-                  <p
-                    className="mt-1.5"
-                    style={{
-                      fontFamily: fontSans,
-                      fontSize: '13.5px',
-                      fontStyle: 'italic',
-                      color: GARNET_ROSE,
-                      lineHeight: 1.55,
-                    }}
+                    ▾
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div
+                    className="border-t px-4 pb-4 pt-3.5"
+                    style={{ borderColor: '#EFE5D2' }}
                   >
-                    {r.cta}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
+                    <SubLabel>Gancho (Hook)</SubLabel>
+                    <p
+                      className="mt-1.5"
+                      style={{
+                        fontFamily: fontSans,
+                        fontSize: '13.5px',
+                        fontStyle: 'italic',
+                        color: '#2A1F1B',
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {r.gancho}
+                    </p>
+
+                    <SubLabel className="mt-3.5">
+                      Amplificador del Hook
+                    </SubLabel>
+                    <p
+                      className="mt-1.5"
+                      style={{
+                        fontFamily: fontSans,
+                        fontSize: '13.5px',
+                        color: '#2A1F1B',
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {r.amplificador}
+                    </p>
+
+                    <SubLabel className="mt-3.5">Desarrollo</SubLabel>
+                    <ul
+                      className="mt-1.5 space-y-1.5"
+                      style={{
+                        fontFamily: fontSans,
+                        fontSize: '13.5px',
+                        color: '#2A1F1B',
+                        lineHeight: 1.55,
+                        listStyle: 'none',
+                        padding: 0,
+                      }}
+                    >
+                      {r.desarrollo.map((p, j) => (
+                        <li key={j} className="flex gap-2.5">
+                          <span style={{ color: GARNET_ROSE, fontWeight: 700 }}>
+                            {j + 1}.
+                          </span>
+                          <span>{p}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <SubLabel className="mt-3.5">CTA Final</SubLabel>
+                    <p
+                      className="mt-1.5"
+                      style={{
+                        fontFamily: fontSans,
+                        fontSize: '13.5px',
+                        fontStyle: 'italic',
+                        color: GARNET_ROSE,
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {r.cta}
+                    </p>
+
+                    {/* Botón ver guion completo */}
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setScriptOpenIdx(isScriptOpen ? null : i)
+                        }
+                        style={{
+                          background: 'transparent',
+                          border: `1px solid ${GARNET_BORDER}`,
+                          color: GARNET_DEEP,
+                          fontFamily: fontSans,
+                          fontWeight: 600,
+                          fontSize: '11.5px',
+                          padding: '8px 16px',
+                          borderRadius: '999px',
+                          cursor: 'pointer',
+                          letterSpacing: '0.02em',
+                        }}
+                      >
+                        {isScriptOpen ? '▲' : '▼'} Ver guion completo
+                      </button>
+                    </div>
+
+                    {isScriptOpen && (
+                      <div
+                        className="mt-4 rounded-lg p-4"
+                        style={{
+                          backgroundColor: '#FAF4EB',
+                          border: '1px dashed #C5B79A',
+                        }}
+                      >
+                        <SubLabel>Guion completo</SubLabel>
+                        <pre
+                          className="mt-2"
+                          style={{
+                            fontFamily: fontMono,
+                            fontSize: '12px',
+                            color: '#2A1F1B',
+                            lineHeight: 1.7,
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {r.guion_completo}
+                        </pre>
+
+                        <SubLabel className="mt-4">
+                          Descripción para el post (caption)
+                        </SubLabel>
+                        <p
+                          className="mt-2"
+                          style={{
+                            fontFamily: fontSans,
+                            fontSize: '12.5px',
+                            color: '#2A1F1B',
+                            lineHeight: 1.6,
+                            whiteSpace: 'pre-line',
+                          }}
+                        >
+                          {r.caption}
+                        </p>
+
+                        <SubLabel className="mt-4">Hashtags sugeridos</SubLabel>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {r.hashtags.map((h, k) => (
+                            <span
+                              key={k}
+                              style={{
+                                fontFamily: fontMono,
+                                fontSize: '11px',
+                                color: GARNET_DEEP,
+                                backgroundColor: '#F5EDE6',
+                                padding: '3px 9px',
+                                borderRadius: '999px',
+                              }}
+                            >
+                              {h.startsWith('#') ? h : `#${h}`}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
     </BlockShell>
@@ -280,7 +414,7 @@ function BloqueAds({
     <BlockShell
       label="Bloque 2"
       title="Estrategia de publicidad de pago"
-      description="3 copies para Meta Ads (Facebook · Instagram) con ángulos distintos y segmentación sugerida basada en tu avatar."
+      description="3 copies para Meta Ads (Facebook · Instagram) con ángulos distintos, segmentación sugerida y descripción del creativo visual lista para producir."
       onRegen={generar}
       regenLabel={ads.length === 0 ? 'Generar anuncios' : 'Regenerar anuncios'}
       pending={pending}
@@ -288,8 +422,8 @@ function BloqueAds({
     >
       {ads.length === 0 && !pending && (
         <EmptyHint>
-          Pulsa "Generar anuncios" y la IA creará 3 copies de Meta Ads
-          adaptados a tu avatar.
+          Pulsa "Generar anuncios" y la IA creará 3 copies con su creativo
+          visual descrito al detalle (video / imagen / carrusel).
         </EmptyHint>
       )}
       {ads.length > 0 && (
@@ -342,6 +476,47 @@ function BloqueAds({
               >
                 {a.cta}
               </p>
+
+              {/* Creativo sugerido */}
+              <div
+                className="mt-4 rounded-lg p-3"
+                style={{
+                  backgroundColor: '#FAF4EB',
+                  border: '1px dashed #C5B79A',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <SubLabel>Creativo sugerido</SubLabel>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      backgroundColor: GARNET_DEEP,
+                      color: '#FFFFFF',
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {a.tipo_creativo}
+                  </span>
+                </div>
+                <p
+                  className="mt-2"
+                  style={{
+                    fontFamily: fontSans,
+                    fontSize: '12px',
+                    color: '#2A1F1B',
+                    lineHeight: 1.55,
+                    whiteSpace: 'pre-line',
+                  }}
+                >
+                  {a.descripcion_creativo}
+                </p>
+              </div>
+
               <SubLabel className="mt-3.5">Segmentación</SubLabel>
               <div
                 className="mt-1.5 space-y-1"
@@ -381,14 +556,17 @@ function BloqueCalendario({
   avatar,
   resultadoPrometido,
   nombreEvento,
+  nicho,
 }: {
   avatar: string
   resultadoPrometido: string
   nombreEvento: string
+  nicho?: string
 }) {
   const [dias, setDias] = useState<DiaCalendario[]>([])
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const [openDay, setOpenDay] = useState<number | null>(null)
 
   function generar() {
     setError(null)
@@ -397,6 +575,7 @@ function BloqueCalendario({
         avatar,
         resultadoPrometido,
         nombreEvento,
+        nicho,
       })
       if (res.error) setError(res.error)
       else setDias(res.dias)
@@ -407,7 +586,7 @@ function BloqueCalendario({
     <BlockShell
       label="Bloque 3"
       title="Calendario de contenido"
-      description="Plan de 7 días previos al evento — qué publicar cada día con su formato y objetivo."
+      description="Plan de 7 días previos al evento con arco narrativo (validar dolor → mostrar solución → posicionar → presentar evento → urgencia). Cada día con guion completo listo para ejecutar."
       onRegen={generar}
       regenLabel={
         dias.length === 0 ? 'Generar calendario' : 'Regenerar calendario'
@@ -417,8 +596,8 @@ function BloqueCalendario({
     >
       {dias.length === 0 && !pending && (
         <EmptyHint>
-          Pulsa "Generar calendario" y la IA creará un plan de 7 días
-          adaptado a tu lanzamiento.
+          Pulsa "Generar calendario" y la IA creará un plan de 7 días con
+          el guion completo listo para grabar/publicar cada día.
         </EmptyHint>
       )}
       {dias.length > 0 && (
@@ -430,24 +609,30 @@ function BloqueCalendario({
             overflow: 'hidden',
           }}
         >
-          <table
-            className="w-full text-left"
-            style={{ borderCollapse: 'collapse' }}
+          <div
+            className="hidden md:grid"
+            style={{
+              gridTemplateColumns: '110px 130px 1fr 1.2fr 140px',
+              backgroundColor: '#FAF4EB',
+              padding: '12px 14px',
+            }}
           >
-            <thead>
-              <tr style={{ backgroundColor: '#FAF4EB' }}>
-                <Th>Día</Th>
-                <Th>Formato</Th>
-                <Th>Tema</Th>
-                <Th>Objetivo</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {dias.map((d, i) => (
-                <tr
-                  key={i}
+            <Th>Día</Th>
+            <Th>Formato</Th>
+            <Th>Tema</Th>
+            <Th>Objetivo</Th>
+            <Th>Guion</Th>
+          </div>
+
+          {dias.map((d, i) => {
+            const isOpen = openDay === i
+            return (
+              <div key={i} style={{ borderTop: '1px solid #EFE5D2' }}>
+                <div
+                  className="grid items-start"
                   style={{
-                    borderTop: '1px solid #EFE5D2',
+                    gridTemplateColumns: '110px 130px 1fr 1.2fr 140px',
+                    padding: '12px 14px',
                   }}
                 >
                   <Td bold>{d.dia}</Td>
@@ -461,7 +646,6 @@ function BloqueCalendario({
                         borderRadius: '999px',
                         fontSize: '11px',
                         fontWeight: 600,
-                        textTransform: 'capitalize',
                       }}
                     >
                       {d.formato}
@@ -469,10 +653,57 @@ function BloqueCalendario({
                   </Td>
                   <Td>{d.tema}</Td>
                   <Td muted>{d.objetivo}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  <Td>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDay(isOpen ? null : i)}
+                      style={{
+                        background: 'transparent',
+                        border: `1px solid ${GARNET_BORDER}`,
+                        color: GARNET_DEEP,
+                        fontFamily: fontSans,
+                        fontWeight: 600,
+                        fontSize: '11px',
+                        padding: '6px 12px',
+                        borderRadius: '999px',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {isOpen ? '▲ Cerrar' : '▼ Ver guion'}
+                    </button>
+                  </Td>
+                </div>
+
+                {isOpen && (
+                  <div
+                    className="px-4 pb-4 pt-1"
+                    style={{
+                      backgroundColor: '#FAF4EB',
+                      borderTop: '1px dashed #C5B79A',
+                    }}
+                  >
+                    <SubLabel className="pt-3">
+                      Guion completo · Día {i + 1}
+                    </SubLabel>
+                    <pre
+                      className="mt-2"
+                      style={{
+                        fontFamily: fontMono,
+                        fontSize: '12px',
+                        color: '#2A1F1B',
+                        lineHeight: 1.7,
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      {d.contenido_completo}
+                    </pre>
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
     </BlockShell>
@@ -512,7 +743,7 @@ function BlockShell({
       }}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <p
             style={{
               fontFamily: fontSans,
@@ -669,7 +900,7 @@ function SubLabel({
 
 function Th({ children }: { children: React.ReactNode }) {
   return (
-    <th
+    <span
       style={{
         fontFamily: fontSans,
         fontSize: '10.5px',
@@ -677,11 +908,10 @@ function Th({ children }: { children: React.ReactNode }) {
         letterSpacing: '0.12em',
         textTransform: 'uppercase',
         color: GARNET_DEEP,
-        padding: '12px 14px',
       }}
     >
       {children}
-    </th>
+    </span>
   )
 }
 
@@ -695,17 +925,16 @@ function Td({
   muted?: boolean
 }) {
   return (
-    <td
+    <span
       style={{
         fontFamily: fontSans,
         fontSize: '13px',
         fontWeight: bold ? 700 : 400,
         color: muted ? SUBTITLE_GRAY : '#2A1F1B',
-        padding: '11px 14px',
         lineHeight: 1.5,
       }}
     >
       {children}
-    </td>
+    </span>
   )
 }
