@@ -8,8 +8,13 @@
  *      exportada vacía tire de Next y bloquee la carga desde dotenv).
  *
  * Lazy: la resolución ocurre en la primera llamada, no al importar el módulo.
+ *
+ * SEGURIDAD: `import 'server-only'` aborta el build si algún componente
+ * cliente (use client) intenta importar este módulo — evita que la API
+ * key acabe en el bundle del navegador por accidente (V2 2026-05-14).
  */
 
+import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createAnthropic, type AnthropicProvider } from '@ai-sdk/anthropic'

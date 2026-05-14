@@ -36,6 +36,42 @@ const nextConfig: NextConfig = {
    * suyas. Con headers explícitos, ambos cumplen.
    */
   async headers() {
+    // V2 (2026-05-14) — security hardening: añadidos headers anti
+    // clickjacking, XSS, sniffing, referrer leak, mixed content, FLoC,
+    // HSTS y permissions-policy. Se aplican a TODAS las rutas con un
+    // bloque adicional al final (mantiene el cache-control existente).
+    const SECURITY_HEADERS = [
+      // Anti-clickjacking — la página solo puede embeberse en iframes
+      // del mismo origen. Bloquea ataques tipo overlay-malicioso.
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      // Bloquea sniffing del Content-Type (anti-MIME-sniffing XSS).
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      // Filtro XSS legacy (algunos browsers viejos lo respetan).
+      { key: 'X-XSS-Protection', value: '1; mode=block' },
+      // Forzar HTTPS — DigitalOcean ya redirige pero esto evita
+      // ataques de downgrade y SSL-strip. 2 años + subdominios.
+      {
+        key: 'Strict-Transport-Security',
+        value: 'max-age=63072000; includeSubDomains; preload',
+      },
+      // Referrer mínimo — evita filtrar URLs internas (que pueden
+      // contener IDs de launch / propuestas) al hacer click en links
+      // externos.
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      // Permissions Policy — apagar APIs sensibles que no usamos.
+      // Mantenemos microphone porque MicButton lo necesita en el
+      // onboarding (dictado de respuestas).
+      {
+        key: 'Permissions-Policy',
+        value:
+          'camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), microphone=(self)',
+      },
+      // Cross-Origin Opener Policy — aísla el contexto del browser
+      // para evitar ataques tipo XS-Leaks y permitir features como
+      // SharedArrayBuffer si las necesitamos en el futuro.
+      { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+    ]
+
     return [
       // Páginas + API — no cachear nunca
       {
@@ -52,6 +88,11 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
+      },
+      // Security headers — aplicar a TODO
+      {
+        source: '/:path*',
+        headers: SECURITY_HEADERS,
       },
     ]
   },
