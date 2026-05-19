@@ -60,11 +60,15 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       // Permissions Policy — apagar APIs sensibles que no usamos.
       // Mantenemos microphone (MicButton del onboarding) e
-      // identity-credentials-get (necesario para Google OAuth / FedCM).
+      // identity-credentials-get=* (Google FedCM necesita comunicarse
+      // con accounts.google.com como IDP; con =(self) Chrome bloquea
+      // silenciosamente y el sign-in se queda en blanco).
+      // publickey-credentials-get=* por si más adelante añadimos
+      // passkeys.
       {
         key: 'Permissions-Policy',
         value:
-          'camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), microphone=(self), identity-credentials-get=(self)',
+          'camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), microphone=(self), identity-credentials-get=*, publickey-credentials-get=*',
       },
       // Cross-Origin Opener Policy — aísla el contexto del browser
       // contra XS-Leaks PERO permite que popups del propio origen +
