@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
+import { loadOrGenerateOferta } from '@/features/oferta/services/ofertaService'
 import {
   OfertaBlockCard,
   IncluyeCard,
@@ -9,9 +10,18 @@ import {
 import type { IncluyeItem } from '@/features/oferta/prompts'
 import type { Oferta } from '@/types/database'
 
+// La primera carga puede tardar ~15-30s mientras la IA pre-genera los
+// 7 bloques en paralelo. Visitas siguientes son instantáneas (lee de DB).
+export const maxDuration = 60
+
 export default async function OfertaPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
+
+  // Pre-genera y persiste todos los bloques vacíos. Si algún bloque
+  // falla (IA sin créditos, timeout, etc.) se queda vacío y el usuario
+  // puede regenerarlo manualmente con el botón "✦ Regenerar con IA".
+  await loadOrGenerateOferta(launch.id)
 
   const supabase = await createClient()
   const { data: oferta } = await supabase
