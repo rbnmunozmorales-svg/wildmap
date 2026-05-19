@@ -59,17 +59,19 @@ const nextConfig: NextConfig = {
       // externos.
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       // Permissions Policy — apagar APIs sensibles que no usamos.
-      // Mantenemos microphone porque MicButton lo necesita en el
-      // onboarding (dictado de respuestas).
+      // Mantenemos microphone (MicButton del onboarding) e
+      // identity-credentials-get (necesario para Google OAuth / FedCM).
       {
         key: 'Permissions-Policy',
         value:
-          'camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), microphone=(self)',
+          'camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), microphone=(self), identity-credentials-get=(self)',
       },
       // Cross-Origin Opener Policy — aísla el contexto del browser
-      // para evitar ataques tipo XS-Leaks y permitir features como
-      // SharedArrayBuffer si las necesitamos en el futuro.
-      { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+      // contra XS-Leaks PERO permite que popups del propio origen +
+      // OAuth de Google puedan hacer postMessage al opener (sin
+      // 'allow-popups' Google OAuth rompe el flujo y se queda en
+      // blanco / redirige al login en bucle).
+      { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
     ]
 
     return [
