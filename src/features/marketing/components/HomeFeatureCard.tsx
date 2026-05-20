@@ -1,59 +1,64 @@
 /**
  * Tarjeta de funcionalidad de la landing pública en `/`.
  *
- * Card blanca con borde granate sutil, icono emoji grande, título
- * Playfair y descripción Lato. Hover sube un poco y refuerza el
- * borde.
+ * Diseño profesional inspirado en Linear/Vercel/Mercury: borde fino,
+ * radio sutil, icono line-art monocromático (no emoji), tipografía
+ * compacta y jerárquica. Hover sutil. Sin "card B" coloreado.
  */
 
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
-const SUBTITLE_GRAY = '#6E6258'
+import { FEATURE_ICONS, type FeatureIconKey } from './FeatureIcons'
 
+const GARNET_DEEP = '#6B1A1A'
+const SUBTITLE_GRAY = '#5C5249'
 const fontSerif = "'Playfair Display', Georgia, serif"
-const fontSans = "'Inter', 'Lato', system-ui, sans-serif"
+const fontSans = "'Inter', system-ui, sans-serif"
 
 interface Props {
-  icon: string
+  iconKey: FeatureIconKey
   title: string
   description: string
 }
 
-export function HomeFeatureCard({ icon, title, description }: Props) {
+export function HomeFeatureCard({ iconKey, title, description }: Props) {
+  const Icon = FEATURE_ICONS[iconKey]
   return (
     <div
-      className="group flex h-full flex-col transition-all"
+      className="group flex h-full flex-col transition-colors"
       style={{
         backgroundColor: '#FFFFFF',
-        border: `1.5px solid ${GARNET_BORDER}`,
-        borderRadius: '16px',
-        padding: '24px 22px',
+        border: '1px solid rgba(107,26,26,0.10)',
+        borderRadius: '12px',
+        padding: '24px',
       }}
     >
       <div
         style={{
-          fontSize: '32px',
-          lineHeight: 1,
-          marginBottom: '14px',
+          width: '38px',
+          height: '38px',
+          borderRadius: '8px',
+          backgroundColor: 'rgba(107,26,26,0.06)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: '18px',
         }}
-        aria-hidden
       >
-        {icon}
+        <Icon size={20} color={GARNET_DEEP} />
       </div>
       <h3
         style={{
           fontFamily: fontSerif,
-          fontWeight: 700,
+          fontWeight: 600,
           color: GARNET_DEEP,
-          fontSize: '17px',
+          fontSize: '16px',
           lineHeight: 1.3,
-          letterSpacing: '-0.005em',
+          letterSpacing: '-0.01em',
         }}
       >
         {title}
       </h3>
       <p
-        className="mt-2"
+        className="mt-1.5"
         style={{
           fontFamily: fontSans,
           fontSize: '13px',

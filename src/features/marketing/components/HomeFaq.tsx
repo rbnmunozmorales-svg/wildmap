@@ -3,17 +3,15 @@
 import { useState } from 'react'
 
 /**
- * FAQ acordeón de la landing pública. Cada item se expande al
- * pulsar el chevron. Solo uno abierto a la vez para mantener la
- * UI limpia.
+ * FAQ acordeón profesional. Borde fino, divisores sutiles, tipografía
+ * sans para preguntas (más legible y serio que Playfair). Chevron SVG
+ * en vez de carácter ▾.
  */
 
 const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
-const SUBTITLE_GRAY = '#6E6258'
+const SUBTITLE_GRAY = '#5C5249'
 
-const fontSerif = "'Playfair Display', Georgia, serif"
-const fontSans = "'Inter', 'Lato', system-ui, sans-serif"
+const fontSans = "'Inter', system-ui, sans-serif"
 
 interface FaqItem {
   q: string
@@ -30,26 +28,22 @@ export function HomeFaq({ items }: Props) {
   return (
     <div
       style={{
-        border: `1.5px solid ${GARNET_BORDER}`,
-        borderRadius: '16px',
-        backgroundColor: '#FFFFFF',
-        overflow: 'hidden',
+        borderTop: '1px solid rgba(107,26,26,0.12)',
       }}
     >
       {items.map((item, i) => {
         const isOpen = openIdx === i
-        const isLast = i === items.length - 1
         return (
           <div
             key={i}
             style={{
-              borderBottom: isLast ? 'none' : '1px solid #EFE5D2',
+              borderBottom: '1px solid rgba(107,26,26,0.12)',
             }}
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? null : i)}
-              className="flex w-full items-start justify-between gap-4 p-5 text-left transition-colors"
+              className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors"
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -58,32 +52,38 @@ export function HomeFaq({ items }: Props) {
             >
               <span
                 style={{
-                  fontFamily: fontSerif,
-                  fontWeight: 700,
-                  fontSize: '15.5px',
+                  fontFamily: fontSans,
+                  fontWeight: 500,
+                  fontSize: '15px',
                   color: GARNET_DEEP,
-                  lineHeight: 1.35,
+                  lineHeight: 1.4,
                   flex: 1,
+                  letterSpacing: '-0.005em',
                 }}
               >
                 {item.q}
               </span>
-              <span
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={GARNET_DEEP}
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden
                 style={{
-                  fontSize: '14px',
-                  color: GARNET_DEEP,
                   transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.2s ease',
+                  transition: 'transform 0.18s ease',
                   flexShrink: 0,
-                  marginTop: 2,
                 }}
               >
-                ▾
-              </span>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
             {isOpen && (
-              <div className="px-5 pb-5 pt-0">
+              <div className="pb-5">
                 <p
                   style={{
                     fontFamily: fontSans,
@@ -91,6 +91,7 @@ export function HomeFaq({ items }: Props) {
                     fontWeight: 400,
                     color: SUBTITLE_GRAY,
                     lineHeight: 1.65,
+                    maxWidth: '60ch',
                   }}
                 >
                   {item.a}

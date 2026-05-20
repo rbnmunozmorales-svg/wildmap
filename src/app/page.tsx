@@ -1,77 +1,88 @@
 import Link from 'next/link'
 import { HomeFaq } from '@/features/marketing/components/HomeFaq'
 import { HomeFeatureCard } from '@/features/marketing/components/HomeFeatureCard'
+import type { FeatureIconKey } from '@/features/marketing/components/FeatureIcons'
 
 /**
- * Landing pública en `/` — pantalla de entrada para nuevos usuarios.
+ * Landing pública profesional en `/`.
  *
- * Inspirada en el ejemplo de Polaris (carpeta "EJEMPLO WEB ENTRADA")
- * pero adaptada al brandbook WildsLaunch: fondo crema #F0EBE1, granate
- * profundo #6B1A1A, Playfair Display para titulares + Caveat italic
- * para palabras clave, Lato para body. CTA principal: "Empieza gratis"
- * con 30 días, modelo de cobro A (tarjeta en signup, cobro automático
- * el día 31 si no cancela antes).
+ * Pivote estético (2026-05-20): se eliminan emojis, Caveat script,
+ * estrellas decorativas y copy infantil. Aesthetic objetivo: Linear,
+ * Vercel, Mercury, Attio. Paleta crema #F0EBE1 + granate #6B1A1A
+ * intacta, pero rosa garnet usado con cuentagotas. Tipografía:
+ * Playfair Display (con italic, no Caveat) para titulares; Inter
+ * para body. Iconos SVG line-art monocromáticos. Tarjetas con
+ * border 1px y radio sutil (12-14px, no 20+).
+ *
+ * CTA principal: "Empieza gratis 30 días" — modelo A (tarjeta en
+ * signup, cobro automático día 31 si no cancela).
  */
 
 const PAGE_BG = '#F0EBE1'
+const SECTION_BG_ALT = '#EAE3D2' // ligeramente más oscuro para alternar
 const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
-const GARNET_ROSE = '#A85565'
-const CARD_BG = '#DCCFB4'
-const SUBTITLE_GRAY = '#6E6258'
+const GARNET_INK = '#2A1F1B'
+const HAIRLINE = 'rgba(107,26,26,0.12)'
+const HAIRLINE_SOFT = 'rgba(107,26,26,0.08)'
+const SUBTITLE_GRAY = '#5C5249'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
-const fontScript = "'Caveat', 'Pacifico', cursive"
-const fontSans = "'Inter', 'Lato', system-ui, sans-serif"
+const fontSans = "'Inter', system-ui, sans-serif"
 
-const FEATURES = [
+interface Feature {
+  iconKey: FeatureIconKey
+  title: string
+  description: string
+}
+
+const FEATURES: Feature[] = [
   {
-    icon: '🎯',
-    title: 'Avatar + Oferta',
+    iconKey: 'target',
+    title: 'Avatar y oferta',
     description:
-      'Define a quién le vendes y qué prometes. La IA escribe la oferta completa en 7 bloques listos.',
+      'Define tu cliente ideal y tu propuesta. La IA escribe los 7 bloques de la oferta listos para usar.',
   },
   {
-    icon: '🖼️',
-    title: 'Brandbook + Logo',
+    iconKey: 'palette',
+    title: 'Marca y logo',
     description:
-      'Logo, paleta, tipografía y moodboard generados con IA en minutos. Listo para usar en redes.',
+      'Logo, paleta, tipografía y moodboard generados en minutos. Coherentes con tu posicionamiento.',
   },
   {
-    icon: '🎬',
-    title: 'Slides del Evento',
+    iconKey: 'presentation',
+    title: 'Slides del evento',
     description:
-      'Diapositivas para tu evento gratuito completas — gancho, contenido, oferta y CTA.',
+      'Diapositivas profesionales para tu evento gratuito: gancho, contenido, oferta y CTA.',
   },
   {
-    icon: '📄',
+    iconKey: 'layout',
     title: 'Landings de captación y venta',
     description:
-      'Páginas web profesionales generadas automáticamente con tu marca y tu oferta.',
+      'Páginas optimizadas para conversión generadas automáticamente con tu marca y oferta.',
   },
   {
-    icon: '📲',
+    iconKey: 'megaphone',
     title: 'Captación en redes',
     description:
-      '5 reels con guion, 3 anuncios para Meta Ads y calendario de 7 días — todo adaptado a tu avatar.',
+      '5 reels guionizados, 3 anuncios para Meta Ads y calendario semanal adaptado a tu avatar.',
   },
   {
-    icon: '💬',
+    iconKey: 'chat',
     title: 'Calentamiento WhatsApp',
     description:
-      '7 encuestas + secuencia de mensajes pre-evento, evento, carrito y cierre. Copy listo para enviar.',
+      'Encuestas y secuencia de mensajes para pre-evento, evento, carrito y cierre. Copy listo.',
   },
   {
-    icon: '📧',
-    title: 'Email Marketing',
+    iconKey: 'mail',
+    title: 'Email marketing',
     description:
-      'Secuencias automáticas de email para captar leads y vender después del evento.',
+      'Secuencias automáticas para captar leads y vender después del evento, con templates probados.',
   },
   {
-    icon: '📊',
-    title: 'CRM + Métricas',
+    iconKey: 'chart',
+    title: 'CRM y métricas',
     description:
-      'Leads, pipeline de venta y métricas de tu lanzamiento en un solo panel.',
+      'Leads, pipeline de venta y métricas de lanzamiento centralizados en un único panel.',
   },
 ]
 
@@ -80,73 +91,139 @@ const PRICING = [
     name: 'Starter',
     price: '97€',
     period: '/mes',
-    icon: '✶',
     highlight: false,
     description: 'Para tu primer lanzamiento.',
     features: [
       '1 lanzamiento activo',
-      'Avatar + Oferta con IA',
-      'Landing de captación y venta',
-      'Brandbook + Logo',
-      'Slides del Evento',
-      'Email Marketing básico',
+      'Avatar y oferta con IA',
+      'Landings de captación y venta',
+      'Marca y logo',
+      'Slides del evento',
+      'Email marketing básico',
       'CRM de leads',
     ],
-    cta: 'Empieza gratis 30 días',
+    cta: 'Empezar 30 días gratis',
   },
   {
     name: 'Professional',
     price: '147€',
     period: '/mes',
-    icon: '✦',
     highlight: true,
     description: 'Para escalar y vender en grande.',
     features: [
-      'Todo lo de Starter +',
+      'Todo lo de Starter',
       '3 lanzamientos simultáneos',
-      'Captación en redes con IA (reels + ads + calendario)',
-      'Calentamiento WhatsApp (encuestas + secuencia)',
-      'Métricas avanzadas + tests A/B',
+      'Captación en redes con IA (reels, ads, calendario)',
+      'Calentamiento WhatsApp (encuestas y secuencia)',
+      'Métricas avanzadas y tests A/B',
       'Soporte prioritario',
     ],
-    cta: 'Empieza gratis 30 días',
+    cta: 'Empezar 30 días gratis',
   },
 ]
 
 const FAQ = [
   {
     q: '¿La prueba de 30 días es realmente gratis?',
-    a: 'Sí. Te registras con tu tarjeta y tienes 30 días gratis de acceso completo. No te cobramos nada durante esos 30 días. Si decides que no es para ti, cancelas con un clic desde tu panel antes del día 30 y no se te cobra ni un euro.',
+    a: 'Sí. Te registras con tu tarjeta y tienes 30 días de acceso completo sin coste. No se realiza ningún cargo durante el periodo de prueba. Si decides que no encaja, cancelas con un clic desde tu panel antes del día 30 y no se te factura nada.',
   },
   {
     q: '¿Cómo accedo a WildsLaunch?',
-    a: 'Pulsas "Empieza gratis" arriba, te registras con tu email o con Google en 30 segundos y entras directo al onboarding guiado.',
+    a: 'Pulsa "Empezar 30 días gratis" arriba, regístrate con tu email o con Google en menos de un minuto y entras directo al onboarding guiado.',
   },
   {
     q: '¿Necesito conocimientos técnicos?',
-    a: 'No. WildsLaunch está diseñada para creadores, coaches y expertos sin background técnico. La IA hace el trabajo pesado, tú solo respondes preguntas sobre tu negocio.',
+    a: 'No. WildsLaunch está pensada para creadores, coaches y expertos sin background técnico. La IA realiza el trabajo pesado y tú solo respondes preguntas sobre tu negocio.',
   },
   {
     q: '¿Puedo cancelar en cualquier momento?',
-    a: 'Sí. Cancelas con un click desde tu panel. Sin permanencias ni penalizaciones. Si cancelas, conservas el acceso hasta el final del mes ya pagado.',
+    a: 'Sí. Cancelas con un clic desde tu panel. Sin permanencias ni penalizaciones. Si cancelas, conservas el acceso hasta el final del periodo ya facturado.',
   },
   {
     q: '¿Qué tipo de negocios pueden usar WildsLaunch?',
-    a: 'Cualquier negocio que venda conocimiento: cursos, mentorías, formaciones, programas, comunidades, ebooks, membresías. Si vendes lo que sabes, WildsLaunch te encaja.',
+    a: 'Cualquier negocio que venda conocimiento: cursos, mentorías, formaciones, programas, comunidades, ebooks y membresías. Si monetizas lo que sabes, WildsLaunch encaja.',
   },
   {
     q: '¿Mis datos están seguros?',
-    a: 'Sí. Tu información se guarda con cifrado, autenticación con Google OAuth y Row-Level Security en base de datos. No vendemos ni compartimos tus datos.',
+    a: 'Sí. La infraestructura usa cifrado en tránsito y en reposo, autenticación con Google OAuth y Row-Level Security en la base de datos. No vendemos ni compartimos los datos.',
   },
   {
     q: '¿Puedo importar mi marca actual?',
-    a: 'Sí. Si ya tienes logo, colores y tipografía, puedes subirlos en el onboarding. Si no los tienes, la IA te los genera y eliges entre 5 propuestas.',
+    a: 'Sí. Si ya tienes logo, colores y tipografía, los subes en el onboarding. Si no los tienes, la IA te genera cinco propuestas y eliges la que prefieras.',
   },
   {
     q: '¿Y si necesito ayuda personalizada?',
-    a: 'El plan Professional incluye soporte prioritario por email. Escríbenos a hola@wildslaunch.com y te respondemos en 24h. Para sesiones 1:1 con nuestro equipo, escríbenos también desde ahí.',
+    a: 'El plan Professional incluye soporte prioritario por email. Escríbenos a hola@wildslaunch.com y respondemos en 24 horas laborables.',
   },
 ]
+
+/* ─── Atomos de estilo reutilizables ────────────────────────────── */
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      style={{
+        fontFamily: fontSans,
+        fontSize: '11px',
+        fontWeight: 600,
+        letterSpacing: '0.14em',
+        textTransform: 'uppercase',
+        color: GARNET_DEEP,
+        opacity: 0.7,
+      }}
+    >
+      {children}
+    </p>
+  )
+}
+
+function SectionTitle({
+  children,
+  size = 'lg',
+}: {
+  children: React.ReactNode
+  size?: 'md' | 'lg' | 'xl'
+}) {
+  const sizes = {
+    md: 'clamp(1.7rem, 3.4vw, 2.3rem)',
+    lg: 'clamp(2rem, 4vw, 2.8rem)',
+    xl: 'clamp(2.4rem, 5.4vw, 4rem)',
+  }
+  return (
+    <h2
+      style={{
+        fontFamily: fontSerif,
+        fontWeight: 600,
+        color: GARNET_DEEP,
+        fontSize: sizes[size],
+        lineHeight: 1.1,
+        letterSpacing: '-0.02em',
+      }}
+    >
+      {children}
+    </h2>
+  )
+}
+
+/** Palabra-acento: Playfair italic mismo tamaño que el resto.
+ *  Se usa con moderación (no más de una por titular) para dar voz
+ *  sin caer en script tipo Caveat. */
+function Accent({ children }: { children: React.ReactNode }) {
+  return (
+    <em
+      style={{
+        fontFamily: fontSerif,
+        fontStyle: 'italic',
+        fontWeight: 500,
+        color: GARNET_DEEP,
+      }}
+    >
+      {children}
+    </em>
+  )
+}
+
+/* ─── Página ────────────────────────────────────────────────────── */
 
 export default function Home() {
   return (
@@ -155,16 +232,16 @@ export default function Home() {
       style={{
         backgroundColor: PAGE_BG,
         fontFamily: fontSans,
-        color: '#2A1F1B',
+        color: GARNET_INK,
       }}
     >
-      {/* ── NAVBAR ──────────────────────────────────────────────── */}
+      {/* ── NAVBAR ───────────────────────────────────────────────── */}
       <header
-        className="sticky top-0 z-50 border-b"
+        className="sticky top-0 z-50"
         style={{
-          borderColor: 'rgba(107,26,26,0.08)',
-          backgroundColor: 'rgba(240,235,225,0.85)',
-          backdropFilter: 'blur(10px)',
+          borderBottom: `1px solid ${HAIRLINE_SOFT}`,
+          backgroundColor: 'rgba(240,235,225,0.78)',
+          backdropFilter: 'blur(12px)',
         }}
       >
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
@@ -172,141 +249,115 @@ export default function Home() {
             href="/"
             style={{
               fontFamily: fontSerif,
-              fontWeight: 700,
-              fontSize: '22px',
+              fontWeight: 600,
+              fontSize: '20px',
               color: GARNET_DEEP,
-              letterSpacing: '-0.01em',
+              letterSpacing: '-0.015em',
               textDecoration: 'none',
             }}
           >
             WildsLaunch
           </Link>
-          <div className="hidden items-center gap-7 sm:flex">
-            <a
-              href="#features"
-              className="text-[13.5px] font-medium"
-              style={{ color: SUBTITLE_GRAY, textDecoration: 'none' }}
-            >
-              Funcionalidades
+          <div className="hidden items-center gap-8 sm:flex">
+            <a href="#features" className="nav-link">
+              Producto
             </a>
-            <a
-              href="#pricing"
-              className="text-[13.5px] font-medium"
-              style={{ color: SUBTITLE_GRAY, textDecoration: 'none' }}
-            >
+            <a href="#pricing" className="nav-link">
               Precios
             </a>
-            <a
-              href="#faq"
-              className="text-[13.5px] font-medium"
-              style={{ color: SUBTITLE_GRAY, textDecoration: 'none' }}
-            >
+            <a href="#faq" className="nav-link">
               FAQ
             </a>
-            <Link
-              href="/login"
-              className="text-[13.5px] font-medium"
-              style={{ color: GARNET_DEEP, textDecoration: 'none' }}
-            >
-              Login
+            <Link href="/login" className="nav-link">
+              Acceder
             </Link>
           </div>
           <Link
             href="/signup"
-            className="rounded-full px-5 py-2.5 text-[13px] font-bold transition-all"
+            className="rounded-md px-4 py-2 text-[13px] font-semibold transition-opacity hover:opacity-90"
             style={{
               backgroundColor: GARNET_DEEP,
               color: '#FFFFFF',
               textDecoration: 'none',
+              letterSpacing: '-0.005em',
             }}
           >
-            Empieza gratis
+            Empezar gratis
           </Link>
         </nav>
+        <style>{`
+          .nav-link {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: ${SUBTITLE_GRAY};
+            text-decoration: none;
+            transition: color 0.15s ease;
+          }
+          .nav-link:hover { color: ${GARNET_DEEP}; }
+        `}</style>
       </header>
 
-      {/* ── HERO ────────────────────────────────────────────────── */}
-      <section className="px-6 py-20 text-center sm:py-28">
-        <div className="mx-auto max-w-4xl">
-          <p
-            style={{
-              fontFamily: fontSans,
-              fontSize: '11.5px',
-              fontWeight: 700,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: GARNET_DEEP,
-              opacity: 0.85,
-            }}
-          >
-            La plataforma todo-en-uno para lanzamientos digitales
-          </p>
+      {/* ── HERO ─────────────────────────────────────────────────── */}
+      <section className="px-6 pb-20 pt-24 sm:pb-28 sm:pt-32">
+        <div className="mx-auto max-w-4xl text-center">
+          <Eyebrow>La plataforma para lanzamientos digitales</Eyebrow>
           <h1
             className="mt-5"
             style={{
               fontFamily: fontSerif,
-              fontWeight: 700,
+              fontWeight: 600,
               color: GARNET_DEEP,
-              fontSize: 'clamp(2.4rem, 5.4vw, 4.2rem)',
-              lineHeight: 1.05,
-              letterSpacing: '-0.02em',
+              fontSize: 'clamp(2.6rem, 6vw, 4.6rem)',
+              lineHeight: 1.02,
+              letterSpacing: '-0.025em',
             }}
           >
-            Lanza tu negocio digital{' '}
-            <span
-              style={{
-                fontFamily: fontScript,
-                fontWeight: 600,
-                fontStyle: 'italic',
-                fontSize: '1.18em',
-                color: GARNET_ROSE,
-              }}
-            >
-              salvaje.
-            </span>
+            Tu lanzamiento digital,
+            <br />
+            <Accent>de principio a fin.</Accent>
           </h1>
           <p
-            className="mx-auto mt-7 max-w-2xl"
+            className="mx-auto mt-7 max-w-xl"
             style={{
               fontFamily: fontSans,
               fontSize: '16.5px',
-              lineHeight: 1.6,
+              lineHeight: 1.55,
               color: SUBTITLE_GRAY,
             }}
           >
             Avatar, oferta, marca, slides, landings, captación, WhatsApp,
-            emails y CRM — todo generado con IA desde un onboarding guiado.
-            Diseñado para creadores, coaches y expertos que quieren vivir
-            de lo que saben.
+            emails y CRM. Generado con IA desde un onboarding guiado y
+            listo para vender.
           </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              href="/signup"
-              className="rounded-full px-7 py-3.5 text-[14px] font-bold transition-all"
+              href="/api/checkout?plan=professional"
+              className="inline-flex items-center justify-center rounded-md px-6 py-3 text-[14px] font-semibold transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: GARNET_DEEP,
                 color: '#FFFFFF',
                 textDecoration: 'none',
-                boxShadow: '0 8px 22px -10px rgba(107,26,26,0.55)',
+                letterSpacing: '-0.005em',
               }}
             >
-              Empieza gratis 30 días →
+              Empezar 30 días gratis
             </Link>
             <Link
               href="#pricing"
-              className="rounded-full px-7 py-3.5 text-[14px] font-bold transition-all"
+              className="inline-flex items-center justify-center rounded-md px-6 py-3 text-[14px] font-semibold transition-colors"
               style={{
                 background: 'transparent',
-                border: `1.5px solid ${GARNET_BORDER}`,
+                border: `1px solid ${HAIRLINE}`,
                 color: GARNET_DEEP,
                 textDecoration: 'none',
+                letterSpacing: '-0.005em',
               }}
             >
               Ver precios
             </Link>
           </div>
           <p
-            className="mt-4"
+            className="mt-5"
             style={{
               fontFamily: fontSans,
               fontSize: '12.5px',
@@ -314,54 +365,71 @@ export default function Home() {
               opacity: 0.85,
             }}
           >
-            Sin tarjeta · Cancela cuando quieras · Soporte en español
+            Sin coste durante 30 días · Cancela en un clic · Soporte en
+            español
           </p>
+        </div>
+
+        {/* Tarjeta de "snapshot" del producto (placeholder visual sobrio).
+            Sustituye al espacio en blanco entre hero y features. */}
+        <div className="mx-auto mt-16 max-w-5xl">
+          <div
+            style={{
+              borderRadius: '16px',
+              border: `1px solid ${HAIRLINE}`,
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #F8F2E5 100%)',
+              padding: '8px',
+              boxShadow:
+                '0 30px 60px -30px rgba(107,26,26,0.18), 0 12px 22px -12px rgba(107,26,26,0.10)',
+            }}
+          >
+            <div
+              style={{
+                borderRadius: '10px',
+                background: '#FFFFFF',
+                border: `1px solid ${HAIRLINE_SOFT}`,
+                height: 'clamp(220px, 32vw, 380px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: SUBTITLE_GRAY,
+                fontSize: '13px',
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                fontWeight: 600,
+              }}
+            >
+              Vista previa del producto
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── FEATURES GRID ────────────────────────────────────────── */}
-      <section id="features" className="px-6 py-20">
+      {/* ── FEATURES GRID ─────────────────────────────────────────── */}
+      <section
+        id="features"
+        className="px-6 py-24"
+        style={{ backgroundColor: SECTION_BG_ALT }}
+      >
         <div className="mx-auto max-w-6xl">
-          <header className="mb-12 text-center">
-            <p
-              style={{
-                fontFamily: fontSans,
-                fontSize: '11px',
-                fontWeight: 700,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                color: GARNET_DEEP,
-                opacity: 0.85,
-              }}
-            >
-              Funcionalidades
-            </p>
+          <header className="mb-14 max-w-2xl">
+            <Eyebrow>Producto</Eyebrow>
             <h2
               className="mt-3"
               style={{
                 fontFamily: fontSerif,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: GARNET_DEEP,
-                fontSize: 'clamp(1.9rem, 4vw, 2.8rem)',
-                lineHeight: 1.15,
-                letterSpacing: '-0.01em',
+                fontSize: 'clamp(1.9rem, 4vw, 2.6rem)',
+                lineHeight: 1.12,
+                letterSpacing: '-0.02em',
               }}
             >
-              Tu lanzamiento entero,{' '}
-              <span
-                style={{
-                  fontFamily: fontScript,
-                  fontWeight: 600,
-                  fontStyle: 'italic',
-                  fontSize: '1.18em',
-                  color: GARNET_ROSE,
-                }}
-              >
-                un solo sitio.
-              </span>
+              Todo lo que necesitas para un lanzamiento,{' '}
+              <Accent>en una sola plataforma.</Accent>
             </h2>
             <p
-              className="mx-auto mt-4 max-w-2xl"
+              className="mt-4 max-w-xl"
               style={{
                 fontFamily: fontSans,
                 fontSize: '15px',
@@ -369,16 +437,16 @@ export default function Home() {
                 color: SUBTITLE_GRAY,
               }}
             >
-              Sustituye 10 herramientas distintas con una sola plataforma.
-              Sin desarrollos externos, sin coste técnico adicional.
+              Sustituye 10 herramientas distintas por un único producto.
+              Sin desarrollos externos ni coste técnico adicional.
             </p>
           </header>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => (
               <HomeFeatureCard
                 key={f.title}
-                icon={f.icon}
+                iconKey={f.iconKey}
                 title={f.title}
                 description={f.description}
               />
@@ -387,125 +455,67 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── SECCIÓN FRANKENSTEIN ────────────────────────────────── */}
-      <section className="px-6 py-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2
+      {/* ── PUNTO DE DOLOR / "FRANKENSTEIN" ──────────────────────── */}
+      <section className="px-6 py-24">
+        <div className="mx-auto max-w-3xl">
+          <div
             style={{
-              fontFamily: fontSerif,
-              fontWeight: 700,
-              color: GARNET_DEEP,
-              fontSize: 'clamp(1.9rem, 4vw, 2.8rem)',
-              lineHeight: 1.15,
+              borderTop: `1px solid ${HAIRLINE}`,
+              borderBottom: `1px solid ${HAIRLINE}`,
+              padding: '48px 0',
             }}
           >
-            Deja de pagar mil softwares,{' '}
-            <span
+            <SectionTitle size="md">
+              Dejas de pagar diez herramientas distintas.{' '}
+              <Accent>Usas una sola.</Accent>
+            </SectionTitle>
+            <div
+              className="mt-6 grid gap-5 sm:grid-cols-2"
               style={{
-                fontFamily: fontScript,
-                fontWeight: 600,
-                fontStyle: 'italic',
-                fontSize: '1.18em',
-                color: GARNET_ROSE,
+                fontFamily: fontSans,
+                fontSize: '15px',
+                lineHeight: 1.65,
+                color: SUBTITLE_GRAY,
               }}
             >
-              usa solo uno.
-            </span>
-          </h2>
-          <p
-            className="mx-auto mt-6 max-w-xl"
-            style={{
-              fontFamily: fontSans,
-              fontSize: '15.5px',
-              lineHeight: 1.7,
-              color: SUBTITLE_GRAY,
-            }}
-          >
-            Si usas una herramienta para los emails, otra para tus landings,
-            otra para vender, otra para organizar a tus alumnos o clientes,
-            otra para gestionar tu base de datos…
-          </p>
-          <p
-            className="mx-auto mt-4 max-w-xl"
-            style={{
-              fontFamily: fontSerif,
-              fontStyle: 'italic',
-              fontSize: '17px',
-              lineHeight: 1.65,
-              color: GARNET_DEEP,
-              fontWeight: 600,
-            }}
-          >
-            Si es así, no tienes un negocio.
-            <br />
-            Tienes un Frankenstein digital.
-          </p>
-          <p
-            className="mx-auto mt-4"
-            style={{
-              fontFamily: fontSans,
-              fontSize: '15.5px',
-              color: SUBTITLE_GRAY,
-            }}
-          >
-            WildsLaunch lo cambia todo.
-          </p>
-          <div className="mt-8">
-            <Link
-              href="/signup"
-              className="inline-block rounded-full px-7 py-3.5 text-[14px] font-bold"
-              style={{
-                backgroundColor: GARNET_DEEP,
-                color: '#FFFFFF',
-                textDecoration: 'none',
-                boxShadow: '0 8px 22px -10px rgba(107,26,26,0.55)',
-              }}
-            >
-              Empieza gratis 30 días →
-            </Link>
+              <p>
+                Si tienes una herramienta para los emails, otra para tus
+                landings, otra para vender, otra para organizar a tus
+                alumnos o clientes y otra para tu base de datos, no
+                tienes un negocio: tienes infraestructura fragmentada.
+              </p>
+              <p>
+                WildsLaunch reemplaza ese stack con una única plataforma
+                pensada para lanzar y escalar productos digitales.
+                Migración guiada, datos exportables y soporte en
+                español.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── PRICING ─────────────────────────────────────────────── */}
-      <section id="pricing" className="px-6 py-20">
+      {/* ── PRICING ──────────────────────────────────────────────── */}
+      <section
+        id="pricing"
+        className="px-6 py-24"
+        style={{ backgroundColor: SECTION_BG_ALT }}
+      >
         <div className="mx-auto max-w-6xl">
           <header className="mb-12 text-center">
-            <p
-              style={{
-                fontFamily: fontSans,
-                fontSize: '11px',
-                fontWeight: 700,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                color: GARNET_DEEP,
-                opacity: 0.85,
-              }}
-            >
-              Precios
-            </p>
+            <Eyebrow>Precios</Eyebrow>
             <h2
               className="mt-3"
               style={{
                 fontFamily: fontSerif,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: GARNET_DEEP,
-                fontSize: 'clamp(1.9rem, 4vw, 2.8rem)',
-                lineHeight: 1.15,
+                fontSize: 'clamp(1.9rem, 4vw, 2.6rem)',
+                lineHeight: 1.12,
+                letterSpacing: '-0.02em',
               }}
             >
-              Empieza ahora,{' '}
-              <span
-                style={{
-                  fontFamily: fontScript,
-                  fontWeight: 600,
-                  fontStyle: 'italic',
-                  fontSize: '1.18em',
-                  color: GARNET_ROSE,
-                }}
-              >
-                es gratis.
-              </span>
+              Empieza hoy. <Accent>Sin cargo durante 30 días.</Accent>
             </h2>
             <p
               className="mx-auto mt-4 max-w-xl"
@@ -516,9 +526,8 @@ export default function Home() {
                 color: SUBTITLE_GRAY,
               }}
             >
-              Prueba WildsLaunch durante 30 días <strong>gratis</strong>.
-              Cancelas cuando quieras. No te cobramos nada si decides que
-              no es para ti. Sin preguntas.
+              Prueba WildsLaunch 30 días gratis. Cancela cuando quieras.
+              Si decides que no encaja, no se realiza ningún cargo.
             </p>
           </header>
 
@@ -528,61 +537,64 @@ export default function Home() {
                 key={p.name}
                 className="relative flex flex-col"
                 style={{
-                  backgroundColor: p.highlight ? CARD_BG : '#FFFFFF',
+                  backgroundColor: '#FFFFFF',
                   border: p.highlight
-                    ? `2px solid ${GARNET_DEEP}`
-                    : `1.5px solid ${GARNET_BORDER}`,
-                  borderRadius: '20px',
-                  padding: 'clamp(24px, 3vw, 32px)',
+                    ? `1.5px solid ${GARNET_DEEP}`
+                    : `1px solid ${HAIRLINE}`,
+                  borderRadius: '14px',
+                  padding: '32px 28px',
                   boxShadow: p.highlight
-                    ? '0 18px 40px -22px rgba(107,26,26,0.32)'
+                    ? '0 24px 50px -28px rgba(107,26,26,0.28)'
                     : 'none',
                 }}
               >
                 {p.highlight && (
                   <span
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1"
+                    className="absolute -top-2.5 left-6 rounded-full px-2.5 py-1"
                     style={{
                       backgroundColor: GARNET_DEEP,
                       color: '#FFFFFF',
                       fontFamily: fontSans,
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      letterSpacing: '0.14em',
+                      fontSize: '10px',
+                      fontWeight: 600,
+                      letterSpacing: '0.10em',
                       textTransform: 'uppercase',
                     }}
                   >
-                    Más popular
+                    Recomendado
                   </span>
                 )}
-                <div
-                  style={{
-                    fontSize: '28px',
-                    color: GARNET_ROSE,
-                    marginBottom: '12px',
-                  }}
-                >
-                  {p.icon}
-                </div>
                 <h3
                   style={{
                     fontFamily: fontSerif,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: GARNET_DEEP,
-                    fontSize: '22px',
-                    letterSpacing: '-0.005em',
+                    fontSize: '20px',
+                    letterSpacing: '-0.01em',
                   }}
                 >
                   {p.name}
                 </h3>
-                <div className="mt-2 flex items-baseline gap-1">
+                <p
+                  className="mt-1.5"
+                  style={{
+                    fontFamily: fontSans,
+                    fontSize: '13px',
+                    color: SUBTITLE_GRAY,
+                  }}
+                >
+                  {p.description}
+                </p>
+
+                <div className="mt-6 flex items-baseline gap-1.5">
                   <span
                     style={{
                       fontFamily: fontSerif,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       color: GARNET_DEEP,
-                      fontSize: '38px',
+                      fontSize: '40px',
                       lineHeight: 1,
+                      letterSpacing: '-0.025em',
                     }}
                   >
                     {p.price}
@@ -590,30 +602,25 @@ export default function Home() {
                   <span
                     style={{
                       fontFamily: fontSans,
-                      fontSize: '13px',
+                      fontSize: '14px',
                       color: SUBTITLE_GRAY,
                     }}
                   >
                     {p.period}
                   </span>
                 </div>
-                <p
-                  className="mt-2"
-                  style={{
-                    fontFamily: fontSans,
-                    fontStyle: 'italic',
-                    fontSize: '13px',
-                    color: SUBTITLE_GRAY,
-                  }}
-                >
-                  {p.description}
-                </p>
+
+                <div
+                  className="my-6"
+                  style={{ borderTop: `1px solid ${HAIRLINE_SOFT}` }}
+                />
+
                 <ul
-                  className="mt-6 space-y-2.5"
+                  className="space-y-2.5"
                   style={{
                     fontFamily: fontSans,
                     fontSize: '13.5px',
-                    color: '#2A1F1B',
+                    color: GARNET_INK,
                     listStyle: 'none',
                     padding: 0,
                     margin: 0,
@@ -622,27 +629,37 @@ export default function Home() {
                 >
                   {p.features.map((f, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <span style={{ color: GARNET_ROSE, fontWeight: 700 }}>
-                        ✓
-                      </span>
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke={GARNET_DEEP}
+                        strokeWidth={2.2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden
+                        style={{ marginTop: '3px', flexShrink: 0 }}
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-auto pt-7">
+
+                <div className="mt-auto pt-8">
                   <Link
                     href={`/api/checkout?plan=${p.name.toLowerCase()}`}
-                    className="block w-full rounded-full px-5 py-3 text-center text-[13px] font-bold transition-all"
+                    className="block w-full rounded-md px-5 py-3 text-center text-[13.5px] font-semibold transition-opacity hover:opacity-90"
                     style={{
                       backgroundColor: p.highlight ? GARNET_DEEP : '#FFFFFF',
                       color: p.highlight ? '#FFFFFF' : GARNET_DEEP,
                       border: p.highlight
-                        ? 'none'
-                        : `1.5px solid ${GARNET_BORDER}`,
+                        ? `1px solid ${GARNET_DEEP}`
+                        : `1px solid ${HAIRLINE}`,
                       textDecoration: 'none',
-                      boxShadow: p.highlight
-                        ? '0 6px 18px -8px rgba(107,26,26,0.55)'
-                        : 'none',
+                      letterSpacing: '-0.005em',
                     }}
                   >
                     {p.cta}
@@ -651,55 +668,75 @@ export default function Home() {
               </div>
             ))}
           </div>
+
+          <p
+            className="mx-auto mt-8 max-w-md text-center"
+            style={{
+              fontSize: '12.5px',
+              color: SUBTITLE_GRAY,
+              lineHeight: 1.5,
+            }}
+          >
+            Todos los planes incluyen actualizaciones, cifrado y soporte
+            por email. Facturación mensual a través de Polar.
+          </p>
         </div>
       </section>
 
-      {/* ── FAQ ─────────────────────────────────────────────────── */}
-      <section id="faq" className="px-6 py-20">
-        <div className="mx-auto max-w-3xl">
-          <header className="mb-10">
+      {/* ── FAQ ──────────────────────────────────────────────────── */}
+      <section id="faq" className="px-6 py-24">
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_2fr]">
+          <header>
+            <Eyebrow>FAQ</Eyebrow>
             <h2
+              className="mt-3"
               style={{
                 fontFamily: fontSerif,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: GARNET_DEEP,
-                fontSize: 'clamp(2.2rem, 5vw, 3.4rem)',
-                lineHeight: 1.05,
+                fontSize: 'clamp(1.9rem, 4vw, 2.6rem)',
+                lineHeight: 1.12,
                 letterSpacing: '-0.02em',
               }}
             >
-              FAQ
+              Preguntas frecuentes
             </h2>
+            <p
+              className="mt-4 max-w-xs"
+              style={{
+                fontFamily: fontSans,
+                fontSize: '14px',
+                lineHeight: 1.6,
+                color: SUBTITLE_GRAY,
+              }}
+            >
+              ¿No encuentras lo que buscas? Escríbenos a{' '}
+              <a
+                href="mailto:hola@wildslaunch.com"
+                style={{
+                  color: GARNET_DEEP,
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '3px',
+                }}
+              >
+                hola@wildslaunch.com
+              </a>
+              .
+            </p>
           </header>
           <HomeFaq items={FAQ} />
         </div>
       </section>
 
-      {/* ── CTA FINAL ───────────────────────────────────────────── */}
-      <section className="px-6 py-20 text-center">
-        <div className="mx-auto max-w-3xl">
-          <h2
-            style={{
-              fontFamily: fontSerif,
-              fontWeight: 700,
-              color: GARNET_DEEP,
-              fontSize: 'clamp(2rem, 4.4vw, 3.2rem)',
-              lineHeight: 1.1,
-            }}
-          >
-            Tu próximo lanzamiento empieza{' '}
-            <span
-              style={{
-                fontFamily: fontScript,
-                fontWeight: 600,
-                fontStyle: 'italic',
-                fontSize: '1.18em',
-                color: GARNET_ROSE,
-              }}
-            >
-              hoy.
-            </span>
-          </h2>
+      {/* ── CTA FINAL ────────────────────────────────────────────── */}
+      <section
+        className="px-6 py-24"
+        style={{ backgroundColor: SECTION_BG_ALT }}
+      >
+        <div className="mx-auto max-w-3xl text-center">
+          <SectionTitle size="lg">
+            Tu próximo lanzamiento empieza <Accent>hoy.</Accent>
+          </SectionTitle>
           <p
             className="mx-auto mt-5 max-w-xl"
             style={{
@@ -709,100 +746,83 @@ export default function Home() {
               color: SUBTITLE_GRAY,
             }}
           >
-            Regístrate en 30 segundos. Genera tu primer lanzamiento en
-            menos de una hora.
+            Regístrate en menos de un minuto. Genera tu primer
+            lanzamiento en menos de una hora.
           </p>
-          <div className="mt-8">
+          <div className="mt-9">
             <Link
-              href="/signup"
-              className="inline-block rounded-full px-8 py-4 text-[14.5px] font-bold"
+              href="/api/checkout?plan=professional"
+              className="inline-flex items-center justify-center rounded-md px-6 py-3 text-[14px] font-semibold transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: GARNET_DEEP,
                 color: '#FFFFFF',
                 textDecoration: 'none',
-                boxShadow: '0 10px 28px -10px rgba(107,26,26,0.55)',
+                letterSpacing: '-0.005em',
               }}
             >
-              Empieza gratis 30 días →
+              Empezar 30 días gratis
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ── FOOTER ──────────────────────────────────────────────── */}
+      {/* ── FOOTER ───────────────────────────────────────────────── */}
       <footer
-        className="border-t px-6 py-10"
-        style={{ borderColor: 'rgba(107,26,26,0.10)' }}
+        className="px-6 py-12"
+        style={{ borderTop: `1px solid ${HAIRLINE_SOFT}` }}
       >
-        <div className="mx-auto max-w-6xl flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-          <Link
-            href="/"
-            style={{
-              fontFamily: fontSerif,
-              fontWeight: 700,
-              fontSize: '18px',
-              color: GARNET_DEEP,
-              textDecoration: 'none',
-            }}
-          >
-            WildsLaunch
-          </Link>
-          <div className="flex flex-wrap items-center justify-center gap-5">
-            <a
-              href="#features"
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div>
+            <Link
+              href="/"
               style={{
-                color: SUBTITLE_GRAY,
-                fontSize: '12.5px',
+                fontFamily: fontSerif,
+                fontWeight: 600,
+                fontSize: '17px',
+                color: GARNET_DEEP,
+                letterSpacing: '-0.015em',
                 textDecoration: 'none',
               }}
             >
-              Funcionalidades
+              WildsLaunch
+            </Link>
+            <p
+              className="mt-1"
+              style={{
+                fontSize: '12px',
+                color: SUBTITLE_GRAY,
+              }}
+            >
+              © 2026 WildsLaunch. Todos los derechos reservados.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            <a href="#features" className="footer-link">
+              Producto
             </a>
-            <a
-              href="#pricing"
-              style={{
-                color: SUBTITLE_GRAY,
-                fontSize: '12.5px',
-                textDecoration: 'none',
-              }}
-            >
+            <a href="#pricing" className="footer-link">
               Precios
             </a>
-            <a
-              href="#faq"
-              style={{
-                color: SUBTITLE_GRAY,
-                fontSize: '12.5px',
-                textDecoration: 'none',
-              }}
-            >
+            <a href="#faq" className="footer-link">
               FAQ
             </a>
-            <Link
-              href="/login"
-              style={{
-                color: SUBTITLE_GRAY,
-                fontSize: '12.5px',
-                textDecoration: 'none',
-              }}
-            >
-              Login
+            <Link href="/login" className="footer-link">
+              Acceder
             </Link>
-            <a
-              href="mailto:hola@wildslaunch.com"
-              style={{
-                color: SUBTITLE_GRAY,
-                fontSize: '12.5px',
-                textDecoration: 'none',
-              }}
-            >
-              hola@wildslaunch.com
+            <a href="mailto:hola@wildslaunch.com" className="footer-link">
+              Contacto
             </a>
           </div>
-          <p style={{ color: SUBTITLE_GRAY, fontSize: '11.5px' }}>
-            © 2026 WildsLaunch · Hecho con cariño en España
-          </p>
         </div>
+        <style>{`
+          .footer-link {
+            font-size: 12.5px;
+            color: ${SUBTITLE_GRAY};
+            text-decoration: none;
+            transition: color 0.15s ease;
+          }
+          .footer-link:hover { color: ${GARNET_DEEP}; }
+        `}</style>
       </footer>
     </div>
   )
