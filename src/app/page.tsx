@@ -86,21 +86,34 @@ const FEATURES: Feature[] = [
   },
 ]
 
-const PRICING = [
+interface PricingPlan {
+  name: string
+  price: string
+  period: string
+  highlight: boolean
+  tagline: string
+  features: {
+    label: string
+    emphasized?: boolean
+  }[]
+  cta: string
+}
+
+const PRICING: PricingPlan[] = [
   {
     name: 'Starter',
     price: '97€',
     period: '/mes',
     highlight: false,
-    description: 'Para tu primer lanzamiento.',
+    tagline: 'Lo esencial para lanzar tu primer producto digital.',
     features: [
-      '1 lanzamiento activo',
-      'Avatar y oferta con IA',
-      'Landings de captación y venta',
-      'Marca y logo',
-      'Slides del evento',
-      'Email marketing básico',
-      'CRM de leads',
+      { label: '1 lanzamiento activo' },
+      { label: 'Avatar y oferta con IA' },
+      { label: 'Landings de captación y venta' },
+      { label: 'Marca y logo generados con IA' },
+      { label: 'Slides del evento' },
+      { label: 'Email marketing básico' },
+      { label: 'CRM de leads' },
     ],
     cta: 'Empezar 30 días gratis',
   },
@@ -109,18 +122,41 @@ const PRICING = [
     price: '147€',
     period: '/mes',
     highlight: true,
-    description: 'Para escalar y vender en grande.',
+    tagline:
+      'Para creadores que ya venden y quieren escalar varios lanzamientos.',
     features: [
-      'Todo lo de Starter',
-      '3 lanzamientos simultáneos',
-      'Captación en redes con IA (reels, ads, calendario)',
-      'Calentamiento WhatsApp (encuestas y secuencia)',
-      'Métricas avanzadas y tests A/B',
-      'Soporte prioritario',
+      { label: 'Todo lo de Starter, y además:' },
+      { label: '3 lanzamientos simultáneos', emphasized: true },
+      {
+        label: 'Captación en redes con IA (reels, ads, calendario)',
+        emphasized: true,
+      },
+      {
+        label: 'Calentamiento WhatsApp (encuestas y secuencia)',
+        emphasized: true,
+      },
+      { label: 'Métricas avanzadas y tests A/B', emphasized: true },
+      { label: 'Soporte prioritario por email' },
     ],
     cta: 'Empezar 30 días gratis',
   },
 ]
+
+/** Stack de herramientas que sustituye WildsLaunch — usado para el
+ *  anchor de precio "vs la suma del stack tradicional". Suma ≈ 580€/mes. */
+const STACK_TOOLS = [
+  { name: 'Notion', use: 'Avatar / docs', cost: 12 },
+  { name: 'Canva Pro', use: 'Marca / slides', cost: 13 },
+  { name: 'Webflow', use: 'Landings', cost: 39 },
+  { name: 'ConvertKit', use: 'Email marketing', cost: 49 },
+  { name: 'ManyChat', use: 'WhatsApp', cost: 25 },
+  { name: 'Pipedrive', use: 'CRM', cost: 49 },
+  { name: 'Hootsuite', use: 'Redes sociales', cost: 99 },
+  { name: 'ChatGPT Plus', use: 'IA copy', cost: 20 },
+  { name: 'Mixpanel', use: 'Métricas', cost: 28 },
+  { name: 'Zapier', use: 'Automatización', cost: 49 },
+] as const
+const STACK_TOTAL = STACK_TOOLS.reduce((sum, t) => sum + t.cost, 0)
 
 const FAQ = [
   {
@@ -502,7 +538,8 @@ export default function Home() {
         style={{ backgroundColor: SECTION_BG_ALT }}
       >
         <div className="mx-auto max-w-6xl">
-          <header className="mb-12 text-center">
+          {/* Header */}
+          <header className="mb-14 text-center">
             <Eyebrow>Precios</Eyebrow>
             <h2
               className="mt-3"
@@ -510,176 +547,445 @@ export default function Home() {
                 fontFamily: fontSerif,
                 fontWeight: 600,
                 color: GARNET_DEEP,
-                fontSize: 'clamp(1.9rem, 4vw, 2.6rem)',
-                lineHeight: 1.12,
-                letterSpacing: '-0.02em',
+                fontSize: 'clamp(2.1rem, 4.4vw, 3rem)',
+                lineHeight: 1.08,
+                letterSpacing: '-0.025em',
               }}
             >
-              Empieza hoy. <Accent>Sin cargo durante 30 días.</Accent>
+              Un precio. <Accent>Todo incluido.</Accent>
             </h2>
             <p
-              className="mx-auto mt-4 max-w-xl"
+              className="mx-auto mt-5 max-w-lg"
               style={{
                 fontFamily: fontSans,
-                fontSize: '15px',
+                fontSize: '15.5px',
                 lineHeight: 1.55,
                 color: SUBTITLE_GRAY,
               }}
             >
-              Prueba WildsLaunch 30 días gratis. Cancela cuando quieras.
-              Si decides que no encaja, no se realiza ningún cargo.
+              Sustituye 10 herramientas que costarían{' '}
+              <strong style={{ color: GARNET_DEEP }}>
+                {STACK_TOTAL}€/mes
+              </strong>{' '}
+              por separado. WildsLaunch lo unifica todo. Empieza con 30
+              días de prueba sin coste.
             </p>
           </header>
 
-          <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-2">
-            {PRICING.map((p) => (
+          {/* Tarjetas */}
+          <div className="mx-auto grid max-w-4xl items-stretch gap-6 md:grid-cols-2">
+            {PRICING.map((p) => {
+              const isHi = p.highlight
+              const bg = isHi ? GARNET_DEEP : '#FFFFFF'
+              const text = isHi ? '#FFFFFF' : GARNET_INK
+              const muted = isHi ? 'rgba(255,255,255,0.72)' : SUBTITLE_GRAY
+              const divider = isHi
+                ? 'rgba(255,255,255,0.16)'
+                : HAIRLINE_SOFT
+              return (
+                <div
+                  key={p.name}
+                  className="relative flex flex-col"
+                  style={{
+                    backgroundColor: bg,
+                    border: isHi
+                      ? '1px solid transparent'
+                      : `1px solid ${HAIRLINE}`,
+                    borderRadius: '16px',
+                    padding: '34px 30px 30px',
+                    boxShadow: isHi
+                      ? '0 32px 60px -28px rgba(107,26,26,0.45), 0 12px 30px -16px rgba(107,26,26,0.20)'
+                      : '0 1px 0 rgba(107,26,26,0.04)',
+                    color: text,
+                  }}
+                >
+                  {/* Header del card */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3
+                        style={{
+                          fontFamily: fontSerif,
+                          fontWeight: 600,
+                          color: isHi ? '#FFFFFF' : GARNET_DEEP,
+                          fontSize: '22px',
+                          lineHeight: 1,
+                          letterSpacing: '-0.01em',
+                        }}
+                      >
+                        {p.name}
+                      </h3>
+                      <p
+                        className="mt-2"
+                        style={{
+                          fontFamily: fontSans,
+                          fontSize: '13.5px',
+                          lineHeight: 1.5,
+                          color: muted,
+                          maxWidth: '28ch',
+                        }}
+                      >
+                        {p.tagline}
+                      </p>
+                    </div>
+                    {isHi && (
+                      <span
+                        className="rounded-full px-2.5 py-1"
+                        style={{
+                          backgroundColor: '#FFFFFF',
+                          color: GARNET_DEEP,
+                          fontFamily: fontSans,
+                          fontSize: '10px',
+                          fontWeight: 700,
+                          letterSpacing: '0.10em',
+                          textTransform: 'uppercase',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        Recomendado
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Precio */}
+                  <div className="mt-7 flex items-baseline gap-1.5">
+                    <span
+                      style={{
+                        fontFamily: fontSerif,
+                        fontWeight: 600,
+                        fontSize: '52px',
+                        lineHeight: 1,
+                        letterSpacing: '-0.03em',
+                        color: isHi ? '#FFFFFF' : GARNET_DEEP,
+                      }}
+                    >
+                      {p.price}
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: fontSans,
+                        fontSize: '15px',
+                        color: muted,
+                      }}
+                    >
+                      {p.period}
+                    </span>
+                  </div>
+                  <p
+                    className="mt-2"
+                    style={{
+                      fontFamily: fontSans,
+                      fontSize: '12.5px',
+                      color: muted,
+                    }}
+                  >
+                    Facturación mensual · Sin permanencia
+                  </p>
+
+                  {/* CTA arriba (decisión rápida) */}
+                  <div className="mt-7">
+                    <Link
+                      href={`/api/checkout?plan=${p.name.toLowerCase()}`}
+                      className="block w-full rounded-md px-5 py-3 text-center text-[14px] font-semibold transition-opacity hover:opacity-90"
+                      style={{
+                        backgroundColor: isHi ? '#FFFFFF' : GARNET_DEEP,
+                        color: isHi ? GARNET_DEEP : '#FFFFFF',
+                        textDecoration: 'none',
+                        letterSpacing: '-0.005em',
+                      }}
+                    >
+                      {p.cta}
+                    </Link>
+                    <p
+                      className="mt-2.5 text-center"
+                      style={{
+                        fontSize: '11.5px',
+                        color: muted,
+                        letterSpacing: '0.01em',
+                      }}
+                    >
+                      30 días gratis · No se cobra hasta el día 31
+                    </p>
+                  </div>
+
+                  {/* Divider */}
+                  <div
+                    className="my-7"
+                    style={{ borderTop: `1px solid ${divider}` }}
+                  />
+
+                  {/* Features */}
+                  <ul
+                    className="space-y-2.5"
+                    style={{
+                      fontFamily: fontSans,
+                      fontSize: '13.5px',
+                      color: text,
+                      listStyle: 'none',
+                      padding: 0,
+                      margin: 0,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {p.features.map((f, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke={isHi ? '#FFFFFF' : GARNET_DEEP}
+                          strokeWidth={2.5}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden
+                          style={{
+                            marginTop: '3px',
+                            flexShrink: 0,
+                            opacity: f.emphasized ? 1 : 0.85,
+                          }}
+                        >
+                          <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        <span
+                          style={{
+                            fontWeight: f.emphasized ? 600 : 400,
+                            color: text,
+                            opacity: f.emphasized ? 1 : 0.92,
+                          }}
+                        >
+                          {f.label}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Trust row */}
+          <div
+            className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            style={{
+              fontFamily: fontSans,
+              fontSize: '12.5px',
+              color: SUBTITLE_GRAY,
+              lineHeight: 1.4,
+            }}
+          >
+            {[
+              {
+                title: '30 días sin coste',
+                subtitle: 'Cancela y no facturamos nada.',
+                icon: (
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                ),
+              },
+              {
+                title: 'Cancela en un clic',
+                subtitle: 'Sin llamadas ni formularios.',
+                icon: (
+                  <>
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m9 12 2 2 4-4" />
+                  </>
+                ),
+              },
+              {
+                title: 'Pago seguro',
+                subtitle: 'Procesado por Polar (PCI-DSS).',
+                icon: (
+                  <>
+                    <rect x="3" y="6" width="18" height="13" rx="2" />
+                    <path d="M3 10h18" />
+                  </>
+                ),
+              },
+              {
+                title: 'Facturación en la UE',
+                subtitle: 'IVA gestionado, factura legal.',
+                icon: (
+                  <>
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                  </>
+                ),
+              },
+            ].map((b, i) => (
               <div
-                key={p.name}
-                className="relative flex flex-col"
+                key={i}
+                className="flex items-start gap-3 rounded-lg p-3"
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: p.highlight
-                    ? `1.5px solid ${GARNET_DEEP}`
-                    : `1px solid ${HAIRLINE}`,
-                  borderRadius: '14px',
-                  padding: '32px 28px',
-                  boxShadow: p.highlight
-                    ? '0 24px 50px -28px rgba(107,26,26,0.28)'
-                    : 'none',
+                  backgroundColor: 'rgba(255,255,255,0.5)',
+                  border: `1px solid ${HAIRLINE_SOFT}`,
                 }}
               >
-                {p.highlight && (
-                  <span
-                    className="absolute -top-2.5 left-6 rounded-full px-2.5 py-1"
-                    style={{
-                      backgroundColor: GARNET_DEEP,
-                      color: '#FFFFFF',
-                      fontFamily: fontSans,
-                      fontSize: '10px',
-                      fontWeight: 600,
-                      letterSpacing: '0.10em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    Recomendado
-                  </span>
-                )}
-                <h3
-                  style={{
-                    fontFamily: fontSerif,
-                    fontWeight: 600,
-                    color: GARNET_DEEP,
-                    fontSize: '20px',
-                    letterSpacing: '-0.01em',
-                  }}
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke={GARNET_DEEP}
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                  style={{ flexShrink: 0, marginTop: '1px' }}
                 >
-                  {p.name}
-                </h3>
-                <p
-                  className="mt-1.5"
-                  style={{
-                    fontFamily: fontSans,
-                    fontSize: '13px',
-                    color: SUBTITLE_GRAY,
-                  }}
-                >
-                  {p.description}
-                </p>
-
-                <div className="mt-6 flex items-baseline gap-1.5">
-                  <span
+                  {b.icon}
+                </svg>
+                <div>
+                  <div
                     style={{
-                      fontFamily: fontSerif,
                       fontWeight: 600,
                       color: GARNET_DEEP,
-                      fontSize: '40px',
-                      lineHeight: 1,
-                      letterSpacing: '-0.025em',
+                      fontSize: '13px',
                     }}
                   >
-                    {p.price}
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: fontSans,
-                      fontSize: '14px',
-                      color: SUBTITLE_GRAY,
-                    }}
-                  >
-                    {p.period}
-                  </span>
-                </div>
-
-                <div
-                  className="my-6"
-                  style={{ borderTop: `1px solid ${HAIRLINE_SOFT}` }}
-                />
-
-                <ul
-                  className="space-y-2.5"
-                  style={{
-                    fontFamily: fontSans,
-                    fontSize: '13.5px',
-                    color: GARNET_INK,
-                    listStyle: 'none',
-                    padding: 0,
-                    margin: 0,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {p.features.map((f, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke={GARNET_DEEP}
-                        strokeWidth={2.2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden
-                        style={{ marginTop: '3px', flexShrink: 0 }}
-                      >
-                        <path d="M20 6 9 17l-5-5" />
-                      </svg>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-auto pt-8">
-                  <Link
-                    href={`/api/checkout?plan=${p.name.toLowerCase()}`}
-                    className="block w-full rounded-md px-5 py-3 text-center text-[13.5px] font-semibold transition-opacity hover:opacity-90"
-                    style={{
-                      backgroundColor: p.highlight ? GARNET_DEEP : '#FFFFFF',
-                      color: p.highlight ? '#FFFFFF' : GARNET_DEEP,
-                      border: p.highlight
-                        ? `1px solid ${GARNET_DEEP}`
-                        : `1px solid ${HAIRLINE}`,
-                      textDecoration: 'none',
-                      letterSpacing: '-0.005em',
-                    }}
-                  >
-                    {p.cta}
-                  </Link>
+                    {b.title}
+                  </div>
+                  <div className="mt-0.5">{b.subtitle}</div>
                 </div>
               </div>
             ))}
           </div>
 
-          <p
-            className="mx-auto mt-8 max-w-md text-center"
+          {/* Stack comparison */}
+          <div
+            className="mx-auto mt-12 max-w-4xl rounded-2xl p-8"
             style={{
-              fontSize: '12.5px',
-              color: SUBTITLE_GRAY,
-              lineHeight: 1.5,
+              backgroundColor: '#FFFFFF',
+              border: `1px solid ${HAIRLINE}`,
             }}
           >
-            Todos los planes incluyen actualizaciones, cifrado y soporte
-            por email. Facturación mensual a través de Polar.
-          </p>
+            <div className="grid items-start gap-8 md:grid-cols-[1fr_auto_1fr]">
+              <div>
+                <Eyebrow>Stack tradicional</Eyebrow>
+                <p
+                  className="mt-2"
+                  style={{
+                    fontFamily: fontSerif,
+                    fontWeight: 600,
+                    color: GARNET_DEEP,
+                    fontSize: '20px',
+                    lineHeight: 1.15,
+                    letterSpacing: '-0.015em',
+                  }}
+                >
+                  10 herramientas distintas
+                </p>
+                <p
+                  className="mt-1"
+                  style={{
+                    fontFamily: fontSerif,
+                    fontWeight: 600,
+                    color: SUBTITLE_GRAY,
+                    fontSize: '30px',
+                    letterSpacing: '-0.025em',
+                    textDecoration: 'line-through',
+                    textDecorationThickness: '2px',
+                    textDecorationColor: 'rgba(107,26,26,0.4)',
+                    opacity: 0.85,
+                  }}
+                >
+                  {STACK_TOTAL}€/mes
+                </p>
+                <ul
+                  className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5"
+                  style={{
+                    fontFamily: fontSans,
+                    fontSize: '12px',
+                    color: SUBTITLE_GRAY,
+                    lineHeight: 1.4,
+                    listStyle: 'none',
+                    padding: 0,
+                  }}
+                >
+                  {STACK_TOOLS.map((t) => (
+                    <li key={t.name} className="flex justify-between gap-2">
+                      <span style={{ color: GARNET_INK, fontWeight: 500 }}>
+                        {t.name}
+                      </span>
+                      <span>{t.cost}€</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Arrow */}
+              <div className="hidden md:flex items-center justify-center pt-12">
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke={GARNET_DEEP}
+                  strokeWidth={1.4}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </div>
+
+              <div>
+                <Eyebrow>WildsLaunch</Eyebrow>
+                <p
+                  className="mt-2"
+                  style={{
+                    fontFamily: fontSerif,
+                    fontWeight: 600,
+                    color: GARNET_DEEP,
+                    fontSize: '20px',
+                    lineHeight: 1.15,
+                    letterSpacing: '-0.015em',
+                  }}
+                >
+                  Una sola plataforma
+                </p>
+                <p
+                  className="mt-1"
+                  style={{
+                    fontFamily: fontSerif,
+                    fontWeight: 600,
+                    color: GARNET_DEEP,
+                    fontSize: '38px',
+                    letterSpacing: '-0.03em',
+                    lineHeight: 1,
+                  }}
+                >
+                  desde 97€<span style={{ fontSize: '18px', color: SUBTITLE_GRAY, fontWeight: 500 }}>/mes</span>
+                </p>
+                <p
+                  className="mt-3"
+                  style={{
+                    fontFamily: fontSans,
+                    fontSize: '14px',
+                    color: SUBTITLE_GRAY,
+                    lineHeight: 1.55,
+                  }}
+                >
+                  Avatar, oferta, marca, slides, landings, captación,
+                  WhatsApp, email y CRM — unificados, conectados y
+                  generados con IA.
+                </p>
+                <div
+                  className="mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5"
+                  style={{
+                    backgroundColor: 'rgba(107,26,26,0.08)',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: GARNET_DEEP,
+                    letterSpacing: '-0.005em',
+                  }}
+                >
+                  <span style={{ fontSize: '14px' }}>↓</span>
+                  Ahorras {STACK_TOTAL - 97}€/mes
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
