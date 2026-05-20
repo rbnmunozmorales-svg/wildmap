@@ -1,20 +1,40 @@
-import { PhasePlaceholder } from '@/shared/components/layout/PhasePlaceholder'
+import Link from 'next/link'
 
 export default function CuentaPage() {
   return (
-    <PhasePlaceholder
-      title="Configuración"
-      phase="Fase 1+"
-      subtitle="Tu cuenta y ajustes técnicos"
-      description="Solo lo estrictamente técnico: API keys, dominio propio, integraciones. El resto se edita en contexto (cada dato vive donde se usa)."
-      features={[
-        'Cuenta: nombre, email, avatar',
-        'Plan activo y límites (leads, emails, WA)',
-        'Dominio propio con verificación DNS',
-        'Integraciones: Polar, Resend, Evolution API, Calendly',
-        'Facturación y método de pago',
-        'Equipo y permisos (Corporate ad-hoc)',
-      ]}
-    />
+    <div className="mx-auto max-w-3xl">
+      <header className="mb-6">
+        <h1 className="text-[22px] font-bold text-garnet-deep">Cuenta</h1>
+        <p className="mt-1.5 text-[13px] leading-[1.6] text-neutral-500">
+          Gestiona tu suscripción, tu cuenta y tus integraciones.
+        </p>
+      </header>
+
+      <div className="space-y-3">
+        <Link
+          href="/cuenta/suscripcion"
+          className="block rounded-2xl border-[1.5px] border-[#7B2D2D] bg-white p-5 transition-colors hover:bg-[#FAF5EB]"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div
+                style={{
+                  fontFamily: "'Playfair Display', Georgia, serif",
+                  fontSize: '17px',
+                  fontWeight: 700,
+                  color: '#6B1A1A',
+                }}
+              >
+                Suscripción y facturación
+              </div>
+              <p className="mt-1 text-[13px] text-neutral-600">
+                Tu plan actual, próximo cobro, método de pago y baja.
+              </p>
+            </div>
+            <span className="text-[#6B1A1A]">→</span>
+          </div>
+        </Link>
+      </div>
+    </div>
   )
 }

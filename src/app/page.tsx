@@ -9,7 +9,8 @@ import { HomeFeatureCard } from '@/features/marketing/components/HomeFeatureCard
  * pero adaptada al brandbook WildsLaunch: fondo crema #F0EBE1, granate
  * profundo #6B1A1A, Playfair Display para titulares + Caveat italic
  * para palabras clave, Lato para body. CTA principal: "Empieza gratis"
- * con 30 días del plan Pro sin tarjeta.
+ * con 30 días, modelo de cobro A (tarjeta en signup, cobro automático
+ * el día 31 si no cancela antes).
  */
 
 const PAGE_BG = '#F0EBE1'
@@ -115,7 +116,7 @@ const PRICING = [
 const FAQ = [
   {
     q: '¿La prueba de 30 días es realmente gratis?',
-    a: 'Sí. No te pedimos tarjeta al registrarte. Puedes usar todo el plan Professional durante 30 días. Al terminar, eliges si quieres pasar a un plan de pago o no — no hacemos cargos automáticos sin tu consentimiento.',
+    a: 'Sí. Te registras con tu tarjeta y tienes 30 días gratis de acceso completo. No te cobramos nada durante esos 30 días. Si decides que no es para ti, cancelas con un clic desde tu panel antes del día 30 y no se te cobra ni un euro.',
   },
   {
     q: '¿Cómo accedo a WildsLaunch?',
@@ -143,7 +144,7 @@ const FAQ = [
   },
   {
     q: '¿Y si necesito ayuda personalizada?',
-    a: 'El plan Professional incluye soporte prioritario. El plan Corporate incluye mentoría 1:1 y estrategia con nuestro equipo. Escríbenos a hola@wildslaunch.com.',
+    a: 'El plan Professional incluye soporte prioritario por email. Escríbenos a hola@wildslaunch.com y te respondemos en 24h. Para sesiones 1:1 con nuestro equipo, escríbenos también desde ahí.',
   },
 ]
 
@@ -630,7 +631,7 @@ export default function Home() {
                 </ul>
                 <div className="mt-auto pt-7">
                   <Link
-                    href={`/signup?plan=${p.name.toLowerCase()}`}
+                    href={`/api/checkout?plan=${p.name.toLowerCase()}`}
                     className="block w-full rounded-full px-5 py-3 text-center text-[13px] font-bold transition-all"
                     style={{
                       backgroundColor: p.highlight ? GARNET_DEEP : '#FFFFFF',

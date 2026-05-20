@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { SignupForm } from '@/features/auth/components'
 
@@ -10,7 +11,10 @@ export default function SignupPage() {
           <p className="mt-2 text-neutral-600">Crea tu cuenta y lanza con IA</p>
         </div>
 
-        <SignupForm />
+        {/* Suspense necesario por `useSearchParams` dentro de SignupForm */}
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-neutral-100" />}>
+          <SignupForm />
+        </Suspense>
 
         <p className="text-center text-sm text-neutral-600">
           ¿Ya tienes cuenta?{' '}

@@ -7,6 +7,23 @@ export type LaunchStatus =
   | 'CARRITO'
   | 'CERRADO'
 
+export type Plan = 'starter' | 'professional'
+
+export type SubscriptionStatus =
+  | 'trialing'
+  | 'active'
+  | 'past_due'
+  | 'canceled'
+  | 'unpaid'
+  | 'incomplete'
+
+export type CancelReason =
+  | 'precio'
+  | 'funcionalidad'
+  | 'poco_uso'
+  | 'competidor'
+  | 'otro'
+
 export interface Profile {
   id: string
   email: string
@@ -14,6 +31,18 @@ export interface Profile {
   avatar_url: string | null
   profile_type: ProfileType | null
   onboarded_at: string | null
+  plan: Plan
+  active_launch_id: string | null
+  // Polar subscription state (cache local)
+  polar_customer_id: string | null
+  polar_subscription_id: string | null
+  subscription_status: SubscriptionStatus | null
+  trial_ends_at: string | null
+  current_period_end: string | null
+  cancel_at_period_end: boolean
+  cancelled_at: string | null
+  cancel_reason: CancelReason | null
+  cancel_feedback: string | null
   created_at: string
   updated_at: string
 }
