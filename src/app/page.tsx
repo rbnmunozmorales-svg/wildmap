@@ -685,8 +685,8 @@ export default function Home() {
 
       {/* ── FAQ ──────────────────────────────────────────────────── */}
       <section id="faq" className="px-6 py-24">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_2fr]">
-          <header>
+        <div className="mx-auto max-w-3xl">
+          <header className="mb-12 text-center">
             <Eyebrow>FAQ</Eyebrow>
             <h2
               className="mt-3"
@@ -702,7 +702,7 @@ export default function Home() {
               Preguntas frecuentes
             </h2>
             <p
-              className="mt-4 max-w-xs"
+              className="mx-auto mt-4 max-w-md"
               style={{
                 fontFamily: fontSans,
                 fontSize: '14px',
