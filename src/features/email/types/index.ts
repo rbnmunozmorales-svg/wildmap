@@ -90,6 +90,26 @@ export const EMAIL_VARIABLES = [
 
 export type EmailVariableKey = (typeof EMAIL_VARIABLES)[number]['key']
 
+// ─── Sender config ─────────────────────────────────────────────────────────
+
+export const senderProviderSchema = z.enum(['platform', 'resend'])
+export type SenderProvider = z.infer<typeof senderProviderSchema>
+
+export const emailSenderConfigSchema = z.object({
+  id: z.string().uuid(),
+  launch_id: z.string().uuid(),
+  sender_name: z.string(),
+  sender_email: z.string().email(),
+  reply_to: z.string().nullable().optional(),
+  provider: senderProviderSchema,
+  resend_api_key: z.string().nullable().optional(),
+  verified: z.boolean(),
+  verified_at: z.string().nullable().optional(),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type EmailSenderConfig = z.infer<typeof emailSenderConfigSchema>
+
 // ─── Flow + nodes (composite) ──────────────────────────────────────────────
 
 export interface FlowWithNodes {

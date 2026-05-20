@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getEmailSenderConfigByLaunch } from './senderConfig'
 
 const RESEND_API = 'https://api.resend.com'
 
@@ -10,6 +11,9 @@ interface SendInput {
   html: string
   fromName?: string
   fromEmail?: string
+  replyTo?: string
+  /** Resend API key explícito (del sender config del launch). Si no se pasa, usa RESEND_API_KEY de env. */
+  apiKey?: string
   /** Para tracking en webhooks: anota node_id y lead_id en X- headers. */
   metadata?: { nodeId?: string; leadId?: string }
 }
@@ -25,7 +29,7 @@ interface SendResult {
  * dependencia — la API es minimal y estable.
  */
 export async function sendViaResend(input: SendInput): Promise<SendResult> {
-  const apiKey = process.env.RESEND_API_KEY
+  const apiKey = input.apiKey ?? process.env.RESEND_API_KEY
   if (!apiKey) {
     return { success: false, error: 'RESEND_API_KEY no configurada' }
   }
@@ -45,7 +49,7 @@ export async function sendViaResend(input: SendInput): Promise<SendResult> {
         to: input.to,
         subject: input.subject,
         html: input.html,
-        // Tags para que el webhook pueda asociar back al node + lead
+        ...(input.replyTo ? { reply_to: input.replyTo } : {}),
         tags: input.metadata
           ? [
               ...(input.metadata.nodeId ? [{ name: 'node_id', value: input.metadata.nodeId }] : []),
@@ -100,12 +104,26 @@ export async function sendNodeToLead(nodeId: string, leadId: string): Promise<Se
   if (!node || node.type !== 'send') return { success: false, error: 'Nodo no encontrado' }
   if (!lead) return { success: false, error: 'Lead no encontrado' }
 
-  // Datos del launch para resolver variables
-  const { data: launch } = await supabase
-    .from('launches')
-    .select('event_name, event_date, price_final')
-    .eq('id', lead.launch_id)
-    .maybeSingle()
+  // Datos del launch para resolver variables + obtener sender config
+  const [{ data: launch }, senderConfig] = await Promise.all([
+    supabase
+      .from('launches')
+      .select('event_name, event_date, price_final')
+      .eq('id', lead.launch_id)
+      .maybeSingle(),
+    getEmailSenderConfigByLaunch(lead.launch_id as string),
+  ])
+
+  // Sender: config del launch > node fields > env vars
+  const resolvedApiKey =
+    senderConfig?.provider === 'resend' && senderConfig.resend_api_key
+      ? senderConfig.resend_api_key
+      : undefined // undefined → sendViaResend usa env var
+  const resolvedFromName =
+    senderConfig?.sender_name ?? node.from_name ?? undefined
+  const resolvedFromEmail =
+    senderConfig?.sender_email ?? node.from_email ?? undefined
+  const resolvedReplyTo = senderConfig?.reply_to ?? undefined
 
   const vars: Record<string, string | number | null | undefined> = {
     nombre_lead: lead.full_name,
@@ -138,8 +156,10 @@ export async function sendNodeToLead(nodeId: string, leadId: string): Promise<Se
     to: lead.email,
     subject,
     html,
-    fromName: node.from_name ?? undefined,
-    fromEmail: node.from_email ?? undefined,
+    fromName: resolvedFromName,
+    fromEmail: resolvedFromEmail,
+    replyTo: resolvedReplyTo,
+    apiKey: resolvedApiKey,
     metadata: { nodeId, leadId },
   })
 

@@ -45,6 +45,22 @@ export function FlowList({ flows, metricsByFlow, nodeCountsByFlow }: Props) {
 
   return (
     <div>
+      {/* Link a configuración de remitente */}
+      <div className="mb-4 flex items-center justify-between rounded-[12px] border border-neutral-200 bg-cream px-4 py-3">
+        <div>
+          <p className="text-[12.5px] font-bold text-neutral-800">Remitente de email</p>
+          <p className="text-[11.5px] text-neutral-500">
+            Configura desde qué nombre y email se envían los correos a tus leads.
+          </p>
+        </div>
+        <Link
+          href="/email/configuracion"
+          className="flex-shrink-0 rounded-[10px] border border-garnet-pale bg-cream px-4 py-2 text-[12px] font-bold text-garnet-deep hover:bg-garnet-faint"
+        >
+          Configurar →
+        </Link>
+      </div>
+
       {/* Header con CTA IA */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-garnet-pale/60 bg-garnet-faint px-5 py-4">
         <div>

@@ -110,22 +110,6 @@ const PRICING = [
     ],
     cta: 'Empieza gratis 30 días',
   },
-  {
-    name: 'Corporate',
-    price: 'ad-hoc',
-    period: '',
-    icon: '✧',
-    highlight: false,
-    description: 'Equipos y agencias con varios clientes.',
-    features: [
-      'Lanzamientos ilimitados',
-      'Mentoría 1:1 + estrategia',
-      'IA entrenada con tus PDFs propios',
-      'Onboarding asistido + SLA',
-      'API e integraciones a medida',
-    ],
-    cta: 'Hablar con el equipo',
-  },
 ]
 
 const FAQ = [
@@ -537,7 +521,7 @@ export default function Home() {
             </p>
           </header>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-2">
             {PRICING.map((p) => (
               <div
                 key={p.name}
@@ -646,11 +630,7 @@ export default function Home() {
                 </ul>
                 <div className="mt-auto pt-7">
                   <Link
-                    href={
-                      p.name === 'Corporate'
-                        ? 'mailto:hola@wildslaunch.com'
-                        : '/signup'
-                    }
+                    href={`/signup?plan=${p.name.toLowerCase()}`}
                     className="block w-full rounded-full px-5 py-3 text-center text-[13px] font-bold transition-all"
                     style={{
                       backgroundColor: p.highlight ? GARNET_DEEP : '#FFFFFF',
