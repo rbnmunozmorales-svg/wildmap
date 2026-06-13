@@ -82,7 +82,6 @@ export const hookPackSchema = z.object({
     ),
   hooks: z
     .array(hookSchema)
-    .max(10)
     .describe(
       'Entre 5 y 10 ganchos VARIADOS — distintos tipos y gatillos neuro. Sin repetir framework dentro del mismo pack. Mínimo 5 obligatorio.'
     ),

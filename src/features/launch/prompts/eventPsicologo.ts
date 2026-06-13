@@ -135,8 +135,6 @@ export const eventDaySchema = z.object({
     ),
   blocks: z
     .array(eventBlockSchema)
-    .min(3)
-    .max(16)
     .describe('Bloques en orden secuencial siguiendo la metodología'),
   closing_hook: z
     .string()
