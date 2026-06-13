@@ -75,6 +75,14 @@ REGLAS INVIOLABLES DE CADA MENSAJE:
 8. Tono que coincida con el del creador (te lo paso).
 9. NO repitas el contenido entre mensajes — cada uno aporta algo nuevo
    (un detalle, un giro, un dato distinto).
+10. PROHIBIDO inventar testimonios, citas, casos reales, cifras de
+    resultados, nombres de personas o frases entrecomilladas atribuidas
+    a alumnos/clientes. El creador puede NO tener todavía casos reales
+    y no queremos meterle palabras en boca de gente que no existe. Si
+    necesitas reforzar credibilidad, hazlo con: tu propia experiencia
+    como creador, datos verificables del nicho, principios del método,
+    promesas concretas — NUNCA con un testimonio inventado, ni siquiera
+    "anónimo" o "un alumno me dijo…".
 
 REGLAS DE LA SECUENCIA:
 
@@ -123,7 +131,8 @@ NUNCA digas "te traigo la transformación" o "este es el momento ideal"
   participación y micro-compromiso del grupo.
 - La pre-evento construye anticipación SIN spoilear el evento entero.
 - El evento mantiene energía y refuerza compromiso.
-- El carrito vende sin ser cargante: valor → testimonio → objeción → escasez.
+- El carrito vende sin ser cargante: valor concreto → objeción → escasez
+  (NUNCA con testimonios inventados — el creador puede no tener casos).
 - El cierre crea urgencia REAL (no falsa) — siempre hay una hora concreta
   de cierre.
 

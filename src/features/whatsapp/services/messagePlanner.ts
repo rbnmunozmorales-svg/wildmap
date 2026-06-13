@@ -219,12 +219,12 @@ export function planWhatsAppMessages(input: PlanInput): PlannedMessage[] {
   if (cartLen >= 2) {
     out.push({
       position: position++,
-      kind: 'carrito_valor_testimonio',
+      kind: 'carrito_valor_concreto',
       phase: 'carrito',
       scheduled_date: ymd(addDays(cartOpenDay, 1)),
       send_window: 'morning',
       intent:
-        'Día 2 del carrito — refuerza el valor del programa con UN testimonio corto en formato cita (no narración). Termina con link y CTA.',
+        'Día 2 del carrito — refuerza el VALOR del programa con UN beneficio concreto + ejemplo de uso o pequeña victoria realista que cualquiera podría conseguir. PROHIBIDO inventarse testimonios, citas, nombres de personas o cifras de resultados — el creador puede no tener casos aún. Termina con link y CTA.',
     })
   }
   if (cartLen >= 3) {
