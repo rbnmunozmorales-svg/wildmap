@@ -61,9 +61,7 @@ export const reelSchema = z.object({
   duration_seconds: z
     .number()
     .int()
-    .refine((n) => n === 15 || n === 30 || n === 60, {
-      message: 'Duración: 15, 30 o 60 segundos.',
-    }),
+    .describe('Duración del reel: SOLO 15, 30 o 60 segundos.'),
   body: z
     .array(beatSchema)
     .describe(

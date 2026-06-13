@@ -306,20 +306,27 @@ npm run lint         # ESLint
 - **Fix**: Siempre usar `npm run dev` (auto-detecta puerto)
 - **Aplicar en**: Todos los proyectos
 
-### 2026-06-13: Anthropic NO soporta restricciones numéricas en arrays (structured output)
-- **Errores en cascada**:
-  1. `output_config.format.schema: For 'array' type, 'minItems' values other than 0 or 1 are not supported`
-  2. `output_config.format.schema: For 'array' type, property 'maxItems' is not supported`
-- **Causa**: Zod `.array(...).min(N)`, `.max(N)` y `.length(N)` generan `minItems`/`maxItems` en el JSON schema. La API de Anthropic (claude-sonnet-4.5+) NO acepta NINGUNA de las dos.
-- **Fix**: Para arrays, prohibido `.min()`, `.max()` y `.length()`. La obligación numérica vive solo en `.describe()`.
-- **Aplicar en**: TODOS los Zod schemas usados con `generateObject` / Anthropic structured output.
+### 2026-06-13: Anthropic NO soporta NINGUNA restricción numérica en JSON schema (structured output)
+- **Errores en cascada (los tres):**
+  1. `For 'array' type, 'minItems' values other than 0 or 1 are not supported`
+  2. `For 'array' type, property 'maxItems' is not supported`
+  3. `For 'integer' type, properties maximum, minimum are not supported`
+- **Causa**: Zod `.min()`, `.max()`, `.length()`, `.int()`, `.refine()` generan `minItems`, `maxItems`, `minimum`, `maximum` o `enum` en el JSON schema. La API de Anthropic los rechaza todos.
+- **Fix**: En schemas usados con `generateObject`, NO usar:
+  - `z.array(x).min()/.max()/.length()` → solo describe
+  - `z.number().int().min()/.max()` → solo describe
+  - `z.number().refine(...)` → solo describe
 - **Patrón correcto**:
 ```ts
-z.array(x).describe('MÍNIMO 3 obligatorio. EXACTAMENTE 6 items.')
+z.array(x).describe('MÍNIMO 3 obligatorio. Máximo 5.')
+z.number().int().describe('Entre 18 y 65')
 // MAL: z.array(x).min(3).max(5)
-// MAL: z.array(x).length(6)
+// MAL: z.number().int().min(18).max(65)
+// MAL: z.number().refine((n) => n === 15 || n === 30 || n === 60)
 ```
-- **Para NÚMEROS (no arrays)**: `.min(N)` y `.max(N)` SÍ están soportadas.
+- **String constraints (`.min()/.max()` sobre string)**: SÍ se aceptan (validan caracteres).
+- **enums** con `z.enum([...])`: SÍ se aceptan.
+- **Server validation (Zod fuera de generateObject)**: las restricciones SÍ están permitidas y son útiles para validar inputs de usuario. Solo prohibidas en schemas de structured output.
 
 ---
 

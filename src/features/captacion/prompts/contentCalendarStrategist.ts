@@ -34,8 +34,7 @@ export const calendarDaySchema = z.object({
   day: z
     .number()
     .int()
-    .min(1)
-    .describe('Número de día del calendario (1 = primer día desde hoy).'),
+    .describe('Número de día del calendario (mínimo 1 = primer día desde hoy).'),
   days_to_event: z
     .number()
     .int()
@@ -76,8 +75,7 @@ export const contentCalendarSchema = z.object({
   total_days: z
     .number()
     .int()
-    .min(7)
-    .max(21),
+    .describe('Total de días del calendario (entre 7 y 21).'),
   event_date_iso: z
     .string()
     .describe('Fecha del evento en ISO (yyyy-mm-dd).'),

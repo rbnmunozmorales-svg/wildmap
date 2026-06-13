@@ -112,16 +112,14 @@ export const eventBlockSchema = z.object({
   slides_count_suggested: z
     .number()
     .int()
-    .min(1)
-    .max(8)
-    .describe('Cuántas slides cubren este bloque'),
+    .describe('Cuántas slides cubren este bloque (1-8).'),
 })
 
 export type EventBlock = z.infer<typeof eventBlockSchema>
 
 /** Un día completo del evento. */
 export const eventDaySchema = z.object({
-  day_number: z.number().int().min(1).max(3),
+  day_number: z.number().int().describe('1, 2 o 3 según el día del evento'),
   psych_function: z.enum(['oportunidad', 'posibilidad', 'oferta']),
   title: z
     .string()
