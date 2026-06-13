@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import type { LaunchContext } from '@/features/ai/types'
+import { buildPromiseFormulaConstraint } from './promiseFormula'
 
 const PDFS = [
   '15_📜 Como Escribir anuncios ganadores.pdf',
@@ -73,7 +74,9 @@ REGLAS DE CONTENIDO:
 - Si el evento dura N días, devuelve EXACTAMENTE N items en event_modules con day=1..N.
 - Los takeaways son cosas que el asistente se lleva DEL EVENTO en sí, no del programa que vendrás luego.
 - La transformación es realista: lo que cambia con asistir 1-3 días a un evento gratuito, no lo que cambia con un programa de meses.
-- Español neutro hispanohablante.`
+- Español neutro hispanohablante.
+
+${buildPromiseFormulaConstraint('evento')}`
 
 export async function generateEventoDraft(
   ctx: LaunchContext,

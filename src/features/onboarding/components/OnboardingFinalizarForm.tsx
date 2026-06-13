@@ -648,17 +648,22 @@ function ProductoBlock({
         paraQuien={paraQuien}
       />
 
-      {/* BLOQUE 3 — RESULTADO PROMETIDO (sigue la fórmula Ayudo a... aunque) */}
+      {/* BLOQUE 3 — RESULTADO PROMETIDO
+          La fórmula interna "Ayudo a [avatar] a [destino] en [tiempo]
+          aunque [objeción]" es un constraint que aplica la IA, no se
+          revela al usuario. El hint pide los 4 componentes en lenguaje
+          natural para que el usuario los exprese sin sentir que rellena
+          una plantilla. */}
       <FieldRow
         label="Resultado prometido"
-        hint="Sigue la fórmula: Ayudo a [quién] a [qué logra] en [cuánto tiempo] aunque [su mayor excusa]."
+        hint="Describe a quién ayudas, qué resultado consigue, en cuánto tiempo y cuál es la mayor objeción que suelen tener. Cuanto más concreto, mejor copy generará la IA."
       >
         <div className="relative">
           <textarea
             rows={3}
             value={resultado}
             onChange={(e) => onResultado(e.target.value)}
-            placeholder="Ej: Ayudo a dueños de perros nerviosos a conseguir paseos tranquilos en 60 días aunque ahora no puedan ni cruzar la calle sin que tire de la correa."
+            placeholder="Ej: Dueños de perros nerviosos consiguen paseos tranquilos en 60 días, aunque ahora no puedan ni cruzar la calle sin que el perro tire de la correa."
             className="block w-full resize-none focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
@@ -792,12 +797,34 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
  *   · el campo está vacío (el placeholder ya guía)
  *   · el texto sí cumple ambos marcadores
  */
+/**
+ * Hint dinámico que ayuda al usuario a redondear la promesa sin
+ * revelarle la fórmula interna (que aplica la IA por debajo).
+ *
+ * Detecta qué componentes faltan en lo que escribió:
+ *   - avatar (a quién)
+ *   - destino (qué consigue)
+ *   - tiempo
+ *   - objeción
+ *
+ * Y le sugiere lo que falta de forma natural. La fórmula
+ * "Ayudo a X a Y en Z aunque W" nunca se cita explícitamente.
+ */
 function ResultadoFormulaHint({ value }: { value: string }) {
   const v = (value ?? '').toLowerCase().trim()
   if (v.length === 0) return null
-  const hasAyudo = v.includes('ayudo a')
-  const hasAunque = v.includes('aunque')
-  if (hasAyudo && hasAunque) return null
+  // Heurísticas suaves: si el texto ya es razonablemente largo y
+  // contiene un marcador temporal y una concesión, lo damos por OK.
+  const hasTimeMarker = /(d[íi]a|semana|mes|hora|min|sesi[óo]n|año|jornada)/.test(v)
+  const hasConcesion = /(aunque|sin que|incluso si|por mucho que|por más que)/.test(v)
+  const longEnough = v.length >= 60
+  if (longEnough && hasTimeMarker && hasConcesion) return null
+
+  const missing: string[] = []
+  if (!hasTimeMarker) missing.push('un plazo concreto (días, semanas, meses…)')
+  if (!hasConcesion) missing.push('la principal objeción o resistencia que suele tener')
+  if (!longEnough) missing.push('algo más de detalle del resultado que consigue')
+
   return (
     <p
       className="mt-2"
@@ -809,10 +836,7 @@ function ResultadoFormulaHint({ value }: { value: string }) {
         color: '#A85565',
       }}
     >
-      💡 Tu promesa funcionará mejor si sigue la fórmula:{' '}
-      <strong style={{ fontWeight: 700 }}>
-        Ayudo a [quién] a [qué logra] en [tiempo] aunque [su mayor excusa].
-      </strong>
+      💡 Tu promesa será más fuerte si añades {missing.join(' y ')}.
     </p>
   )
 }

@@ -50,13 +50,16 @@ export function EventoBlock({ value, onChange }: Props) {
         />
       </Field>
 
-      <Field label="Promesa del evento *" hint="Una sola frase con la transformación que se llevarán al asistir.">
+      <Field
+        label="Promesa del evento *"
+        hint="¿A quién ayudas, qué resultado consigue al asistir, en cuánto tiempo y cuál es la mayor objeción? La IA reescribirá tu frase con la estructura óptima."
+      >
         <textarea
           required
-          rows={2}
+          rows={3}
           value={value.event_promise}
           onChange={(e) => set('event_promise', e.target.value)}
-          placeholder="Ej. Saldrás con tu mensaje claro y tu primera oferta validada por personas reales."
+          placeholder="Ej. Coaches sin clientes salen del evento con una oferta validada en 3 días aunque aún no sepan a quién venderle."
           className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
         />
       </Field>
@@ -80,34 +83,38 @@ export function EventoBlock({ value, onChange }: Props) {
         </Field>
       </div>
 
-      <Field label="Duración del evento *" hint="Cuántos días dura el evento en sí (sin contar el carrito).">
-        <div className="flex flex-wrap gap-2">
-          {[1, 2, 3].map((d) => (
+      <Field
+        label="Duración del evento *"
+        hint="Cuántos días dura el evento en directo. Cada duración tiene una estructura psicológica adaptada (oportunidad → posibilidad → oferta)."
+      >
+        <div className="space-y-2">
+          {[
+            { d: 1, sub: 'Comprimido en una sesión' },
+            { d: 2, sub: 'Día 1: Oportunidad + Posibilidad · Día 2: Oferta' },
+            { d: 3, sub: 'Día 1: Oportunidad · Día 2: Posibilidad · Día 3: Oferta' },
+          ].map((opt) => (
             <button
-              key={d}
+              key={opt.d}
               type="button"
-              onClick={() => set('event_duration_days', d)}
-              className={`rounded-lg border px-4 py-2 text-sm font-bold transition ${
-                value.event_duration_days === d
-                  ? 'border-garnet bg-garnet-faint text-garnet'
-                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-garnet/40'
+              onClick={() => set('event_duration_days', opt.d)}
+              className={`block w-full rounded-lg border p-3 text-left transition ${
+                value.event_duration_days === opt.d
+                  ? 'border-garnet bg-garnet-faint'
+                  : 'border-neutral-200 bg-white hover:border-garnet/40'
               }`}
             >
-              {d} día{d > 1 ? 's' : ''}
+              <div
+                className={`text-sm font-bold ${
+                  value.event_duration_days === opt.d
+                    ? 'text-garnet'
+                    : 'text-neutral-900'
+                }`}
+              >
+                {opt.d} día{opt.d > 1 ? 's' : ''}
+              </div>
+              <div className="mt-0.5 text-xs text-neutral-500">{opt.sub}</div>
             </button>
           ))}
-          <input
-            type="number"
-            min={1}
-            max={14}
-            value={value.event_duration_days}
-            onChange={(e) => {
-              const n = parseInt(e.target.value, 10)
-              if (!isNaN(n) && n > 0 && n <= 14) set('event_duration_days', n)
-            }}
-            className="w-20 rounded-lg border border-neutral-300 px-2 py-2 text-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
-            placeholder="Otro"
-          />
         </div>
       </Field>
 

@@ -18,6 +18,7 @@ import path from 'node:path'
 import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import type { LaunchContext } from '@/features/ai/types'
+import { buildPromiseFormulaConstraint } from './promiseFormula'
 
 /**
  * La biblia del agente. Está en docs/Metodologia/EL_METODO_EVENTO.
@@ -275,7 +276,13 @@ export async function generateEventDay(
   if (!fn) throw new Error(`Sin función psicológica para día ${dayNumber}`)
 
   const metodologia = await loadMetodologia()
+  // En Día 1/2 la promesa habla del EVENTO gratuito. En Día 3
+  // (función "oferta") la promesa habla del PROGRAMA de pago.
+  const promiseAudience: 'evento' | 'formacion' =
+    fn === 'oferta' ? 'formacion' : 'evento'
   const systemRole = `${buildSystemPrompt(durationDays, dayNumber, fn)}
+
+${buildPromiseFormulaConstraint(promiseAudience)}
 
 CONTEXTO ESTRUCTURAL (referencia canónica — esto es tu biblia):
 ${metodologia}`

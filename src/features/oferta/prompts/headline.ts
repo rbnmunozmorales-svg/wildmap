@@ -10,6 +10,7 @@
 
 import { generateTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
+import { buildPromiseFormulaConstraint } from '@/features/launch/prompts/promiseFormula'
 
 const PDFS = [
   '18_M3 - PROPUESTA UNICA DE VALOR.pdf',
@@ -37,7 +38,9 @@ Devuelve ÚNICAMENTE el titular en una sola línea, sin explicaciones, sin anál
 - Una sola línea de texto plano. Punto y final.
 </output_format>
 
-Idioma: español neutro hispanohablante.`
+Idioma: español neutro hispanohablante.
+
+${buildPromiseFormulaConstraint('formacion')}`
 
 export async function generateHeadline(ctx: LaunchContext): Promise<string> {
   const parsed = launchContextSchema.parse(ctx)
