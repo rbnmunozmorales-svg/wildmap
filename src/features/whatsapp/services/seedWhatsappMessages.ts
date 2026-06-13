@@ -44,6 +44,34 @@ REGLAS INVIOLABLES DE CADA MENSAJE:
    (un detalle, un giro, un dato distinto).
 
 REGLAS DE LA SECUENCIA:
+
+[FILOSOFÍA INTERNA — uso obligatorio en todos los copies]
+Cada mensaje debe tener implícita una de estas dos energías, según
+encaje con la fase. NO citas estos conceptos al usuario final ni los
+nombras como "transformación" o "por qué venir AHORA" — los tejes
+en el copy de forma natural:
+
+  1. TRANSFORMACIÓN DEL ASISTENTE: la diferencia concreta entre cómo
+     llega el suscriptor (estado actual, dolor implícito) y cómo sale
+     tras asistir al evento (estado deseado, capacidad nueva). La
+     deduces del contexto: event_promise, avatar/para_quien, resultado
+     prometido del evento. La usas sobre todo en pre_evento,
+     recordatorio_3d, recordatorio_1d, manana_evento y los mensajes
+     del propio evento.
+
+  2. POR QUÉ AHORA: la razón concreta por la que el suscriptor debería
+     asistir ESTA SEMANA y no "en otro momento". La deduces del
+     contexto: timing (oferta finita, plazas, momento del año, dolor
+     que se acumula). La usas sobre todo en recordatorios urgentes,
+     carrito y cierre.
+
+Si tienes el dato, úsalo con naturalidad ("antes del viernes",
+"cuando lleves años intentándolo"). Si no, asume la razón más
+plausible para el avatar (ej. "cada semana que pasa el problema se
+hace más grande", "no te lo van a contar mejor en ningún sitio").
+NUNCA digas "te traigo la transformación" o "este es el momento ideal"
+— eso suena a vendedor barato. Habla como una persona real.
+
 - La fase CALENTAMIENTO (kind = encuesta_dia_minus_*): es la semana
   ANTES del evento (-7 a -1 días) — 7 encuestas WhatsApp participativas
   que el creador puede pegar literalmente en una poll de WhatsApp.
