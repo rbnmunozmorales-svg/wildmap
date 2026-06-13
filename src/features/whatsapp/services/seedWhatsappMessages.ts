@@ -15,7 +15,23 @@ const messageOutputSchema = z.object({
       z.object({
         kind: z.string(),
         title: z.string().describe('3-5 palabras, lo que se ve en la pastilla del calendario'),
-        body: z.string().describe('Mensaje completo, max 4 líneas, listo para WhatsApp'),
+        body: z
+          .string()
+          .describe(
+            'TEXTO introductorio del mensaje. Va al grupo SIN encuesta — son mensajes SEPARADOS en WhatsApp. Max 4 líneas. Sin {{nombre}} (es grupo, no DM). Tono cercano sin personalización 1-a-1.'
+          ),
+        poll_question: z
+          .string()
+          .nullable()
+          .describe(
+            'Pregunta de la encuesta (poll de WhatsApp). NULL si el mensaje no es una encuesta. La fase CALENTAMIENTO SIEMPRE tiene poll. Acaba en "?".'
+          ),
+        poll_options: z
+          .array(z.string())
+          .nullable()
+          .describe(
+            'Opciones de la encuesta: entre 2 y 4 strings concretos y excluyentes. NULL si el mensaje no es una encuesta. SIN emojis numéricos (1️⃣ 2️⃣) porque la app pone los números sola.'
+          ),
       })
     )
     .describe('Lista paralela a los slots planificados, en el mismo orden'),
@@ -30,9 +46,26 @@ enviará por WhatsApp a los leads de su lanzamiento. Cada mensaje es un
 slot fijo en el calendario (fecha + momento del día); tú escribes el TEXTO
 real que el creador copiará y pegará a WhatsApp.
 
+CONTEXTO CRÍTICO: estos mensajes se envían a un GRUPO o COMUNIDAD
+de WhatsApp (no a contactos individuales). NUNCA uses {{nombre}}
+ni hables como si te dirigieras a una persona específica. Habla al
+grupo entero — "tú" colectivo, "los que estáis", "quien quiera".
+
+ESTRUCTURA TÉCNICA DE CADA MENSAJE:
+- WhatsApp envía el texto y la encuesta (poll) en MENSAJES SEPARADOS.
+- Tú devuelves DOS campos:
+  * "body" = el texto introductorio que va PRIMERO.
+  * "poll_question" + "poll_options" = la encuesta que va DESPUÉS.
+- Si el mensaje NO necesita encuesta (recordatorios, evento, carrito,
+  cierre), poll_question y poll_options son NULL.
+- Si el mensaje ES una encuesta (toda la fase calentamiento), TIENES
+  QUE rellenar poll_question (acaba en "?") y poll_options (2-4
+  opciones excluyentes, SIN emojis numéricos porque WhatsApp los pone
+  solo).
+
 REGLAS INVIOLABLES DE CADA MENSAJE:
-1. MÁXIMO 4 líneas (formato WhatsApp real, NO email).
-2. Personaliza con la variable {{nombre}} cuando hablas directo al lead.
+1. body MÁXIMO 4 líneas (formato WhatsApp real, NO email).
+2. NUNCA uses {{nombre}} — es un grupo.
 3. Si el mensaje requiere link al evento usa {{link_evento}}.
 4. Si el mensaje requiere link a la oferta/checkout usa {{link_oferta}}.
 5. Emojis NATURALES (1-2 por mensaje, no más). Nunca emojis vacíos de
@@ -73,21 +106,21 @@ NUNCA digas "te traigo la transformación" o "este es el momento ideal"
 — eso suena a vendedor barato. Habla como una persona real.
 
 - La fase CALENTAMIENTO (kind = encuesta_dia_minus_*): es la semana
-  ANTES del evento (-7 a -1 días) — 7 encuestas WhatsApp participativas
-  que el creador puede pegar literalmente en una poll de WhatsApp.
-  Cada mensaje DEBE tener formato encuesta para WhatsApp poll:
-    Línea 1: pregunta directa al avatar (acaba en "?")
-    Líneas 2-N: opciones numeradas, UNA por línea — usa emojis
-      numéricos (1️⃣ Opción A, 2️⃣ Opción B, 3️⃣ Opción C, 4️⃣ Opción D).
-      Entre 2 y 4 opciones por encuesta, siempre concretas y excluyentes.
-    Última línea: invitación corta a votar respondiendo con el número
-      ("Responde con el número 👇" o variantes).
-  La pregunta usa el lenguaje del avatar y conecta con su dolor o
-  creencia limitante. NO hay link, NO hay CTA al evento todavía — solo
-  participación y micro-compromiso.
-  Estos mensajes deben ser PEGABLES tal cual en una poll/encuesta de
-  WhatsApp: la app de WhatsApp permite crear encuestas con título +
-  opciones, y nuestro copy alimenta directamente ese formato.
+  ANTES del evento (-7 a -1 días) — 7 encuestas WhatsApp para grupo.
+  Para CADA mensaje de esta fase:
+    * body = texto introductorio breve (2-3 líneas) que prepara la
+      encuesta. NO contiene la pregunta ni las opciones — solo invita
+      al grupo a participar, conecta con su realidad o introduce el
+      tema. Ej. "Esta semana arrancamos. Antes de meternos en faena,
+      necesito entender mejor con qué estáis lidiando. Os dejo una
+      pregunta clave 👇"
+    * poll_question = la pregunta en sí (≤ 18 palabras, acaba en "?").
+    * poll_options = array de 2 a 4 strings excluyentes, SIN números
+      ni emojis (WhatsApp los pone solo). Ej. ["Falta de tiempo",
+      "Falta de dinero", "No sé por dónde empezar", "Miedo o
+      inseguridad"].
+  NO hay link en estos mensajes, NO hay CTA al evento todavía — solo
+  participación y micro-compromiso del grupo.
 - La pre-evento construye anticipación SIN spoilear el evento entero.
 - El evento mantiene energía y refuerza compromiso.
 - El carrito vende sin ser cargante: valor → testimonio → objeción → escasez.
@@ -237,7 +270,15 @@ en el MISMO orden que los slots. Cada item: { kind, title, body }.`
     // 5. Llamada a la IA (separada en su propio try/catch para que un
     //    fallo de IA NO bloquee la inserción — los slots se persisten
     //    igual con plantillas por defecto y el usuario los edita).
-    const aiByKind = new Map<string, { title: string; body: string }>()
+    const aiByKind = new Map<
+      string,
+      {
+        title: string
+        body: string
+        poll_question: string | null
+        poll_options: string[] | null
+      }
+    >()
     let aiFailed = false
     let aiErrorMsg: string | null = null
     try {
@@ -252,7 +293,18 @@ en el MISMO orden que los slots. Cada item: { kind, title, body }.`
       })
       for (const m of object.messages ?? []) {
         if (m.kind && m.title && m.body) {
-          aiByKind.set(m.kind, { title: m.title.trim(), body: m.body.trim() })
+          // Validamos poll si viene: question + al menos 2 options.
+          const pq = m.poll_question?.trim() || null
+          const po =
+            Array.isArray(m.poll_options) && m.poll_options.length >= 2
+              ? m.poll_options.map((s) => String(s).trim()).filter(Boolean)
+              : null
+          aiByKind.set(m.kind, {
+            title: m.title.trim(),
+            body: m.body.trim(),
+            poll_question: pq,
+            poll_options: po,
+          })
         }
       }
     } catch (aiError) {
@@ -275,6 +327,9 @@ en el MISMO orden que los slots. Cada item: { kind, title, body }.`
     //    defaultBodyFor (plantillas placeholder específicas por kind).
     const rows = plan.map((p) => {
       const ai = aiByKind.get(p.kind)
+      // Para los kinds que SON encuesta (todos los de fase calentamiento)
+      // tenemos fallback templates de poll. Para el resto, null.
+      const fallbackPoll = defaultPollFor(p.kind)
       return {
         launch_id: launchId,
         position: p.position,
@@ -284,6 +339,8 @@ en el MISMO orden que los slots. Cada item: { kind, title, body }.`
         send_window: p.send_window,
         title: ai?.title ?? defaultTitleFor(p.kind),
         body: ai?.body ?? defaultBodyFor(p.kind, ctx.event_name),
+        poll_question: ai?.poll_question ?? fallbackPoll?.question ?? null,
+        poll_options: ai?.poll_options ?? fallbackPoll?.options ?? null,
       }
     })
 
@@ -391,15 +448,84 @@ function defaultBodyFor(kind: string, eventName: string): string {
   // 2026-05-08). Si la IA falla, al menos el usuario ve un placeholder
   // útil con la estructura correcta de encuesta WhatsApp y solo tiene
   // que ajustar las opciones a su nicho.
+  // Body introductorio para cada encuesta — NO incluye la pregunta
+  // ni las opciones (esas van en poll_question / poll_options
+  // separados porque WhatsApp manda texto y poll por separado).
   const polls: Record<string, string> = {
-    encuesta_dia_minus_7_dolor: `Hola {{nombre}} 👋 Quiero conocerte mejor antes de [evento].\n\n¿Cuál es tu MAYOR reto ahora mismo?\n\n1️⃣ [Reto A]\n2️⃣ [Reto B]\n3️⃣ [Reto C]\n4️⃣ [Otro — cuéntamelo]\n\nResponde con el número 👇`,
-    encuesta_dia_minus_6_intentos: `Una pregunta rápida {{nombre}}:\n\n¿Qué has probado ya para resolver eso?\n\n1️⃣ Cursos online\n2️⃣ Libros / podcasts\n3️⃣ Profesional 1:1\n4️⃣ Nada todavía\n\nVota con el número, me ayudas mucho 🙏`,
-    encuesta_dia_minus_5_objecion: `{{nombre}}, sé sincero 💛\n\n¿Qué crees que te impide conseguir el resultado que quieres?\n\n1️⃣ Tiempo\n2️⃣ Dinero\n3️⃣ No sé por dónde empezar\n4️⃣ Miedo / inseguridad\n\nResponde con el número 👇`,
-    encuesta_dia_minus_4_resultado: `Imagina que en 60 días consigues UNA sola cosa.\n\n¿Cuál te cambiaría más la vida?\n\n1️⃣ [Resultado A]\n2️⃣ [Resultado B]\n3️⃣ [Resultado C]\n4️⃣ [Otro]\n\nEscribe el número, {{nombre}} 👇`,
-    encuesta_dia_minus_3_formato: `{{nombre}}, ¿cómo aprendes mejor?\n\n1️⃣ Vídeo en directo\n2️⃣ Vídeo grabado a mi ritmo\n3️⃣ Leyendo\n4️⃣ En grupo / mastermind\n\nVota con el número 👇`,
-    encuesta_dia_minus_2_creencia: `Pregunta polémica del día 🔥\n\n¿[Creencia común del nicho] es CIERTO o un mito?\n\n1️⃣ Es verdad\n2️⃣ Es mito\n3️⃣ Depende\n\nDime tu voto, {{nombre}} 👇`,
-    encuesta_dia_minus_1_compromiso: `{{nombre}}, ¿estarías dispuesto a dedicar [tiempo/día] durante [N días] para conseguir [resultado]?\n\n1️⃣ Sí, sin dudarlo\n2️⃣ Quizás, según el formato\n3️⃣ No me veo capaz ahora\n\nResponde con el número 👇`,
+    encuesta_dia_minus_7_dolor: `Empezamos la semana fuerte 💪\n\nAntes de meternos en faena necesito entender bien con qué estáis lidiando. Os dejo una encuesta rápida abajo 👇`,
+    encuesta_dia_minus_6_intentos: `Vamos con la pregunta del día.\n\nMe interesa saber qué habéis intentado ya — para no repetir lo de siempre en el evento. Encuesta abajo 👇`,
+    encuesta_dia_minus_5_objecion: `Hoy quiero que seamos honestos.\n\nLo que viene a continuación es la pregunta que nadie hace en voz alta, pero todos pensamos. Votad abajo 👇`,
+    encuesta_dia_minus_4_resultado: `Ejercicio mental rápido.\n\nImaginad que en 60 días conseguís UNA sola cosa. ¿Cuál sería? Vota debajo 👇`,
+    encuesta_dia_minus_3_formato: `Quedan 3 días para vernos en directo.\n\nUna pregunta para entender mejor cómo aprendéis vosotros: encuesta abajo 👇`,
+    encuesta_dia_minus_2_creencia: `Tema polémico para hoy 🔥\n\nDespués de años en este nicho, esta es la pregunta que más debate genera. ¿Qué opináis? Votad 👇`,
+    encuesta_dia_minus_1_compromiso: `Mañana arrancamos. Última encuesta antes del evento.\n\nQuiero saber con quién estoy entrando aquí. Votad debajo 👇`,
   }
   if (polls[kind]) return polls[kind]
-  return `[Plantilla — edita este texto]\n\nMensaje WhatsApp para ${eventName}: ${kind.replace(/_/g, ' ')}.\n\n{{nombre}}, complétalo con tu copy 👇`
+  return `[Plantilla — edita este texto]\n\nMensaje para grupo de WhatsApp sobre ${eventName}: ${kind.replace(/_/g, ' ')}.`
+}
+
+/**
+ * Devuelve la pregunta + opciones por defecto para cada encuesta
+ * (placeholder editable). Las polls van SEPARADAS del body porque
+ * en WhatsApp el texto y la encuesta son mensajes distintos.
+ */
+function defaultPollFor(
+  kind: string
+): { question: string; options: string[] } | null {
+  const polls: Record<string, { question: string; options: string[] }> = {
+    encuesta_dia_minus_7_dolor: {
+      question: '¿Cuál es tu mayor reto ahora mismo?',
+      options: [
+        '[Reto A]',
+        '[Reto B]',
+        '[Reto C]',
+        '[Otro — cuéntamelo en privado]',
+      ],
+    },
+    encuesta_dia_minus_6_intentos: {
+      question: '¿Qué has probado ya para resolverlo?',
+      options: [
+        'Cursos online',
+        'Libros / podcasts',
+        'Profesional 1:1',
+        'Nada todavía',
+      ],
+    },
+    encuesta_dia_minus_5_objecion: {
+      question: '¿Qué crees que te impide conseguirlo?',
+      options: [
+        'Tiempo',
+        'Dinero',
+        'No sé por dónde empezar',
+        'Miedo o inseguridad',
+      ],
+    },
+    encuesta_dia_minus_4_resultado: {
+      question: '¿Qué resultado te cambiaría más la vida?',
+      options: ['[Resultado A]', '[Resultado B]', '[Resultado C]', '[Otro]'],
+    },
+    encuesta_dia_minus_3_formato: {
+      question: '¿Cómo aprendes mejor?',
+      options: [
+        'Vídeo en directo',
+        'Vídeo grabado a mi ritmo',
+        'Leyendo',
+        'En grupo / mastermind',
+      ],
+    },
+    encuesta_dia_minus_2_creencia: {
+      question: '¿[Creencia común del nicho]?',
+      options: ['Es verdad', 'Es mito', 'Depende del caso'],
+    },
+    encuesta_dia_minus_1_compromiso: {
+      question:
+        '¿Estarías dispuesto a dedicarle [tiempo/día] durante [N días]?',
+      options: [
+        'Sí, sin dudarlo',
+        'Quizás según el formato',
+        'No me veo capaz ahora',
+      ],
+    },
+  }
+  return polls[kind] ?? null
 }

@@ -9,11 +9,14 @@ import {
   type WhatsAppPhase,
 } from '../types'
 import { markWhatsappMessageCopied } from '../services/seedWhatsappMessages'
+import { SendToGroupButton } from './SendToGroupButton'
 
 interface Props {
   messages: WhatsAppMessage[]
   /** Tipografía/UX hint — el creador puede ver el rango total del calendario. */
   launchName: string
+  /** Etiqueta amigable del grupo de WhatsApp conectado. Null si no conectó. */
+  groupLabel?: string | null
 }
 
 const MONTH_NAMES = [
@@ -64,7 +67,7 @@ function buildMonthGrid(year: number, month: number): Array<{
   return grid
 }
 
-export function WhatsappCalendar({ messages, launchName }: Props) {
+export function WhatsappCalendar({ messages, launchName, groupLabel = null }: Props) {
   // Mes inicial: el del primer mensaje, o el actual.
   const initialMonth = useMemo(() => {
     if (messages.length === 0) return new Date()
@@ -205,6 +208,7 @@ export function WhatsappCalendar({ messages, launchName }: Props) {
         {selectedMessage && (
           <MessageDrawer
             message={selectedMessage}
+            groupLabel={groupLabel}
             onClose={() => setSelectedMessageId(null)}
             onCopied={() => {
               setCopiedToast('¡Copiado!')
@@ -272,10 +276,12 @@ function DayPill({
 
 function MessageDrawer({
   message,
+  groupLabel,
   onClose,
   onCopied,
 }: {
   message: WhatsAppMessage
+  groupLabel: string | null
   onClose: () => void
   onCopied: () => void
 }) {
@@ -353,13 +359,52 @@ function MessageDrawer({
         </header>
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 font-mono text-[13.5px] leading-[1.6] text-neutral-900 whitespace-pre-wrap">
+          {/* TEXTO — primer mensaje que va al grupo */}
+          <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+            1 · Texto
+          </div>
+          <div className="mt-1.5 rounded-xl border border-neutral-200 bg-neutral-50 p-4 font-mono text-[13.5px] leading-[1.6] text-neutral-900 whitespace-pre-wrap">
             {message.body}
           </div>
-          <p className="mt-3 text-[11px] text-neutral-500">
-            Variables disponibles: <code>{'{{nombre}}'}</code> ·{' '}
-            <code>{'{{link_evento}}'}</code> · <code>{'{{link_oferta}}'}</code>.
-            Reemplázalas a mano antes de enviar a cada lead.
+          <div className="mt-2.5">
+            <SendToGroupButton
+              text={message.body}
+              groupLabel={groupLabel}
+            />
+          </div>
+
+          {/* ENCUESTA — segundo mensaje (poll separado en WhatsApp) */}
+          {message.poll_question && message.poll_options && message.poll_options.length > 0 && (
+            <div className="mt-6">
+              <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+                2 · Encuesta (poll de WhatsApp)
+              </div>
+              <div className="mt-1.5 rounded-xl border border-neutral-200 bg-white p-4">
+                <p className="font-mono text-[13.5px] font-bold leading-[1.55] text-neutral-900">
+                  {message.poll_question}
+                </p>
+                <ul className="mt-3 space-y-1.5">
+                  {message.poll_options.map((opt, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[13px] text-neutral-800"
+                    >
+                      <span className="mt-px text-[11px] font-bold text-garnet-deep">
+                        {String.fromCharCode(65 + i)}.
+                      </span>
+                      <span>{opt}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[11px] text-neutral-500">
+                  Crea una encuesta en WhatsApp con esta pregunta y opciones. La numeración la pone WhatsApp solo.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <p className="mt-4 text-[11px] text-neutral-500">
+            Va a un GRUPO o COMUNIDAD. Sin nombres personales — habla al grupo.
           </p>
         </div>
 
@@ -371,7 +416,7 @@ function MessageDrawer({
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-garnet-deep px-4 py-3 text-[14px] font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:opacity-50"
           >
             <span>📋</span>
-            <span>{copying ? 'Copiando…' : 'Copiar mensaje'}</span>
+            <span>{copying ? 'Copiando…' : 'Copiar solo el texto'}</span>
           </button>
           {message.copied_at && (
             <p className="mt-2 text-center text-[11px] text-neutral-400">

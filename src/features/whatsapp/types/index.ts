@@ -24,8 +24,12 @@ export interface WhatsAppMessage {
   send_window: WhatsAppSendWindow
   /** Texto corto (3-5 palabras) para la pastilla del calendario. */
   title: string
-  /** Mensaje completo, máx 3-4 líneas, listo para copiar a WhatsApp. */
+  /** Texto introductorio (NO incluye la encuesta — WhatsApp manda poll por separado). */
   body: string
+  /** Pregunta de la encuesta (poll). Null si el mensaje no es encuesta. */
+  poll_question: string | null
+  /** Opciones de la encuesta. Null si el mensaje no es encuesta. */
+  poll_options: string[] | null
   copied_at: string | null
   created_at: string
   updated_at: string

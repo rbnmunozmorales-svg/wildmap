@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { WhatsappCalendar } from '@/features/whatsapp/components/WhatsappCalendar'
 import { WhatsappBootstrap } from '@/features/whatsapp/components/WhatsappBootstrap'
+import { WhatsappGroupConnect } from '@/features/whatsapp/components/WhatsappGroupConnect'
+import { getWhatsAppGroupConfig } from '@/features/whatsapp/services/whatsappGroup'
 import type { WhatsAppMessage } from '@/features/whatsapp/types'
 
 /**
@@ -33,11 +35,21 @@ export default async function CalentamientoPage() {
 
   const list = (messages ?? []) as WhatsAppMessage[]
   const hasCalentamiento = list.some((m) => m.phase === 'calentamiento')
+  const groupConfig = await getWhatsAppGroupConfig(launch.id)
 
   // Caso 1: lanzamiento totalmente vacío (recién creado).
   if (list.length === 0 && launch.event_date) {
     return (
       <div className="mx-auto max-w-5xl py-4">
+        <div className="mb-4 flex justify-end">
+          <WhatsappGroupConnect
+            launchId={launch.id}
+            initial={{
+              label: groupConfig.whatsapp_group_label,
+              url: groupConfig.whatsapp_group_url,
+            }}
+          />
+        </div>
         <WhatsappBootstrap launchId={launch.id} />
       </div>
     )
@@ -67,14 +79,29 @@ export default async function CalentamientoPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      {/* Banner si falta la fase calentamiento (lanzamiento creado antes
-          de añadir las encuestas). El patch corre en background. */}
+      {/* Header: botón "Conectar con el grupo" */}
+      <div className="mb-4 flex justify-end">
+        <WhatsappGroupConnect
+          launchId={launch.id}
+          initial={{
+            label: groupConfig.whatsapp_group_label,
+            url: groupConfig.whatsapp_group_url,
+          }}
+        />
+      </div>
+
+      {/* Banner si falta la fase calentamiento. */}
       {!hasCalentamiento && launch.event_date && (
         <div className="mb-4">
           <WhatsappBootstrap launchId={launch.id} variant="banner" />
         </div>
       )}
-      <WhatsappCalendar messages={list} launchName={launch.name} />
+
+      <WhatsappCalendar
+        messages={list}
+        launchName={launch.name}
+        groupLabel={groupConfig.whatsapp_group_label}
+      />
     </div>
   )
 }
