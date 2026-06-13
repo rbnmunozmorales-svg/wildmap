@@ -68,7 +68,7 @@ export default async function EventoPage() {
               : [],
             event_time: data?.event_time ?? null,
             event_modality:
-              (data?.event_modality as 'presencial' | 'online' | 'hibrido' | null) ?? null,
+              (data?.event_modality as 'online' | null) ?? null,
             event_seats: data?.event_seats ?? null,
             cart_open_days: data?.cart_open_days ?? null,
             price_final:

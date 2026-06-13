@@ -9,7 +9,8 @@ interface Props {
     event_date: string | null
     event_time: string | null
     event_duration_days: number
-    event_modality: 'presencial' | 'online' | 'hibrido'
+    /** Decisión de producto: todos los eventos son online. */
+    event_modality: 'online'
     event_seats: number | null
     cart_open_days: number
     price_final: number | null
@@ -17,12 +18,6 @@ interface Props {
   }
   onChange: (next: Props['value']) => void
 }
-
-const MODALITY_OPTIONS = [
-  { key: 'presencial', label: 'Presencial', icon: '🏛️' },
-  { key: 'online', label: 'Online', icon: '💻' },
-  { key: 'hibrido', label: 'Híbrido', icon: '🔀' },
-] as const
 
 const CART_OPTIONS = [3, 5, 7] as const
 
@@ -123,25 +118,7 @@ export function EventoBlock({ value, onChange }: Props) {
         </div>
       </Field>
 
-      <Field label="Formato *">
-        <div className="flex flex-wrap gap-2">
-          {MODALITY_OPTIONS.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              onClick={() => set('event_modality', m.key)}
-              className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-bold transition ${
-                value.event_modality === m.key
-                  ? 'border-garnet bg-garnet-faint text-garnet'
-                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-garnet/40'
-              }`}
-            >
-              <span>{m.icon}</span>
-              <span>{m.label}</span>
-            </button>
-          ))}
-        </div>
-      </Field>
+      {/* Modalidad eliminada — todos los eventos son online (jun 2026). */}
 
       <Field label="Días con el carrito abierto *" hint="Recomendado: 5 días. Demasiado largo enfría, demasiado corto no convierte.">
         <div className="flex flex-wrap gap-2">

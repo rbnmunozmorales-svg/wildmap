@@ -9,7 +9,8 @@ import {
 import type { EventModule } from '@/types/database'
 import { InfoTooltip } from '@/shared/components/InfoTooltip'
 
-type EventModality = 'presencial' | 'online' | 'hibrido'
+/** Decisión de producto: todos los eventos son online (jun 2026). */
+type EventModality = 'online'
 
 /**
  * Formulario de la página `/mi-lanzamiento/evento`.
@@ -40,17 +41,6 @@ interface Props {
     price_early_bird: number | null
   }
 }
-
-const MODALITY_OPTIONS: Array<{
-  value: EventModality
-  label: string
-  icon: string
-  hint: string
-}> = [
-  { value: 'presencial', label: 'Presencial', icon: '🏛️', hint: 'En persona, mismo espacio' },
-  { value: 'online', label: 'Online', icon: '💻', hint: 'Streaming en directo o grabado' },
-  { value: 'hibrido', label: 'Híbrido', icon: '🔀', hint: 'Mezcla de ambos' },
-]
 
 type DraftField = 'all' | 'identity' | 'takeaways' | 'modules'
 
@@ -89,9 +79,9 @@ export function EventoForm({ launchId, initial }: Props) {
     initial.event_takeaways.length ? initial.event_takeaways : ['', '', '']
   )
   const [modules, setModules] = useState<EventModule[]>(initial.event_modules ?? [])
-  // Logística
+  // Logística — la modalidad es siempre 'online' (decisión de producto).
+  // Ya no hay state ni UI para ella; se guarda fijo al hacer submit.
   const [time, setTime] = useState(initial.event_time ?? '')
-  const [modality, setModality] = useState<EventModality | ''>(initial.event_modality ?? '')
   const [seats, setSeats] = useState<number | ''>(initial.event_seats ?? '')
   const [cartDays, setCartDays] = useState<number | ''>(initial.cart_open_days ?? '')
   const [priceFinal, setPriceFinal] = useState<number | ''>(initial.price_final ?? '')
@@ -170,7 +160,7 @@ export function EventoForm({ launchId, initial }: Props) {
         event_takeaways: takeaways,
         event_modules: modules,
         event_time: time || null,
-        event_modality: modality || null,
+        event_modality: 'online',
         event_seats: seats === '' ? null : seats,
         cart_open_days: cartDays === '' ? null : cartDays,
         price_final: priceFinal === '' ? null : priceFinal,
@@ -535,32 +525,7 @@ export function EventoForm({ launchId, initial }: Props) {
             />
           </Field>
 
-          <Field
-            label="Modalidad"
-            hint="Determina qué CTA usa la landing (formulario, calendario, mapa…)."
-          >
-            <div className="flex flex-wrap gap-2">
-              {MODALITY_OPTIONS.map((opt) => {
-                const isSel = modality === opt.value
-                return (
-                  <button
-                    type="button"
-                    key={opt.value}
-                    onClick={() => setModality(opt.value)}
-                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px] font-bold transition-colors ${
-                      isSel
-                        ? 'border-garnet-deep bg-garnet-faint text-garnet-deep'
-                        : 'border-neutral-200 bg-cream text-neutral-700 hover:border-garnet-pale'
-                    }`}
-                    title={opt.hint}
-                  >
-                    <span>{opt.icon}</span>
-                    <span>{opt.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </Field>
+
 
           <Field
             label="Días con el carrito abierto"

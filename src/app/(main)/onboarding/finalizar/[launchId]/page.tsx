@@ -95,9 +95,8 @@ export default async function FinalizarPage({ params }: PageProps) {
           event_date: launch.event_date ? launch.event_date.slice(0, 10) : null,
           event_time: launch.event_time ?? null,
           event_duration_days: launch.event_duration_days ?? 3,
-          event_modality:
-            (launch.event_modality as 'presencial' | 'online' | 'hibrido' | undefined) ??
-            'online',
+          // Decisión de producto: todos los eventos son online.
+          event_modality: 'online' as const,
           event_seats: launch.event_seats ?? null,
           cart_open_days: launch.cart_open_days ?? 5,
           price_final: launch.price_final ? Number(launch.price_final) : null,

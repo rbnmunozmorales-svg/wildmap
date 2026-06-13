@@ -34,7 +34,7 @@ interface PrefillData {
   event_date?: string | null
   event_time?: string | null
   event_duration_days?: number
-  event_modality?: 'presencial' | 'online' | 'hibrido'
+  event_modality?: 'online'
   event_seats?: number | null
   cart_open_days?: number
   price_final?: number | null

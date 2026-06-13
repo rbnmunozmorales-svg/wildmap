@@ -130,7 +130,8 @@ export interface Launch {
   price_early_bird: number | null
   // Logística añadida en el onboarding V2
   event_time?: string | null
-  event_modality?: 'presencial' | 'online' | 'hibrido' | null
+  /** Decisión de producto jun 2026: todos los eventos son online. */
+  event_modality?: 'online' | null
   event_seats?: number | null
   // Fotos del creador (subidas en el onboarding compartido)
   creator_photo_close_url?: string | null

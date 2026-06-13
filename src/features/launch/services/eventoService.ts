@@ -26,7 +26,8 @@ const moduleSchema = z.object({
   description: z.string().optional().default(''),
 })
 
-const MODALITIES = ['presencial', 'online', 'hibrido'] as const
+// Decisión de producto jun 2026: solo eventos online.
+const MODALITIES = ['online'] as const
 
 const eventoSchema = z.object({
   event_name: z.string().min(2, 'Nombre del evento muy corto'),
