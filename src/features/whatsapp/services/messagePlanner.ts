@@ -70,58 +70,62 @@ export function planWhatsAppMessages(input: PlanInput): PlannedMessage[] {
   const out: PlannedMessage[] = []
   let position = 0
 
-  // ─── Fase CALENTAMIENTO (V3 — 2026-05-08) ──────────────────────────
-  // 7 días de encuestas participativas ANTES del pre-evento. Idea:
-  // que la audiencia vote en encuestas WhatsApp para sentirse parte
-  // del proceso y que el creador descubra los dolores reales antes
-  // del evento. Se programan de día -10 a día -4 (la última encuesta
-  // queda 1 día antes del primer recordatorio_3d).
+  // ─── Fase CALENTAMIENTO (V4 — jun 2026) ────────────────────────────
+  // 7 días de encuestas participativas ANTES del pre-evento. La
+  // audiencia vota en encuestas tipo poll de WhatsApp para sentirse
+  // parte del proceso, y el creador descubre los dolores reales del
+  // avatar antes del evento.
+  //
+  // Cambio jun 2026: ahora EMPIEZAN 1 SEMANA antes del evento
+  // (día -7 a día -1). Antes empezaban día -10, pero la usuaria pidió
+  // arrancar con una semana exacta de antelación para evitar fatigar
+  // a la lista demasiado pronto.
   const calentamientoPolls: Array<{
     kind: string
     intent: string
     window: WhatsAppSendWindow
   }> = [
     {
-      kind: 'encuesta_dia_minus_10_dolor',
+      kind: 'encuesta_dia_minus_7_dolor',
       window: 'morning',
       intent:
-        'Encuesta WhatsApp con 4 opciones — el dolor más común que tiene tu avatar HOY. La audiencia vota cuál es el suyo. Objetivo: validar y segmentar mentalmente.',
+        'Encuesta WhatsApp tipo POLL con 4 opciones — el dolor más común que tiene tu avatar HOY. La audiencia vota cuál es el suyo. Objetivo: validar y segmentar mentalmente.',
     },
     {
-      kind: 'encuesta_dia_minus_9_intentos',
+      kind: 'encuesta_dia_minus_6_intentos',
       window: 'morning',
       intent:
-        'Encuesta de 4 opciones — qué han probado ya para resolver ese dolor (ej. cursos, libros, profesionales, nada). Objetivo: detectar nivel de consciencia y compromiso.',
+        'Encuesta POLL de 4 opciones — qué han probado ya para resolver ese dolor (ej. cursos, libros, profesionales, nada). Objetivo: detectar nivel de consciencia y compromiso.',
     },
     {
-      kind: 'encuesta_dia_minus_8_objecion',
+      kind: 'encuesta_dia_minus_5_objecion',
       window: 'morning',
       intent:
-        'Encuesta de 4 opciones — qué creen que les impide conseguir el resultado (tiempo, dinero, no saber, miedo). Objetivo: mapear objeciones reales.',
+        'Encuesta POLL de 4 opciones — qué creen que les impide conseguir el resultado (tiempo, dinero, no saber, miedo). Objetivo: mapear objeciones reales.',
     },
     {
-      kind: 'encuesta_dia_minus_7_resultado',
+      kind: 'encuesta_dia_minus_4_resultado',
       window: 'morning',
       intent:
-        'Encuesta de 4 opciones — qué resultado les cambiaría más la vida si lo consiguieran en 60 días. Objetivo: anclar el deseo concreto en su mente.',
+        'Encuesta POLL de 4 opciones — qué resultado les cambiaría más la vida si lo consiguieran en 60 días. Objetivo: anclar el deseo concreto en su mente.',
     },
     {
-      kind: 'encuesta_dia_minus_6_formato',
+      kind: 'encuesta_dia_minus_3_formato',
       window: 'morning',
       intent:
-        'Encuesta de 4 opciones — qué formato de aprendizaje prefieren (vídeo en directo, grabado, leer, en grupo). Objetivo: posicionar el evento como su formato favorito.',
+        'Encuesta POLL de 4 opciones — qué formato de aprendizaje prefieren (vídeo en directo, grabado, leer, en grupo). Objetivo: posicionar el evento como su formato favorito.',
     },
     {
-      kind: 'encuesta_dia_minus_5_creencia',
+      kind: 'encuesta_dia_minus_2_creencia',
       window: 'morning',
       intent:
-        'Encuesta de 2-3 opciones — pregunta polémica/contraintuitiva del nicho que rompa una creencia común. Objetivo: generar conversación y abrir la mente al cambio.',
+        'Encuesta POLL de 2-3 opciones — pregunta polémica/contraintuitiva del nicho que rompa una creencia común. Objetivo: generar conversación y abrir la mente al cambio.',
     },
     {
-      kind: 'encuesta_dia_minus_4_compromiso',
+      kind: 'encuesta_dia_minus_1_compromiso',
       window: 'morning',
       intent:
-        'Encuesta SÍ/NO/QUIZÁS — "¿estarías dispuesto a dedicar X tiempo durante Y días para conseguir [resultado]?". Objetivo: micro-compromiso público antes del evento.',
+        'Encuesta POLL SÍ/NO/QUIZÁS — "¿estarías dispuesto a dedicar X tiempo durante Y días para conseguir [resultado]?". Objetivo: micro-compromiso público antes del evento.',
     },
   ]
 
@@ -130,20 +134,25 @@ export function planWhatsAppMessages(input: PlanInput): PlannedMessage[] {
       position: position++,
       kind: p.kind,
       phase: 'calentamiento',
-      // -10, -9, -8, -7, -6, -5, -4 días antes del evento
-      scheduled_date: ymd(addDays(E, -10 + idx)),
+      // -7, -6, -5, -4, -3, -2, -1 días antes del evento
+      // (1 semana exacta de calentamiento)
+      scheduled_date: ymd(addDays(E, -7 + idx)),
       send_window: p.window,
       intent: p.intent,
     })
   })
 
   // ─── Fase pre-evento ────────────────────────────────────────────────
+  // recordatorio_3d en 'evening' (jun 2026): la poll de día -3 ocupa
+  // la franja morning, así que el recordatorio se va a la tarde y los
+  // suscriptores reciben 2 mensajes ese día (poll + recordatorio) que
+  // se refuerzan psicológicamente.
   out.push({
     position: position++,
     kind: 'recordatorio_3d',
     phase: 'pre_evento',
     scheduled_date: ymd(addDays(E, -3)),
-    send_window: 'morning',
+    send_window: 'evening',
     intent:
       'Recordatorio 3 días antes — anticipa qué van a vivir en el evento, sembrar curiosidad y compromiso. NO repetir la promesa, contar UN detalle concreto.',
   })

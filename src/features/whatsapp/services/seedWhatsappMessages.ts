@@ -44,14 +44,22 @@ REGLAS INVIOLABLES DE CADA MENSAJE:
    (un detalle, un giro, un dato distinto).
 
 REGLAS DE LA SECUENCIA:
-- La fase CALENTAMIENTO (kind = encuesta_dia_minus_*): es una semana de
-  ENCUESTAS WhatsApp participativas (-10 a -4 días antes del evento).
-  Cada mensaje DEBE tener formato encuesta:
+- La fase CALENTAMIENTO (kind = encuesta_dia_minus_*): es la semana
+  ANTES del evento (-7 a -1 días) — 7 encuestas WhatsApp participativas
+  que el creador puede pegar literalmente en una poll de WhatsApp.
+  Cada mensaje DEBE tener formato encuesta para WhatsApp poll:
     Línea 1: pregunta directa al avatar (acaba en "?")
-    Líneas 2-N: opciones numeradas, una por línea (1️⃣ Opción A, 2️⃣ Opción B…)
+    Líneas 2-N: opciones numeradas, UNA por línea — usa emojis
+      numéricos (1️⃣ Opción A, 2️⃣ Opción B, 3️⃣ Opción C, 4️⃣ Opción D).
+      Entre 2 y 4 opciones por encuesta, siempre concretas y excluyentes.
     Última línea: invitación corta a votar respondiendo con el número
-  La pregunta debe usar el lenguaje del avatar y conectar con su dolor
-  o creencia limitante. NO hay link, NO hay CTA al evento todavía.
+      ("Responde con el número 👇" o variantes).
+  La pregunta usa el lenguaje del avatar y conecta con su dolor o
+  creencia limitante. NO hay link, NO hay CTA al evento todavía — solo
+  participación y micro-compromiso.
+  Estos mensajes deben ser PEGABLES tal cual en una poll/encuesta de
+  WhatsApp: la app de WhatsApp permite crear encuestas con título +
+  opciones, y nuestro copy alimenta directamente ese formato.
 - La pre-evento construye anticipación SIN spoilear el evento entero.
 - El evento mantiene energía y refuerza compromiso.
 - El carrito vende sin ser cargante: valor → testimonio → objeción → escasez.
@@ -338,13 +346,13 @@ export async function markWhatsappMessageCopied(
 function defaultTitleFor(kind: string): string {
   // Títulos amigables por slot (3-5 palabras para la pastilla del calendario).
   const titles: Record<string, string> = {
-    encuesta_dia_minus_10_dolor: 'Encuesta · tu mayor reto',
-    encuesta_dia_minus_9_intentos: 'Encuesta · qué probaste',
-    encuesta_dia_minus_8_objecion: 'Encuesta · qué te frena',
-    encuesta_dia_minus_7_resultado: 'Encuesta · resultado deseado',
-    encuesta_dia_minus_6_formato: 'Encuesta · formato preferido',
-    encuesta_dia_minus_5_creencia: 'Encuesta · ¿mito o realidad?',
-    encuesta_dia_minus_4_compromiso: 'Encuesta · ¿estás dispuesto?',
+    encuesta_dia_minus_7_dolor: 'Encuesta · tu mayor reto',
+    encuesta_dia_minus_6_intentos: 'Encuesta · qué probaste',
+    encuesta_dia_minus_5_objecion: 'Encuesta · qué te frena',
+    encuesta_dia_minus_4_resultado: 'Encuesta · resultado deseado',
+    encuesta_dia_minus_3_formato: 'Encuesta · formato preferido',
+    encuesta_dia_minus_2_creencia: 'Encuesta · ¿mito o realidad?',
+    encuesta_dia_minus_1_compromiso: 'Encuesta · ¿estás dispuesto?',
   }
   if (titles[kind]) return titles[kind]
   return kind.replace(/_/g, ' ')
@@ -356,13 +364,13 @@ function defaultBodyFor(kind: string, eventName: string): string {
   // útil con la estructura correcta de encuesta WhatsApp y solo tiene
   // que ajustar las opciones a su nicho.
   const polls: Record<string, string> = {
-    encuesta_dia_minus_10_dolor: `Hola {{nombre}} 👋 Quiero conocerte mejor antes de [evento].\n\n¿Cuál es tu MAYOR reto ahora mismo?\n\n1️⃣ [Reto A]\n2️⃣ [Reto B]\n3️⃣ [Reto C]\n4️⃣ [Otro — cuéntamelo]\n\nResponde con el número 👇`,
-    encuesta_dia_minus_9_intentos: `Una pregunta rápida {{nombre}}:\n\n¿Qué has probado ya para resolver eso?\n\n1️⃣ Cursos online\n2️⃣ Libros / podcasts\n3️⃣ Profesional 1:1\n4️⃣ Nada todavía\n\nVota con el número, me ayudas mucho 🙏`,
-    encuesta_dia_minus_8_objecion: `{{nombre}}, sé sincero 💛\n\n¿Qué crees que te impide conseguir el resultado que quieres?\n\n1️⃣ Tiempo\n2️⃣ Dinero\n3️⃣ No sé por dónde empezar\n4️⃣ Miedo / inseguridad\n\nResponde con el número 👇`,
-    encuesta_dia_minus_7_resultado: `Imagina que en 60 días consigues UNA sola cosa.\n\n¿Cuál te cambiaría más la vida?\n\n1️⃣ [Resultado A]\n2️⃣ [Resultado B]\n3️⃣ [Resultado C]\n4️⃣ [Otro]\n\nEscribe el número, {{nombre}} 👇`,
-    encuesta_dia_minus_6_formato: `{{nombre}}, ¿cómo aprendes mejor?\n\n1️⃣ Vídeo en directo\n2️⃣ Vídeo grabado a mi ritmo\n3️⃣ Leyendo\n4️⃣ En grupo / mastermind\n\nVota con el número 👇`,
-    encuesta_dia_minus_5_creencia: `Pregunta polémica del día 🔥\n\n¿[Creencia común del nicho] es CIERTO o un mito?\n\n1️⃣ Es verdad\n2️⃣ Es mito\n3️⃣ Depende\n\nDime tu voto, {{nombre}} 👇`,
-    encuesta_dia_minus_4_compromiso: `{{nombre}}, ¿estarías dispuesto a dedicar [tiempo/día] durante [N días] para conseguir [resultado]?\n\n1️⃣ Sí, sin dudarlo\n2️⃣ Quizás, según el formato\n3️⃣ No me veo capaz ahora\n\nResponde con el número 👇`,
+    encuesta_dia_minus_7_dolor: `Hola {{nombre}} 👋 Quiero conocerte mejor antes de [evento].\n\n¿Cuál es tu MAYOR reto ahora mismo?\n\n1️⃣ [Reto A]\n2️⃣ [Reto B]\n3️⃣ [Reto C]\n4️⃣ [Otro — cuéntamelo]\n\nResponde con el número 👇`,
+    encuesta_dia_minus_6_intentos: `Una pregunta rápida {{nombre}}:\n\n¿Qué has probado ya para resolver eso?\n\n1️⃣ Cursos online\n2️⃣ Libros / podcasts\n3️⃣ Profesional 1:1\n4️⃣ Nada todavía\n\nVota con el número, me ayudas mucho 🙏`,
+    encuesta_dia_minus_5_objecion: `{{nombre}}, sé sincero 💛\n\n¿Qué crees que te impide conseguir el resultado que quieres?\n\n1️⃣ Tiempo\n2️⃣ Dinero\n3️⃣ No sé por dónde empezar\n4️⃣ Miedo / inseguridad\n\nResponde con el número 👇`,
+    encuesta_dia_minus_4_resultado: `Imagina que en 60 días consigues UNA sola cosa.\n\n¿Cuál te cambiaría más la vida?\n\n1️⃣ [Resultado A]\n2️⃣ [Resultado B]\n3️⃣ [Resultado C]\n4️⃣ [Otro]\n\nEscribe el número, {{nombre}} 👇`,
+    encuesta_dia_minus_3_formato: `{{nombre}}, ¿cómo aprendes mejor?\n\n1️⃣ Vídeo en directo\n2️⃣ Vídeo grabado a mi ritmo\n3️⃣ Leyendo\n4️⃣ En grupo / mastermind\n\nVota con el número 👇`,
+    encuesta_dia_minus_2_creencia: `Pregunta polémica del día 🔥\n\n¿[Creencia común del nicho] es CIERTO o un mito?\n\n1️⃣ Es verdad\n2️⃣ Es mito\n3️⃣ Depende\n\nDime tu voto, {{nombre}} 👇`,
+    encuesta_dia_minus_1_compromiso: `{{nombre}}, ¿estarías dispuesto a dedicar [tiempo/día] durante [N días] para conseguir [resultado]?\n\n1️⃣ Sí, sin dudarlo\n2️⃣ Quizás, según el formato\n3️⃣ No me veo capaz ahora\n\nResponde con el número 👇`,
   }
   if (polls[kind]) return polls[kind]
   return `[Plantilla — edita este texto]\n\nMensaje WhatsApp para ${eventName}: ${kind.replace(/_/g, ' ')}.\n\n{{nombre}}, complétalo con tu copy 👇`
