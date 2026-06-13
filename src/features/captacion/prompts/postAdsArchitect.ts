@@ -64,8 +64,8 @@ export const visualBriefSchema = z.object({
 })
 
 export const segmentationSchema = z.object({
-  edad_min: z.number().int().describe('Edad mínima del público objetivo. Entre 18 y 65.'),
-  edad_max: z.number().int().describe('Edad máxima del público objetivo. Entre 18 y 65.'),
+  edad_min: z.number().describe('Edad mínima del público objetivo. Entre 18 y 65.'),
+  edad_max: z.number().describe('Edad máxima del público objetivo. Entre 18 y 65.'),
   generos: z
     .array(z.enum(['mujer', 'hombre', 'todos']))
     .describe('["todos"] si el avatar no segmenta por género.'),

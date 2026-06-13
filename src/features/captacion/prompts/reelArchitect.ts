@@ -60,7 +60,6 @@ export const reelSchema = z.object({
   topic: z.string().describe('Tema del reel en una frase.'),
   duration_seconds: z
     .number()
-    .int()
     .describe('Duración del reel: SOLO 15, 30 o 60 segundos.'),
   body: z
     .array(beatSchema)

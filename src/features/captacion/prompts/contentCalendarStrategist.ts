@@ -33,11 +33,9 @@ export type ContentFormat = (typeof FORMATS)[number]
 export const calendarDaySchema = z.object({
   day: z
     .number()
-    .int()
     .describe('Número de día del calendario (mínimo 1 = primer día desde hoy).'),
   days_to_event: z
     .number()
-    .int()
     .describe('Cuántos días faltan al evento ese día (0 = día del evento).'),
   funnel_stage: z
     .string()
@@ -74,14 +72,13 @@ export const calendarDaySchema = z.object({
 export const contentCalendarSchema = z.object({
   total_days: z
     .number()
-    .int()
     .describe('Total de días del calendario (entre 7 y 21).'),
   event_date_iso: z
     .string()
     .describe('Fecha del evento en ISO (yyyy-mm-dd).'),
-  tofu_count: z.number().int().describe('Nº de piezas TOFU en el calendario.'),
-  mofu_count: z.number().int().describe('Nº de piezas MOFU.'),
-  bofu_count: z.number().int().describe('Nº de piezas BOFU.'),
+  tofu_count: z.number().describe('Nº de piezas TOFU en el calendario.'),
+  mofu_count: z.number().describe('Nº de piezas MOFU.'),
+  bofu_count: z.number().describe('Nº de piezas BOFU.'),
   days: z
     .array(calendarDaySchema)
     .describe('Una entrada por día del calendario.'),
