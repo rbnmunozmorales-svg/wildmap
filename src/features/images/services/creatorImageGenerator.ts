@@ -63,23 +63,45 @@ const STYLE_HINT: Record<CreatorImageParams['style'], string> = {
  * Prompt para image-to-image con foto adjunta. Refuerza identidad facial
  * por texto — Gemini respeta razonablemente bien estas instrucciones
  * cuando la imagen viaja en el `content` multimodal.
+ *
+ * Refuerzo jun 2026: prompt mucho más restrictivo en preservación de
+ * rasgos. Práctica recomendada para Gemini Flash Image y gpt-image-1:
+ *   - Pedir explícitamente "identical face" varias veces (anchoring)
+ *   - Listar cada rasgo individual (eyes, nose, mouth, jaw)
+ *   - Prohibir "stylization" y "interpretation"
+ *   - Indicar que es un retrato fotográfico
  */
 function buildPromptForReference(params: CreatorImageParams, aspectRatio: string): string {
   const styleHint = STYLE_HINT[params.style]
   const brandHint = params.brandColor
-    ? `Subtle ${params.brandColor} accent in background props or wardrobe details.`
+    ? `Subtle ${params.brandColor} accent in background props or wardrobe details only.`
     : ''
   return [
-    'Generate a new photorealistic image based on the attached reference photo.',
-    'Keep the SAME face, identity, hair, age, ethnicity and skin tone as the reference.',
-    `Place this same person in the following scene: ${params.scene}.`,
+    // 1. Define la tarea — retrato fotográfico, no ilustración
+    'Photorealistic portrait photograph of the EXACT SAME PERSON shown in the attached reference photo.',
+    'This is a photo of a real human, not an illustration, painting, anime or stylized rendering.',
+
+    // 2. Anclajes de identidad — listar cada rasgo
+    'Preserve identically: facial structure, jawline, cheekbones, nose shape, mouth shape, lips, eyes shape and color, eyebrows, hairline, hair color and style, skin tone, age range and ethnicity.',
+    'The face in the output MUST be unmistakably recognizable as the same individual as the reference.',
+    'Do NOT stylize, beautify, idealize, age up, age down, or reinterpret the face. Match the reference 1:1.',
+
+    // 3. La escena
+    `Place this exact same person in the following scene: ${params.scene}.`,
     styleHint + '.',
     brandHint,
-    'High quality, natural lighting, sharp focus on the face.',
+
+    // 4. Calidad fotográfica
+    'Shot on a high-end mirrorless camera with 50mm lens, shallow depth of field with sharp focus locked on the face.',
+    'Natural soft lighting, photographic skin texture (pores, micro-shadows), photorealistic detail.',
     `Aspect ratio: ${aspectRatio}.`,
-    'NO text, NO words, NO letters, NO typography, NO signs, NO captions, NO watermarks, NO logos, NO numbers.',
-    'If signs or screens appear in the scene, they must be blank or blurred.',
-    'Output: only the generated image, no explanation.',
+
+    // 5. Restricciones (texto/logos)
+    'NO text, NO words, NO letters, NO typography, NO signs, NO captions, NO watermarks, NO logos, NO numbers anywhere in the image.',
+    'If signs or screens appear in the scene, they must be blank, blurred or out of focus.',
+
+    // 6. Output
+    'Output: only the generated photograph, no explanation, no caption.',
   ]
     .filter(Boolean)
     .join(' ')

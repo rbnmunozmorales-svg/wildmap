@@ -592,8 +592,34 @@ function AdCard({ ad, index }: { ad: MetaAd; index: number }) {
         >
           Visual ({ad.visual.type})
         </div>
+
+        {/* Imagen real generada con la foto del creador como referencia.
+            Solo aparece cuando tipo === 'imagen' y la IA pudo generar
+            (si falló por créditos, queda solo el brief textual). */}
+        {ad.visual.type === 'imagen' && ad.visual.image_url && (
+          <div
+            className="mt-2 overflow-hidden rounded-lg"
+            style={{
+              border: '1px solid rgba(255,255,255,0.5)',
+              boxShadow: '0 4px 18px -6px rgba(107,20,38,0.18)',
+              aspectRatio: '1 / 1',
+            }}
+          >
+            <img
+              src={ad.visual.image_url}
+              alt={`Creativo del ad ${index + 1}`}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+              }}
+            />
+          </div>
+        )}
+
         <p
-          className="mt-1.5"
+          className="mt-2"
           style={{
             fontSize: '12.5px',
             color: '#2A1F1B',

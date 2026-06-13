@@ -12,12 +12,55 @@ import {
 import { buildReel, type Reel } from '../prompts/reelArchitect'
 import {
   generateMetaAdSet,
+  type MetaAd,
   type MetaAdSet,
 } from '../prompts/postAdsArchitect'
 import {
   buildContentCalendar,
   type ContentCalendar,
 } from '../prompts/contentCalendarStrategist'
+import { generateCreatorImage } from '@/features/images/services/creatorImageGenerator'
+
+/**
+ * Para cada anuncio con tipo_creativo === 'imagen' y image_scene_en
+ * rellenado, dispara el generador image-to-image con la foto del creador
+ * como referencia. Las generaciones corren en paralelo y NUNCA tiran:
+ * si una falla, ese anuncio se queda con image_url = null y mostramos
+ * solo el brief textual.
+ */
+async function attachAdImages(
+  launchId: string,
+  ads: MetaAd[],
+  creatorPhotoUrl: string | null,
+  brandColor?: string
+): Promise<MetaAd[]> {
+  const results = await Promise.all(
+    ads.map(async (ad, i): Promise<MetaAd> => {
+      if (ad.visual.type !== 'imagen' || !ad.visual.image_scene_en) {
+        return ad
+      }
+      try {
+        const res = await generateCreatorImage({
+          launchId,
+          slug: `ad-${i}-${Date.now()}`,
+          creatorPhotoUrl,
+          scene: ad.visual.image_scene_en,
+          style: 'professional',
+          brandColor,
+          aspectRatio: '1:1',
+        })
+        return {
+          ...ad,
+          visual: { ...ad.visual, image_url: res.url ?? null },
+        }
+      } catch (e) {
+        console.warn(`[attachAdImages] ad ${i} failed`, e)
+        return { ...ad, visual: { ...ad.visual, image_url: null } }
+      }
+    })
+  )
+  return results
+}
 
 export interface CaptacionV2Content {
   hooks_pack: HookPack | null
@@ -35,6 +78,40 @@ const EMPTY_CONTENT: CaptacionV2Content = {
   calendar: null,
   generated_at: null,
   last_block_regenerated: null,
+}
+
+interface LaunchVisualExtras {
+  creatorPhotoUrl: string | null
+  brandColor?: string
+}
+
+/**
+ * Lee los datos visuales del launch (foto del creador + color de marca)
+ * que el generador de imágenes necesita. Devuelve null en photo si el
+ * usuario no subió ninguna foto.
+ */
+async function loadLaunchVisualExtras(
+  launchId: string
+): Promise<LaunchVisualExtras> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('launches')
+    .select(
+      'creator_photo_close_url, creator_photo_medium_url, creator_photo_full_url'
+    )
+    .eq('id', launchId)
+    .maybeSingle()
+  // Para anuncios: SIEMPRE preferimos close-up (cara visible es lo que
+  // mejor preserva Gemini Flash Image).
+  const creatorPhotoUrl =
+    data?.creator_photo_close_url ??
+    data?.creator_photo_medium_url ??
+    data?.creator_photo_full_url ??
+    null
+
+  // TODO (jun 2026): leer brand_color desde brand_identity cuando esa
+  // tabla esté siempre poblada. Por ahora dejamos undefined.
+  return { creatorPhotoUrl }
 }
 
 /**
@@ -216,10 +293,22 @@ export async function loadOrGenerateCaptacionV2(
     )
     const reelsOk = reels.filter((r): r is Reel => r !== null)
 
+    // 5. Para los ads con tipo_creativo === 'imagen', generamos la
+    //    imagen REAL con la foto del creador como referencia. Esto añade
+    //    ~15-20s a la primera generación, pero se cachea en Storage.
+    const visualExtras = await loadLaunchVisualExtras(launchId)
+    const adsWithImages = await attachAdImages(
+      launchId,
+      adsSet.ads,
+      visualExtras.creatorPhotoUrl,
+      visualExtras.brandColor
+    )
+    const finalAdsSet: MetaAdSet = { ...adsSet, ads: adsWithImages }
+
     const content: CaptacionV2Content = {
       hooks_pack: hooksPack,
       reels: reelsOk,
-      meta_ads: adsSet,
+      meta_ads: finalAdsSet,
       calendar,
       generated_at: new Date().toISOString(),
       last_block_regenerated: null,
@@ -297,7 +386,16 @@ export async function regenerateMetaAds(
   try {
     const ctx = await loadLaunchContext(launchId)
     const ads = await generateMetaAdSet({ ctx, count: 3 })
-    await upsertContent(launchId, { meta_ads: ads }, 'meta_ads')
+    // Genera las imágenes reales para los ads tipo 'imagen'.
+    const visualExtras = await loadLaunchVisualExtras(launchId)
+    const adsWithImages = await attachAdImages(
+      launchId,
+      ads.ads,
+      visualExtras.creatorPhotoUrl,
+      visualExtras.brandColor
+    )
+    const finalAdsSet: MetaAdSet = { ...ads, ads: adsWithImages }
+    await upsertContent(launchId, { meta_ads: finalAdsSet }, 'meta_ads')
     revalidatePath('/mi-lanzamiento/captacion')
     return {
       success: true,

@@ -42,6 +42,25 @@ export const visualBriefSchema = z.object({
     .describe(
       'Brief detallado: si video → primeros 3s + duración (15/30/60s) + plano + persona en cámara; si imagen → composición + texto overlay + paleta; si carrusel → número de slides + qué dice cada una.'
     ),
+  /**
+   * Escena en INGLÉS lista para el generador de imágenes (Gemini Flash Image).
+   * SOLO se rellena cuando type === 'imagen'. Describe a la persona en una
+   * situación concreta (no incluye texto overlay; no menciona la marca).
+   * Ejemplo: "professional creator working with a laptop in a sunny home
+   * office, golden hour light, plants in the background".
+   */
+  image_scene_en: z
+    .string()
+    .optional()
+    .describe(
+      'Escena en inglés (3-5 frases) que se usará para generar la imagen REAL con la foto del creador como referencia. SOLO cuando type === "imagen". Sin texto overlay, sin signos.'
+    ),
+  /** URL de la imagen real generada — se rellena POSTeriormente al call de IA. */
+  image_url: z
+    .string()
+    .nullable()
+    .optional()
+    .describe('Rellenado después de la generación. Null mientras se genera.'),
 })
 
 export const segmentationSchema = z.object({
@@ -145,7 +164,11 @@ REGLAS INVIOLABLES:
    - Si video: primeros 3s específicos + duración 15/30/60s + plano +
      persona en cámara, vestuario, escenario.
    - Si imagen: composición exacta + texto overlay + paleta de colores
-     del brand (granate WildsLaunch o crema dorado por defecto).
+     del brand. ADEMÁS rellena "image_scene_en" con una escena en INGLÉS
+     describiendo a la persona en una situación concreta — esa escena
+     se usará automáticamente para generar la imagen REAL con la foto
+     del creador como referencia (image-to-image, face preservation).
+     La escena NO incluye texto overlay ni signos.
    - Si carrusel: número exacto de slides + qué dice cada una.
 5. Segmentación: edad realista, intereses Meta VÁLIDOS (que existen
    en ad manager), 3-8 items. NO inventes intereses.
