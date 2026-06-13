@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { InfoTooltip } from '@/shared/components/InfoTooltip'
 import { upsertEmailSenderConfig, sendTestEmail } from '../services/senderConfig'
 import type { EmailSenderConfig, SenderProvider } from '../types'
 
@@ -246,13 +247,13 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-bold uppercase tracking-[0.08em] text-neutral-500">
-        {label}
+      <span className="mb-1 flex items-center gap-1.5">
+        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-neutral-500">
+          {label}
+        </span>
+        {hint && <InfoTooltip>{hint}</InfoTooltip>}
       </span>
       {children}
-      {hint && (
-        <span className="mt-1 block text-[11px] text-neutral-400">{hint}</span>
-      )}
     </label>
   )
 }

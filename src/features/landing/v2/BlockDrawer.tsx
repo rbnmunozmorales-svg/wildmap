@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Block, BlockType, DataOf } from './schema'
 import { BLOCK_REGISTRY } from './blockRegistry'
+import { InfoTooltip } from '@/shared/components/InfoTooltip'
 
 interface Props {
   block: Block | null
@@ -476,9 +477,13 @@ export function MethodBlockFields<T extends BlockType>({
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">{label}</div>
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+          {label}
+        </span>
+        {hint && <InfoTooltip>{hint}</InfoTooltip>}
+      </div>
       {children}
-      {hint && <p className="mt-1.5 text-[11.5px] leading-[1.55] text-neutral-500">{hint}</p>}
     </label>
   )
 }

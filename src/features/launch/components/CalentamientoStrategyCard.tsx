@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { saveCalentamientoStrategy } from '../services/calentamientoStrategyService'
+import { InfoTooltip } from '@/shared/components/InfoTooltip'
 
 /**
  * Tarjeta que vive sobre el calendario de calentamiento. Recoge:
@@ -56,17 +57,16 @@ export function CalentamientoStrategyCard({ launchId, initial }: Props) {
           <div className="flex items-center gap-2.5">
             <span className="block-num">✦</span>
             <span className="block-name">Estrategia base del calentamiento</span>
+            <InfoTooltip>
+              Estos dos textos son la materia prima que usa la IA para escribir
+              las encuestas, los mensajes de WhatsApp y los emails de captación.
+              Cuanto más concretos, mejor el copy generado.
+            </InfoTooltip>
           </div>
           <span className="block-pill">Alimenta los mensajes pre-evento</span>
         </header>
 
         <div className="block-body space-y-5">
-          <p className="text-[12.5px] leading-[1.55] text-neutral-500">
-            Estos dos textos son la materia prima que usa la IA para escribir
-            las encuestas, los mensajes de WhatsApp y los emails de captación.
-            Cuanto más concretos, mejor el copy generado.
-          </p>
-
           <Field
             label="Transformación del asistente"
             hint="¿En qué estado llega el asistente al evento y en qué estado sale? Sirve como contexto para todos los mensajes de calentamiento (encuestas, recordatorios, recap)."
@@ -137,15 +137,13 @@ function Field({
 }) {
   return (
     <label className="block">
-      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
-        {label}
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+          {label}
+        </span>
+        {hint && <InfoTooltip>{hint}</InfoTooltip>}
       </div>
       {children}
-      {hint && (
-        <p className="mt-1.5 text-[11.5px] leading-[1.55] text-neutral-500">
-          {hint}
-        </p>
-      )}
     </label>
   )
 }

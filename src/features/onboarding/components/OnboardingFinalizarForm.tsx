@@ -14,6 +14,7 @@ import {
 } from '../services/finalizarOnboarding'
 import { generateProductNames } from '../services/generateNames'
 import { MicButton } from './MicButton'
+import { InfoTooltip } from '@/shared/components/InfoTooltip'
 import type { SlideTemplate } from '@/features/slides/types'
 
 interface PrefillData {
@@ -852,21 +853,10 @@ function FieldRow({
 }) {
   return (
     <div>
-      <FieldLabel>{label}</FieldLabel>
-      {hint && (
-        <p
-          className="mt-1.5"
-          style={{
-            fontFamily: "'Inter', system-ui, sans-serif",
-            fontSize: '12.5px',
-            fontWeight: 400,
-            color: '#6E6258',
-            lineHeight: 1.55,
-          }}
-        >
-          {hint}
-        </p>
-      )}
+      <div className="flex items-center gap-2">
+        <FieldLabel>{label}</FieldLabel>
+        {hint && <InfoTooltip>{hint}</InfoTooltip>}
+      </div>
       <div className="mt-3">{children}</div>
     </div>
   )

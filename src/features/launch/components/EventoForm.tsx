@@ -7,6 +7,7 @@ import {
   generateEventoDraftAction,
 } from '../services/eventoService'
 import type { EventModule } from '@/types/database'
+import { InfoTooltip } from '@/shared/components/InfoTooltip'
 
 type EventModality = 'presencial' | 'online' | 'hibrido'
 
@@ -360,6 +361,12 @@ export function EventoForm({ launchId, initial }: Props) {
           <div className="flex items-center gap-2.5">
             <span className="block-num">3</span>
             <span className="block-name">Lo que se llevan del evento</span>
+            <InfoTooltip>
+              Lista concreta de lo que el asistente se lleva DEL EVENTO (no del
+              programa que se ofrecerá al final). Cada item empieza con un verbo
+              o sustantivo accionable. La IA lo usa para la sección "Qué
+              aprenderás" de la landing.
+            </InfoTooltip>
           </div>
           <span className="block-pill">
             {takeaways.filter((t) => t.trim()).length} takeaways
@@ -367,12 +374,6 @@ export function EventoForm({ launchId, initial }: Props) {
         </header>
 
         <div className="block-body space-y-3">
-          <p className="text-[12.5px] leading-[1.55] text-neutral-500">
-            Lista concreta de lo que el asistente se lleva DEL EVENTO (no del
-            programa que se ofrecerá al final). Cada item empieza con un verbo
-            o sustantivo accionable. La IA lo usa para la sección "Qué
-            aprenderás".
-          </p>
           <div className="space-y-2">
             {takeaways.map((t, i) => (
               <div key={i} className="flex gap-2">
@@ -420,6 +421,11 @@ export function EventoForm({ launchId, initial }: Props) {
           <div className="flex items-center gap-2.5">
             <span className="block-num">4</span>
             <span className="block-name">Qué se ve cada día</span>
+            <InfoTooltip>
+              Estructura psicológica según El Método. La IA genera el guion
+              completo de cada día y luego construye las diapositivas
+              correspondientes en Slides.
+            </InfoTooltip>
           </div>
           <span className="block-pill">
             {duration === 1 ? '1 sesión' : `${duration} días`} · El Método
@@ -427,15 +433,6 @@ export function EventoForm({ launchId, initial }: Props) {
         </header>
 
         <div className="block-body space-y-3">
-          <p className="text-[12.5px] leading-[1.55] text-neutral-500">
-            Estructura psicológica según El Método. La IA genera el guion
-            completo de cada día y luego construye las diapositivas
-            correspondientes en{' '}
-            <a href="/slides" className="font-bold text-garnet-deep hover:underline">
-              Slides
-            </a>
-            .
-          </p>
           <div className="space-y-2">
             {Array.from({ length: duration }).map((_, idx) => {
               const m = modules[idx] ?? {
@@ -680,15 +677,13 @@ function Field({
 }) {
   return (
     <label className="block">
-      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
-        {label}
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+          {label}
+        </span>
+        {hint && <InfoTooltip>{hint}</InfoTooltip>}
       </div>
       {children}
-      {hint && (
-        <p className="mt-1.5 text-[11.5px] leading-[1.55] text-neutral-500">
-          {hint}
-        </p>
-      )}
     </label>
   )
 }

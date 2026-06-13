@@ -1,5 +1,7 @@
 'use client'
 
+import { InfoTooltip } from '@/shared/components/InfoTooltip'
+
 interface Props {
   value: {
     event_name: string
@@ -31,12 +33,15 @@ export function EventoBlock({ value, onChange }: Props) {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h3 className="font-display text-xl font-bold text-neutral-900">Información del evento</h3>
-        <p className="mt-1 text-sm text-neutral-600">
-          Tu evento gratuito de captación. La fecha condiciona la programación de toda la
-          maquinaria (emails, slides, cierre de carrito).
-        </p>
+      <div className="flex items-center gap-2">
+        <h3 className="font-display text-xl font-bold text-neutral-900">
+          Información del evento
+        </h3>
+        <InfoTooltip>
+          Tu evento gratuito de captación. La fecha condiciona la
+          programación de toda la maquinaria (emails, slides, cierre
+          de carrito).
+        </InfoTooltip>
       </div>
 
       <Field label="Nombre del evento *">
@@ -216,10 +221,12 @@ function Field({
 }) {
   return (
     <label className="block">
-      <div className="mb-1 text-xs font-bold uppercase tracking-wider text-neutral-700">
-        {label}
+      <div className="mb-1 flex items-center gap-1.5">
+        <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+          {label}
+        </span>
+        {hint && <InfoTooltip>{hint}</InfoTooltip>}
       </div>
-      {hint && <p className="mb-1 text-xs text-neutral-500">{hint}</p>}
       {children}
     </label>
   )
