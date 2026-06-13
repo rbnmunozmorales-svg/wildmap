@@ -306,16 +306,20 @@ npm run lint         # ESLint
 - **Fix**: Siempre usar `npm run dev` (auto-detecta puerto)
 - **Aplicar en**: Todos los proyectos
 
-### 2026-06-13: Anthropic NO soporta `minItems > 1` en JSON schema de structured output
-- **Error**: `AI_APICallError: output_config.format.schema: For 'array' type, 'minItems' values other than 0 or 1 are not supported`
-- **Causa**: Zod `.array(...).min(N)` para N > 1 o `.length(N)` para N > 1 generan `minItems: N` en el JSON schema. La API de Anthropic (claude-sonnet-4.5+) solo acepta minItems 0 o 1.
-- **Fix**: Quitar `.min(N)` para N > 1 y `.length(N)`, mover la restricción al `.describe()`. `maxItems` SÍ se acepta — `.max(N)` está bien.
+### 2026-06-13: Anthropic NO soporta restricciones numéricas en arrays (structured output)
+- **Errores en cascada**:
+  1. `output_config.format.schema: For 'array' type, 'minItems' values other than 0 or 1 are not supported`
+  2. `output_config.format.schema: For 'array' type, property 'maxItems' is not supported`
+- **Causa**: Zod `.array(...).min(N)`, `.max(N)` y `.length(N)` generan `minItems`/`maxItems` en el JSON schema. La API de Anthropic (claude-sonnet-4.5+) NO acepta NINGUNA de las dos.
+- **Fix**: Para arrays, prohibido `.min()`, `.max()` y `.length()`. La obligación numérica vive solo en `.describe()`.
 - **Aplicar en**: TODOS los Zod schemas usados con `generateObject` / Anthropic structured output.
 - **Patrón correcto**:
 ```ts
-z.array(x).max(5).describe('MÍNIMO 3 obligatorio. Máximo 5.')
+z.array(x).describe('MÍNIMO 3 obligatorio. EXACTAMENTE 6 items.')
 // MAL: z.array(x).min(3).max(5)
+// MAL: z.array(x).length(6)
 ```
+- **Para NÚMEROS (no arrays)**: `.min(N)` y `.max(N)` SÍ están soportadas.
 
 ---
 
