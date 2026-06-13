@@ -6,9 +6,20 @@ import {
   saveEvento,
   generateEventoDraftAction,
 } from '../services/eventoService'
-import type { EventFormat, EventModule } from '@/types/database'
+import type { EventModule } from '@/types/database'
 
 type EventModality = 'presencial' | 'online' | 'hibrido'
+
+/**
+ * Formulario de la página `/mi-lanzamiento/evento`.
+ *
+ * Refactor jun 2026: el "formato" ya no es taller/masterclass/reto/etc.
+ * El evento siempre es en directo y solo varía su DURACIÓN (1, 2 o 3
+ * días) — la metodología "El Método" cubre exactamente esos tres
+ * casos. Los campos "Transformación del asistente" y "Por qué venir
+ * AHORA" se han movido a `/mi-lanzamiento/calentamiento` porque ahí es
+ * donde se usan (mensajes WhatsApp/email pre-evento).
+ */
 
 interface Props {
   launchId: string
@@ -17,10 +28,7 @@ interface Props {
     event_promise: string | null
     event_date: string | null
     event_duration_days: number | null
-    event_format: EventFormat | null
-    event_transformation: string | null
     event_takeaways: string[]
-    event_why_attend: string | null
     event_modules: EventModule[]
     // Logística (sembrados desde el onboarding compartido)
     event_time: string | null
@@ -43,30 +51,42 @@ const MODALITY_OPTIONS: Array<{
   { value: 'hibrido', label: 'Híbrido', icon: '🔀', hint: 'Mezcla de ambos' },
 ]
 
-type DraftField = 'all' | 'identity' | 'transformation' | 'takeaways' | 'modules'
+type DraftField = 'all' | 'identity' | 'takeaways' | 'modules'
 
-const FORMAT_OPTIONS: Array<{ value: EventFormat; label: string; hint: string }> = [
-  { value: 'taller_live', label: 'Taller en directo', hint: '2-5 días con sesiones diarias' },
-  { value: 'masterclass', label: 'Masterclass', hint: '1 sesión única, 60-90 min' },
-  { value: 'reto', label: 'Reto', hint: '5-21 días con tarea diaria' },
-  { value: 'webinar', label: 'Webinar', hint: '1 sesión, formato presentación' },
-  { value: 'workshop', label: 'Workshop', hint: 'Formato práctico de uno o varios días' },
-  { value: 'sesion_live', label: 'Sesión live', hint: '1 charla en directo, sin tarea posterior' },
+/** Etiqueta visible para cada duración, basada en la metodología psicológica. */
+const DURATION_OPTIONS: Array<{
+  value: 1 | 2 | 3
+  label: string
+  hint: string
+}> = [
+  {
+    value: 1,
+    label: '1 día',
+    hint: 'Comprimido: Oportunidad + Posibilidad + Oferta en una sesión',
+  },
+  {
+    value: 2,
+    label: '2 días',
+    hint: 'Día 1: Oportunidad + Posibilidad · Día 2: Oferta',
+  },
+  {
+    value: 3,
+    label: '3 días',
+    hint: 'Día 1: Oportunidad · Día 2: Posibilidad · Día 3: Oferta',
+  },
 ]
 
 export function EventoForm({ launchId, initial }: Props) {
   const [name, setName] = useState(initial.event_name ?? '')
   const [promise, setPromise] = useState(initial.event_promise ?? '')
   const [date, setDate] = useState(initial.event_date?.slice(0, 10) ?? '')
-  const [duration, setDuration] = useState(initial.event_duration_days ?? 3)
-  const [format, setFormat] = useState<EventFormat | ''>(initial.event_format ?? '')
-  const [transformation, setTransformation] = useState(
-    initial.event_transformation ?? ''
+  const initialDuration = (initial.event_duration_days ?? 3) as 1 | 2 | 3
+  const [duration, setDuration] = useState<1 | 2 | 3>(
+    [1, 2, 3].includes(initialDuration) ? initialDuration : 3
   )
   const [takeaways, setTakeaways] = useState<string[]>(
     initial.event_takeaways.length ? initial.event_takeaways : ['', '', '']
   )
-  const [whyAttend, setWhyAttend] = useState(initial.event_why_attend ?? '')
   const [modules, setModules] = useState<EventModule[]>(initial.event_modules ?? [])
   // Logística
   const [time, setTime] = useState(initial.event_time ?? '')
@@ -81,11 +101,11 @@ export function EventoForm({ launchId, initial }: Props) {
   const [saved, setSaved] = useState(false)
   const [aiInfo, setAiInfo] = useState<string | null>(null)
 
-  const canGenerate = name.trim().length >= 2 && duration >= 1
+  const canGenerate = name.trim().length >= 2
 
   async function generateWithAI(field: DraftField) {
     if (!canGenerate) {
-      setError('Antes de pedir IA: rellena al menos el nombre del evento y la duración.')
+      setError('Antes de pedir IA: rellena al menos el nombre del evento.')
       return
     }
     setError(null)
@@ -94,7 +114,7 @@ export function EventoForm({ launchId, initial }: Props) {
     try {
       const res = await generateEventoDraftAction(launchId, {
         event_name: name,
-        event_format: format || null,
+        event_format: null,
         event_duration_days: duration,
       })
       if (!res.success || !res.draft) {
@@ -103,10 +123,6 @@ export function EventoForm({ launchId, initial }: Props) {
       }
       const d = res.draft
       if (field === 'all' || field === 'identity') setPromise(d.event_promise)
-      if (field === 'all' || field === 'transformation') {
-        setTransformation(d.event_transformation)
-        setWhyAttend(d.event_why_attend)
-      }
       if (field === 'all' || field === 'takeaways')
         setTakeaways(
           d.event_takeaways.length ? d.event_takeaways : ['', '', '']
@@ -142,10 +158,15 @@ export function EventoForm({ launchId, initial }: Props) {
         event_promise: promise,
         event_date: date || null,
         event_duration_days: duration,
-        event_format: format || null,
-        event_transformation: transformation,
+        // event_format ya no se usa pero el service lo acepta como null
+        event_format: null,
+        // Los campos de "transformación" / "por qué venir AHORA" ahora
+        // viven en /mi-lanzamiento/calentamiento. El form de evento ya
+        // no los envía — el service preserva los valores existentes en
+        // BD si no se mandan.
+        event_transformation: undefined,
+        event_why_attend: undefined,
         event_takeaways: takeaways,
-        event_why_attend: whyAttend,
         event_modules: modules,
         event_time: time || null,
         event_modality: modality || null,
@@ -163,7 +184,7 @@ export function EventoForm({ launchId, initial }: Props) {
     })
   }
 
-  function syncModulesToDuration(days: number) {
+  function syncModulesToDuration(days: 1 | 2 | 3) {
     setDuration(days)
     if (days < modules.length) {
       setModules(modules.slice(0, days))
@@ -203,13 +224,20 @@ export function EventoForm({ launchId, initial }: Props) {
       })
     : null
 
+  /** Función psicológica esperada por cada día según la duración. */
+  function getPsychLabel(dayIdx: number): string {
+    if (duration === 3) {
+      return ['La Oportunidad', 'La Posibilidad', 'La Oferta'][dayIdx] ?? ''
+    }
+    if (duration === 2) {
+      return ['Oportunidad + Posibilidad', 'La Oferta'][dayIdx] ?? ''
+    }
+    // 1 día — sección única que comprime los 3 bloques
+    return 'Oportunidad · Posibilidad · Oferta'
+  }
+
   return (
     <form onSubmit={submit} className="space-y-4">
-      {/* (Banner "Acelera con IA" eliminado — tras el onboarding la IA ya
-          rellena todos estos campos automáticamente. Si el usuario quiere
-          regenerar un bloque concreto, cada bloque tiene su propio botón
-          "✦ Regenerar con IA" en su footer.) */}
-
       {/* Bloque 1 — Identidad */}
       <article className="block-card">
         <header className="block-head">
@@ -217,13 +245,13 @@ export function EventoForm({ launchId, initial }: Props) {
             <span className="block-num">1</span>
             <span className="block-name">Identidad del evento</span>
           </div>
-          <span className="block-pill">Evento gratuito</span>
+          <span className="block-pill">Evento gratuito en directo</span>
         </header>
 
         <div className="block-body space-y-5">
           <Field
             label="Nombre del evento"
-            hint="Cómo se llamará el taller, masterclass o reto. Ej: 'El Método', 'Diosas Live', '7 días para fluir'"
+            hint="Cómo se llamará el evento. Ej: 'El Método', 'Diosas Live', '7 días para fluir'"
           >
             <input
               type="text"
@@ -236,31 +264,31 @@ export function EventoForm({ launchId, initial }: Props) {
           </Field>
 
           <Field
-            label="Formato"
-            hint="Define cómo se entregará el evento. Determina el tono del copy y el tipo de CTAs."
+            label="Duración"
+            hint="Los eventos en directo siguen la metodología El Método. Cada duración tiene una estructura psicológica adaptada."
           >
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {FORMAT_OPTIONS.map((opt) => {
-                const isSel = format === opt.value
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {DURATION_OPTIONS.map((opt) => {
+                const isSel = duration === opt.value
                 return (
                   <button
                     type="button"
                     key={opt.value}
-                    onClick={() => setFormat(opt.value)}
-                    className={`rounded-lg border p-2.5 text-left transition-colors ${
+                    onClick={() => syncModulesToDuration(opt.value)}
+                    className={`rounded-lg border p-3 text-left transition-colors ${
                       isSel
                         ? 'border-garnet-deep bg-garnet-faint'
                         : 'border-neutral-200 bg-cream hover:border-garnet-pale'
                     }`}
                   >
                     <div
-                      className={`text-[12px] font-bold ${
+                      className={`text-[13px] font-bold ${
                         isSel ? 'text-garnet-deep' : 'text-neutral-900'
                       }`}
                     >
                       {opt.label}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-neutral-500">
+                    <div className="mt-1 text-[11px] leading-[1.4] text-neutral-500">
                       {opt.hint}
                     </div>
                   </button>
@@ -303,10 +331,10 @@ export function EventoForm({ launchId, initial }: Props) {
             <span className="block-num">2</span>
             <span className="block-name">Calendario</span>
           </div>
-          <span className="block-pill">Fecha y duración</span>
+          <span className="block-pill">Fecha de inicio</span>
         </header>
 
-        <div className="block-body grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="block-body">
           <Field
             label="Fecha de inicio"
             hint="Día en el que arranca el evento. Aparece en la pill superior del Hero."
@@ -323,88 +351,19 @@ export function EventoForm({ launchId, initial }: Props) {
               </p>
             )}
           </Field>
-
-          <Field
-            label="Duración (días)"
-            hint="Cuántos días dura el evento en directo."
-          >
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min={1}
-                max={14}
-                value={duration}
-                onChange={(e) =>
-                  syncModulesToDuration(Number(e.target.value) || 1)
-                }
-                className={inputCls('w-24')}
-              />
-              <span className="text-[13px] text-neutral-500">
-                {duration === 1 ? 'día' : 'días'}
-              </span>
-            </div>
-          </Field>
         </div>
       </article>
 
-      {/* Bloque 3 — Transformación */}
+      {/* Bloque 3 — Takeaways */}
       <article className="block-card">
         <header className="block-head">
           <div className="flex items-center gap-2.5">
             <span className="block-num">3</span>
-            <span className="block-name">Transformación del evento</span>
-          </div>
-          <span className="block-pill">Antes / después del asistente</span>
-        </header>
-
-        <div className="block-body space-y-5">
-          <Field
-            label="Transformación concreta del evento"
-            hint="¿En qué estado llega el asistente al evento y en qué estado sale al terminar? La IA lo usa para escribir el bloque PROBLEMA y CTA FINAL. Esto NO es la transformación del programa — es solo lo que cambia con asistir al evento gratuito."
-          >
-            <textarea
-              rows={4}
-              value={transformation}
-              onChange={(e) => setTransformation(e.target.value)}
-              placeholder="Ej. Antes: agotada de empujar todo desde la fuerza, sintiendo culpa cada vez que para. Después: con un mapa claro de los 3 patrones que la tienen así y un primer ritual ya activado para empezar a soltar el control."
-              className={inputCls()}
-            />
-          </Field>
-
-          <Field
-            label="Por qué deben asistir AHORA"
-            hint="Argumento único que diferencia este evento. Por qué este evento, en este momento, con este creador. La IA lo usa para PREGUNTA TRANSICIÓN y SECCIÓN 'POR QUÉ VENIR'."
-          >
-            <textarea
-              rows={3}
-              value={whyAttend}
-              onChange={(e) => setWhyAttend(e.target.value)}
-              placeholder="Ej. Porque llevas años intentando lo mismo de otras formas y no funciona. Aquí no te doy más motivación: te muestro el patrón exacto y un primer paso real."
-              className={inputCls()}
-            />
-          </Field>
-        </div>
-
-        <footer className="block-foot">
-          <button
-            type="button"
-            onClick={() => generateWithAI('transformation')}
-            disabled={!canGenerate || aiBusy !== null}
-            className="act-btn act-btn-ai"
-          >
-            {aiBusy === 'transformation' ? 'Generando…' : '✦ Regenerar con IA'}
-          </button>
-        </footer>
-      </article>
-
-      {/* Bloque 4 — Takeaways */}
-      <article className="block-card">
-        <header className="block-head">
-          <div className="flex items-center gap-2.5">
-            <span className="block-num">4</span>
             <span className="block-name">Lo que se llevan del evento</span>
           </div>
-          <span className="block-pill">{takeaways.filter((t) => t.trim()).length} takeaways</span>
+          <span className="block-pill">
+            {takeaways.filter((t) => t.trim()).length} takeaways
+          </span>
         </header>
 
         <div className="block-body space-y-3">
@@ -455,85 +414,102 @@ export function EventoForm({ launchId, initial }: Props) {
         </footer>
       </article>
 
-      {/* Bloque 5 — Módulos / Días */}
-      {duration >= 1 && (
-        <article className="block-card">
-          <header className="block-head">
-            <div className="flex items-center gap-2.5">
-              <span className="block-num">5</span>
-              <span className="block-name">Qué se ve cada día</span>
-            </div>
-            <span className="block-pill">
-              {duration} {duration === 1 ? 'sesión' : 'días'}
-            </span>
-          </header>
-
-          <div className="block-body space-y-3">
-            <p className="text-[12.5px] leading-[1.55] text-neutral-500">
-              Tema concreto de cada día/sesión del evento. La IA lo usa
-              directamente como los pilares de la sección "Solución" del
-              landing.
-            </p>
-            <div className="space-y-2">
-              {Array.from({ length: duration }).map((_, idx) => {
-                const m = modules[idx] ?? { day: idx + 1, title: '', description: '' }
-                return (
-                  <div
-                    key={idx}
-                    className="rounded-lg border border-neutral-200 bg-cream p-3.5"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-garnet-deep text-[11px] font-black text-cream">
-                        {String(idx + 1).padStart(2, '0')}
-                      </div>
-                      <div className="flex-1 space-y-2">
-                        <input
-                          type="text"
-                          value={m.title}
-                          onChange={(e) =>
-                            updateModule(idx, { title: e.target.value, day: idx + 1 })
-                          }
-                          placeholder={`Día ${idx + 1}: Título de la sesión`}
-                          className={inputCls()}
-                        />
-                        <textarea
-                          rows={2}
-                          value={m.description}
-                          onChange={(e) =>
-                            updateModule(idx, {
-                              description: e.target.value,
-                              day: idx + 1,
-                            })
-                          }
-                          placeholder="Qué verá el asistente en esta sesión, en una frase"
-                          className={inputCls()}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          <footer className="block-foot">
-            <button
-              type="button"
-              onClick={() => generateWithAI('modules')}
-              disabled={!canGenerate || aiBusy !== null}
-              className="act-btn act-btn-ai"
-            >
-              {aiBusy === 'modules' ? 'Generando…' : '✦ Regenerar módulos con IA'}
-            </button>
-          </footer>
-        </article>
-      )}
-
-      {/* Bloque 6 — Logística (poblado desde el onboarding) */}
+      {/* Bloque 4 — Qué se ve cada día (ahora con estructura psicológica) */}
       <article className="block-card">
         <header className="block-head">
           <div className="flex items-center gap-2.5">
-            <span className="block-num">6</span>
+            <span className="block-num">4</span>
+            <span className="block-name">Qué se ve cada día</span>
+          </div>
+          <span className="block-pill">
+            {duration === 1 ? '1 sesión' : `${duration} días`} · El Método
+          </span>
+        </header>
+
+        <div className="block-body space-y-3">
+          <p className="text-[12.5px] leading-[1.55] text-neutral-500">
+            Estructura psicológica según El Método. La IA genera el guion
+            completo de cada día y luego construye las diapositivas
+            correspondientes en{' '}
+            <a href="/slides" className="font-bold text-garnet-deep hover:underline">
+              Slides
+            </a>
+            .
+          </p>
+          <div className="space-y-2">
+            {Array.from({ length: duration }).map((_, idx) => {
+              const m = modules[idx] ?? {
+                day: idx + 1,
+                title: '',
+                description: '',
+              }
+              return (
+                <div
+                  key={idx}
+                  className="rounded-lg border border-neutral-200 bg-cream p-3.5"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-garnet-deep text-[11px] font-black text-cream">
+                      {duration === 1 ? '✦' : String(idx + 1).padStart(2, '0')}
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+                          {duration === 1 ? 'Sesión única' : `Día ${idx + 1}`}
+                        </span>
+                        <span className="text-[11px] text-neutral-500">
+                          → {getPsychLabel(idx)}
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        value={m.title}
+                        onChange={(e) =>
+                          updateModule(idx, {
+                            title: e.target.value,
+                            day: idx + 1,
+                          })
+                        }
+                        placeholder={`Título del ${duration === 1 ? 'evento' : `día ${idx + 1}`}`}
+                        className={inputCls()}
+                      />
+                      <textarea
+                        rows={2}
+                        value={m.description}
+                        onChange={(e) =>
+                          updateModule(idx, {
+                            description: e.target.value,
+                            day: idx + 1,
+                          })
+                        }
+                        placeholder="Resumen ejecutivo de lo que se ve en esta sesión"
+                        className={inputCls()}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <footer className="block-foot">
+          <button
+            type="button"
+            onClick={() => generateWithAI('modules')}
+            disabled={!canGenerate || aiBusy !== null}
+            className="act-btn act-btn-ai"
+          >
+            {aiBusy === 'modules' ? 'Generando…' : '✦ Regenerar días con IA'}
+          </button>
+        </footer>
+      </article>
+
+      {/* Bloque 5 — Logística */}
+      <article className="block-card">
+        <header className="block-head">
+          <div className="flex items-center gap-2.5">
+            <span className="block-num">5</span>
             <span className="block-name">Logística y monetización</span>
           </div>
           <span className="block-pill">Hora · modalidad · precios</span>
@@ -718,5 +694,5 @@ function Field({
 }
 
 function inputCls(extra = '') {
-  return `block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2.5 text-[14px] text-neutral-900 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-deep ${extra}`
+  return `block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[13px] text-neutral-900 placeholder-neutral-400 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-pale ${extra}`
 }

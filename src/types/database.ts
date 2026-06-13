@@ -47,6 +47,11 @@ export interface Profile {
   updated_at: string
 }
 
+/**
+ * @deprecated `EventFormat` ya no se usa. El "formato" del evento ahora
+ * es solo `event_duration_days` ∈ {1, 2, 3}. Mantenido como tipo solo
+ * para retrocompatibilidad de columna histórica.
+ */
 export type EventFormat =
   | 'taller_live'
   | 'masterclass'
@@ -55,10 +60,45 @@ export type EventFormat =
   | 'workshop'
   | 'sesion_live'
 
-export interface EventModule {
-  day: number
+/** Duración válida del evento: 1, 2 o 3 días. */
+export type EventDurationDays = 1 | 2 | 3
+
+/**
+ * Un bloque dentro de un día del evento — la unidad de la estructura
+ * psicológica generada por el agente `event-psicologo`.
+ */
+export interface EventBlock {
+  /** Identificador semántico del bloque (calibracion, mantra, stack_valor, …) */
+  kind: string
+  /** Título visible del bloque. */
   title: string
+  /** Función psicológica que cumple este bloque (1 frase). */
+  function_psychological: string
+  /** Guion textual del bloque listo para slide o presentación en vivo. */
+  script: string
+  /** Cuántas slides cubren este bloque (1-8). */
+  slides_count_suggested: number
+}
+
+/**
+ * Un módulo (día) del evento — ahora incluye la estructura psicológica
+ * completa, no solo title+description. Sigue la metodología "El Método".
+ */
+export interface EventModule {
+  /** Número de día dentro del evento (1, 2 o 3). */
+  day: number
+  /** Título legible del día ("Día 1 — La Oportunidad"). */
+  title: string
+  /** Función psicológica del día. */
+  psych_function?: 'oportunidad' | 'posibilidad' | 'oferta'
+  /** Resumen corto editable. Se mantiene por compat con la UI antigua. */
   description: string
+  /** Promesa específica del día (lo que se llevará el asistente). */
+  promise?: string
+  /** Bloques en orden secuencial. Pueden ser 3-16. */
+  blocks?: EventBlock[]
+  /** Gancho de cierre que enlaza con el día siguiente. */
+  closing_hook?: string
 }
 
 export interface Launch {
@@ -72,12 +112,18 @@ export interface Launch {
   event_name: string | null
   event_promise: string | null
   event_date: string | null
-  event_duration_days: number | null
+  event_duration_days: EventDurationDays | null
+  /** @deprecated dejado solo por retrocompat — ya no se usa. */
   event_format: EventFormat | null
+  /** @deprecated migrado a `calentamiento_transformation`. */
   event_transformation: string | null
   event_takeaways: string[]
+  /** @deprecated migrado a `calentamiento_why_now`. */
   event_why_attend: string | null
   event_modules: EventModule[]
+  // Bloque MIGRADO al calentamiento (jun 2026)
+  calentamiento_transformation: string | null
+  calentamiento_why_now: string | null
   // Datos del PRODUCTO/OFERTA (alimentan landing de venta)
   cart_open_days: number | null
   price_final: number | null

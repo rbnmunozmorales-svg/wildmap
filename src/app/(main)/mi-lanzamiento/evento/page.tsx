@@ -14,26 +14,25 @@ export default async function EventoPage() {
   const { data } = await supabase
     .from('launches')
     .select(
-      'event_name, event_promise, event_date, event_duration_days, event_format, event_transformation, event_takeaways, event_why_attend, event_modules, event_time, event_modality, event_seats, cart_open_days, price_final, price_early_bird, event_ai_generated'
+      'event_name, event_promise, event_date, event_duration_days, event_takeaways, event_modules, event_time, event_modality, event_seats, cart_open_days, price_final, price_early_bird, event_ai_generated'
     )
     .eq('id', launch.id)
     .single()
 
   // ¿Hay que auto-rellenar con IA?
-  // Sí cuando: el flag está en false Y al menos uno de los campos generables
-  // está vacío. Si el usuario ya tocó algo manualmente, igual generamos lo
-  // restante UNA VEZ (la propia función `ensureEventoAiContent` solo
-  // sobrescribe campos vacíos).
+  //
+  // Refactor jun 2026: el form ya no incluye `event_transformation` ni
+  // `event_why_attend` (esos campos viven en `calentamiento_*`). El
+  // form tampoco necesita `event_format` — la duración 1/2/3 es
+  // suficiente. Solo se considera "vacío" si faltan promise, takeaways
+  // o modules.
   const needsAi =
     data &&
     data.event_ai_generated !== true &&
     (
       !isFilledString(data.event_promise) ||
-      !isFilledString(data.event_transformation) ||
-      !isFilledString(data.event_why_attend) ||
       !isFilledArray(data.event_takeaways) ||
-      !isFilledArray(data.event_modules) ||
-      !data.event_format
+      !isFilledArray(data.event_modules)
     )
 
   return (
@@ -57,12 +56,9 @@ export default async function EventoPage() {
             event_promise: data?.event_promise ?? null,
             event_date: data?.event_date ?? null,
             event_duration_days: data?.event_duration_days ?? null,
-            event_format: data?.event_format ?? null,
-            event_transformation: data?.event_transformation ?? null,
             event_takeaways: Array.isArray(data?.event_takeaways)
               ? (data?.event_takeaways as string[])
               : [],
-            event_why_attend: data?.event_why_attend ?? null,
             event_modules: Array.isArray(data?.event_modules)
               ? (data?.event_modules as Array<{
                   day: number

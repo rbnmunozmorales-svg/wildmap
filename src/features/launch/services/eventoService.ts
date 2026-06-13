@@ -32,15 +32,21 @@ const eventoSchema = z.object({
   event_name: z.string().min(2, 'Nombre del evento muy corto'),
   event_promise: z.string().min(10, 'La promesa necesita al menos 10 caracteres'),
   event_date: z.string().nullable().optional(),
+  // Solo 1, 2 o 3 días — la metodología "El Método" cubre exactamente
+  // esas duraciones. Más días romperían la estructura psicológica.
   event_duration_days: z.coerce
     .number()
     .int()
-    .min(1, 'Mínimo 1 día')
-    .max(14, 'Máximo 14 días'),
+    .refine((n) => n === 1 || n === 2 || n === 3, {
+      message: 'La duración debe ser 1, 2 o 3 días',
+    }),
+  /** @deprecated mantenido por compat — se acepta pero ya no se UI. */
   event_format: z.enum(FORMATS).nullable().optional(),
-  event_transformation: z.string().optional().default(''),
+  /** @deprecated migrado a calentamiento_transformation. */
+  event_transformation: z.string().optional(),
   event_takeaways: z.array(z.string().min(2)).optional().default([]),
-  event_why_attend: z.string().optional().default(''),
+  /** @deprecated migrado a calentamiento_why_now. */
+  event_why_attend: z.string().optional(),
   event_modules: z.array(moduleSchema).optional().default([]),
   // Logística — escritos por el onboarding compartido y editables aquí.
   event_time: z.string().nullable().optional(),
@@ -82,27 +88,28 @@ export async function saveEvento(
         description: m.description.trim(),
       }))
 
+    // Update incremental: solo escribimos los campos que el form actual
+    // gestiona. event_transformation/event_why_attend ya no se tocan
+    // desde aquí (viven en calentamiento).
+    const update: Record<string, unknown> = {
+      event_name: parsed.event_name,
+      event_promise: parsed.event_promise,
+      event_date: parsed.event_date || null,
+      event_duration_days: parsed.event_duration_days,
+      event_takeaways: cleanedTakeaways,
+      event_modules: cleanedModules,
+      event_time: parsed.event_time ?? null,
+      event_modality: parsed.event_modality ?? null,
+      event_seats: parsed.event_seats ?? null,
+      cart_open_days: parsed.cart_open_days ?? null,
+      price_final: parsed.price_final ?? null,
+      price_early_bird: parsed.price_early_bird ?? null,
+      updated_at: new Date().toISOString(),
+    }
+
     const { error } = await supabase
       .from('launches')
-      .update({
-        event_name: parsed.event_name,
-        event_promise: parsed.event_promise,
-        event_date: parsed.event_date || null,
-        event_duration_days: parsed.event_duration_days,
-        event_format: parsed.event_format || null,
-        event_transformation: parsed.event_transformation || null,
-        event_takeaways: cleanedTakeaways,
-        event_why_attend: parsed.event_why_attend || null,
-        event_modules: cleanedModules,
-        // Logística (campos sembrados desde el onboarding compartido)
-        event_time: parsed.event_time ?? null,
-        event_modality: parsed.event_modality ?? null,
-        event_seats: parsed.event_seats ?? null,
-        cart_open_days: parsed.cart_open_days ?? null,
-        price_final: parsed.price_final ?? null,
-        price_early_bird: parsed.price_early_bird ?? null,
-        updated_at: new Date().toISOString(),
-      })
+      .update(update)
       .eq('id', launchId)
       .eq('owner_id', user.id)
 

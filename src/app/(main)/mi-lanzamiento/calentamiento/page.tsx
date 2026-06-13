@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { WhatsappCalendar } from '@/features/whatsapp/components/WhatsappCalendar'
 import { WhatsappBootstrap } from '@/features/whatsapp/components/WhatsappBootstrap'
+import { CalentamientoStrategyCard } from '@/features/launch/components/CalentamientoStrategyCard'
 import type { WhatsAppMessage } from '@/features/whatsapp/types'
 
 /**
@@ -22,6 +23,16 @@ export default async function CalentamientoPage() {
   if (!launch) redirect('/onboarding')
 
   const supabase = await createClient()
+
+  // Cargamos los 2 campos de estrategia que viven en la fila del launch
+  // (calentamiento_transformation y calentamiento_why_now). Antes vivían
+  // en /mi-lanzamiento/evento como event_transformation y event_why_attend.
+  const { data: launchExtra } = await supabase
+    .from('launches')
+    .select('calentamiento_transformation, calentamiento_why_now')
+    .eq('id', launch.id)
+    .maybeSingle()
+
   const { data: messages } = await supabase
     .from('whatsapp_messages')
     .select('*')
@@ -43,6 +54,14 @@ export default async function CalentamientoPage() {
   if (list.length === 0 && launch.event_date) {
     return (
       <div className="mx-auto max-w-5xl py-4">
+        <CalentamientoStrategyCard
+          launchId={launch.id}
+          initial={{
+            calentamiento_transformation:
+              launchExtra?.calentamiento_transformation ?? null,
+            calentamiento_why_now: launchExtra?.calentamiento_why_now ?? null,
+          }}
+        />
         <WhatsappBootstrap launchId={launch.id} />
       </div>
     )
@@ -72,6 +91,16 @@ export default async function CalentamientoPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
+      {/* Tarjeta de estrategia base — alimenta los mensajes pre-evento. */}
+      <CalentamientoStrategyCard
+        launchId={launch.id}
+        initial={{
+          calentamiento_transformation:
+            launchExtra?.calentamiento_transformation ?? null,
+          calentamiento_why_now: launchExtra?.calentamiento_why_now ?? null,
+        }}
+      />
+
       {/* Caso 2: hay calendario PERO falta la fase calentamiento (V3
           patch). Mostramos el calendario completo + banner discreto
           que informa de que se están generando las encuestas. Si el
