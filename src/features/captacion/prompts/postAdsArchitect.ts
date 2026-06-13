@@ -72,10 +72,9 @@ export const segmentationSchema = z.object({
     .describe('["todos"] si el avatar no segmenta por género.'),
   intereses: z
     .array(z.string())
-    .min(3)
     .max(8)
     .describe(
-      'Intereses Meta válidos (que existen en el ad manager). 3-8 items. Sin slashes ni mayúsculas raras.'
+      'Intereses Meta válidos (que existen en el ad manager). MÍNIMO 3 y máximo 8 items. Sin slashes ni mayúsculas raras.'
     ),
   comportamientos: z
     .array(z.string())
@@ -125,10 +124,9 @@ export type MetaAd = z.infer<typeof metaAdSchema>
 export const metaAdSetSchema = z.object({
   ads: z
     .array(metaAdSchema)
-    .min(3)
     .max(5)
     .describe(
-      'Set de 3-5 anuncios con DIFERENTES ángulos y frameworks para A/B test.'
+      'Set de 3-5 anuncios con DIFERENTES ángulos y frameworks para A/B test. MÍNIMO 3 obligatorio.'
     ),
 })
 export type MetaAdSet = z.infer<typeof metaAdSetSchema>

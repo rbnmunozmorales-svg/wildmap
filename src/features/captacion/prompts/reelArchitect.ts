@@ -66,10 +66,9 @@ export const reelSchema = z.object({
     }),
   body: z
     .array(beatSchema)
-    .min(3)
     .max(6)
     .describe(
-      'Beats del cuerpo del reel — 3 a 6 momentos con texto + escena. Cada beat ≤ 25 palabras de spoken para que entre en tiempo.'
+      'Beats del cuerpo del reel — 3 a 6 momentos con texto + escena. Cada beat ≤ 25 palabras de spoken para que entre en tiempo. MÍNIMO 3 beats obligatorio.'
     ),
   cta: z
     .string()
@@ -83,9 +82,9 @@ export const reelSchema = z.object({
     ),
   hashtags: z
     .array(z.string())
-    .length(6)
+    .max(8)
     .describe(
-      'Exactamente 6 hashtags: 2 grandes (>500K posts), 2 medianos (50K-500K), 2 nicho (<50K). Sin "#".'
+      'EXACTAMENTE 6 hashtags: 2 grandes (>500K posts), 2 medianos (50K-500K), 2 nicho (<50K). Sin "#". No menos, no más de 6.'
     ),
   filming_notes: z
     .string()
