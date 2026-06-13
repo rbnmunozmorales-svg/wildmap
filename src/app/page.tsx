@@ -640,8 +640,12 @@ export default function Home() {
               <div
                 className="rounded-2xl p-5"
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: `1px solid ${PALETTE.hairline}`,
+                  background: 'rgba(253, 250, 247, 0.62)',
+                  backdropFilter: 'blur(20px) saturate(180%)',
+                  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                  border: '1px solid rgba(255,255,255,0.45)',
+                  boxShadow:
+                    '0 12px 36px -14px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
                 }}
               >
                 <div
@@ -697,9 +701,13 @@ export default function Home() {
               <div
                 className="rounded-2xl p-5"
                 style={{
-                  backgroundColor: PALETTE.darkGarnet,
+                  background: 'rgba(31, 14, 14, 0.78)',
+                  backdropFilter: 'blur(22px) saturate(180%)',
+                  WebkitBackdropFilter: 'blur(22px) saturate(180%)',
                   color: PALETTE.pageBg,
-                  border: `1px solid ${PALETTE.hairlineDark}`,
+                  border: '1px solid rgba(255,235,210,0.18)',
+                  boxShadow:
+                    '0 18px 48px -16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,235,210,0.22)',
                 }}
               >
                 <div
@@ -786,7 +794,10 @@ export default function Home() {
           <div className="mx-auto grid max-w-4xl items-stretch gap-6 md:grid-cols-2">
             {PRICING.map((p) => {
               const isDark = p.variant === 'dark'
-              const bg = isDark ? PALETTE.darkGarnet : '#FFFFFF'
+              // Liquid Glass pricing cards
+              const bg = isDark
+                ? 'rgba(31, 14, 14, 0.82)'
+                : 'rgba(253, 250, 247, 0.68)'
               const text = isDark ? PALETTE.pageBg : PALETTE.garnetInk
               const muted = isDark
                 ? 'rgba(240,235,225,0.72)'
@@ -795,15 +806,18 @@ export default function Home() {
               const divider = isDark
                 ? PALETTE.hairlineDark
                 : PALETTE.hairlineSoft
+              const cardBorder = isDark
+                ? '1px solid rgba(255,235,210,0.20)'
+                : '1px solid rgba(255,255,255,0.55)'
               return (
                 <div
                   key={p.name}
                   className="relative flex flex-col"
                   style={{
-                    backgroundColor: bg,
-                    border: `1px solid ${
-                      isDark ? 'transparent' : PALETTE.hairline
-                    }`,
+                    background: bg,
+                    backdropFilter: 'blur(24px) saturate(180%)',
+                    WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+                    border: cardBorder,
                     borderRadius: '20px',
                     padding: '34px 32px 30px',
                     boxShadow: isDark

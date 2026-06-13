@@ -10,9 +10,23 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /**
+   * Liquid Glass background — estilo Apple Sonoma/visionOS.
+   *
+   * En las páginas internas con sidebar, el body lleva un degradado
+   * cálido y dos blobs radiales sutiles que aportan color para que el
+   * glass (backdrop-blur) tenga algo que difuminar. Sin blobs el glass
+   * se ve plano.
+   */
   body {
-    background: #F7F3ED; /* Brandbook b1 — beige blanco como canvas */
-    color: #2A1A1E;       /* ink — texto principal */
+    background-color: #F4EFE6;
+    background-image:
+      radial-gradient(at 8% 0%, rgba(168, 85, 101, 0.10) 0px, transparent 45%),
+      radial-gradient(at 95% 30%, rgba(107, 26, 26, 0.08) 0px, transparent 50%),
+      radial-gradient(at 50% 100%, rgba(168, 85, 101, 0.07) 0px, transparent 55%);
+    background-attachment: fixed;
+    color: #2A1A1E;
+    min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -34,6 +48,62 @@
 }
 
 @layer components {
+  /* ─── Liquid Glass utilities (Apple Sonoma / visionOS) ──────────── */
+  .glass {
+    background: rgba(253, 250, 247, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      0 8px 32px -12px rgba(107, 20, 38, 0.10),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .glass-strong {
+    background: rgba(253, 250, 247, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      0 12px 40px -14px rgba(107, 20, 38, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+  .glass-soft {
+    background: rgba(253, 250, 247, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    backdrop-filter: blur(14px) saturate(170%);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    box-shadow: 0 4px 16px -6px rgba(107, 20, 38, 0.08);
+  }
+  .glass-dark {
+    background: rgba(31, 14, 14, 0.55);
+    border: 1px solid rgba(255, 235, 210, 0.14);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      0 16px 40px -16px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 235, 210, 0.18);
+  }
+  .glass-dark-strong {
+    background: rgba(31, 14, 14, 0.78);
+    border: 1px solid rgba(255, 235, 210, 0.18);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    box-shadow:
+      0 20px 50px -18px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 235, 210, 0.22);
+  }
+  /* Para usar dentro de glass cards sin que rompa el efecto: */
+  .glass-inner {
+    background: rgba(253, 250, 247, 0.40);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+  }
+  .glass-inner-dark {
+    background: rgba(31, 14, 14, 0.35);
+    border: 1px solid rgba(255, 235, 210, 0.10);
+    border-radius: 10px;
+  }
+
   .accent-line {
     height: 2px;
     border-radius: 1px;
@@ -161,10 +231,21 @@
   */
   .block-card {
     overflow: hidden;
-    background: #FDFAF7;          /* cream — superficie activa */
-    border: 1px solid #D9CFBF;    /* sand-border */
-    border-radius: 14px;
-    box-shadow: 0 1px 3px rgba(107,20,38,0.04);
+    /* Liquid Glass — Apple-style */
+    background: rgba(253, 250, 247, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-radius: 16px;
+    box-shadow:
+      0 8px 32px -12px rgba(107, 20, 38, 0.10),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: box-shadow 0.2s ease;
+  }
+  .block-card:hover {
+    box-shadow:
+      0 16px 48px -16px rgba(107, 20, 38, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.70);
   }
   .block-head {
     display: flex;
@@ -172,8 +253,12 @@
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.875rem 1.25rem;
-    background: #6B1426;          /* g1 — Granate Profundo */
-    border-bottom: 1px solid #6B1426;
+    /* Glass dark: granate semi-transparente con backdrop blur */
+    background: rgba(107, 20, 38, 0.92);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
   .block-num {
     display: inline-flex;
@@ -210,7 +295,7 @@
   }
   .block-body {
     padding: 1.5rem 1.5rem 1.25rem;
-    background: #FDFAF7;
+    background: transparent;
   }
   .block-text {
     font-size: 14px;
@@ -225,8 +310,11 @@
     align-items: center;
     gap: 0.625rem;
     padding: 0.75rem 1.5rem;
-    background: #EDE7DE; /* sand */
-    border-top: 1px solid #D9CFBF;
+    /* Glass light: cream con blur */
+    background: rgba(237, 231, 222, 0.55);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border-top: 1px solid rgba(255, 255, 255, 0.50);
   }
 
   /* ─── Rich text editor (TipTap) ──────────────────────────────────── */

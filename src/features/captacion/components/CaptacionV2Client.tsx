@@ -130,8 +130,11 @@ function Tabs({
     <div
       className="flex flex-wrap gap-1.5 rounded-xl p-1.5"
       style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid rgba(107,26,26,0.10)',
+        background: 'rgba(253, 250, 247, 0.62)',
+        backdropFilter: 'blur(20px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+        border: '1px solid rgba(255,255,255,0.45)',
+        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
       }}
     >
       {items.map((it) => {
@@ -230,8 +233,11 @@ function ReelCard({
   return (
     <article
       style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid rgba(107,26,26,0.12)',
+        background: 'rgba(253, 250, 247, 0.62)',
+        backdropFilter: 'blur(20px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+        border: '1px solid rgba(255,255,255,0.45)',
+        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         borderRadius: '14px',
         overflow: 'hidden',
       }}
@@ -321,8 +327,10 @@ function ReelCard({
                 key={i}
                 className="rounded-lg p-3"
                 style={{
-                  backgroundColor: '#FAF5EB',
-                  border: '1px solid rgba(107,26,26,0.06)',
+                  background: 'rgba(253, 250, 247, 0.40)',
+                  backdropFilter: 'blur(12px) saturate(160%)',
+                  WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+                  border: '1px solid rgba(255,255,255,0.40)',
                 }}
               >
                 <div
@@ -487,8 +495,11 @@ function AdCard({ ad, index }: { ad: MetaAd; index: number }) {
   return (
     <article
       style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid rgba(107,26,26,0.12)',
+        background: 'rgba(253, 250, 247, 0.62)',
+        backdropFilter: 'blur(20px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+        border: '1px solid rgba(255,255,255,0.45)',
+        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         borderRadius: '14px',
         padding: '20px',
       }}
@@ -563,8 +574,10 @@ function AdCard({ ad, index }: { ad: MetaAd; index: number }) {
       <div
         className="mt-4 rounded-lg p-3"
         style={{
-          backgroundColor: '#FAF5EB',
-          border: '1px solid rgba(107,26,26,0.06)',
+          background: 'rgba(253, 250, 247, 0.40)',
+          backdropFilter: 'blur(12px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+          border: '1px solid rgba(255,255,255,0.40)',
         }}
       >
         <div
@@ -674,8 +687,11 @@ function CalendarBlock({
       <div
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl p-4"
         style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid rgba(107,26,26,0.10)',
+          background: 'rgba(253, 250, 247, 0.62)',
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          border: '1px solid rgba(255,255,255,0.45)',
+          boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         }}
       >
         <div className="flex flex-wrap items-center gap-4 text-[12px]">
@@ -728,8 +744,11 @@ function CalendarBlock({
             <article
               key={i}
               style={{
-                backgroundColor: '#FFFFFF',
-                border: '1px solid rgba(107,26,26,0.10)',
+                background: 'rgba(253, 250, 247, 0.62)',
+                backdropFilter: 'blur(20px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                border: '1px solid rgba(255,255,255,0.45)',
+                boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
                 borderRadius: '12px',
                 overflow: 'hidden',
               }}
@@ -898,8 +917,11 @@ function HooksBlock({
       <div
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl p-4"
         style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid rgba(107,26,26,0.10)',
+          background: 'rgba(253, 250, 247, 0.62)',
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          border: '1px solid rgba(255,255,255,0.45)',
+          boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         }}
       >
         <div>
@@ -948,8 +970,11 @@ function HooksBlock({
           <article
             key={i}
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid rgba(107,26,26,0.10)',
+              background: 'rgba(253, 250, 247, 0.62)',
+              backdropFilter: 'blur(20px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+              border: '1px solid rgba(255,255,255,0.45)',
+              boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
               borderRadius: '12px',
               padding: '16px',
             }}
@@ -1044,8 +1069,10 @@ function Card({
     <div
       className="rounded-lg p-3"
       style={{
-        backgroundColor: '#FAF5EB',
-        border: '1px solid rgba(107,26,26,0.06)',
+        background: 'rgba(253, 250, 247, 0.40)',
+        backdropFilter: 'blur(12px) saturate(160%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+        border: '1px solid rgba(255,255,255,0.40)',
       }}
     >
       <SubHeading>{title}</SubHeading>

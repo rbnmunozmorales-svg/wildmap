@@ -11,7 +11,14 @@
 
 ## Filosofía visual
 
-**"Lujo silencioso con energía salvaje."**
+**"Lujo silencioso con energía salvaje, materializado en cristal líquido."**
+
+Desde jun 2026 toda la app usa **Liquid Glass** al estilo
+Apple Sonoma / visionOS: superficies translúcidas con `backdrop-filter:
+blur(20-26px)` sobre un gradiente cálido (`body` con tres radiales
+cream + rose + garnet). Los bordes son blancos al 45% para que cojan
+luz, las sombras son cálidas (warm shadow), y hay un `inset` en el
+borde superior simulando reflejo.
 
 - **Lujo silencioso** = composición sobria, mucho aire, tipografía con
   alma (Playfair Display), tonos terrosos (crema + granate).
@@ -49,6 +56,36 @@ HAIRLINE_DARK      rgba(255,235,210,0.12)  bordes finos sobre dark
 WARM_GLOW          rgba(168, 85, 101, 0.40) halo cálido (CTAs en dark)
 AMBIENT_BLOB_1     rgba(168, 85, 101, 0.35) blob ambiente rosa
 AMBIENT_BLOB_2     rgba(107, 26, 26, 0.45)  blob ambiente granate
+```
+
+### Liquid Glass — tokens canónicos
+
+```
+GLASS_BG          rgba(253, 250, 247, 0.62)    cards estándar sobre cream
+GLASS_BG_STRONG   rgba(253, 250, 247, 0.72)    cards con más opacidad
+GLASS_BG_SOFT     rgba(253, 250, 247, 0.38)    cards subordinadas
+GLASS_BG_DARK     rgba(31, 14, 14, 0.78)       cards invertidas (pricing pro)
+GLASS_BORDER      rgba(255, 255, 255, 0.45)    borde luminoso estándar
+GLASS_BORDER_DARK rgba(255, 235, 210, 0.18)    borde luminoso para dark
+GLASS_INSET       inset 0 1px 0 rgba(255,255,255,0.65)  reflejo superior
+GLASS_INSET_DARK  inset 0 1px 0 rgba(255,235,210,0.22)  reflejo dark
+GLASS_SHADOW      0 12px 36px -12px rgba(107,20,38,0.12)
+GLASS_SHADOW_DARK 0 18px 48px -16px rgba(0,0,0,0.45)
+BLUR_STD          blur(20-22px) saturate(180%)
+BLUR_SOFT         blur(14px) saturate(170%)
+BLUR_STRONG       blur(24-26px) saturate(180%)
+```
+
+### Utility classes en globals.css
+
+```
+.glass            superficie translúcida estándar
+.glass-strong     más opacidad para texto crítico
+.glass-soft       superficie subordinada (tooltips internos)
+.glass-dark       invertida (CTA premium, pricing pro)
+.glass-dark-strong  más opacidad para titulares dark
+.glass-inner      subcard dentro de glass card (con menos blur)
+.glass-inner-dark
 ```
 
 ### Reglas de uso

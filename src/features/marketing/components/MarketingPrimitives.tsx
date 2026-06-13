@@ -402,33 +402,37 @@ export function BentoCard({
     tall: 'col-span-1 row-span-2',
   }[span]
 
-  const bg =
-    variant === 'dark'
-      ? PALETTE.darkGarnet
-      : variant === 'rose'
-        ? PALETTE.cardCream
-        : '#FFFFFF'
-  const fg = variant === 'dark' ? PALETTE.pageBg : PALETTE.garnetDeep
-  const muted =
-    variant === 'dark'
-      ? 'rgba(240,235,225,0.72)'
-      : PALETTE.subtitleGray
-  const border =
-    variant === 'dark'
-      ? PALETTE.hairlineDark
-      : variant === 'rose'
-        ? PALETTE.garnetBorder
-        : PALETTE.hairline
+  // Liquid Glass variants — translúcidos sobre el gradiente warm del body.
+  const isDark = variant === 'dark'
+  const isRose = variant === 'rose'
+  const bg = isDark
+    ? 'rgba(31, 14, 14, 0.78)'
+    : isRose
+      ? 'rgba(220, 207, 180, 0.65)'
+      : 'rgba(253, 250, 247, 0.62)'
+  const fg = isDark ? PALETTE.pageBg : PALETTE.garnetDeep
+  const muted = isDark
+    ? 'rgba(240,235,225,0.72)'
+    : PALETTE.subtitleGray
+  const border = isDark
+    ? 'rgba(255, 235, 210, 0.18)'
+    : 'rgba(255, 255, 255, 0.45)'
+  const shadow = isDark
+    ? '0 16px 40px -16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,235,210,0.22)'
+    : '0 12px 36px -12px rgba(107,20,38,0.12), inset 0 1px 0 rgba(255,255,255,0.70)'
 
   return (
     <motion.div
       {...FADE_UP}
       className={`relative flex flex-col overflow-hidden ${spanClass}`}
       style={{
-        backgroundColor: bg,
+        background: bg,
+        backdropFilter: 'blur(22px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(22px) saturate(180%)',
         border: `1px solid ${border}`,
-        borderRadius: '16px',
+        borderRadius: '18px',
         padding: '28px 26px',
+        boxShadow: shadow,
       }}
     >
       <div
