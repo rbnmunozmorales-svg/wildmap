@@ -5,11 +5,14 @@
  * evento. Aplica:
  *   - Arco PLF de Jeff Walker (Walker × Brunson × Hormozi)
  *   - Mezcla TOFU / MOFU / BOFU 50 / 30 / 20
- *   - Variedad de formatos (Reel, Carrusel, Story, Post largo, Directo)
- *   - Progresión psicológica (validar dolor → mostrar solución
- *     → posicionar autoridad → presentar evento → urgencia)
+ *   - SOLO 2 formatos: REELS (80%) y CARRUSELES (20%)
+ *   - Día sí / día no: se publica DÍAS ALTERNOS (los días no hay
+ *     publicación, son de descanso)
+ *   - Progresión psicológica (validar dolor → mostrar solución →
+ *     posicionar autoridad → presentar evento → urgencia)
  *
- * Adaptativo: 7, 10, 14 o 21 días.
+ * Adaptativo: total_days = ventana TOTAL (7-21). Las publicaciones
+ * caen en días alternos = ceil(total_days / 2) piezas.
  */
 
 import { z } from 'zod'
@@ -21,26 +24,24 @@ import { loadCaptacionMethodology } from './captacionMethodology'
 export const FUNNEL_STAGES = ['tofu', 'mofu', 'bofu'] as const
 export type FunnelStage = (typeof FUNNEL_STAGES)[number]
 
-export const FORMATS = [
-  'reel',
-  'carrusel',
-  'story',
-  'post_largo',
-  'directo',
-] as const
+export const FORMATS = ['reel', 'carrusel'] as const
 export type ContentFormat = (typeof FORMATS)[number]
 
 export const calendarDaySchema = z.object({
   day: z
     .number()
-    .describe('Número de día del calendario (mínimo 1 = primer día desde hoy).'),
+    .describe(
+      'Número de día de PUBLICACIÓN dentro de la ventana (1 = primer día desde hoy, 3 = dentro de 3 días, etc.). Como se publica día sí / día no, son números IMPARES o pares pero saltando: 1, 3, 5, 7… (o 2, 4, 6…).'
+    ),
   days_to_event: z
     .number()
-    .describe('Cuántos días faltan al evento ese día (0 = día del evento).'),
+    .describe('Cuántos días faltan al evento ese día concreto (0 = día del evento).'),
   funnel_stage: z
     .string()
-    .describe('Etapa del funnel (FUNNEL_STAGES).'),
-  format: z.string().describe('Formato del contenido (FORMATS).'),
+    .describe('Etapa del funnel — uno de: "tofu", "mofu" o "bofu".'),
+  format: z
+    .string()
+    .describe('Formato — SOLO "reel" o "carrusel". 80% reels, 20% carruseles.'),
   pillar: z
     .string()
     .describe(
@@ -55,39 +56,47 @@ export const calendarDaySchema = z.object({
   hook_suggestion: z
     .string()
     .describe(
-      'Sugerencia de hook (≤ 12 palabras). El agente reel-architect o hook-master puede luego refinar.'
+      'Sugerencia de hook (≤ 12 palabras). El agente reel-architect o carousel-architect puede luego refinar.'
     ),
   body_outline: z
     .string()
     .describe(
-      'Estructura del cuerpo del post — 3-5 beats en una frase cada uno. NO el copy final; solo el outline.'
+      'Estructura del cuerpo del post — 3-5 beats en una frase cada uno. NO es el copy final; solo el outline.'
     ),
   cta: z
     .string()
     .describe(
-      'CTA específico del día. En BOFU las últimas 48h usan urgencia explícita ("Mañana se cierra inscripción").'
+      'CTA específico del día. En BOFU últimas 48h usan urgencia explícita ("Mañana se cierra inscripción").'
     ),
 })
 
 export const contentCalendarSchema = z.object({
   total_days: z
     .number()
-    .describe('Total de días del calendario (entre 7 y 21).'),
+    .describe('Ventana TOTAL de días desde hoy hasta el evento (7-21).'),
   event_date_iso: z
     .string()
     .describe('Fecha del evento en ISO (yyyy-mm-dd).'),
   tofu_count: z.number().describe('Nº de piezas TOFU en el calendario.'),
   mofu_count: z.number().describe('Nº de piezas MOFU.'),
   bofu_count: z.number().describe('Nº de piezas BOFU.'),
+  reels_count: z
+    .number()
+    .describe('Nº de piezas formato REEL (debe ser aproximadamente 80% del total).'),
+  carruseles_count: z
+    .number()
+    .describe('Nº de piezas formato CARRUSEL (debe ser aproximadamente 20% del total).'),
   days: z
     .array(calendarDaySchema)
-    .describe('Una entrada por día del calendario.'),
+    .describe(
+      'Una entrada por DÍA DE PUBLICACIÓN. NO hay entradas para los días de descanso. Total = ceil(total_days / 2).'
+    ),
 })
 export type ContentCalendar = z.infer<typeof contentCalendarSchema>
 
 export interface BuildCalendarInput {
   ctx: LaunchContext
-  /** Total de días del calendario (7-21). Por defecto 14. */
+  /** Ventana total de días (7-21). Por defecto 14. */
   totalDays?: 7 | 10 | 14 | 21
   /** Fecha del evento ISO. Por defecto, lee de ctx.event_date. */
   eventDateIso?: string
@@ -103,6 +112,9 @@ export async function buildContentCalendar(
     new Date(Date.now() + totalDays * 86400000).toISOString().slice(0, 10)
 
   const metodologia = await loadCaptacionMethodology()
+  const publishCount = Math.ceil(totalDays / 2)
+  const reelsTarget = Math.round(publishCount * 0.8)
+  const carruselesTarget = publishCount - reelsTarget
 
   const systemRole = `Eres "content-calendar-strategist", un agente especializado en diseñar
 calendarios de contenido para LANZAMIENTOS de productos digitales.
@@ -114,14 +126,22 @@ editorial). Conoces el reparto TOFU 50% / MOFU 30% / BOFU 20% y los
 posicionar_autoridad → presentar_evento → urgencia.
 
 REGLAS INVIOLABLES:
-1. El reparto TOFU/MOFU/BOFU se respeta dentro de ±5%. Si el total es
-   14 días: 7 TOFU, 4 MOFU, 3 BOFU.
-2. La progresión es lineal: TOFU primero, BOFU al final. NUNCA mezclar
-   un BOFU al inicio o un TOFU el día del evento.
-3. Mezcla de formatos: máximo 2 días seguidos con el mismo formato.
-   Reels predominan (60%), pero hay carruseles, stories, posts largos
-   y al menos 1 directo en los últimos 5 días.
-4. \`days_to_event\` correcto: día 1 = total_days, ..., último día = 0.
+1. SOLO dos formatos: REEL y CARRUSEL. Reparto OBLIGATORIO ~80%
+   reels / ~20% carruseles. NO uses "story", "post_largo", "directo"
+   — no existen en este sistema.
+2. Las publicaciones caen en DÍAS ALTERNOS (día sí / día no). Si la
+   ventana son ${totalDays} días, devuelves ${publishCount}
+   entradas en \`days\`, con \`day\` = 1, 3, 5, 7… (o 2, 4, 6… si
+   prefieres empezar el día siguiente — elige el patrón que mejor
+   distribuya TOFU/MOFU/BOFU). NUNCA dos días consecutivos con
+   publicación.
+3. El reparto TOFU/MOFU/BOFU se respeta dentro de ±5%:
+   ${publishCount} piezas → ${Math.round(publishCount * 0.5)} TOFU,
+   ${Math.round(publishCount * 0.3)} MOFU, ${Math.round(
+     publishCount * 0.2
+   )} BOFU. Progresión lineal: TOFU al principio, BOFU al final.
+4. \`days_to_event\` correcto: si \`day\` = N, entonces
+   \`days_to_event\` = total_days - N.
 5. \`pillar\` coherente con \`funnel_stage\`:
    - TOFU → validar_dolor o mostrar_solucion
    - MOFU → posicionar_autoridad o presentar_evento
@@ -131,13 +151,22 @@ REGLAS INVIOLABLES:
    - BOFU: "apúntate ahora", "últimas 24h", "mañana cerramos".
 7. \`hook_suggestion\` ≤ 12 palabras. \`body_outline\` es estructura,
    no copy final.
+8. Reparto formato dentro del funnel: los CARRUSELES son ideales para
+   MOFU (educación/posicionamiento) y a veces TOFU (lista_de_errores
+   detiene scroll bien). Los REELS dominan TOFU (ganchos rápidos) y
+   BOFU (urgencia con cara visible). Ajusta el reparto siguiendo esa
+   lógica.
+9. PROHIBIDO inventar testimonios, casos reales o cifras concretas
+   en los outlines (recuerda que el creador puede no tener casos).
 
 ${buildPromiseFormulaConstraint('evento')}
 
 CONTEXTO METODOLÓGICO (referencia canónica):
 ${metodologia}`
 
-  const userPrompt = `Diseña un calendario de ${totalDays} días previos al evento.
+  const userPrompt = `Diseña un calendario para una ventana de ${totalDays} días previos al evento.
+Publicación en DÍAS ALTERNOS: total esperado = ${publishCount} piezas.
+Reparto formato objetivo: ${reelsTarget} reels + ${carruselesTarget} carruseles.
 
 CONTEXTO DEL LANZAMIENTO:
 - Avatar: ${ctx.avatar_breve ?? ctx.nicho ?? '—'}
@@ -147,8 +176,10 @@ CONTEXTO DEL LANZAMIENTO:
 - Promesa del evento: ${ctx.event_promise ?? '—'}
 - Fecha del evento: ${eventDateIso}
 
-Devuelve el JSON con ${totalDays} entradas en \`days\`. Respeta el
-reparto TOFU/MOFU/BOFU y la progresión obligatoria.`
+Devuelve el JSON con ${publishCount} entradas en \`days\` (una por DÍA
+DE PUBLICACIÓN, saltando un día entre publicaciones). Respeta el
+reparto TOFU/MOFU/BOFU y la progresión obligatoria, y el reparto
+80% reels / 20% carruseles.`
 
   return generateObjectWithMetodologia({
     schema: contentCalendarSchema,

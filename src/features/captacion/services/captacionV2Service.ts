@@ -12,50 +12,48 @@ import {
 import { buildReel, type Reel } from '../prompts/reelArchitect'
 import {
   generateMetaAdSet,
-  type MetaAd,
+  type PostAd,
   type MetaAdSet,
 } from '../prompts/postAdsArchitect'
 import {
   buildContentCalendar,
   type ContentCalendar,
 } from '../prompts/contentCalendarStrategist'
+import {
+  buildCarouselPack,
+  type CarouselPack,
+} from '../prompts/carouselArchitect'
 import { generateCreatorImage } from '@/features/images/services/creatorImageGenerator'
 
 /**
- * Para cada anuncio con tipo_creativo === 'imagen' y image_scene_en
- * rellenado, dispara el generador image-to-image con la foto del creador
- * como referencia. Las generaciones corren en paralelo y NUNCA tiran:
- * si una falla, ese anuncio se queda con image_url = null y mostramos
- * solo el brief textual.
+ * Para cada post ad con image_scene_en relleno dispara el generador
+ * image-to-image con la foto del creador como referencia. Las
+ * generaciones corren en paralelo y nunca tiran — si una falla, ese
+ * post se queda con image_url = null y se muestra solo el brief.
  */
-async function attachAdImages(
+async function attachPostImages(
   launchId: string,
-  ads: MetaAd[],
+  posts: PostAd[],
   creatorPhotoUrl: string | null,
   brandColor?: string
-): Promise<MetaAd[]> {
+): Promise<PostAd[]> {
   const results = await Promise.all(
-    ads.map(async (ad, i): Promise<MetaAd> => {
-      if (ad.visual.type !== 'imagen' || !ad.visual.image_scene_en) {
-        return ad
-      }
+    posts.map(async (p, i): Promise<PostAd> => {
+      if (!p.image_scene_en) return p
       try {
         const res = await generateCreatorImage({
           launchId,
-          slug: `ad-${i}-${Date.now()}`,
+          slug: `post-ad-${i}-${Date.now()}`,
           creatorPhotoUrl,
-          scene: ad.visual.image_scene_en,
+          scene: p.image_scene_en,
           style: 'professional',
           brandColor,
           aspectRatio: '1:1',
         })
-        return {
-          ...ad,
-          visual: { ...ad.visual, image_url: res.url ?? null },
-        }
+        return { ...p, image_url: res.url ?? null }
       } catch (e) {
-        console.warn(`[attachAdImages] ad ${i} failed`, e)
-        return { ...ad, visual: { ...ad.visual, image_url: null } }
+        console.warn(`[attachPostImages] post ${i} failed`, e)
+        return { ...p, image_url: null }
       }
     })
   )
@@ -66,6 +64,7 @@ export interface CaptacionV2Content {
   hooks_pack: HookPack | null
   reels: Reel[]
   meta_ads: MetaAdSet | null
+  carousels: CarouselPack | null
   calendar: ContentCalendar | null
   generated_at: string | null
   last_block_regenerated: string | null
@@ -75,6 +74,7 @@ const EMPTY_CONTENT: CaptacionV2Content = {
   hooks_pack: null,
   reels: [],
   meta_ads: null,
+  carousels: null,
   calendar: null,
   generated_at: null,
   last_block_regenerated: null,
@@ -85,11 +85,6 @@ interface LaunchVisualExtras {
   brandColor?: string
 }
 
-/**
- * Lee los datos visuales del launch (foto del creador + color de marca)
- * que el generador de imágenes necesita. Devuelve null en photo si el
- * usuario no subió ninguna foto.
- */
 async function loadLaunchVisualExtras(
   launchId: string
 ): Promise<LaunchVisualExtras> {
@@ -101,23 +96,14 @@ async function loadLaunchVisualExtras(
     )
     .eq('id', launchId)
     .maybeSingle()
-  // Para anuncios: SIEMPRE preferimos close-up (cara visible es lo que
-  // mejor preserva Gemini Flash Image).
   const creatorPhotoUrl =
     data?.creator_photo_close_url ??
     data?.creator_photo_medium_url ??
     data?.creator_photo_full_url ??
     null
-
-  // TODO (jun 2026): leer brand_color desde brand_identity cuando esa
-  // tabla esté siempre poblada. Por ahora dejamos undefined.
   return { creatorPhotoUrl }
 }
 
-/**
- * Construye el LaunchContext leyendo lo que tenemos en BD del launch
- * (igual patrón que ofertaService).
- */
 async function loadLaunchContext(launchId: string): Promise<LaunchContext> {
   const supabase = await createClient()
   const {
@@ -181,10 +167,6 @@ async function loadLaunchContext(launchId: string): Promise<LaunchContext> {
   }
 }
 
-/**
- * Lee el contenido actual de captacion_v2. Devuelve EMPTY_CONTENT si
- * la fila aún no existe.
- */
 async function readContent(
   launchId: string
 ): Promise<CaptacionV2Content> {
@@ -192,7 +174,7 @@ async function readContent(
   const { data } = await supabase
     .from('captacion_v2')
     .select(
-      'hooks_pack, reels, meta_ads, calendar, generated_at, last_block_regenerated'
+      'hooks_pack, reels, meta_ads, carousels, calendar, generated_at, last_block_regenerated'
     )
     .eq('launch_id', launchId)
     .maybeSingle()
@@ -201,6 +183,7 @@ async function readContent(
     hooks_pack: (data.hooks_pack as HookPack) ?? null,
     reels: (data.reels as Reel[]) ?? [],
     meta_ads: (data.meta_ads as MetaAdSet) ?? null,
+    carousels: (data.carousels as CarouselPack) ?? null,
     calendar: (data.calendar as ContentCalendar) ?? null,
     generated_at: data.generated_at ?? null,
     last_block_regenerated: data.last_block_regenerated ?? null,
@@ -229,24 +212,23 @@ async function upsertContent(
  * Genera por primera vez la captación COMPLETA en paralelo.
  *
  * Flujo:
- *   1. Generamos un hooks_pack (10 hooks variados).
- *   2. De ese pack escogemos 5 con kinds variados y construimos 5
- *      reels en paralelo.
- *   3. Generamos 3 ads Meta en paralelo.
- *   4. Generamos el calendario de 14 días en paralelo.
- *
- * Todo persiste en captacion_v2.
+ *   1. Hooks pack (10 hooks variados).
+ *   2. Meta Ads set (3 reels + 3 posts).
+ *   3. Calendario.
+ *   4. Reels orgánicos (5 a partir del hooks pack).
+ *   5. Carruseles (3 a partir del hooks pack).
+ *   6. Imágenes reales de los post-ads.
  */
 export async function loadOrGenerateCaptacionV2(
   launchId: string
 ): Promise<{ success: boolean; content?: CaptacionV2Content; error?: string }> {
   try {
     const existing = await readContent(launchId)
-    // Si tenemos al menos hooks + reels + ads + calendario, devolvemos
     if (
       existing.hooks_pack &&
       existing.reels.length > 0 &&
       existing.meta_ads &&
+      existing.carousels &&
       existing.calendar
     ) {
       return { success: true, content: existing }
@@ -254,13 +236,8 @@ export async function loadOrGenerateCaptacionV2(
 
     const ctx = await loadLaunchContext(launchId)
 
-    // 1. Hooks pack (genera 10 para tener variedad)
     const hooksPromise = generateHooks({ ctx, count: 10 })
-
-    // 2. Ads Meta
-    const adsPromise = generateMetaAdSet({ ctx, count: 3 })
-
-    // 3. Calendario
+    const adsPromise = generateMetaAdSet({ ctx })
     const calendarPromise = buildContentCalendar({ ctx, totalDays: 14 })
 
     const [hooksPack, adsSet, calendar] = await Promise.all([
@@ -269,8 +246,7 @@ export async function loadOrGenerateCaptacionV2(
       calendarPromise,
     ])
 
-    // 4. Reels: cogemos 5 hooks con kinds variados del pack y los
-    //    paralelizamos.
+    // Reels: 5 hooks con kinds variados
     const seenKinds = new Set<string>()
     const chosenHooks: Hook[] = []
     for (const h of hooksPack.hooks) {
@@ -280,35 +256,35 @@ export async function loadOrGenerateCaptacionV2(
         chosenHooks.push(h)
       }
     }
-    // Si por alguna razón no hay 5 kinds distintos, completamos con los
-    // primeros del pack.
     while (chosenHooks.length < 5 && hooksPack.hooks[chosenHooks.length]) {
       chosenHooks.push(hooksPack.hooks[chosenHooks.length])
     }
 
-    const reels = await Promise.all(
-      chosenHooks.map((hook) =>
-        buildReel({ ctx, hook, duration: 30 }).catch(() => null)
-      )
-    )
+    const [reels, carousels, visualExtras] = await Promise.all([
+      Promise.all(
+        chosenHooks.map((hook) =>
+          buildReel({ ctx, hook, duration: 60 }).catch(() => null)
+        )
+      ),
+      buildCarouselPack({ ctx, hooks: hooksPack.hooks }).catch(() => null),
+      loadLaunchVisualExtras(launchId),
+    ])
     const reelsOk = reels.filter((r): r is Reel => r !== null)
 
-    // 5. Para los ads con tipo_creativo === 'imagen', generamos la
-    //    imagen REAL con la foto del creador como referencia. Esto añade
-    //    ~15-20s a la primera generación, pero se cachea en Storage.
-    const visualExtras = await loadLaunchVisualExtras(launchId)
-    const adsWithImages = await attachAdImages(
+    // Imágenes reales para los post-ads (los reels ads no llevan imagen)
+    const postsWithImages = await attachPostImages(
       launchId,
-      adsSet.ads,
+      adsSet.posts,
       visualExtras.creatorPhotoUrl,
       visualExtras.brandColor
     )
-    const finalAdsSet: MetaAdSet = { ...adsSet, ads: adsWithImages }
+    const finalAdsSet: MetaAdSet = { ...adsSet, posts: postsWithImages }
 
     const content: CaptacionV2Content = {
       hooks_pack: hooksPack,
       reels: reelsOk,
       meta_ads: finalAdsSet,
+      carousels,
       calendar,
       generated_at: new Date().toISOString(),
       last_block_regenerated: null,
@@ -361,7 +337,7 @@ export async function regenerateReel(
       return { success: false, error: 'Reel inexistente y sin hook nuevo' }
     }
     const hook = hookOverride ?? existingReel.hook
-    const newReel = await buildReel({ ctx, hook })
+    const newReel = await buildReel({ ctx, hook, duration: 60 })
     const newReels = [...current.reels]
     newReels[reelIndex] = newReel
     await upsertContent(launchId, { reels: newReels }, `reel:${reelIndex}`)
@@ -379,22 +355,21 @@ export async function regenerateReel(
   }
 }
 
-/** Regenera todo el set de Meta Ads. */
+/** Regenera todo el set de Meta Ads (3 reels + 3 posts). */
 export async function regenerateMetaAds(
   launchId: string
 ): Promise<{ success: boolean; content?: CaptacionV2Content; error?: string }> {
   try {
     const ctx = await loadLaunchContext(launchId)
-    const ads = await generateMetaAdSet({ ctx, count: 3 })
-    // Genera las imágenes reales para los ads tipo 'imagen'.
+    const ads = await generateMetaAdSet({ ctx })
     const visualExtras = await loadLaunchVisualExtras(launchId)
-    const adsWithImages = await attachAdImages(
+    const postsWithImages = await attachPostImages(
       launchId,
-      ads.ads,
+      ads.posts,
       visualExtras.creatorPhotoUrl,
       visualExtras.brandColor
     )
-    const finalAdsSet: MetaAdSet = { ...ads, ads: adsWithImages }
+    const finalAdsSet: MetaAdSet = { ...ads, posts: postsWithImages }
     await upsertContent(launchId, { meta_ads: finalAdsSet }, 'meta_ads')
     revalidatePath('/mi-lanzamiento/captacion')
     return {
@@ -403,6 +378,32 @@ export async function regenerateMetaAds(
     }
   } catch (e) {
     console.error('[regenerateMetaAds]', e)
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : 'Error',
+    }
+  }
+}
+
+/** Regenera el pack completo de carruseles (3 carruseles). */
+export async function regenerateCarousels(
+  launchId: string
+): Promise<{ success: boolean; content?: CaptacionV2Content; error?: string }> {
+  try {
+    const ctx = await loadLaunchContext(launchId)
+    const current = await readContent(launchId)
+    const carousels = await buildCarouselPack({
+      ctx,
+      hooks: current.hooks_pack?.hooks ?? [],
+    })
+    await upsertContent(launchId, { carousels }, 'carousels')
+    revalidatePath('/mi-lanzamiento/captacion')
+    return {
+      success: true,
+      content: await readContent(launchId),
+    }
+  } catch (e) {
+    console.error('[regenerateCarousels]', e)
     return {
       success: false,
       error: e instanceof Error ? e.message : 'Error',
