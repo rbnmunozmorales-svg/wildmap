@@ -80,6 +80,8 @@ export function CaptacionV2Client({ launchId, initialContent }: Props) {
             <CalendarBlock
               launchId={launchId}
               calendar={content.calendar}
+              reels={content.reels}
+              carousels={content.carousels?.carousels ?? []}
               onUpdate={setContent}
             />
           )}
@@ -982,10 +984,14 @@ function CarouselCard({
 function CalendarBlock({
   launchId,
   calendar,
+  reels,
+  carousels,
   onUpdate,
 }: {
   launchId: string
   calendar: CaptacionV2Content['calendar']
+  reels: Reel[]
+  carousels: Carousel[]
   onUpdate: (c: CaptacionV2Content) => void
 }) {
   const [pending, startTransition] = useTransition()
@@ -1006,9 +1012,32 @@ function CalendarBlock({
     bofu: '#9B1818',
   }
 
-  // Mapa día → entrada para el grid. Si no hay entrada, queda gris.
-  const byDay = new Map<number, (typeof calendar.days)[number]>()
-  for (const d of calendar.days) byDay.set(d.day, d)
+  // Mapa día → entrada del plan + pieza real (el reel o carrusel que se
+  // generó para ese día, en el mismo orden de aparición en el calendario).
+  type PieceRef =
+    | { kind: 'reel'; index: number; reel: Reel | null }
+    | { kind: 'carrusel'; index: number; carousel: Carousel | null }
+  const byDay = new Map<
+    number,
+    { entry: (typeof calendar.days)[number]; piece: PieceRef }
+  >()
+  let reelCursor = 0
+  let carouselCursor = 0
+  for (const d of calendar.days) {
+    let piece: PieceRef
+    if (d.format === 'reel') {
+      const idx = reelCursor++
+      piece = { kind: 'reel', index: idx, reel: reels[idx] ?? null }
+    } else {
+      const idx = carouselCursor++
+      piece = {
+        kind: 'carrusel',
+        index: idx,
+        carousel: carousels[idx] ?? null,
+      }
+    }
+    byDay.set(d.day, { entry: d, piece })
+  }
 
   return (
     <div className="space-y-3">
@@ -1085,9 +1114,14 @@ function CalendarBlock({
         >
           {Array.from({ length: calendar.total_days }, (_, idx) => {
             const dayNum = idx + 1
-            const entry = byDay.get(dayNum)
+            const slot = byDay.get(dayNum)
+            const entry = slot?.entry
             const isPublishing = !!entry
             const isOpen = openKey === dayNum
+            const displayTitle =
+              slot?.piece.kind === 'reel'
+                ? slot.piece.reel?.hook.text ?? entry?.topic
+                : slot?.piece.carousel?.hook.text ?? entry?.topic
             return (
               <button
                 key={dayNum}
@@ -1153,7 +1187,7 @@ function CalendarBlock({
                       }}
                     >
                       {entry.format === 'carrusel' ? '🗂' : '🎬'}{' '}
-                      {entry.topic}
+                      {displayTitle}
                     </div>
                     <div
                       className="mt-1 text-[10px]"
@@ -1176,7 +1210,8 @@ function CalendarBlock({
         </div>
       </div>
 
-      {/* Detalle del día abierto */}
+      {/* Detalle del día abierto — muestra la PIEZA REAL (reel o
+          carrusel) generada para ese día, no una sugerencia. */}
       {openKey !== null && byDay.get(openKey) && (
         <div
           className="rounded-xl p-5"
@@ -1189,7 +1224,8 @@ function CalendarBlock({
           }}
         >
           {(() => {
-            const d = byDay.get(openKey)!
+            const slot = byDay.get(openKey)!
+            const d = slot.entry
             return (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1202,7 +1238,10 @@ function CalendarBlock({
                       letterSpacing: '-0.01em',
                     }}
                   >
-                    Día {d.day} · {d.topic}
+                    Día {d.day} ·{' '}
+                    {slot.piece.kind === 'reel'
+                      ? slot.piece.reel?.hook.text ?? d.topic
+                      : slot.piece.carousel?.hook.text ?? d.topic}
                   </h3>
                   <div className="flex items-center gap-1.5 text-[11px]">
                     <span
@@ -1222,7 +1261,9 @@ function CalendarBlock({
                         color: GARNET_DEEP,
                       }}
                     >
-                      {d.format}
+                      {d.format === 'carrusel'
+                        ? `🗂 Carrusel ${slot.piece.kind === 'carrusel' ? slot.piece.index + 1 : ''}`
+                        : `🎬 Reel ${slot.piece.kind === 'reel' ? slot.piece.index + 1 : ''}`}
                     </span>
                     <span
                       className="text-[10px]"
@@ -1233,48 +1274,38 @@ function CalendarBlock({
                   </div>
                 </div>
 
-                <SubHeading className="mt-4">Hook sugerido</SubHeading>
-                <p
-                  className="mt-1"
-                  style={{
-                    fontFamily: fontSerif,
-                    fontWeight: 600,
-                    fontSize: '15px',
-                    color: GARNET_DEEP,
-                  }}
-                >
-                  {d.hook_suggestion}
-                </p>
+                {/* Pieza real: reel → script de 1 min. Carrusel → slides. */}
+                {slot.piece.kind === 'reel' && slot.piece.reel && (
+                  <CalendarReelDetail reel={slot.piece.reel} />
+                )}
+                {slot.piece.kind === 'carrusel' && slot.piece.carousel && (
+                  <CalendarCarouselDetail carousel={slot.piece.carousel} />
+                )}
 
-                <SubHeading className="mt-3">Estructura del cuerpo</SubHeading>
-                <p
-                  className="mt-1 whitespace-pre-line"
-                  style={{
-                    fontSize: '13px',
-                    color: '#2A1F1B',
-                    lineHeight: 1.55,
-                  }}
-                >
-                  {d.body_outline}
-                </p>
-
-                <SubHeading className="mt-3">CTA</SubHeading>
-                <p
-                  className="mt-1"
-                  style={{
-                    fontSize: '13px',
-                    color: '#2A1F1B',
-                    fontWeight: 600,
-                  }}
-                >
-                  {d.cta}
-                </p>
+                {/* Fallback si la pieza aún no se generó */}
+                {((slot.piece.kind === 'reel' && !slot.piece.reel) ||
+                  (slot.piece.kind === 'carrusel' &&
+                    !slot.piece.carousel)) && (
+                  <div
+                    className="mt-3 rounded-md p-3 text-[12.5px]"
+                    style={{
+                      color: SUBTITLE_GRAY,
+                      backgroundColor: 'rgba(110,98,88,0.08)',
+                      border: '1px dashed rgba(110,98,88,0.18)',
+                    }}
+                  >
+                    La pieza concreta de este día aún no se ha generado.
+                    Pulsa "Regenerar calendario" arriba para sincronizar
+                    los reels y carruseles con el plan.
+                  </div>
+                )}
 
                 <p
-                  className="mt-2 text-[11.5px]"
+                  className="mt-3 text-[11.5px]"
                   style={{ color: SUBTITLE_GRAY }}
                 >
-                  Pilar narrativo: <strong>{d.pillar}</strong>
+                  Objetivo: <strong>{d.objective}</strong> · Pilar narrativo:{' '}
+                  <strong>{d.pillar}</strong>
                 </p>
               </>
             )
@@ -1282,6 +1313,113 @@ function CalendarBlock({
         </div>
       )}
     </div>
+  )
+}
+
+/** Detalle de un Reel desde la vista del calendario. */
+function CalendarReelDetail({ reel }: { reel: Reel }) {
+  return (
+    <>
+      <SubHeading className="mt-4">Guion (≈ 1 minuto)</SubHeading>
+      <p
+        className="mt-2 whitespace-pre-line rounded-lg p-4"
+        style={{
+          fontFamily: fontSans,
+          fontSize: '14px',
+          color: '#2A1F1B',
+          lineHeight: 1.7,
+          background: 'rgba(253, 250, 247, 0.40)',
+          backdropFilter: 'blur(12px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+          border: '1px solid rgba(255,255,255,0.40)',
+        }}
+      >
+        {reel.script}
+      </p>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card title="CTA" body={reel.cta} />
+        <Card title="Caption" body={reel.caption} mono />
+      </div>
+
+      <div className="mt-4">
+        <SubHeading>Hashtags</SubHeading>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {reel.hashtags.map((h) => (
+            <span
+              key={h}
+              className="rounded-md px-2 py-0.5 text-[12px]"
+              style={{
+                backgroundColor: 'rgba(107,26,26,0.06)',
+                color: GARNET_DEEP,
+                fontFamily: fontSans,
+              }}
+            >
+              #{h.replace(/^#/, '')}
+            </span>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
+/** Detalle de un Carrusel desde la vista del calendario. */
+function CalendarCarouselDetail({ carousel }: { carousel: Carousel }) {
+  return (
+    <>
+      <SubHeading className="mt-4">Slides</SubHeading>
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {carousel.slides.map((s, i) => (
+          <div
+            key={i}
+            className="rounded-lg p-3"
+            style={{
+              background: 'rgba(253, 250, 247, 0.40)',
+              backdropFilter: 'blur(12px) saturate(160%)',
+              WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+              border: '1px solid rgba(255,255,255,0.40)',
+              aspectRatio: '4 / 5',
+            }}
+          >
+            <span
+              className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em]"
+              style={{ backgroundColor: GARNET_DEEP, color: '#FFFFFF' }}
+            >
+              {i + 1}/{carousel.slides.length}
+            </span>
+            <h4
+              className="mt-2"
+              style={{
+                fontFamily: fontSerif,
+                fontWeight: 700,
+                fontSize: '15px',
+                color: GARNET_DEEP,
+                lineHeight: 1.2,
+              }}
+            >
+              {s.headline}
+            </h4>
+            {s.body && (
+              <p
+                className="mt-1.5"
+                style={{
+                  fontSize: '11.5px',
+                  color: '#2A1F1B',
+                  lineHeight: 1.5,
+                }}
+              >
+                {s.body}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card title="CTA" body={carousel.cta} />
+        <Card title="Caption" body={carousel.caption} mono />
+      </div>
+    </>
   )
 }
 

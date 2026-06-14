@@ -236,55 +236,63 @@ export async function loadOrGenerateCaptacionV2(
 
     const ctx = await loadLaunchContext(launchId)
 
-    const hooksPromise = generateHooks({ ctx, count: 10 })
-    const adsPromise = generateMetaAdSet({ ctx })
-    const calendarPromise = buildContentCalendar({ ctx, totalDays: 14 })
-
-    const [hooksPack, adsSet, calendar] = await Promise.all([
-      hooksPromise,
-      adsPromise,
-      calendarPromise,
+    // Paso 1 — hooks + calendar + ads + visuales en paralelo.
+    const [hooksPack, calendar, adsSet, visualExtras] = await Promise.all([
+      generateHooks({ ctx, count: 10 }),
+      buildContentCalendar({ ctx, totalDays: 14 }),
+      generateMetaAdSet({ ctx }),
+      loadLaunchVisualExtras(launchId),
     ])
 
-    // Reels: 5 hooks con kinds variados
-    const seenKinds = new Set<string>()
-    const chosenHooks: Hook[] = []
-    for (const h of hooksPack.hooks) {
-      if (chosenHooks.length >= 5) break
-      if (!seenKinds.has(h.kind)) {
-        seenKinds.add(h.kind)
-        chosenHooks.push(h)
-      }
-    }
-    while (chosenHooks.length < 5 && hooksPack.hooks[chosenHooks.length]) {
-      chosenHooks.push(hooksPack.hooks[chosenHooks.length])
+    // Paso 2 — el calendario marca exactamente cuántas piezas y de qué tipo
+    // se generan. Cada día tipo "reel" del calendario corresponde, en el
+    // mismo orden, a un Reel del array final. Igual para los carruseles.
+    const reelDays = calendar.days.filter((d) => d.format === 'reel')
+    const carouselDays = calendar.days.filter((d) => d.format === 'carrusel')
+
+    // Asigna un hook a cada día tipo reel — rotamos sobre el pack para
+    // que cada reel tenga un kind/gancho distinto.
+    function hookForReel(i: number): Hook {
+      const list = hooksPack.hooks
+      if (list.length === 0) throw new Error('Sin hooks generados')
+      return list[i % list.length]
     }
 
-    const [reels, carousels, visualExtras] = await Promise.all([
+    const [reels, carouselPack, postsWithImages] = await Promise.all([
       Promise.all(
-        chosenHooks.map((hook) =>
-          buildReel({ ctx, hook, duration: 60 }).catch(() => null)
+        reelDays.map((day, i) =>
+          buildReel({
+            ctx,
+            hook: hookForReel(i),
+            duration: 60,
+            topic: day.topic,
+          }).catch(() => null)
         )
       ),
-      buildCarouselPack({ ctx, hooks: hooksPack.hooks }).catch(() => null),
-      loadLaunchVisualExtras(launchId),
+      carouselDays.length > 0
+        ? buildCarouselPack({
+            ctx,
+            hooks: hooksPack.hooks,
+            count: carouselDays.length,
+            topics: carouselDays.map((d) => d.topic),
+          }).catch(() => null)
+        : Promise.resolve(null),
+      attachPostImages(
+        launchId,
+        adsSet.posts,
+        visualExtras.creatorPhotoUrl,
+        visualExtras.brandColor
+      ),
     ])
     const reelsOk = reels.filter((r): r is Reel => r !== null)
 
-    // Imágenes reales para los post-ads (los reels ads no llevan imagen)
-    const postsWithImages = await attachPostImages(
-      launchId,
-      adsSet.posts,
-      visualExtras.creatorPhotoUrl,
-      visualExtras.brandColor
-    )
     const finalAdsSet: MetaAdSet = { ...adsSet, posts: postsWithImages }
 
     const content: CaptacionV2Content = {
       hooks_pack: hooksPack,
       reels: reelsOk,
       meta_ads: finalAdsSet,
-      carousels,
+      carousels: carouselPack,
       calendar,
       generated_at: new Date().toISOString(),
       last_block_regenerated: null,
@@ -385,16 +393,21 @@ export async function regenerateMetaAds(
   }
 }
 
-/** Regenera el pack completo de carruseles (3 carruseles). */
+/** Regenera el pack completo de carruseles según el plan del calendario. */
 export async function regenerateCarousels(
   launchId: string
 ): Promise<{ success: boolean; content?: CaptacionV2Content; error?: string }> {
   try {
     const ctx = await loadLaunchContext(launchId)
     const current = await readContent(launchId)
+    const carouselDays =
+      current.calendar?.days.filter((d) => d.format === 'carrusel') ?? []
+    const count = carouselDays.length || 3
     const carousels = await buildCarouselPack({
       ctx,
       hooks: current.hooks_pack?.hooks ?? [],
+      count,
+      topics: carouselDays.map((d) => d.topic),
     })
     await upsertContent(launchId, { carousels }, 'carousels')
     revalidatePath('/mi-lanzamiento/captacion')
@@ -411,18 +424,59 @@ export async function regenerateCarousels(
   }
 }
 
-/** Regenera el calendario completo. */
+/**
+ * Regenera el calendario Y todas las piezas asociadas para que sigan
+ * coincidiendo (los reels y carruseles dependen del plan del calendario).
+ */
 export async function regenerateCalendar(
   launchId: string,
   totalDays?: 7 | 10 | 14 | 21
 ): Promise<{ success: boolean; content?: CaptacionV2Content; error?: string }> {
   try {
     const ctx = await loadLaunchContext(launchId)
+    const current = await readContent(launchId)
+    const hooks = current.hooks_pack?.hooks ?? []
+
     const calendar = await buildContentCalendar({
       ctx,
       totalDays: totalDays ?? 14,
     })
-    await upsertContent(launchId, { calendar }, 'calendar')
+
+    const reelDays = calendar.days.filter((d) => d.format === 'reel')
+    const carouselDays = calendar.days.filter((d) => d.format === 'carrusel')
+
+    const hookForReel = (i: number): Hook => {
+      if (hooks.length === 0) throw new Error('Sin hooks')
+      return hooks[i % hooks.length]
+    }
+
+    const [reels, carousels] = await Promise.all([
+      Promise.all(
+        reelDays.map((day, i) =>
+          buildReel({
+            ctx,
+            hook: hookForReel(i),
+            duration: 60,
+            topic: day.topic,
+          }).catch(() => null)
+        )
+      ),
+      carouselDays.length > 0
+        ? buildCarouselPack({
+            ctx,
+            hooks,
+            count: carouselDays.length,
+            topics: carouselDays.map((d) => d.topic),
+          }).catch(() => null)
+        : Promise.resolve(null),
+    ])
+    const reelsOk = reels.filter((r): r is Reel => r !== null)
+
+    await upsertContent(
+      launchId,
+      { calendar, reels: reelsOk, carousels },
+      'calendar'
+    )
     revalidatePath('/mi-lanzamiento/captacion')
     return {
       success: true,

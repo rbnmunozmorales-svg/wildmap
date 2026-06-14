@@ -93,21 +93,25 @@ export const carouselPackSchema = z.object({
   carousels: z
     .array(carouselSchema)
     .describe(
-      'EXACTAMENTE 3 carruseles con estructuras DISTINTAS (uno tipo lista_de_errores, uno paso_a_paso, uno antes_vs_despues — o variantes equivalentes).'
+      'Carruseles con estructuras DISTINTAS entre sí. La cantidad EXACTA la indica el userPrompt.'
     ),
 })
 export type CarouselPack = z.infer<typeof carouselPackSchema>
 
 export interface BuildCarouselPackInput {
   ctx: LaunchContext
-  /** Hooks ya generados — el agente toma 3 con kinds distintos para los 3 carruseles. */
+  /** Hooks ya generados — el agente toma N con kinds distintos para los N carruseles. */
   hooks?: Hook[]
+  /** Cuántos carruseles generar. Por defecto 3. */
+  count?: number
+  /** Tópicos preasignados (uno por carrusel) — vienen del calendario. */
+  topics?: string[]
 }
 
 export async function buildCarouselPack(
   input: BuildCarouselPackInput
 ): Promise<CarouselPack> {
-  const { ctx, hooks } = input
+  const { ctx, hooks, count = 3, topics } = input
   const metodologia = await loadCaptacionMethodology()
 
   const hookList =
@@ -157,8 +161,16 @@ ${buildPromiseFormulaConstraint('evento')}
 CONTEXTO METODOLÓGICO (referencia canónica):
 ${metodologia}`
 
-  const userPrompt = `Genera un pack de 3 CARRUSELES para Instagram/LinkedIn para
-captación al evento gratuito. Cada carrusel con estructura DISTINTA.
+  const topicsBlock =
+    topics && topics.length
+      ? `\n\nTÓPICOS ASIGNADOS (uno por carrusel, en este orden — vienen del
+calendario, respétalos):\n${topics
+          .map((t, i) => `  ${i + 1}. ${t}`)
+          .join('\n')}`
+      : ''
+
+  const userPrompt = `Genera un pack de ${count} CARRUSELES para Instagram/LinkedIn
+para captación al evento gratuito. Cada carrusel con estructura DISTINTA.
 
 CONTEXTO DEL LANZAMIENTO:
 - Avatar: ${ctx.avatar_breve ?? ctx.nicho ?? '—'}
@@ -168,11 +180,11 @@ CONTEXTO DEL LANZAMIENTO:
 - Promesa del evento: ${ctx.event_promise ?? '—'}
 - Nicho: ${ctx.nicho ?? '—'}
 
-HOOKS DISPONIBLES (puedes usar 3 de éstos para los hooks de
+HOOKS DISPONIBLES (puedes usar ${count} de éstos para los hooks de
 portada — uno por carrusel, kinds distintos):
-${hookList}
+${hookList}${topicsBlock}
 
-Devuelve el JSON con \`carousels\` (array de 3). Cada uno con su
+Devuelve el JSON con \`carousels\` (array de ${count}). Cada uno con su
 slides (6-8), caption, hashtags y cta. Recuerda: slide 1 = hook,
 última = CTA, intermedias = un punto cada una.`
 
