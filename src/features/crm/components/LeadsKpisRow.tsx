@@ -65,16 +65,16 @@ function Kpi({
 }) {
   return (
     <div
-      className={`rounded-[14px] border bg-cream p-5 shadow-[0_1px_3px_rgba(107,20,38,0.04)] ${
+      className={`rounded-[14px] border bg-cream p-5 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)] ${
         accent
-          ? 'border-neutral-200 border-l-[3px] border-l-garnet-deep'
+          ? 'border-neutral-200 border-l-[3px] border-l-salvaje-deep'
           : 'border-neutral-200'
       }`}
     >
       <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-300">
         {label}
       </div>
-      <div className="text-[30px] font-black leading-none tracking-tight text-garnet-deep">
+      <div className="text-[30px] font-black leading-none tracking-tight text-salvaje-deep">
         {value}
       </div>
       {sub && (

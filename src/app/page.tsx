@@ -161,7 +161,7 @@ function ProductMockup() {
           'linear-gradient(180deg, rgba(240,235,225,0.10) 0%, rgba(240,235,225,0.04) 100%)',
         padding: '14px',
         boxShadow:
-          '0 60px 120px -40px rgba(0,0,0,0.65), 0 30px 60px -30px rgba(168,85,101,0.40)',
+          '0 60px 120px -40px rgba(0,0,0,0.65), 0 30px 60px -30px rgba(90, 154, 154,0.40)',
         backdropFilter: 'blur(4px)',
       }}
     >
@@ -193,7 +193,7 @@ function ProductMockup() {
               fontFamily: FONT_SERIF,
               fontSize: '15px',
               fontWeight: 700,
-              color: PALETTE.garnetDeep,
+              color: PALETTE.salvajeDeep,
               marginBottom: '12px',
               letterSpacing: '-0.01em',
             }}
@@ -216,12 +216,12 @@ function ProductMockup() {
                 fontSize: '12px',
                 color:
                   i === 1
-                    ? PALETTE.garnetDeep
+                    ? PALETTE.salvajeDeep
                     : PALETTE.subtitleGray,
                 fontWeight: i === 1 ? 700 : 500,
                 background:
                   i === 1
-                    ? 'rgba(107,26,26,0.10)'
+                    ? 'rgba(36, 75, 75,0.10)'
                     : 'transparent',
                 padding: '6px 10px',
                 borderRadius: '6px',
@@ -238,7 +238,7 @@ function ProductMockup() {
               fontFamily: FONT_SERIF,
               fontSize: '20px',
               fontWeight: 700,
-              color: PALETTE.garnetDeep,
+              color: PALETTE.salvajeDeep,
               letterSpacing: '-0.015em',
             }}
           >
@@ -284,7 +284,7 @@ function ProductMockup() {
                     fontFamily: FONT_SANS,
                     fontSize: '10px',
                     fontWeight: 700,
-                    color: PALETTE.garnetDeep,
+                    color: PALETTE.salvajeDeep,
                     letterSpacing: '0.06em',
                     textTransform: 'uppercase',
                   }}
@@ -301,7 +301,7 @@ function ProductMockup() {
                       b.v === '✓'
                         ? '#1E7A3B'
                         : b.v === '↻'
-                          ? PALETTE.garnetRose
+                          ? PALETTE.salvajeRose
                           : PALETTE.subtitleGray,
                   }}
                 >
@@ -327,7 +327,7 @@ export default function Home() {
       style={{
         backgroundColor: PALETTE.pageBg,
         fontFamily: FONT_SANS,
-        color: PALETTE.garnetInk,
+        color: PALETTE.salvajeInk,
       }}
     >
       {/* ── NAVBAR ───────────────────────────────────────────────── */}
@@ -346,7 +346,7 @@ export default function Home() {
               fontFamily: FONT_SERIF,
               fontWeight: 600,
               fontSize: '20px',
-              color: PALETTE.garnetDeep,
+              color: PALETTE.salvajeDeep,
               letterSpacing: '-0.015em',
               textDecoration: 'none',
             }}
@@ -371,7 +371,7 @@ export default function Home() {
             href="/signup"
             className="rounded-md px-4 py-2 text-[13px] font-semibold transition-opacity hover:opacity-90"
             style={{
-              backgroundColor: PALETTE.garnetDeep,
+              backgroundColor: PALETTE.salvajeDeep,
               color: '#FFFFFF',
               textDecoration: 'none',
               letterSpacing: '-0.005em',
@@ -388,7 +388,7 @@ export default function Home() {
             text-decoration: none;
             transition: color 0.15s ease;
           }
-          .nav-link:hover { color: ${PALETTE.garnetDeep}; }
+          .nav-link:hover { color: ${PALETTE.salvajeDeep}; }
         `}</style>
       </header>
 
@@ -396,7 +396,7 @@ export default function Home() {
       <section
         className="relative overflow-hidden"
         style={{
-          background: `linear-gradient(180deg, ${PALETTE.darkGarnet} 0%, ${PALETTE.darkGarnetSoft} 100%)`,
+          background: `linear-gradient(180deg, ${PALETTE.darkSalvaje} 0%, ${PALETTE.darkSalvajeSoft} 100%)`,
           color: PALETTE.pageBg,
           paddingTop: '92px',
           paddingBottom: '72px',
@@ -557,38 +557,38 @@ export default function Home() {
               }
             />
             <BentoCard
-              icon={<FEATURE_ICONS.palette size={20} color={PALETTE.garnetDeep} />}
+              icon={<FEATURE_ICONS.palette size={20} color={PALETTE.salvajeDeep} />}
               title="Marca y logo"
               description="Paleta, tipografía y moodboard generados en minutos."
             />
             <BentoCard
-              icon={<FEATURE_ICONS.presentation size={20} color={PALETTE.garnetDeep} />}
+              icon={<FEATURE_ICONS.presentation size={20} color={PALETTE.salvajeDeep} />}
               title="Slides del evento"
               description="Diapositivas profesionales adaptadas a tu marca."
             />
             <BentoCard
-              icon={<FEATURE_ICONS.layout size={20} color={PALETTE.garnetDeep} />}
+              icon={<FEATURE_ICONS.layout size={20} color={PALETTE.salvajeDeep} />}
               title="Landings"
               description="Páginas de captación y venta optimizadas para conversión."
             />
             <BentoCard
-              icon={<FEATURE_ICONS.megaphone size={20} color={PALETTE.garnetDeep} />}
+              icon={<FEATURE_ICONS.megaphone size={20} color={PALETTE.salvajeDeep} />}
               title="Captación en redes"
               description="5 reels, 3 anuncios y un calendario semanal listo para publicar."
             />
             <BentoCard
-              icon={<FEATURE_ICONS.chat size={20} color={PALETTE.garnetDeep} />}
+              icon={<FEATURE_ICONS.chat size={20} color={PALETTE.salvajeDeep} />}
               title="WhatsApp"
               description="Encuestas pre-evento y secuencia de mensajes con copy listo."
             />
             <BentoCard
               variant="rose"
-              icon={<FEATURE_ICONS.mail size={20} color={PALETTE.garnetDeep} />}
+              icon={<FEATURE_ICONS.mail size={20} color={PALETTE.salvajeDeep} />}
               title="Email marketing"
               description="Secuencias automáticas para vender después del evento."
             />
             <BentoCard
-              icon={<FEATURE_ICONS.chart size={20} color={PALETTE.garnetDeep} />}
+              icon={<FEATURE_ICONS.chart size={20} color={PALETTE.salvajeDeep} />}
               title="CRM y métricas"
               description="Leads y pipeline en un único panel conectado."
             />
@@ -645,7 +645,7 @@ export default function Home() {
                   WebkitBackdropFilter: 'blur(20px) saturate(180%)',
                   border: '1px solid rgba(255,255,255,0.45)',
                   boxShadow:
-                    '0 12px 36px -14px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+                    '0 12px 36px -14px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
                 }}
               >
                 <div
@@ -670,7 +670,7 @@ export default function Home() {
                     color: PALETTE.subtitleGray,
                     textDecoration: 'line-through',
                     textDecorationThickness: '2px',
-                    textDecorationColor: 'rgba(107,26,26,0.4)',
+                    textDecorationColor: 'rgba(36, 75, 75,0.4)',
                   }}
                 >
                   {STACK_TOTAL}€
@@ -694,7 +694,7 @@ export default function Home() {
               </div>
               <div
                 className="hidden text-center sm:block"
-                style={{ color: PALETTE.garnetDeep, fontSize: '24px' }}
+                style={{ color: PALETTE.salvajeDeep, fontSize: '24px' }}
               >
                 →
               </div>
@@ -798,11 +798,11 @@ export default function Home() {
               const bg = isDark
                 ? 'rgba(31, 14, 14, 0.82)'
                 : 'rgba(253, 250, 247, 0.68)'
-              const text = isDark ? PALETTE.pageBg : PALETTE.garnetInk
+              const text = isDark ? PALETTE.pageBg : PALETTE.salvajeInk
               const muted = isDark
                 ? 'rgba(240,235,225,0.72)'
                 : PALETTE.subtitleGray
-              const accent = isDark ? PALETTE.pageBg : PALETTE.garnetDeep
+              const accent = isDark ? PALETTE.pageBg : PALETTE.salvajeDeep
               const divider = isDark
                 ? PALETTE.hairlineDark
                 : PALETTE.hairlineSoft
@@ -822,7 +822,7 @@ export default function Home() {
                     padding: '34px 32px 30px',
                     boxShadow: isDark
                       ? `0 40px 80px -32px rgba(0,0,0,0.55), 0 16px 40px -20px ${PALETTE.warmGlow}`
-                      : '0 2px 0 rgba(107,26,26,0.04)',
+                      : '0 2px 0 rgba(36, 75, 75,0.04)',
                     color: text,
                   }}
                 >
@@ -858,7 +858,7 @@ export default function Home() {
                         className="rounded-full px-2.5 py-1"
                         style={{
                           backgroundColor: PALETTE.pageBg,
-                          color: PALETTE.garnetDeep,
+                          color: PALETTE.salvajeDeep,
                           fontFamily: FONT_SANS,
                           fontSize: '10px',
                           fontWeight: 700,
@@ -913,15 +913,15 @@ export default function Home() {
                       style={{
                         backgroundColor: isDark
                           ? PALETTE.pageBg
-                          : PALETTE.garnetDeep,
+                          : PALETTE.salvajeDeep,
                         color: isDark
-                          ? PALETTE.garnetDeep
+                          ? PALETTE.salvajeDeep
                           : '#FFFFFF',
                         textDecoration: 'none',
                         letterSpacing: '-0.005em',
                         boxShadow: isDark
                           ? `0 16px 30px -16px ${PALETTE.warmGlow}`
-                          : '0 14px 26px -16px rgba(107,26,26,0.55)',
+                          : '0 14px 26px -16px rgba(36, 75, 75,0.55)',
                       }}
                     >
                       {p.cta}
@@ -1033,7 +1033,7 @@ export default function Home() {
               <a
                 href="mailto:hola@wildslaunch.com"
                 style={{
-                  color: PALETTE.garnetDeep,
+                  color: PALETTE.salvajeDeep,
                   textDecoration: 'underline',
                   textUnderlineOffset: '3px',
                 }}
@@ -1051,7 +1051,7 @@ export default function Home() {
       <section
         className="relative overflow-hidden px-6 py-28"
         style={{
-          background: `linear-gradient(180deg, ${PALETTE.darkGarnetSoft} 0%, ${PALETTE.darkGarnet} 100%)`,
+          background: `linear-gradient(180deg, ${PALETTE.darkSalvajeSoft} 0%, ${PALETTE.darkSalvaje} 100%)`,
           color: PALETTE.pageBg,
         }}
       >
@@ -1106,7 +1106,7 @@ export default function Home() {
                 fontFamily: FONT_SERIF,
                 fontWeight: 600,
                 fontSize: '17px',
-                color: PALETTE.garnetDeep,
+                color: PALETTE.salvajeDeep,
                 letterSpacing: '-0.015em',
                 textDecoration: 'none',
               }}
@@ -1148,7 +1148,7 @@ export default function Home() {
             text-decoration: none;
             transition: color 0.15s ease;
           }
-          .footer-link:hover { color: ${PALETTE.garnetDeep}; }
+          .footer-link:hover { color: ${PALETTE.salvajeDeep}; }
         `}</style>
       </footer>
     </div>

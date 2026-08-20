@@ -153,7 +153,7 @@ export function LanzadorForm() {
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
           <motion.div
-            className="h-full bg-garnet"
+            className="h-full bg-salvaje"
             initial={false}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.35 }}
@@ -220,7 +220,7 @@ export function LanzadorForm() {
           type="button"
           onClick={next}
           disabled={!canAdvance() || isPending}
-          className="rounded-md bg-garnet px-8 py-2.5 font-display font-bold text-white transition-colors hover:bg-garnet-deep disabled:opacity-40"
+          className="rounded-md bg-salvaje px-8 py-2.5 font-display font-bold text-white transition-colors hover:bg-salvaje-deep disabled:opacity-40"
         >
           {isPending
             ? 'Guardando...'
@@ -256,8 +256,8 @@ function NegocioStep({
                 onClick={() => set('sector', s as SectorLanzador)}
                 className={`rounded-full border-2 px-4 py-1.5 text-sm transition-all ${
                   sel
-                    ? 'border-garnet bg-garnet text-white'
-                    : 'border-neutral-200 text-neutral-700 hover:border-garnet-border'
+                    ? 'border-salvaje bg-salvaje text-white'
+                    : 'border-neutral-200 text-neutral-700 hover:border-salvaje-border'
                 }`}
               >
                 {s}
@@ -277,7 +277,7 @@ function NegocioStep({
           value={answers.especialidad ?? ''}
           onChange={(e) => set('especialidad', e.target.value)}
           placeholder="ej: email marketing para coaches"
-          className="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 text-base shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+          className="mt-1 block w-full rounded-lg border border-neutral-300 px-4 py-3 text-base shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
         />
       </div>
     </div>
@@ -305,7 +305,7 @@ function TextareaStep({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="block w-full resize-none rounded-lg border border-neutral-300 px-4 py-3 text-base shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+        className="block w-full resize-none rounded-lg border border-neutral-300 px-4 py-3 text-base shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
       />
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs text-neutral-400">Mínimo 10 caracteres</p>
@@ -349,13 +349,13 @@ function FormatosStep({
               onClick={() => toggle(f.value)}
               className={`flex items-center gap-3 rounded-lg border-2 p-3.5 text-left transition-all ${
                 sel
-                  ? 'border-garnet bg-garnet-faint'
-                  : 'border-neutral-200 hover:border-garnet-border'
+                  ? 'border-salvaje bg-salvaje-faint'
+                  : 'border-neutral-200 hover:border-salvaje-border'
               }`}
             >
               <span className="text-xl">{f.emoji}</span>
               <span className="flex-1 text-sm font-medium text-neutral-900">{f.label}</span>
-              {sel && <span className="text-xs font-bold text-garnet">✓</span>}
+              {sel && <span className="text-xs font-bold text-salvaje">✓</span>}
             </button>
           )
         })}
@@ -380,7 +380,7 @@ function PrecioStep({
           value={answers.precio_moneda ?? 'EUR'}
           onChange={(e) => set('precio_moneda', e.target.value as MonedaLanzador)}
           disabled={pendiente}
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-3 text-base shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet disabled:bg-neutral-100 disabled:opacity-60"
+          className="rounded-lg border border-neutral-300 bg-white px-3 py-3 text-base shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje disabled:bg-neutral-100 disabled:opacity-60"
         >
           {MONEDAS.map((m) => (
             <option key={m.value} value={m.value}>
@@ -399,7 +399,7 @@ function PrecioStep({
           }
           placeholder="ej: 497"
           disabled={pendiente}
-          className="block flex-1 rounded-lg border border-neutral-300 px-4 py-3 text-base shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet disabled:bg-neutral-100 disabled:opacity-60"
+          className="block flex-1 rounded-lg border border-neutral-300 px-4 py-3 text-base shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje disabled:bg-neutral-100 disabled:opacity-60"
         />
       </div>
 
@@ -408,7 +408,7 @@ function PrecioStep({
           type="checkbox"
           checked={pendiente}
           onChange={(e) => set('precio_pendiente', e.target.checked)}
-          className="h-4 w-4 rounded border-neutral-300 text-garnet focus:ring-garnet"
+          className="h-4 w-4 rounded border-neutral-300 text-salvaje focus:ring-salvaje"
         />
         Aún no tengo precio definido
       </label>

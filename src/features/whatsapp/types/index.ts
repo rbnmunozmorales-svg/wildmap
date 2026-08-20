@@ -50,9 +50,9 @@ export const PHASE_BADGE: Record<WhatsAppPhase, { bg: string; border: string; te
     label: 'Pre-evento',
   },
   evento: {
-    bg: 'bg-garnet-faint',
-    border: 'border-garnet/40',
-    text: 'text-garnet-deep',
+    bg: 'bg-salvaje-faint',
+    border: 'border-salvaje/40',
+    text: 'text-salvaje-deep',
     label: 'Evento',
   },
   carrito: {

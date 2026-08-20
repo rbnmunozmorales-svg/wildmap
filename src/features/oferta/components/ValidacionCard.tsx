@@ -15,7 +15,7 @@ interface Props {
 
 /**
  * Bloque 8 — Validación cruzada. Mismo lenguaje visual que el resto:
- * header rosa-garnet con badge 8 + pill veredicto, body con dos columnas
+ * header rosa-salvaje con badge 8 + pill veredicto, body con dos columnas
  * (verde/rojo) y "siguientes pasos" enumerados.
  */
 export function ValidacionCard({ raw }: Props) {
@@ -107,7 +107,7 @@ export function ValidacionCard({ raw }: Props) {
                   key={i}
                   className="flex items-start gap-2.5 text-[13px] leading-[1.6] text-neutral-900"
                 >
-                  <span className="mt-0.5 inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-garnet-faint font-mono text-[10px] font-bold text-garnet">
+                  <span className="mt-0.5 inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-salvaje-faint font-mono text-[10px] font-bold text-salvaje">
                     {i + 1}
                   </span>
                   <span>{s}</span>

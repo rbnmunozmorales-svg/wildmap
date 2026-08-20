@@ -107,7 +107,7 @@ export function FontPicker({ value, onChange }: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder='Prueba con "Playfair" o "Lato"'
-            className="block w-full rounded-md border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-[13px] focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="block w-full rounded-md border border-neutral-200 bg-neutral-50 py-2 pl-9 pr-3 text-[13px] focus:border-salvaje focus:bg-white focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -118,7 +118,7 @@ export function FontPicker({ value, onChange }: Props) {
               onClick={() => setFilter(c)}
               className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold transition-all ${
                 filter === c
-                  ? 'bg-garnet text-white'
+                  ? 'bg-salvaje text-white'
                   : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
               }`}
             >
@@ -143,7 +143,7 @@ export function FontPicker({ value, onChange }: Props) {
               type="button"
               onClick={() => onChange(f.name)}
               className={`flex w-full items-center justify-between gap-3 border-b border-neutral-100 px-3 py-2.5 text-left transition-colors last:border-b-0 ${
-                isSelected ? 'bg-garnet-faint' : 'hover:bg-neutral-50'
+                isSelected ? 'bg-salvaje-faint' : 'hover:bg-neutral-50'
               }`}
             >
               <div
@@ -159,7 +159,7 @@ export function FontPicker({ value, onChange }: Props) {
                 AaBbCc 123
               </div>
               {isSelected && (
-                <span className="text-[10px] font-bold text-garnet">✓</span>
+                <span className="text-[10px] font-bold text-salvaje">✓</span>
               )}
             </button>
           )

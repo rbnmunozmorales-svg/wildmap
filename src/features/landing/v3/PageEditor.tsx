@@ -444,11 +444,11 @@ export function PageEditor({
                 onChange={(e) => setDirective(e.target.value)}
                 placeholder="Pídele a la IA: paleta más cálida · más urgencia · acortar copy…"
                 disabled={aiBusy}
-                className="flex-1 bg-transparent text-[13px] text-garnet-deep placeholder:text-neutral-400 focus:outline-none"
+                className="flex-1 bg-transparent text-[13px] text-salvaje-deep placeholder:text-neutral-400 focus:outline-none"
                 onKeyDown={(e) => { if (e.key === 'Enter') applyDirective() }}
               />
               <button type="button" onClick={applyDirective} disabled={aiBusy || page.length === 0}
-                className="rounded-md border border-garnet-pale bg-garnet-faint px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-garnet-deep hover:bg-garnet-pale disabled:opacity-50">
+                className="rounded-md border border-salvaje-pale bg-salvaje-faint px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-salvaje-deep hover:bg-salvaje-pale disabled:opacity-50">
                 {aiBusy ? 'Aplicando…' : 'Aplicar'}
               </button>
             </div>
@@ -548,8 +548,8 @@ function Toolbar({
 
       <div className="flex items-center gap-3">
         <div className="flex gap-0.5 rounded-md border border-neutral-200 p-0.5">
-          <button type="button" onClick={() => onDevice('desktop')} className={`rounded px-2 py-1 text-[11px] font-bold ${device === 'desktop' ? 'bg-garnet-deep text-cream' : 'text-neutral-600 hover:bg-neutral-100'}`} title="Vista escritorio">🖥</button>
-          <button type="button" onClick={() => onDevice('mobile')} className={`rounded px-2 py-1 text-[11px] font-bold ${device === 'mobile' ? 'bg-garnet-deep text-cream' : 'text-neutral-600 hover:bg-neutral-100'}`} title="Vista móvil">📱</button>
+          <button type="button" onClick={() => onDevice('desktop')} className={`rounded px-2 py-1 text-[11px] font-bold ${device === 'desktop' ? 'bg-salvaje-deep text-cream' : 'text-neutral-600 hover:bg-neutral-100'}`} title="Vista escritorio">🖥</button>
+          <button type="button" onClick={() => onDevice('mobile')} className={`rounded px-2 py-1 text-[11px] font-bold ${device === 'mobile' ? 'bg-salvaje-deep text-cream' : 'text-neutral-600 hover:bg-neutral-100'}`} title="Vista móvil">📱</button>
         </div>
 
         {publishedAt && isPublished && (
@@ -561,11 +561,11 @@ function Toolbar({
         </span>
 
         {empty ? (
-          <button type="button" onClick={onGenerateAll} disabled={aiBusy} className="rounded-md bg-garnet-deep px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-cream hover:bg-garnet-mid disabled:opacity-50">
+          <button type="button" onClick={onGenerateAll} disabled={aiBusy} className="rounded-md bg-salvaje-deep px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-cream hover:bg-salvaje-mid disabled:opacity-50">
             {aiBusy ? 'Generando…' : '✦ Generar con IA'}
           </button>
         ) : !isPublished ? (
-          <button type="button" onClick={onPublish} className="rounded-md bg-garnet-deep px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-cream hover:bg-garnet-mid">
+          <button type="button" onClick={onPublish} className="rounded-md bg-salvaje-deep px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-cream hover:bg-salvaje-mid">
             🌍 Publicar
           </button>
         ) : (
@@ -582,7 +582,7 @@ function Toolbar({
 
 function DragGhost({ label }: { label: string }) {
   return (
-    <div className="rounded-lg border-2 border-garnet-deep bg-garnet-faint px-4 py-2 text-[11px] font-bold uppercase tracking-[0.08em] text-garnet-deep shadow-lg">
+    <div className="rounded-lg border-2 border-salvaje-deep bg-salvaje-faint px-4 py-2 text-[11px] font-bold uppercase tracking-[0.08em] text-salvaje-deep shadow-lg">
       {label}
     </div>
   )

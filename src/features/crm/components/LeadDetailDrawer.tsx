@@ -197,13 +197,13 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-garnet-deep"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-salvaje-deep"
               title="Cerrar (Esc)"
             >
               ✕
             </button>
             <div>
-              <h2 className="text-[18px] font-black leading-tight text-garnet-deep">
+              <h2 className="text-[18px] font-black leading-tight text-salvaje-deep">
                 {draftName || 'Sin nombre'}
               </h2>
               <p className="mt-0.5 text-[11.5px] text-neutral-500">
@@ -300,13 +300,13 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
               {draftTags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 rounded-full border border-garnet-pale bg-garnet-faint px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-garnet-deep"
+                  className="inline-flex items-center gap-1 rounded-full border border-salvaje-pale bg-salvaje-faint px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-salvaje-deep"
                 >
                   {t}
                   <button
                     type="button"
                     onClick={() => removeTag(t)}
-                    className="text-[12px] text-garnet-mid hover:text-garnet-deep"
+                    className="text-[12px] text-salvaje-mid hover:text-salvaje-deep"
                   >
                     ×
                   </button>
@@ -330,7 +330,7 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
               <button
                 type="button"
                 onClick={addTag}
-                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep"
+                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep"
               >
                 +
               </button>
@@ -351,8 +351,8 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
                   onClick={() => setActiveTab(t)}
                   className={`rounded-md px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.06em] transition-colors ${
                     activeTab === t
-                      ? 'bg-garnet-faint text-garnet-deep'
-                      : 'text-neutral-500 hover:text-garnet-deep'
+                      ? 'bg-salvaje-faint text-salvaje-deep'
+                      : 'text-neutral-500 hover:text-salvaje-deep'
                   }`}
                 >
                   {t === 'activity' ? 'Actividad' : t === 'notes' ? 'Añadir nota' : 'Pipeline'}
@@ -372,13 +372,13 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
                     onChange={(e) => setNoteBody(e.target.value)}
                     rows={6}
                     placeholder="Escribe una nota: contexto del lead, anotaciones de llamada, recordatorios…"
-                    className="w-full rounded-[10px] border border-neutral-200 bg-cream px-3 py-2.5 text-[13px] text-neutral-900 focus:border-garnet-deep focus:outline-none"
+                    className="w-full rounded-[10px] border border-neutral-200 bg-cream px-3 py-2.5 text-[13px] text-neutral-900 focus:border-salvaje-deep focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={submitNote}
                     disabled={!noteBody.trim() || isPending}
-                    className="mt-2 rounded-[10px] bg-garnet-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+                    className="mt-2 rounded-[10px] bg-salvaje-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
                   >
                     Guardar nota
                   </button>
@@ -402,8 +402,8 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
                           disabled={active || isPending}
                           className={`flex items-center justify-between gap-3 rounded-[10px] border px-3 py-2.5 text-left transition-all ${
                             active
-                              ? `${cls.pill} ring-2 ring-garnet-deep/30`
-                              : 'border-neutral-200 bg-cream text-neutral-700 hover:border-garnet-deep'
+                              ? `${cls.pill} ring-2 ring-salvaje-deep/30`
+                              : 'border-neutral-200 bg-cream text-neutral-700 hover:border-salvaje-deep'
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -452,7 +452,7 @@ function ActivityTimeline({
       <span className="absolute bottom-0 left-[8px] top-1 w-px bg-neutral-200" />
       {activities.map((a) => (
         <li key={a.id} className="relative mb-4 last:mb-0">
-          <span className="absolute left-[-21px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-cream bg-garnet-deep text-[8px] font-black text-cream">
+          <span className="absolute left-[-21px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-cream bg-salvaje-deep text-[8px] font-black text-cream">
             {iconFor(a.kind)}
           </span>
           <div className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2.5">
@@ -560,7 +560,7 @@ function timeAgo(iso: string): string {
 // ─── UI primitives ──────────────────────────────────────────────────────────
 
 const inputCls =
-  'w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12.5px] text-neutral-900 focus:border-garnet-deep focus:outline-none'
+  'w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12.5px] text-neutral-900 focus:border-salvaje-deep focus:outline-none'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -582,7 +582,7 @@ function SectionLabel({
 }) {
   return (
     <p
-      className={`mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid ${className}`}
+      className={`mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid ${className}`}
     >
       {children}
     </p>

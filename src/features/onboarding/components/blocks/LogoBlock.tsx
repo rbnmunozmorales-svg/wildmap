@@ -174,8 +174,8 @@ export function LogoBlock({
           onClick={() => setMode('upload')}
           className={`rounded-xl border-2 p-4 text-left transition ${
             mode === 'upload'
-              ? 'border-garnet bg-garnet-faint/30'
-              : 'border-neutral-200 bg-white hover:border-garnet/40'
+              ? 'border-salvaje bg-salvaje-faint/30'
+              : 'border-neutral-200 bg-white hover:border-salvaje/40'
           }`}
         >
           <div className="text-2xl">📤</div>
@@ -187,8 +187,8 @@ export function LogoBlock({
           onClick={() => setMode('ai')}
           className={`rounded-xl border-2 p-4 text-left transition ${
             mode === 'ai'
-              ? 'border-garnet bg-garnet-faint/30'
-              : 'border-neutral-200 bg-white hover:border-garnet/40'
+              ? 'border-salvaje bg-salvaje-faint/30'
+              : 'border-neutral-200 bg-white hover:border-salvaje/40'
           }`}
         >
           <div className="text-2xl">✨</div>
@@ -210,8 +210,8 @@ export function LogoBlock({
           onDrop={handleDrop}
           className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 transition ${
             dragOver
-              ? 'border-garnet bg-garnet-faint/30'
-              : 'border-neutral-300 bg-white hover:border-garnet/40'
+              ? 'border-salvaje bg-salvaje-faint/30'
+              : 'border-neutral-300 bg-white hover:border-salvaje/40'
           }`}
         >
           <span className="text-3xl">{isUp ? '⏳' : dragOver ? '⤵️' : '📤'}</span>
@@ -244,10 +244,10 @@ export function LogoBlock({
               type="button"
               onClick={generateAI}
               disabled={!productName.trim() || isAiGen}
-              className="w-full rounded-xl border-2 border-dashed border-garnet/40 bg-garnet-faint/20 p-6 text-center transition hover:bg-garnet-faint/40 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl border-2 border-dashed border-salvaje/40 bg-salvaje-faint/20 p-6 text-center transition hover:bg-salvaje-faint/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <div className="text-2xl">✦</div>
-              <div className="mt-2 text-sm font-bold text-garnet">
+              <div className="mt-2 text-sm font-bold text-salvaje">
                 {productName.trim()
                   ? `Generar 5 logos con IA para "${productName}"`
                   : 'Escribe primero el nombre del producto'}
@@ -278,8 +278,8 @@ export function LogoBlock({
                     type="button"
                     onClick={() => pickAi(url)}
                     disabled={isPick}
-                    className={`group aspect-square overflow-hidden rounded-lg border-2 bg-white transition hover:border-garnet hover:shadow-md disabled:opacity-50 ${
-                      logoUrl === url ? 'border-garnet ring-2 ring-garnet/30' : 'border-neutral-200'
+                    className={`group aspect-square overflow-hidden rounded-lg border-2 bg-white transition hover:border-salvaje hover:shadow-md disabled:opacity-50 ${
+                      logoUrl === url ? 'border-salvaje ring-2 ring-salvaje/30' : 'border-neutral-200'
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -300,7 +300,7 @@ export function LogoBlock({
                     type="button"
                     onClick={generateAI}
                     disabled={isAiGen || isPick}
-                    className="text-xs font-bold text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline"
+                    className="text-xs font-bold text-salvaje hover:underline disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline"
                   >
                     ↻ Generar otras 5
                   </button>

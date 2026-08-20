@@ -92,14 +92,14 @@ export function AddLeadDrawer({ open, stages, onClose }: Props) {
       <aside className="fixed right-0 top-0 z-50 flex h-screen w-full max-w-[440px] flex-col overflow-hidden bg-cream shadow-[-8px_0_32px_rgba(0,0,0,0.12)]">
         <header className="flex items-center justify-between border-b border-neutral-200 px-6 py-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
               Nuevo lead
             </p>
-            <h2 className="text-[18px] font-black text-garnet-deep">Añadir contacto</h2>
+            <h2 className="text-[18px] font-black text-salvaje-deep">Añadir contacto</h2>
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-garnet-deep"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-salvaje-deep"
           >
             ✕
           </button>
@@ -178,13 +178,13 @@ export function AddLeadDrawer({ open, stages, onClose }: Props) {
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 rounded-full border border-garnet-pale bg-garnet-faint px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-garnet-deep"
+                  className="inline-flex items-center gap-1 rounded-full border border-salvaje-pale bg-salvaje-faint px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-salvaje-deep"
                 >
                   {t}
                   <button
                     type="button"
                     onClick={() => setTags(tags.filter((x) => x !== t))}
-                    className="text-[12px] hover:text-garnet-mid"
+                    className="text-[12px] hover:text-salvaje-mid"
                   >
                     ×
                   </button>
@@ -208,7 +208,7 @@ export function AddLeadDrawer({ open, stages, onClose }: Props) {
               <button
                 type="button"
                 onClick={addTag}
-                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep"
+                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep"
               >
                 +
               </button>
@@ -235,7 +235,7 @@ export function AddLeadDrawer({ open, stages, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep"
+            className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep"
           >
             Cancelar
           </button>
@@ -243,7 +243,7 @@ export function AddLeadDrawer({ open, stages, onClose }: Props) {
             type="button"
             onClick={submit}
             disabled={!name.trim() || !email.trim() || isPending}
-            className="rounded-md bg-garnet-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+            className="rounded-md bg-salvaje-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
           >
             {isPending ? 'Creando…' : 'Crear lead'}
           </button>
@@ -254,7 +254,7 @@ export function AddLeadDrawer({ open, stages, onClose }: Props) {
 }
 
 const inputCls =
-  'w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] text-neutral-900 focus:border-garnet-deep focus:outline-none'
+  'w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] text-neutral-900 focus:border-salvaje-deep focus:outline-none'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

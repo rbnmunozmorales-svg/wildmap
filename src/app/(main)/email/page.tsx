@@ -21,7 +21,7 @@ export default async function EmailIndexPage() {
       <AppShell title="Email Marketing">
         <div className="mx-auto max-w-6xl">
           <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
-            <h3 className="text-[16px] font-black text-garnet-deep">
+            <h3 className="text-[16px] font-black text-salvaje-deep">
               Sin lanzamiento activo
             </h3>
             <p className="mt-1 text-[13px] text-neutral-500">

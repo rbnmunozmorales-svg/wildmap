@@ -66,21 +66,21 @@ export function InsertSlot({ onInsert, alwaysVisible, hint = 'Insertar elemento'
         {/* Línea de fondo */}
         <span
           className={`absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 transition-colors ${
-            open ? 'bg-garnet-deep' : 'bg-garnet-pale group-hover/slot:bg-garnet-mid'
+            open ? 'bg-salvaje-deep' : 'bg-salvaje-pale group-hover/slot:bg-salvaje-mid'
           }`}
         />
         {/* + circular centrado */}
         <span
           className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full text-[14px] font-bold ring-2 ring-cream shadow-md transition-all ${
             open
-              ? 'rotate-45 bg-garnet-deep text-cream'
-              : 'bg-garnet-deep text-cream group-hover/slot:bg-garnet-mid'
+              ? 'rotate-45 bg-salvaje-deep text-cream'
+              : 'bg-salvaje-deep text-cream group-hover/slot:bg-salvaje-mid'
           }`}
         >
           +
         </span>
         {/* Hint inline visible al hover */}
-        <span className="pointer-events-none absolute right-2 hidden text-[10px] font-bold uppercase tracking-[0.08em] text-garnet-deep group-hover/slot:inline">
+        <span className="pointer-events-none absolute right-2 hidden text-[10px] font-bold uppercase tracking-[0.08em] text-salvaje-deep group-hover/slot:inline">
           {hint}
         </span>
       </button>
@@ -125,7 +125,7 @@ function InsertElementPickerInline({
       className="mx-auto mt-2 w-full max-w-[480px] overflow-hidden rounded-lg border border-neutral-200 bg-cream shadow-lg"
     >
       {/* Header con buscador */}
-      <div className="border-b border-neutral-200 bg-garnet-deep px-3 py-2.5">
+      <div className="border-b border-neutral-200 bg-salvaje-deep px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-cream">
             + Insertar elemento
@@ -182,7 +182,7 @@ function InsertElementPickerInline({
                 key={m.type}
                 type="button"
                 onClick={() => onPick(m.type)}
-                className="flex flex-col items-center gap-1 rounded-md border border-neutral-200 bg-cream px-1.5 py-2 text-center transition-colors hover:border-garnet-deep hover:bg-garnet-faint"
+                className="flex flex-col items-center gap-1 rounded-md border border-neutral-200 bg-cream px-1.5 py-2 text-center transition-colors hover:border-salvaje-deep hover:bg-salvaje-faint"
               >
                 <span className="text-[18px]">{m.icon}</span>
                 <span className="text-[10px] font-bold leading-tight text-neutral-700">
@@ -200,7 +200,7 @@ function InsertElementPickerInline({
 function catBtn(active: boolean): string {
   return `rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] transition-colors ${
     active
-      ? 'border-garnet-deep bg-garnet-deep text-cream'
-      : 'border-neutral-200 bg-cream text-neutral-700 hover:border-garnet-deep'
+      ? 'border-salvaje-deep bg-salvaje-deep text-cream'
+      : 'border-neutral-200 bg-cream text-neutral-700 hover:border-salvaje-deep'
   }`
 }

@@ -160,7 +160,7 @@ export function PipelineBoard({
             <select
               value={activePipelineId}
               onChange={(e) => changePipeline(e.target.value)}
-              className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[13px] font-bold text-garnet-deep focus:border-garnet-deep focus:outline-none"
+              className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[13px] font-bold text-salvaje-deep focus:border-salvaje-deep focus:outline-none"
             >
               {pipelines.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -169,7 +169,7 @@ export function PipelineBoard({
               ))}
             </select>
           ) : (
-            <span className="rounded-[10px] border border-neutral-200 bg-off-white px-3 py-1.5 text-[13px] font-bold text-garnet-deep">
+            <span className="rounded-[10px] border border-neutral-200 bg-off-white px-3 py-1.5 text-[13px] font-bold text-salvaje-deep">
               {activePipeline?.name ?? '—'}
             </span>
           )}
@@ -185,13 +185,13 @@ export function PipelineBoard({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar lead por nombre o email…"
-            className="w-full rounded-[10px] border border-neutral-200 bg-off-white py-2 pl-9 pr-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-garnet-deep focus:outline-none"
+            className="w-full rounded-[10px] border border-neutral-200 bg-off-white py-2 pl-9 pr-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-salvaje-deep focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[10px] font-bold text-neutral-400 hover:text-garnet-deep"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[10px] font-bold text-neutral-400 hover:text-salvaje-deep"
               title="Limpiar búsqueda"
             >
               ✕
@@ -209,7 +209,7 @@ export function PipelineBoard({
         <button
           type="button"
           onClick={() => setShowCreatePipeline(true)}
-          className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep"
+          className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep"
         >
           + Nuevo pipeline
         </button>
@@ -219,7 +219,7 @@ export function PipelineBoard({
             setAddStageId(stages[0]?.id ?? null)
             setShowAdd(true)
           }}
-          className="rounded-[10px] bg-garnet-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid"
+          className="rounded-[10px] bg-salvaje-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid"
         >
           + Añadir lead
         </button>
@@ -305,7 +305,7 @@ function StageColumn({
     <div
       ref={setNodeRef}
       className={`flex w-[300px] flex-shrink-0 flex-col rounded-[12px] border bg-cream transition-colors ${
-        isOver ? 'border-garnet-deep bg-garnet-faint' : 'border-neutral-200'
+        isOver ? 'border-salvaje-deep bg-salvaje-faint' : 'border-neutral-200'
       } ${dimmed ? 'opacity-90' : ''}`}
     >
       {/* Header con barra de color */}
@@ -344,7 +344,7 @@ function StageColumn({
       <button
         type="button"
         onClick={onAddLead}
-        className="flex items-center justify-center gap-1 border-t border-neutral-200 py-2 text-[11px] font-bold text-neutral-500 transition-colors hover:bg-garnet-faint hover:text-garnet-deep"
+        className="flex items-center justify-center gap-1 border-t border-neutral-200 py-2 text-[11px] font-bold text-neutral-500 transition-colors hover:bg-salvaje-faint hover:text-salvaje-deep"
       >
         + Añadir lead
       </button>
@@ -373,12 +373,12 @@ function LeadCard({ lead, onClick }: { lead: Lead; onClick: () => void }) {
         if (!isDragging) onClick()
         e.stopPropagation()
       }}
-      className="group cursor-pointer rounded-[10px] border border-neutral-200 bg-cream p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all hover:border-garnet-deep hover:shadow-[0_4px_12px_rgba(107,20,38,0.08)]"
+      className="group cursor-pointer rounded-[10px] border border-neutral-200 bg-cream p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all hover:border-salvaje-deep hover:shadow-[0_4px_12px_rgba(36, 75, 75,0.08)]"
     >
       {/* Drag handle (toda la card es draggable, pero ⠿ es affordance) */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h4 className="truncate text-[13px] font-bold text-neutral-900 group-hover:text-garnet-deep">
+          <h4 className="truncate text-[13px] font-bold text-neutral-900 group-hover:text-salvaje-deep">
             {lead.full_name}
           </h4>
           <p className="mt-0.5 truncate text-[11px] text-neutral-500">{lead.email}</p>
@@ -399,7 +399,7 @@ function LeadCard({ lead, onClick }: { lead: Lead; onClick: () => void }) {
           {lead.tags.slice(0, 2).map((t) => (
             <span
               key={t}
-              className="rounded-full border border-garnet-pale bg-garnet-faint px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.04em] text-garnet-deep"
+              className="rounded-full border border-salvaje-pale bg-salvaje-faint px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.04em] text-salvaje-deep"
             >
               {t}
             </span>
@@ -426,8 +426,8 @@ function LeadCard({ lead, onClick }: { lead: Lead; onClick: () => void }) {
 
 function LeadCardGhost({ lead }: { lead: Lead }) {
   return (
-    <div className="w-[280px] rotate-2 rounded-[10px] border-2 border-garnet-deep bg-cream p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
-      <h4 className="truncate text-[13px] font-bold text-garnet-deep">
+    <div className="w-[280px] rotate-2 rounded-[10px] border-2 border-salvaje-deep bg-cream p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+      <h4 className="truncate text-[13px] font-bold text-salvaje-deep">
         {lead.full_name}
       </h4>
       <p className="mt-0.5 truncate text-[11px] text-neutral-500">{lead.email}</p>

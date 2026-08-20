@@ -26,7 +26,7 @@ export default async function AvatarPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <header className="mb-6">
-        <h1 className="text-[22px] font-bold text-garnet-deep">Avatar</h1>
+        <h1 className="text-[22px] font-bold text-salvaje-deep">Avatar</h1>
         <p className="mt-1.5 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
           A quién le hablas y por qué te tienen que escuchar. Dos bloques
           generados con la metodología M3 Avatar + &ldquo;Cómo Profesionalizar

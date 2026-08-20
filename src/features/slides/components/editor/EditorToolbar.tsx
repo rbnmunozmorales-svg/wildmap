@@ -85,7 +85,7 @@ const FONT_SIZES = [
 
 const COLOR_PRESETS = [
   '#000000', '#1F2937', '#374151', '#6B7280', '#9CA3AF', '#D1D5DB', '#E5E7EB', '#FFFFFF',
-  '#7A1F2B', '#B91C1C', '#DC2626', '#EA580C', '#F59E0B', '#FBBF24', '#84CC16', '#16A34A',
+  '#2A5757', '#B91C1C', '#DC2626', '#EA580C', '#F59E0B', '#FBBF24', '#84CC16', '#16A34A',
   '#10B981', '#0891B2', '#0EA5E9', '#2563EB', '#4F46E5', '#7C3AED', '#A855F7', '#DB2777',
 ]
 
@@ -163,7 +163,7 @@ export function EditorToolbar({
                       }}
                       className={`flex w-full items-center justify-between rounded px-3 py-2 text-left text-[15px] transition ${
                         style.fontFamily === f.name
-                          ? 'bg-garnet-faint text-garnet-deep'
+                          ? 'bg-salvaje-faint text-salvaje-deep'
                           : 'hover:bg-neutral-100 text-neutral-800'
                       }`}
                       style={{ fontFamily: `'${f.name}', sans-serif` }}
@@ -203,7 +203,7 @@ export function EditorToolbar({
                       }}
                       className={`rounded px-2 py-1.5 text-center text-[12px] font-bold transition ${
                         style.fontSize === s
-                          ? 'bg-garnet text-white'
+                          ? 'bg-salvaje text-white'
                           : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
                       }`}
                     >
@@ -323,7 +323,7 @@ export function EditorToolbar({
                     }}
                     className={`block w-full rounded px-3 py-2 text-left text-[13px] transition ${
                       (style.case ?? 'none') === o.v
-                        ? 'bg-garnet-faint text-garnet-deep'
+                        ? 'bg-salvaje-faint text-salvaje-deep'
                         : 'hover:bg-neutral-100 text-neutral-700'
                     }`}
                   >
@@ -353,7 +353,7 @@ export function EditorToolbar({
                 }
                 className={`flex h-8 w-8 items-center justify-center rounded transition ${
                   (style.align ?? 'left') === a
-                    ? 'bg-white text-garnet shadow-sm'
+                    ? 'bg-white text-salvaje shadow-sm'
                     : 'text-neutral-600 hover:bg-white hover:text-neutral-900'
                 }`}
               >
@@ -394,7 +394,7 @@ export function EditorToolbar({
                       }}
                       className={`flex h-9 w-9 items-center justify-center rounded text-[13px] font-bold transition ${
                         (style.listStyle ?? 'none') === o.v
-                          ? 'bg-garnet text-white'
+                          ? 'bg-salvaje text-white'
                           : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
                       }`}
                       title={o.label}
@@ -433,7 +433,7 @@ export function EditorToolbar({
                       }}
                       className={`rounded px-2 py-1.5 text-center text-[12px] font-bold transition ${
                         style.lineHeight === n
-                          ? 'bg-garnet text-white'
+                          ? 'bg-salvaje text-white'
                           : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
                       }`}
                     >
@@ -467,7 +467,7 @@ export function EditorToolbar({
                   onClick={() => onStyle({ shadow: !style.shadow })}
                   className={`flex w-full items-center justify-between rounded px-3 py-2 text-[13px] transition ${
                     style.shadow
-                      ? 'bg-garnet-faint text-garnet-deep'
+                      ? 'bg-salvaje-faint text-salvaje-deep'
                       : 'hover:bg-neutral-100 text-neutral-700'
                   }`}
                 >
@@ -492,7 +492,7 @@ export function EditorToolbar({
             title={imageControls.isCropMode ? 'Salir del modo recortar' : 'Recortar imagen'}
             className={`flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-bold transition ${
               imageControls.isCropMode
-                ? 'bg-garnet text-white hover:bg-garnet-mid'
+                ? 'bg-salvaje text-white hover:bg-salvaje-mid'
                 : 'border border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50'
             }`}
           >
@@ -514,7 +514,7 @@ export function EditorToolbar({
                 imageControls.onOpacityChange(Number(e.target.value) / 100)
               }
               onMouseDown={(e) => e.stopPropagation()}
-              className="h-2 w-28 cursor-pointer accent-garnet"
+              className="h-2 w-28 cursor-pointer accent-salvaje"
               title="Opacidad"
             />
             <span className="w-8 text-right text-[11px] font-mono text-neutral-600">
@@ -640,7 +640,7 @@ function ToolbarBox({
         disabled
           ? 'cursor-not-allowed border-neutral-200 opacity-30'
           : active
-            ? 'border-garnet bg-garnet-faint text-garnet-deep'
+            ? 'border-salvaje bg-salvaje-faint text-salvaje-deep'
             : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50'
       }`}
     >
@@ -676,7 +676,7 @@ function FormatBtn({
         disabled
           ? 'cursor-not-allowed opacity-30 text-neutral-400'
           : active
-            ? 'bg-garnet-faint text-garnet-deep'
+            ? 'bg-salvaje-faint text-salvaje-deep'
             : danger
               ? 'text-neutral-700 hover:bg-status-red-bg hover:text-status-red'
               : 'text-neutral-700 hover:bg-neutral-100'
@@ -819,7 +819,7 @@ function ColorIconButton({
       title={kind === 'text' ? 'Color del texto' : 'Color de fondo'}
       className={`flex h-9 w-9 flex-col items-center justify-center rounded-md transition ${
         active
-          ? 'bg-garnet-faint'
+          ? 'bg-salvaje-faint'
           : 'hover:bg-neutral-100'
       }`}
     >
@@ -865,7 +865,7 @@ function ColorPickerBody({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onClear?.()}
             title="Sin fondo"
-            className="flex h-7 w-7 items-center justify-center rounded border border-neutral-300 bg-white text-[12px] text-neutral-400 hover:border-garnet"
+            className="flex h-7 w-7 items-center justify-center rounded border border-neutral-300 bg-white text-[12px] text-neutral-400 hover:border-salvaje"
           >
             ⊘
           </button>
@@ -879,8 +879,8 @@ function ColorPickerBody({
             title={c}
             className={`h-7 w-7 rounded border-2 transition ${
               value.toLowerCase() === c.toLowerCase()
-                ? 'border-garnet shadow-sm'
-                : 'border-neutral-200 hover:border-garnet/40'
+                ? 'border-salvaje shadow-sm'
+                : 'border-neutral-200 hover:border-salvaje/40'
             }`}
             style={{ background: c }}
           />
@@ -911,7 +911,7 @@ function ColorPickerBody({
             }
           }}
           placeholder="#000000"
-          className="h-8 flex-1 rounded border border-neutral-200 px-2 text-[12px] font-mono uppercase outline-none focus:border-garnet"
+          className="h-8 flex-1 rounded border border-neutral-200 px-2 text-[12px] font-mono uppercase outline-none focus:border-salvaje"
         />
       </div>
     </div>

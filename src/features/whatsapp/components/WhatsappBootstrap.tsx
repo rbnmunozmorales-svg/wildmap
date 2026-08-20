@@ -50,17 +50,17 @@ export function WhatsappBootstrap({ launchId, variant = 'fullscreen' }: Props) {
 
   return (
     <div className="mx-auto max-w-2xl py-8">
-      <div className="rounded-[14px] border border-garnet-pale bg-garnet-faint/40 px-6 py-10 text-center">
+      <div className="rounded-[14px] border border-salvaje-pale bg-salvaje-faint/40 px-6 py-10 text-center">
         {stage === 'running' && (
           <>
             <motion.div
-              className="mx-auto mb-4 inline-block rounded-full bg-garnet-deep px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-cream"
+              className="mx-auto mb-4 inline-block rounded-full bg-salvaje-deep px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-cream"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
             >
               ✦ IA redactando WhatsApps
             </motion.div>
-            <h2 className="font-display text-xl font-bold text-garnet-deep sm:text-2xl">
+            <h2 className="font-display text-xl font-bold text-salvaje-deep sm:text-2xl">
               Generando la secuencia completa de mensajes…
             </h2>
             <p className="mx-auto mt-3 max-w-md text-[13px] leading-[1.6] text-neutral-600">
@@ -73,7 +73,7 @@ export function WhatsappBootstrap({ launchId, variant = 'fullscreen' }: Props) {
               aria-hidden
             >
               <motion.div
-                className="h-full bg-garnet-deep"
+                className="h-full bg-salvaje-deep"
                 initial={{ x: '-100%' }}
                 animate={{ x: '100%' }}
                 transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
@@ -88,7 +88,7 @@ export function WhatsappBootstrap({ launchId, variant = 'fullscreen' }: Props) {
             <div className="mb-3 inline-block rounded-full bg-status-green-bg px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-status-green">
               ✓ Listo
             </div>
-            <h2 className="font-display text-xl font-bold text-garnet-deep">
+            <h2 className="font-display text-xl font-bold text-salvaje-deep">
               Secuencia generada
             </h2>
             <p className="mt-2 text-[13px] text-neutral-600">Cargando el calendario…</p>
@@ -100,7 +100,7 @@ export function WhatsappBootstrap({ launchId, variant = 'fullscreen' }: Props) {
             <div className="mb-3 inline-block rounded-full bg-status-red-bg px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-status-red">
               ! Error
             </div>
-            <h2 className="font-display text-xl font-bold text-garnet-deep">
+            <h2 className="font-display text-xl font-bold text-salvaje-deep">
               No se pudo generar la secuencia
             </h2>
             <p className="mt-2 text-[13px] text-neutral-600">
@@ -141,10 +141,10 @@ function BootstrapBanner({
       <div
         className={COMMON}
         style={{
-          backgroundColor: 'rgba(107,26,26,0.06)',
+          backgroundColor: 'rgba(36, 75, 75,0.06)',
           color: '#6B1A1A',
           fontFamily: "'Inter', system-ui, sans-serif",
-          border: '1px solid rgba(107,26,26,0.10)',
+          border: '1px solid rgba(36, 75, 75,0.10)',
         }}
       >
         <div className="mt-0.5 flex items-center gap-1.5">

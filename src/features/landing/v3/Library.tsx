@@ -34,14 +34,14 @@ export function Library({ kind }: Props) {
         <button
           type="button"
           onClick={() => setTab('elementos')}
-          className={`flex-1 rounded-t-md px-2.5 py-2 text-[11.5px] font-bold uppercase tracking-[0.06em] transition-colors ${tab === 'elementos' ? 'bg-cream text-garnet-deep border border-b-0 border-neutral-200' : 'text-neutral-500 hover:text-garnet-deep'}`}
+          className={`flex-1 rounded-t-md px-2.5 py-2 text-[11.5px] font-bold uppercase tracking-[0.06em] transition-colors ${tab === 'elementos' ? 'bg-cream text-salvaje-deep border border-b-0 border-neutral-200' : 'text-neutral-500 hover:text-salvaje-deep'}`}
         >
           Elementos
         </button>
         <button
           type="button"
           onClick={() => setTab('bloques')}
-          className={`flex-1 rounded-t-md px-2.5 py-2 text-[11.5px] font-bold uppercase tracking-[0.06em] transition-colors ${tab === 'bloques' ? 'bg-cream text-garnet-deep border border-b-0 border-neutral-200' : 'text-neutral-500 hover:text-garnet-deep'}`}
+          className={`flex-1 rounded-t-md px-2.5 py-2 text-[11.5px] font-bold uppercase tracking-[0.06em] transition-colors ${tab === 'bloques' ? 'bg-cream text-salvaje-deep border border-b-0 border-neutral-200' : 'text-neutral-500 hover:text-salvaje-deep'}`}
         >
           Bloques
         </button>
@@ -53,7 +53,7 @@ export function Library({ kind }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar…"
-          className="w-full rounded-md border border-neutral-200 bg-off-white px-2.5 py-1.5 text-[12px] focus:border-garnet-deep focus:outline-none"
+          className="w-full rounded-md border border-neutral-200 bg-off-white px-2.5 py-1.5 text-[12px] focus:border-salvaje-deep focus:outline-none"
         />
       </div>
 
@@ -135,7 +135,7 @@ function DraggableTile({ draggableId, icon, label, wide }: { draggableId: string
       {...attributes}
       {...listeners}
       style={style}
-      className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-cream py-3 text-center transition-colors hover:border-garnet-deep hover:bg-garnet-faint ${wide ? 'px-2' : ''}`}
+      className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-cream py-3 text-center transition-colors hover:border-salvaje-deep hover:bg-salvaje-faint ${wide ? 'px-2' : ''}`}
       title={`Arrastrar: ${label}`}
     >
       <span className="text-[18px]">{icon}</span>

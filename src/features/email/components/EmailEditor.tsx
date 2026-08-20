@@ -139,16 +139,16 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-garnet-deep"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-salvaje-deep"
               title="Cerrar (Esc)"
             >
               ✕
             </button>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
                 Email · {phaseLabel(phase)}
               </p>
-              <h2 className="text-[18px] font-black leading-tight text-garnet-deep">
+              <h2 className="text-[18px] font-black leading-tight text-salvaje-deep">
                 {subject || 'Sin asunto'}
               </h2>
             </div>
@@ -161,7 +161,7 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
               type="button"
               onClick={persist}
               disabled={isPending}
-              className="rounded-md bg-garnet-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+              className="rounded-md bg-salvaje-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
             >
               {isPending ? 'Guardando…' : 'Guardar cambios'}
             </button>
@@ -184,7 +184,7 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Esto no te lo esperabas pero…"
-                className="w-full rounded-[10px] border border-neutral-200 bg-cream px-3 py-2.5 text-[18px] font-black text-neutral-900 focus:border-garnet-deep focus:outline-none"
+                className="w-full rounded-[10px] border border-neutral-200 bg-cream px-3 py-2.5 text-[18px] font-black text-neutral-900 focus:border-salvaje-deep focus:outline-none"
               />
             </Field>
             <Field label="Vista previa (preheader)">
@@ -193,7 +193,7 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
                 value={preview}
                 onChange={(e) => setPreview(e.target.value)}
                 placeholder="El texto que verán en bandeja de entrada"
-                className="w-full rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12.5px] text-neutral-700 focus:border-garnet-deep focus:outline-none"
+                className="w-full rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12.5px] text-neutral-700 focus:border-salvaje-deep focus:outline-none"
               />
             </Field>
 
@@ -203,7 +203,7 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
                 <button
                   type="button"
                   onClick={() => setAiOpen((o) => !o)}
-                  className="flex items-center gap-1 rounded-md bg-garnet-deep px-2.5 py-1 text-[11px] font-bold text-cream hover:bg-garnet-mid"
+                  className="flex items-center gap-1 rounded-md bg-salvaje-deep px-2.5 py-1 text-[11px] font-bold text-cream hover:bg-salvaje-mid"
                 >
                   ✦ IA
                 </button>
@@ -217,8 +217,8 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
 
             {/* AI panel */}
             {aiOpen && (
-              <div className="mt-3 rounded-[12px] border border-garnet-pale bg-garnet-faint p-3">
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.1em] text-garnet-mid">
+              <div className="mt-3 rounded-[12px] border border-salvaje-pale bg-salvaje-faint p-3">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.1em] text-salvaje-mid">
                   Generar con IA
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -243,10 +243,10 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
                           setPreview(v.preview)
                           setAiVariants(null)
                         }}
-                        className="block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2 text-left text-[12px] hover:border-garnet-deep"
+                        className="block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2 text-left text-[12px] hover:border-salvaje-deep"
                       >
                         <span className="font-bold text-neutral-900">{v.subject}</span>
-                        <span className="ml-2 text-[10px] uppercase tracking-[0.06em] text-garnet-mid">
+                        <span className="ml-2 text-[10px] uppercase tracking-[0.06em] text-salvaje-mid">
                           {v.pattern}
                         </span>
                         <p className="mt-0.5 text-[11px] text-neutral-500">{v.preview}</p>
@@ -300,7 +300,7 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
                     className="flex items-center justify-between gap-2 rounded-md border border-neutral-200 bg-cream px-2.5 py-1.5"
                   >
                     <div className="min-w-0 flex-1">
-                      <code className="text-[11px] font-bold text-garnet-deep">
+                      <code className="text-[11px] font-bold text-salvaje-deep">
                         {`{{${v.key}}}`}
                       </code>
                       <p className="truncate text-[10px] text-neutral-500">{v.label}</p>
@@ -308,7 +308,7 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
                     <button
                       type="button"
                       onClick={() => insertVariable(v.key)}
-                      className="rounded-md border border-neutral-200 bg-cream px-2 py-0.5 text-[10px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep"
+                      className="rounded-md border border-neutral-200 bg-cream px-2 py-0.5 text-[10px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep"
                     >
                       + Insertar
                     </button>
@@ -326,7 +326,7 @@ export function EmailEditor({ open, node, phase, onClose }: Props) {
 // ─── helpers UI ─────────────────────────────────────────────────────────────
 
 const inputCls =
-  'w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12.5px] focus:border-garnet-deep focus:outline-none'
+  'w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12.5px] focus:border-salvaje-deep focus:outline-none'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -353,7 +353,7 @@ function AiBtn({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="rounded-md border border-garnet-pale bg-cream px-3 py-1.5 text-[11px] font-bold text-garnet-deep hover:bg-garnet-faint disabled:opacity-50"
+      className="rounded-md border border-salvaje-pale bg-cream px-3 py-1.5 text-[11px] font-bold text-salvaje-deep hover:bg-salvaje-faint disabled:opacity-50"
     >
       {busy ? 'Generando…' : children}
     </button>
@@ -377,7 +377,7 @@ function Accordion({
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
       >
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+        <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
           {title}
         </span>
         <span className="text-[10px] text-neutral-400">{open ? '▾' : '▸'}</span>

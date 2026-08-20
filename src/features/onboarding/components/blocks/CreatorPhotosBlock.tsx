@@ -86,7 +86,7 @@ export function CreatorPhotosBlock({
           <button
             type="button"
             onClick={onSkip}
-            className="text-xs font-bold text-neutral-500 underline hover:text-garnet"
+            className="text-xs font-bold text-neutral-500 underline hover:text-salvaje"
           >
             Omitir por ahora →
           </button>
@@ -159,9 +159,9 @@ function PhotoSlot({
           </button>
         </div>
       ) : (
-        <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center bg-neutral-50 p-4 text-center transition hover:bg-garnet-faint/40">
+        <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center bg-neutral-50 p-4 text-center transition hover:bg-salvaje-faint/40">
           <span className="text-3xl">{icon}</span>
-          <span className="mt-2 text-xs font-bold uppercase tracking-wide text-garnet">
+          <span className="mt-2 text-xs font-bold uppercase tracking-wide text-salvaje">
             {isUp ? 'Subiendo…' : 'Subir foto'}
           </span>
           <input

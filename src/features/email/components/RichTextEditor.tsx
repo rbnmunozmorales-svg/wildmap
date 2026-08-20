@@ -43,7 +43,7 @@ export function RichTextEditor({ value, onChange, placeholder }: Props) {
   }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-neutral-200 bg-cream focus-within:border-garnet-deep">
+    <div className="overflow-hidden rounded-[10px] border border-neutral-200 bg-cream focus-within:border-salvaje-deep">
       <div className="border-b border-neutral-200 bg-sand px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-neutral-500">
         Texto plano · usa Enter para nuevo párrafo
       </div>

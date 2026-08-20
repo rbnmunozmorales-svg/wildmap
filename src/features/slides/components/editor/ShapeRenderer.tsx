@@ -14,7 +14,7 @@ import type { ExtraElement } from '../../types'
  * `strokeWidth`. Si fillColor es vacío → no fill (solo stroke).
  */
 export function ShapeRenderer({ ex }: { ex: ExtraElement }) {
-  const fill = ex.fillColor ?? '#7A1F2B'
+  const fill = ex.fillColor ?? '#2A5757'
   const stroke = ex.strokeColor ?? 'transparent'
   const strokeWidth = ex.strokeWidth ?? 0
   const radius = ex.cornerRadius ?? 0

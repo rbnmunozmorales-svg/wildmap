@@ -22,10 +22,10 @@ export function TemplateSelector({ value, onChange, brandAccent }: Props) {
   return (
     <div>
       <header className="mb-5">
-        <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+        <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
           Paso 1 / 3
         </p>
-        <h2 className="mt-0.5 text-[24px] font-black text-garnet-deep">
+        <h2 className="mt-0.5 text-[24px] font-black text-salvaje-deep">
           Elige tu plantilla
         </h2>
         <p className="mt-1 text-[13px] text-neutral-500">
@@ -42,9 +42,9 @@ export function TemplateSelector({ value, onChange, brandAccent }: Props) {
               key={tpl.key}
               type="button"
               onClick={() => onChange(tpl.key)}
-              className={`group flex flex-col overflow-hidden rounded-[14px] border bg-cream text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(107,20,38,0.12)] ${
+              className={`group flex flex-col overflow-hidden rounded-[14px] border bg-cream text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(36, 75, 75,0.12)] ${
                 selected
-                  ? 'border-garnet-deep shadow-[0_4px_16px_rgba(107,20,38,0.18)] ring-2 ring-garnet-deep/30'
+                  ? 'border-salvaje-deep shadow-[0_4px_16px_rgba(36, 75, 75,0.18)] ring-2 ring-salvaje-deep/30'
                   : 'border-neutral-200'
               }`}
             >
@@ -52,7 +52,7 @@ export function TemplateSelector({ value, onChange, brandAccent }: Props) {
               <TemplatePreview tpl={tpl} accent={accent} />
               {/* Info */}
               <div className="border-t border-neutral-200 px-4 py-3">
-                <h3 className="text-[14px] font-black text-garnet-deep">{tpl.label}</h3>
+                <h3 className="text-[14px] font-black text-salvaje-deep">{tpl.label}</h3>
                 <p className="mt-0.5 text-[11.5px] text-neutral-500">{tpl.description}</p>
               </div>
             </button>

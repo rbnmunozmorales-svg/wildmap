@@ -139,10 +139,10 @@ export function ImportLeadsWizard({ open, onClose }: Props) {
       <aside className="fixed right-0 top-0 z-50 flex h-screen w-full max-w-[680px] flex-col overflow-hidden bg-cream shadow-[-8px_0_32px_rgba(0,0,0,0.12)]">
         <header className="flex items-center justify-between border-b border-neutral-200 px-6 py-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
               Paso {result ? '✓' : step} / 3
             </p>
-            <h2 className="text-[18px] font-black text-garnet-deep">
+            <h2 className="text-[18px] font-black text-salvaje-deep">
               {result ? 'Importación completada' : step === 1 ? 'Subir CSV' : step === 2 ? 'Mapear columnas' : 'Confirmar'}
             </h2>
           </div>
@@ -161,7 +161,7 @@ export function ImportLeadsWizard({ open, onClose }: Props) {
               <span
                 className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black ${
                   step >= n || result
-                    ? 'bg-garnet-deep text-cream'
+                    ? 'bg-salvaje-deep text-cream'
                     : 'border border-neutral-200 bg-cream text-neutral-400'
                 }`}
               >
@@ -169,7 +169,7 @@ export function ImportLeadsWizard({ open, onClose }: Props) {
               </span>
               <span
                 className={`text-[11px] font-bold uppercase tracking-[0.06em] ${
-                  step >= n || result ? 'text-garnet-deep' : 'text-neutral-300'
+                  step >= n || result ? 'text-salvaje-deep' : 'text-neutral-300'
                 }`}
               >
                 {n === 1 ? 'Subir' : n === 2 ? 'Mapear' : 'Confirmar'}
@@ -237,7 +237,7 @@ Marcos Ruiz,marcos@ex.com,+34 600 333 444,
                         next[i] = e.target.value as FieldKey
                         setMapping(next)
                       }}
-                      className="rounded-[8px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12.5px] focus:border-garnet-deep focus:outline-none"
+                      className="rounded-[8px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12.5px] focus:border-salvaje-deep focus:outline-none"
                     >
                       {(Object.keys(FIELD_LABELS) as FieldKey[]).map((k) => (
                         <option key={k} value={k}>
@@ -286,7 +286,7 @@ Marcos Ruiz,marcos@ex.com,+34 600 333 444,
                   value={tag}
                   onChange={(e) => setTag(e.target.value)}
                   placeholder="Ej: import-marzo-2026"
-                  className="w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] focus:border-garnet-deep focus:outline-none"
+                  className="w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] focus:border-salvaje-deep focus:outline-none"
                 />
               </label>
             </div>
@@ -316,7 +316,7 @@ Marcos Ruiz,marcos@ex.com,+34 600 333 444,
                 setStep(1)
                 setParsed(null)
               }}
-              className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep"
+              className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep"
             >
               ← Volver
             </button>
@@ -327,7 +327,7 @@ Marcos Ruiz,marcos@ex.com,+34 600 333 444,
               type="button"
               onClick={step === 2 ? confirmImport : undefined}
               disabled={step !== 2 || isPending}
-              className="rounded-md bg-garnet-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md bg-salvaje-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isPending ? 'Importando…' : step === 1 ? 'Sube un CSV…' : 'Importar leads'}
             </button>
@@ -335,7 +335,7 @@ Marcos Ruiz,marcos@ex.com,+34 600 333 444,
             <button
               type="button"
               onClick={handleClose}
-              className="rounded-md bg-garnet-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid"
+              className="rounded-md bg-salvaje-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid"
             >
               Cerrar
             </button>
@@ -365,8 +365,8 @@ function DropZone({ onFile }: { onFile: (f: File) => void }) {
       }}
       className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed py-12 transition-colors ${
         hover
-          ? 'border-garnet-deep bg-garnet-faint'
-          : 'border-neutral-200 bg-off-white hover:border-garnet-mid'
+          ? 'border-salvaje-deep bg-salvaje-faint'
+          : 'border-neutral-200 bg-off-white hover:border-salvaje-mid'
       }`}
     >
       <span className="text-[32px]">↑</span>

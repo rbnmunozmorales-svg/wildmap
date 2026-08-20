@@ -12,7 +12,7 @@ export default async function EmailConfiguracionPage() {
       <AppShell title="Email · Configuración">
         <div className="mx-auto max-w-2xl">
           <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
-            <h3 className="text-[16px] font-black text-garnet-deep">Sin lanzamiento activo</h3>
+            <h3 className="text-[16px] font-black text-salvaje-deep">Sin lanzamiento activo</h3>
             <p className="mt-1 text-[13px] text-neutral-500">
               Crea o selecciona un lanzamiento para configurar el remitente de email.
             </p>
@@ -30,7 +30,7 @@ export default async function EmailConfiguracionPage() {
 
         {/* Breadcrumb */}
         <div className="mb-6 flex items-center gap-2 text-[12px] text-neutral-400">
-          <Link href="/email" className="hover:text-garnet-deep">
+          <Link href="/email" className="hover:text-salvaje-deep">
             Email Marketing
           </Link>
           <span>/</span>

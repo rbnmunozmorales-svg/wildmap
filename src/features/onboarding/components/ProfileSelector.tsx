@@ -44,8 +44,8 @@ const perfiles: Array<{
   },
 ]
 
-const GARNET = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
+const SALVAJE = '#6B1A1A'
+const SALVAJE_BORDER = '#7B2D2D'
 const CARD_SELECTED_BG = '#F5EDE6'
 const PAGE_BG = '#F0EBE1'
 
@@ -106,7 +106,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
               style={{
                 fontFamily: fontSerif,
                 fontWeight: 700,
-                color: GARNET,
+                color: SALVAJE,
                 letterSpacing: '-0.01em',
               }}
             >
@@ -149,7 +149,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
               style={{
                 fontFamily: fontSerif,
                 fontWeight: 700,
-                color: GARNET,
+                color: SALVAJE,
               }}
             >
               ¿Cómo enfocamos este nuevo lanzamiento?
@@ -161,7 +161,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
               style={{
                 fontFamily: fontSerif,
                 fontWeight: 600,
-                color: GARNET,
+                color: SALVAJE,
                 fontSize: 'clamp(1.05rem, 1.6vw, 1.35rem)',
                 letterSpacing: '0.01em',
               }}
@@ -174,7 +174,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 fontFamily: "'Lato', system-ui, sans-serif",
                 fontStyle: 'italic',
                 fontWeight: 400,
-                color: GARNET,
+                color: SALVAJE,
                 opacity: 0.78,
                 fontSize: '14.5px',
                 lineHeight: 1.55,
@@ -206,8 +206,8 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 style={{
                   backgroundColor: isSelected ? CARD_SELECTED_BG : '#FFFFFF',
                   border: isSelected
-                    ? `2px solid ${GARNET}`
-                    : `1.5px solid ${GARNET_BORDER}`,
+                    ? `2px solid ${SALVAJE}`
+                    : `1.5px solid ${SALVAJE_BORDER}`,
                   borderRadius: '16px',
                   padding: '28px 24px 26px',
                   boxShadow: 'none',
@@ -230,7 +230,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                   style={{
                     fontFamily: fontSerif,
                     fontWeight: 700,
-                    color: GARNET,
+                    color: SALVAJE,
                     fontSize: '22px',
                     letterSpacing: '-0.005em',
                   }}
@@ -244,7 +244,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                     fontFamily: "'Lato', system-ui, sans-serif",
                     fontStyle: 'italic',
                     fontWeight: 700,
-                    color: GARNET,
+                    color: SALVAJE,
                     opacity: 0.85,
                     fontSize: '14px',
                     lineHeight: 1.4,
@@ -269,7 +269,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 {isSelected && (
                   <span
                     className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full"
-                    style={{ backgroundColor: GARNET, color: '#FFFFFF' }}
+                    style={{ backgroundColor: SALVAJE, color: '#FFFFFF' }}
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -308,7 +308,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
             disabled={!selected || isPending}
             className="transition-all"
             style={{
-              backgroundColor: GARNET,
+              backgroundColor: SALVAJE,
               color: '#FFFFFF',
               fontFamily: fontSans,
               fontWeight: 600,
@@ -322,7 +322,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
               boxShadow:
                 !selected || isPending
                   ? 'none'
-                  : '0 6px 18px -8px rgba(107,26,26,0.55)',
+                  : '0 6px 18px -8px rgba(36, 75, 75,0.55)',
             }}
           >
             {isPending ? 'Cargando…' : 'Continuar →'}

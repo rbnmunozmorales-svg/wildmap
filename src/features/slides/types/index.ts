@@ -294,7 +294,7 @@ export const PHASE_BADGE: Record<SlidePhase, { pill: string; bar: string; hex: s
   despegue:   { pill: 'border-status-blue/30 bg-status-blue-bg text-status-blue', bar: 'bg-status-blue', hex: '#1A5080' },
   vuelo:      { pill: 'border-status-green/40 bg-status-green-bg text-status-green', bar: 'bg-status-green', hex: '#1A6B4A' },
   aterrizaje: { pill: 'border-status-orange/40 bg-status-orange-bg text-status-orange', bar: 'bg-status-orange', hex: '#A05A00' },
-  cierre:     { pill: 'border-garnet-pale bg-garnet-faint text-garnet-deep', bar: 'bg-garnet-deep', hex: '#6B1426' },
+  cierre:     { pill: 'border-salvaje-pale bg-salvaje-faint text-salvaje-deep', bar: 'bg-salvaje-deep', hex: '#244B4B' },
 }
 
 export interface TemplateMeta {
@@ -326,37 +326,37 @@ export const TEMPLATES: TemplateMeta[] = [
     key: 'minimalist_light',
     label: 'Minimalista claro',
     description: 'Fondo blanco · tipografía limpia · acento de marca',
-    theme: { background: '#FFFFFF', title: '#1F1F1F', body: '#3A3A3A', accent: '#7A1F2B' },
+    theme: { background: '#FFFFFF', title: '#1F1F1F', body: '#3A3A3A', accent: '#2A5757' },
   },
   {
     key: 'dark_accent',
     label: 'Oscuro con acento',
     description: 'Fondo negro · títulos en marca · texto blanco',
-    theme: { background: '#0E0608', title: '#7A1F2B', body: '#F2EDE5', accent: '#7A1F2B' },
+    theme: { background: '#0E0608', title: '#2A5757', body: '#F2EDE5', accent: '#2A5757' },
   },
   {
     key: 'corporate',
     label: 'Corporativo',
     description: 'Header de color · grid clásico ordenado',
-    theme: { background: '#FAFAFA', title: '#FFFFFF', body: '#222222', accent: '#7A1F2B' },
+    theme: { background: '#FAFAFA', title: '#FFFFFF', body: '#222222', accent: '#2A5757' },
   },
   {
     key: 'modern_geometric',
     label: 'Moderno geométrico',
     description: 'Formas abstractas · composición asimétrica',
-    theme: { background: '#F4EFE6', title: '#7A1F2B', body: '#2A1A1E', accent: '#A82035' },
+    theme: { background: '#F4EFE6', title: '#2A5757', body: '#2A1A1E', accent: '#3A7A7A' },
   },
   {
     key: 'warm_textured',
     label: 'Cálido texturizado',
     description: 'Texturas suaves · serif · sensación orgánica',
-    theme: { background: '#F1E8DC', title: '#5A2E25', body: '#3A2922', accent: '#7A1F2B' },
+    theme: { background: '#F1E8DC', title: '#5A2E25', body: '#3A2922', accent: '#2A5757' },
   },
   {
     key: 'bold_impact',
     label: 'Bold impactante',
     description: 'Tipografía enorme · poco texto · máximo impacto',
-    theme: { background: '#FDFAF7', title: '#0E0608', body: '#0E0608', accent: '#7A1F2B' },
+    theme: { background: '#FDFAF7', title: '#0E0608', body: '#0E0608', accent: '#2A5757' },
   },
 ]
 

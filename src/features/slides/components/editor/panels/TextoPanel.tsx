@@ -40,7 +40,7 @@ export function TextoPanel({ api }: { api: CanvasApi | null }) {
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => api?.addTextPreset(p.preset)}
-            className="block w-full rounded-lg border border-neutral-200 bg-white p-3 text-left transition hover:border-garnet hover:bg-neutral-50"
+            className="block w-full rounded-lg border border-neutral-200 bg-white p-3 text-left transition hover:border-salvaje hover:bg-neutral-50"
           >
             <div
               className="text-neutral-900"

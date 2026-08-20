@@ -65,10 +65,10 @@ export function CreatePipelineModal({ open, onClose }: Props) {
       <div onClick={onClose} className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />
       <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-neutral-200 bg-cream shadow-[0_24px_64px_rgba(0,0,0,0.24)]">
         <header className="border-b border-neutral-200 px-5 py-3.5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
             Pipeline nuevo
           </p>
-          <h2 className="mt-0.5 text-[16px] font-black text-garnet-deep">
+          <h2 className="mt-0.5 text-[16px] font-black text-salvaje-deep">
             Crear pipeline
           </h2>
         </header>
@@ -94,7 +94,7 @@ export function CreatePipelineModal({ open, onClose }: Props) {
                 }
               }}
               placeholder="Ej: Lanzamiento Diosas · Seguimiento post-evento"
-              className="w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-2 text-[13px] focus:border-garnet-deep focus:outline-none"
+              className="w-full rounded-[10px] border border-neutral-200 bg-cream px-2.5 py-2 text-[13px] focus:border-salvaje-deep focus:outline-none"
             />
           </label>
           {error && (
@@ -107,7 +107,7 @@ export function CreatePipelineModal({ open, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-neutral-200 bg-cream px-3 py-1.5 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep"
+            className="rounded-md border border-neutral-200 bg-cream px-3 py-1.5 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep"
           >
             Cancelar
           </button>
@@ -115,7 +115,7 @@ export function CreatePipelineModal({ open, onClose }: Props) {
             type="button"
             onClick={submit}
             disabled={isPending || !name.trim()}
-            className="rounded-md bg-garnet-deep px-4 py-1.5 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+            className="rounded-md bg-salvaje-deep px-4 py-1.5 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
           >
             {isPending ? 'Creando…' : 'Crear pipeline'}
           </button>

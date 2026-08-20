@@ -24,16 +24,16 @@ export function CrmTabs() {
             href={t.href}
             className={`group relative flex flex-col gap-0.5 px-4 py-2.5 transition-colors ${
               active
-                ? 'text-garnet-deep'
-                : 'text-neutral-500 hover:text-garnet-deep'
+                ? 'text-salvaje-deep'
+                : 'text-neutral-500 hover:text-salvaje-deep'
             }`}
           >
-            <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-neutral-300 group-hover:text-garnet-mid">
+            <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-neutral-300 group-hover:text-salvaje-mid">
               {t.kicker}
             </span>
             <span className="text-[14px] font-bold">{t.label}</span>
             {active && (
-              <span className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-garnet-deep" />
+              <span className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-salvaje-deep" />
             )}
           </Link>
         )

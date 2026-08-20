@@ -18,7 +18,7 @@ export default async function SlidesPage() {
       <AppShell title="Slides del Evento" showGenerateButton={false}>
         <div className="mx-auto max-w-3xl">
           <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
-            <h3 className="text-[16px] font-black text-garnet-deep">
+            <h3 className="text-[16px] font-black text-salvaje-deep">
               Sin lanzamiento activo
             </h3>
             <p className="mt-1 text-[13px] text-neutral-500">
@@ -46,7 +46,7 @@ export default async function SlidesPage() {
     .eq('launch_id', launch.id)
     .maybeSingle()
   const colors = (brand?.colors ?? {}) as Record<string, string>
-  const brandAccent = colors.primary || '#6B1426'
+  const brandAccent = colors.primary || '#244B4B'
   const brandSecondary = colors.secondary || '#F1E8DC'
   const logoUrl = brand?.logo_url ?? null
   // V6 — el theme_id del deck (null si no se eligió)

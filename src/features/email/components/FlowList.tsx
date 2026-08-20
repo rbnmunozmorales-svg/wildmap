@@ -55,16 +55,16 @@ export function FlowList({ flows, metricsByFlow, nodeCountsByFlow }: Props) {
         </div>
         <Link
           href="/email/configuracion"
-          className="flex-shrink-0 rounded-[10px] border border-garnet-pale bg-cream px-4 py-2 text-[12px] font-bold text-garnet-deep hover:bg-garnet-faint"
+          className="flex-shrink-0 rounded-[10px] border border-salvaje-pale bg-cream px-4 py-2 text-[12px] font-bold text-salvaje-deep hover:bg-salvaje-faint"
         >
           Configurar →
         </Link>
       </div>
 
       {/* Header con CTA IA */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-garnet-pale/60 bg-garnet-faint px-5 py-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-salvaje-pale/60 bg-salvaje-faint px-5 py-4">
         <div>
-          <h2 className="text-[14px] font-black text-garnet-deep">
+          <h2 className="text-[14px] font-black text-salvaje-deep">
             Generar el flujo completo
           </h2>
           <p className="mt-0.5 max-w-2xl text-[12.5px] text-neutral-700">
@@ -76,7 +76,7 @@ export function FlowList({ flows, metricsByFlow, nodeCountsByFlow }: Props) {
           type="button"
           onClick={handleGenerar}
           disabled={aiBusy}
-          className="rounded-[10px] bg-garnet-deep px-4 py-2.5 text-[12.5px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+          className="rounded-[10px] bg-salvaje-deep px-4 py-2.5 text-[12.5px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
         >
           {aiBusy ? 'Generando 23 emails…' : '✦ Generar flujo completo con IA'}
         </button>
@@ -133,10 +133,10 @@ function FlowCard({
   }
 
   return (
-    <div className="rounded-[14px] border border-neutral-200 bg-cream p-5 shadow-[0_1px_3px_rgba(107,20,38,0.04)]">
+    <div className="rounded-[14px] border border-neutral-200 bg-cream p-5 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
             Fase {phaseNum(flow.phase)}
           </p>
           <h3 className="mt-0.5 text-[15px] font-black text-neutral-900">
@@ -154,7 +154,7 @@ function FlowCard({
 
       <Link
         href={`/email/${flow.id}`}
-        className="mt-3 flex w-full items-center justify-center gap-1 rounded-[10px] bg-garnet-deep px-3 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid"
+        className="mt-3 flex w-full items-center justify-center gap-1 rounded-[10px] bg-salvaje-deep px-3 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid"
       >
         Entrar al flujo →
       </Link>
@@ -165,7 +165,7 @@ function FlowCard({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="text-center">
-      <p className="text-[18px] font-black text-garnet-deep">{value}</p>
+      <p className="text-[18px] font-black text-salvaje-deep">{value}</p>
       <p className="text-[9.5px] font-bold uppercase tracking-[0.06em] text-neutral-400">
         {label}
       </p>

@@ -20,8 +20,8 @@ interface Props {
 }
 
 const PAGE_BG = '#F0EBE1'
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_BORDER = '#7B2D2D'
 const STATUS_GREEN = '#1F8A4E'
 const SUBTITLE_GRAY = '#6E6258'
 
@@ -94,7 +94,7 @@ export function WhatsappQRConnection({ launchId: _launchId }: Props) {
           style={{
             fontFamily: fontSerif,
             fontWeight: 700,
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             fontSize: 'clamp(1.6rem, 3.6vw, 2.4rem)',
             lineHeight: 1.15,
           }}
@@ -120,10 +120,10 @@ export function WhatsappQRConnection({ launchId: _launchId }: Props) {
           className="mx-auto mt-10 inline-block rounded-2xl"
           style={{
             backgroundColor: '#FFFFFF',
-            border: `1.5px solid ${GARNET_BORDER}`,
+            border: `1.5px solid ${SALVAJE_BORDER}`,
             padding: '20px',
             boxShadow:
-              '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
+              '0 2px 0 rgba(36, 75, 75,0.05), 0 18px 40px -22px rgba(36, 75, 75,0.22)',
           }}
         >
           {qrSvg ? (
@@ -146,8 +146,8 @@ export function WhatsappQRConnection({ launchId: _launchId }: Props) {
             backgroundColor:
               status === 'conectado'
                 ? 'rgba(31,138,78,0.10)'
-                : 'rgba(107,26,26,0.07)',
-            color: status === 'conectado' ? STATUS_GREEN : GARNET_DEEP,
+                : 'rgba(36, 75, 75,0.07)',
+            color: status === 'conectado' ? STATUS_GREEN : SALVAJE_DEEP,
             fontFamily: fontSans,
             fontSize: '12.5px',
             fontWeight: 600,
@@ -177,7 +177,7 @@ export function WhatsappQRConnection({ launchId: _launchId }: Props) {
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  backgroundColor: GARNET_DEEP,
+                  backgroundColor: SALVAJE_DEEP,
                 }}
                 animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85] }}
                 transition={{
@@ -199,8 +199,8 @@ export function WhatsappQRConnection({ launchId: _launchId }: Props) {
               className="rounded-full transition-all"
               style={{
                 background: 'transparent',
-                border: `1px solid ${GARNET_BORDER}`,
-                color: GARNET_DEEP,
+                border: `1px solid ${SALVAJE_BORDER}`,
+                color: SALVAJE_DEEP,
                 fontFamily: fontSans,
                 fontWeight: 500,
                 fontSize: '12.5px',
@@ -222,7 +222,7 @@ export function WhatsappQRConnection({ launchId: _launchId }: Props) {
               fontWeight: 700,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               opacity: 0.85,
               marginBottom: 14,
             }}
@@ -252,7 +252,7 @@ export function WhatsappQRConnection({ launchId: _launchId }: Props) {
                     width: 22,
                     height: 22,
                     borderRadius: '50%',
-                    backgroundColor: GARNET_DEEP,
+                    backgroundColor: SALVAJE_DEEP,
                     color: '#FFFFFF',
                     fontSize: '11px',
                     fontWeight: 700,

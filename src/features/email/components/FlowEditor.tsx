@@ -75,16 +75,16 @@ export function FlowEditor({ flow, nodes, eventDate }: Props) {
         <div className="flex items-center gap-3">
           <Link
             href="/email"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-garnet-deep"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[16px] text-neutral-500 hover:bg-sand hover:text-salvaje-deep"
             title="Volver a flujos"
           >
             ←
           </Link>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
               Editor de flujo
             </p>
-            <h2 className="text-[16px] font-black text-garnet-deep">{flow.name}</h2>
+            <h2 className="text-[16px] font-black text-salvaje-deep">{flow.name}</h2>
           </div>
         </div>
         <span
@@ -167,7 +167,7 @@ export function FlowEditor({ flow, nodes, eventDate }: Props) {
       />
 
       {isPending && (
-        <div className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-cream px-3 py-1 text-[11px] font-bold text-garnet-deep shadow-md">
+        <div className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-cream px-3 py-1 text-[11px] font-bold text-salvaje-deep shadow-md">
           Actualizando…
         </div>
       )}

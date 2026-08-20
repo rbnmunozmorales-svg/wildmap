@@ -30,7 +30,7 @@ export default async function SlidesNewPage() {
   // no con mocks. Y `currentThemeId` precarga el tema ya elegido en
   // onboarding (si lo hay) para que aparezca seleccionado por defecto.
   const colors = (brand?.colors ?? {}) as Record<string, string>
-  const brandAccent = colors.primary || '#6B1426'
+  const brandAccent = colors.primary || '#244B4B'
   const brandSecondary = colors.secondary || '#F1E8DC'
   const currentThemeId = (launch as { theme_id?: string | null }).theme_id ?? null
 

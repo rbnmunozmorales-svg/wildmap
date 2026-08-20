@@ -4,7 +4,7 @@ export default function CuentaPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <header className="mb-6">
-        <h1 className="text-[22px] font-bold text-garnet-deep">Cuenta</h1>
+        <h1 className="text-[22px] font-bold text-salvaje-deep">Cuenta</h1>
         <p className="mt-1.5 text-[13px] leading-[1.6] text-neutral-500">
           Gestiona tu suscripción, tu cuenta y tus integraciones.
         </p>

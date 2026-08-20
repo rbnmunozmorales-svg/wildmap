@@ -157,14 +157,14 @@ export default async function DashboardPage() {
                     <span className="font-bold uppercase tracking-upper text-neutral-500">
                       Progreso del lanzamiento
                     </span>
-                    <span className="font-black text-garnet-deep">{progressPct}%</span>
+                    <span className="font-black text-salvaje-deep">{progressPct}%</span>
                   </div>
                   <div className="h-[6px] overflow-hidden rounded-full bg-sand">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
                         width: `${progressPct}%`,
-                        background: 'linear-gradient(90deg, #6B1426, #A82035)',
+                        background: 'linear-gradient(90deg, #244B4B, #3A7A7A)',
                       }}
                     />
                   </div>
@@ -254,8 +254,8 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="rounded-[14px] border border-neutral-200 bg-cream p-6 shadow-[0_1px_3px_rgba(107,20,38,0.04)]">
-      <h2 className="mb-4 text-[10px] font-bold uppercase tracking-[0.14em] text-garnet-mid">
+    <section className="rounded-[14px] border border-neutral-200 bg-cream p-6 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]">
+      <h2 className="mb-4 text-[10px] font-bold uppercase tracking-[0.14em] text-salvaje-mid">
         {title}
       </h2>
       {children}
@@ -276,16 +276,16 @@ function MetricCard({
 }) {
   return (
     <div
-      className={`rounded-[14px] border bg-cream p-5 shadow-[0_1px_3px_rgba(107,20,38,0.04)] ${
+      className={`rounded-[14px] border bg-cream p-5 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)] ${
         accent
-          ? 'border-neutral-200 border-l-[3px] border-l-garnet-deep'
+          ? 'border-neutral-200 border-l-[3px] border-l-salvaje-deep'
           : 'border-neutral-200'
       }`}
     >
       <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-300">
         {label}
       </div>
-      <div className="text-[30px] font-black leading-none tracking-tight text-garnet-deep">
+      <div className="text-[30px] font-black leading-none tracking-tight text-salvaje-deep">
         {value}
       </div>
       {sub && (
@@ -337,7 +337,7 @@ function ChecklistItem({
       {actionHref && (
         <Link
           href={actionHref}
-          className="text-[11px] font-bold text-garnet-deep hover:underline"
+          className="text-[11px] font-bold text-salvaje-deep hover:underline"
         >
           {actionLabel}
         </Link>
@@ -363,7 +363,7 @@ function ActivityItem({
         className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border text-[12px] ${
           muted
             ? 'border-neutral-200 bg-sand'
-            : 'border-garnet-pale bg-garnet-faint'
+            : 'border-salvaje-pale bg-salvaje-faint'
         }`}
       >
         {icon}
@@ -398,12 +398,12 @@ function QuickLink({
   return (
     <Link
       href={href}
-      className="group rounded-[14px] border border-neutral-200 bg-cream p-6 shadow-[0_1px_3px_rgba(107,20,38,0.04)] transition-all hover:-translate-y-0.5 hover:border-garnet-deep hover:shadow-[0_8px_28px_rgba(107,20,38,0.12)]"
+      className="group rounded-[14px] border border-neutral-200 bg-cream p-6 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)] transition-all hover:-translate-y-0.5 hover:border-salvaje-deep hover:shadow-[0_8px_28px_rgba(36, 75, 75,0.12)]"
     >
-      <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-garnet-mid">
+      <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-salvaje-mid">
         {kicker}
       </p>
-      <h3 className="text-[20px] font-black text-neutral-900 group-hover:text-garnet-deep">
+      <h3 className="text-[20px] font-black text-neutral-900 group-hover:text-salvaje-deep">
         {title}
       </h3>
       <p className="mt-1.5 text-[12.5px] font-bold text-neutral-500">{meta}</p>

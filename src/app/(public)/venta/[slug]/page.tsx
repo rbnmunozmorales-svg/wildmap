@@ -43,7 +43,7 @@ async function loadPublic(slug: string) {
     slug,
     page,
     brand: {
-      primary: colors.primary || '#8B1A2B',
+      primary: colors.primary || '#2F6262',
       secondary: colors.secondary || '#F7E8EA',
       font: fonts.primary || 'Lato',
     },

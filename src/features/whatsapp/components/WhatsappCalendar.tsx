@@ -123,7 +123,7 @@ export function WhatsappCalendar({ messages, launchName, groupLabel = null }: Pr
       {/* Header con navegación + leyenda */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-bold text-garnet-deep">
+          <h1 className="text-[22px] font-bold text-salvaje-deep">
             Calendario WhatsApp
           </h1>
           <p className="mt-1 text-[13px] text-neutral-500">
@@ -139,7 +139,7 @@ export function WhatsappCalendar({ messages, launchName, groupLabel = null }: Pr
         <button
           type="button"
           onClick={prevMonth}
-          className="rounded-md border border-neutral-200 px-3 py-1.5 text-[13px] font-bold text-neutral-700 transition hover:border-garnet/40 hover:text-garnet"
+          className="rounded-md border border-neutral-200 px-3 py-1.5 text-[13px] font-bold text-neutral-700 transition hover:border-salvaje/40 hover:text-salvaje"
         >
           ← Anterior
         </button>
@@ -149,7 +149,7 @@ export function WhatsappCalendar({ messages, launchName, groupLabel = null }: Pr
         <button
           type="button"
           onClick={nextMonth}
-          className="rounded-md border border-neutral-200 px-3 py-1.5 text-[13px] font-bold text-neutral-700 transition hover:border-garnet/40 hover:text-garnet"
+          className="rounded-md border border-neutral-200 px-3 py-1.5 text-[13px] font-bold text-neutral-700 transition hover:border-salvaje/40 hover:text-salvaje"
         >
           Siguiente →
         </button>
@@ -179,12 +179,12 @@ export function WhatsappCalendar({ messages, launchName, groupLabel = null }: Pr
                 key={i}
                 className={`min-h-[88px] border-b border-r border-neutral-100 p-1.5 ${
                   cell.inCurrentMonth ? 'bg-white' : 'bg-neutral-50/40'
-                } ${isToday ? 'bg-garnet-faint/30' : ''}`}
+                } ${isToday ? 'bg-salvaje-faint/30' : ''}`}
               >
                 <div
                   className={`mb-1 text-[11px] font-bold ${
                     cell.inCurrentMonth ? 'text-neutral-700' : 'text-neutral-300'
-                  } ${isToday ? '!text-garnet-deep' : ''}`}
+                  } ${isToday ? '!text-salvaje-deep' : ''}`}
                 >
                   {cell.date.getDate()}
                 </div>
@@ -360,7 +360,7 @@ function MessageDrawer({
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           {/* TEXTO — primer mensaje que va al grupo */}
-          <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+          <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
             1 · Texto
           </div>
           <div className="mt-1.5 rounded-xl border border-neutral-200 bg-neutral-50 p-4 font-mono text-[13.5px] leading-[1.6] text-neutral-900 whitespace-pre-wrap">
@@ -376,7 +376,7 @@ function MessageDrawer({
           {/* ENCUESTA — segundo mensaje (poll separado en WhatsApp) */}
           {message.poll_question && message.poll_options && message.poll_options.length > 0 && (
             <div className="mt-6">
-              <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+              <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
                 2 · Encuesta (poll de WhatsApp)
               </div>
               <div className="mt-1.5 rounded-xl border border-neutral-200 bg-white p-4">
@@ -389,7 +389,7 @@ function MessageDrawer({
                       key={i}
                       className="flex items-start gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[13px] text-neutral-800"
                     >
-                      <span className="mt-px text-[11px] font-bold text-garnet-deep">
+                      <span className="mt-px text-[11px] font-bold text-salvaje-deep">
                         {String.fromCharCode(65 + i)}.
                       </span>
                       <span>{opt}</span>
@@ -413,7 +413,7 @@ function MessageDrawer({
             type="button"
             onClick={handleCopy}
             disabled={copying}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-garnet-deep px-4 py-3 text-[14px] font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-salvaje-deep px-4 py-3 text-[14px] font-bold text-cream shadow-md transition hover:bg-salvaje-mid disabled:opacity-50"
           >
             <span>📋</span>
             <span>{copying ? 'Copiando…' : 'Copiar solo el texto'}</span>

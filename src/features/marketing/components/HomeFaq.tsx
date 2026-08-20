@@ -8,7 +8,7 @@ import { useState } from 'react'
  * en vez de carácter ▾.
  */
 
-const GARNET_DEEP = '#6B1A1A'
+const SALVAJE_DEEP = '#6B1A1A'
 const SUBTITLE_GRAY = '#5C5249'
 
 const fontSans = "'Inter', system-ui, sans-serif"
@@ -28,7 +28,7 @@ export function HomeFaq({ items }: Props) {
   return (
     <div
       style={{
-        borderTop: '1px solid rgba(107,26,26,0.12)',
+        borderTop: '1px solid rgba(36, 75, 75,0.12)',
       }}
     >
       {items.map((item, i) => {
@@ -37,7 +37,7 @@ export function HomeFaq({ items }: Props) {
           <div
             key={i}
             style={{
-              borderBottom: '1px solid rgba(107,26,26,0.12)',
+              borderBottom: '1px solid rgba(36, 75, 75,0.12)',
             }}
           >
             <button
@@ -55,7 +55,7 @@ export function HomeFaq({ items }: Props) {
                   fontFamily: fontSans,
                   fontWeight: 500,
                   fontSize: '15px',
-                  color: GARNET_DEEP,
+                  color: SALVAJE_DEEP,
                   lineHeight: 1.4,
                   flex: 1,
                   letterSpacing: '-0.005em',
@@ -68,7 +68,7 @@ export function HomeFaq({ items }: Props) {
                 height="16"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke={GARNET_DEEP}
+                stroke={SALVAJE_DEEP}
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeLinejoin="round"

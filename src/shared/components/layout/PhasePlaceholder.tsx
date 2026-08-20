@@ -23,10 +23,10 @@ export async function PhasePlaceholder({
       <div className="accent-line mb-6" />
       <div className="mx-auto max-w-2xl">
         <div className="rounded border border-neutral-100 bg-white p-8 shadow-soft">
-          <div className="mb-4 inline-block rounded-full border border-garnet-border bg-garnet-faint px-3 py-1 text-[11px] font-bold uppercase tracking-upper text-garnet">
+          <div className="mb-4 inline-block rounded-full border border-salvaje-border bg-salvaje-faint px-3 py-1 text-[11px] font-bold uppercase tracking-upper text-salvaje">
             ✦ Próximamente · {phase}
           </div>
-          <h1 className="text-2xl font-bold text-garnet-deep">{subtitle}</h1>
+          <h1 className="text-2xl font-bold text-salvaje-deep">{subtitle}</h1>
           <p className="mt-3 text-[13.5px] leading-relaxed text-neutral-500">
             {description}
           </p>
@@ -37,7 +37,7 @@ export async function PhasePlaceholder({
                 key={i}
                 className="flex items-start gap-3 rounded-sm border border-neutral-100 bg-neutral-50 px-3 py-2.5 text-[13px] text-neutral-700"
               >
-                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-garnet-border bg-garnet-faint text-[10px] text-garnet">
+                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-salvaje-border bg-salvaje-faint text-[10px] text-salvaje">
                   ✓
                 </span>
                 <span>{f}</span>

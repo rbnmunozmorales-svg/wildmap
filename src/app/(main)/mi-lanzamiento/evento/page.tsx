@@ -38,7 +38,7 @@ export default async function EventoPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-6">
-        <h1 className="text-[22px] font-black text-garnet-deep">Evento</h1>
+        <h1 className="text-[22px] font-black text-salvaje-deep">Evento</h1>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-[1.6] text-neutral-500">
           La identidad del evento gratuito que vende la landing de captación.
           Cuanto más concreto seas aquí, mejor IA escribirá la página y más

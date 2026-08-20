@@ -151,7 +151,7 @@ export function SlideCreationFlow({
             <span
               className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black ${
                 step >= n
-                  ? 'bg-garnet-deep text-cream'
+                  ? 'bg-salvaje-deep text-cream'
                   : 'border border-neutral-200 bg-cream text-neutral-400'
               }`}
             >
@@ -159,7 +159,7 @@ export function SlideCreationFlow({
             </span>
             <span
               className={`text-[11px] font-bold uppercase tracking-[0.06em] ${
-                step >= n ? 'text-garnet-deep' : 'text-neutral-300'
+                step >= n ? 'text-salvaje-deep' : 'text-neutral-300'
               }`}
             >
               {n === 1 ? 'Plantilla' : n === 2 ? 'Imágenes' : 'Generando'}
@@ -178,10 +178,10 @@ export function SlideCreationFlow({
       {step === 1 && (
         <div>
           <header className="mb-5">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
               Paso 1 / 3
             </p>
-            <h2 className="mt-0.5 text-[24px] font-black text-garnet-deep">
+            <h2 className="mt-0.5 text-[24px] font-black text-salvaje-deep">
               Elige tu estilo visual
             </h2>
             <p className="mt-1 text-[13px] text-neutral-500">
@@ -192,7 +192,7 @@ export function SlideCreationFlow({
           <ThemeSelectorGrid
             value={themeId}
             onChange={setThemeId}
-            brandPrimary={brandAccent ?? '#7A1F2B'}
+            brandPrimary={brandAccent ?? '#2A5757'}
             brandSecondary={brandSecondary ?? '#F1E8DC'}
           />
         </div>
@@ -210,7 +210,7 @@ export function SlideCreationFlow({
             <button
               type="button"
               onClick={() => go(1)}
-              className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep"
+              className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep"
             >
               ← Volver
             </button>
@@ -220,7 +220,7 @@ export function SlideCreationFlow({
           <button
             type="button"
             onClick={() => (step === 1 ? go(2) : startGeneration())}
-            className="rounded-md bg-garnet-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid"
+            className="rounded-md bg-salvaje-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid"
           >
             {step === 1 ? 'Siguiente →' : '✦ Generar mi presentación'}
           </button>
@@ -244,9 +244,9 @@ function Generating({
   const total = messages.length
   const pct = Math.round(((idx + 1) / total) * 100)
   return (
-    <div className="rounded-[14px] border border-garnet-pale bg-garnet-faint p-10 text-center">
+    <div className="rounded-[14px] border border-salvaje-pale bg-salvaje-faint p-10 text-center">
       <div className="mb-4 text-[32px]">✦</div>
-      <h2 className="text-[20px] font-black text-garnet-deep">
+      <h2 className="text-[20px] font-black text-salvaje-deep">
         Generando tu presentación…
       </h2>
       <p className="mx-auto mt-2 max-w-md text-[13px] text-neutral-700">
@@ -260,7 +260,7 @@ function Generating({
 
       <div className="mx-auto mt-6 h-2 max-w-md overflow-hidden rounded-full bg-cream/70">
         <div
-          className="h-full bg-garnet-deep transition-all duration-700"
+          className="h-full bg-salvaje-deep transition-all duration-700"
           style={{ width: `${pct}%` }}
         />
       </div>

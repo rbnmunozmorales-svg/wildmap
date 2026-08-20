@@ -36,7 +36,7 @@ export default async function OfertaPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <header className="mb-6">
-        <h1 className="text-[22px] font-bold text-garnet-deep">Oferta</h1>
+        <h1 className="text-[22px] font-bold text-salvaje-deep">Oferta</h1>
         <p className="mt-1.5 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
           Los 8 bloques que componen la venta de tu lanzamiento. Edita manual
           o regenera cada uno con IA según la metodología del curso 11.10K.

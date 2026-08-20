@@ -49,7 +49,7 @@ export function IncluyeCard({ launchId, items }: Props) {
                 key={i}
                 className="flex items-start gap-3 rounded-[10px] border border-neutral-100 bg-off-white px-4 py-3"
               >
-                <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-garnet text-[11px] font-bold text-white">
+                <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-salvaje text-[11px] font-bold text-white">
                   {i + 1}
                 </span>
                 <div className="flex-1">
@@ -58,7 +58,7 @@ export function IncluyeCard({ launchId, items }: Props) {
                       {item.titulo}
                     </h3>
                     {item.valor_percibido && (
-                      <span className="badge badge-garnet shrink-0">
+                      <span className="badge badge-salvaje shrink-0">
                         {item.valor_percibido}
                       </span>
                     )}

@@ -34,7 +34,7 @@ export default async function NuevoLanzadorPage() {
         <span
           className="rounded-full"
           style={{
-            backgroundColor: 'rgba(107,26,26,0.08)',
+            backgroundColor: 'rgba(36, 75, 75,0.08)',
             color: '#6B1A1A',
             fontFamily: "'Inter', system-ui, sans-serif",
             fontSize: '11px',

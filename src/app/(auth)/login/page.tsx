@@ -7,7 +7,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md space-y-8 p-8">
         <div className="text-center">
-          <h1 className="font-display text-3xl font-bold text-garnet">WildsLaunch</h1>
+          <h1 className="font-display text-3xl font-bold text-salvaje">WildsLaunch</h1>
           <p className="mt-2 text-neutral-600">Entra a tu cuenta</p>
         </div>
 
@@ -17,7 +17,7 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-neutral-600">
           ¿Aún no tienes cuenta?{' '}
-          <Link href="/signup" className="font-medium text-garnet hover:underline">
+          <Link href="/signup" className="font-medium text-salvaje hover:underline">
             Crear cuenta
           </Link>
         </p>

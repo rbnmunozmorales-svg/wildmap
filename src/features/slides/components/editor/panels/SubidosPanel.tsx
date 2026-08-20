@@ -62,7 +62,7 @@ export function SubidosPanel({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => fileRef.current?.click()}
         disabled={isUploading}
-        className="mb-3 flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-3 py-2.5 text-[12px] font-bold text-neutral-700 transition hover:border-garnet hover:bg-white disabled:opacity-50"
+        className="mb-3 flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-3 py-2.5 text-[12px] font-bold text-neutral-700 transition hover:border-salvaje hover:bg-white disabled:opacity-50"
       >
         {isUploading ? '⏳ Subiendo…' : '↑ Subir imagen'}
       </button>
@@ -109,7 +109,7 @@ export function SubidosPanel({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => api?.addImageFromUrl(url)}
-              className="aspect-square overflow-hidden rounded-md border border-neutral-200 transition hover:border-garnet hover:shadow-sm"
+              className="aspect-square overflow-hidden rounded-md border border-neutral-200 transition hover:border-salvaje hover:shadow-sm"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

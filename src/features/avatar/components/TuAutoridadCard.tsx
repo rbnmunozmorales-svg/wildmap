@@ -47,8 +47,8 @@ export function TuAutoridadCard({ launchId, data }: Props) {
         ) : (
           <div className="space-y-5">
             {/* Posicionamiento — bloque destacado izquierda */}
-            <div className="rounded-[10px] border-l-[3px] border-garnet bg-garnet-faint/60 px-4 py-3">
-              <div className="mb-1 text-[10px] font-bold uppercase tracking-upper text-garnet">
+            <div className="rounded-[10px] border-l-[3px] border-salvaje bg-salvaje-faint/60 px-4 py-3">
+              <div className="mb-1 text-[10px] font-bold uppercase tracking-upper text-salvaje">
                 Posicionamiento
               </div>
               <p className="text-[15px] font-bold leading-[1.5] text-neutral-900">
@@ -76,7 +76,7 @@ export function TuAutoridadCard({ launchId, data }: Props) {
               <Bullets
                 label="Señales visibles"
                 items={data.señales_visibles}
-                tone="garnet"
+                tone="salvaje"
               />
             </div>
 
@@ -91,7 +91,7 @@ export function TuAutoridadCard({ launchId, data }: Props) {
                     key={i}
                     className="flex items-start gap-2.5 text-[13px] leading-[1.55] text-neutral-900"
                   >
-                    <span className="mt-0.5 inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-garnet-faint font-mono text-[10px] font-bold text-garnet">
+                    <span className="mt-0.5 inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-salvaje-faint font-mono text-[10px] font-bold text-salvaje">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span>{q}</span>
@@ -126,10 +126,10 @@ function Bullets({
 }: {
   label: string
   items: string[]
-  tone: 'green' | 'garnet'
+  tone: 'green' | 'salvaje'
 }) {
-  const headerCls = tone === 'green' ? 'text-status-green' : 'text-garnet'
-  const dotCls = tone === 'green' ? 'bg-status-green' : 'bg-garnet'
+  const headerCls = tone === 'green' ? 'text-status-green' : 'text-salvaje'
+  const dotCls = tone === 'green' ? 'bg-status-green' : 'bg-salvaje'
 
   return (
     <div>

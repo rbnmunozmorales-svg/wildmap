@@ -118,7 +118,7 @@ export function LaunchSelector({
                         disabled={isPending}
                         className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 pr-10 text-left text-[13px] transition-colors ${
                           isActive
-                            ? 'bg-garnet-faint text-garnet'
+                            ? 'bg-salvaje-faint text-salvaje'
                             : 'text-neutral-700 hover:bg-neutral-50'
                         }`}
                       >
@@ -131,7 +131,7 @@ export function LaunchSelector({
                           </div>
                         </div>
                         {isActive && (
-                          <span className="shrink-0 text-[10px] text-garnet">✓ activo</span>
+                          <span className="shrink-0 text-[10px] text-salvaje">✓ activo</span>
                         )}
                       </button>
                       <button
@@ -156,8 +156,8 @@ export function LaunchSelector({
                   onClick={handleCreate}
                   className={`w-full rounded-sm px-3 py-2 text-left text-[12.5px] font-bold transition-colors ${
                     canCreate
-                      ? 'bg-garnet text-white hover:bg-garnet-mid'
-                      : 'border border-dashed border-garnet-border bg-garnet-faint text-garnet'
+                      ? 'bg-salvaje text-white hover:bg-salvaje-mid'
+                      : 'border border-dashed border-salvaje-border bg-salvaje-faint text-salvaje'
                   }`}
                 >
                   {canCreate ? (

@@ -38,8 +38,8 @@ export default async function LandingVentaV3Page() {
   }
 
   const brandColors = {
-    primary: colors.primary || '#6B1426',
-    secondary: colors.secondary || '#F0D4D8',
+    primary: colors.primary || '#244B4B',
+    secondary: colors.secondary || '#C5DCDC',
     font: fonts.primary || 'Lato',
   }
 

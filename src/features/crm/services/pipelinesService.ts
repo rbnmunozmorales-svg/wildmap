@@ -67,7 +67,7 @@ const DEFAULT_STAGES: Array<{ name: string; color: StageColor }> = [
   { name: 'Registrado', color: 'neutral' },
   { name: 'Confirmó asistencia', color: 'blue' },
   { name: 'Asistió al evento', color: 'orange' },
-  { name: 'Oferta enviada', color: 'garnet' },
+  { name: 'Oferta enviada', color: 'salvaje' },
   { name: 'Cliente', color: 'green' },
   { name: 'Bajó', color: 'red' },
 ]
@@ -130,7 +130,7 @@ const stageMutateSchema = z.object({
   pipelineId: z.string().uuid(),
   name: z.string().min(1).max(80),
   color: z
-    .enum(['neutral', 'blue', 'green', 'orange', 'red', 'garnet'])
+    .enum(['neutral', 'blue', 'green', 'orange', 'red', 'salvaje'])
     .optional(),
 })
 
@@ -169,7 +169,7 @@ export async function createStage(
 const updateStageSchema = z.object({
   id: z.string().uuid(),
   name: z.string().min(1).max(80).optional(),
-  color: z.enum(['neutral', 'blue', 'green', 'orange', 'red', 'garnet']).optional(),
+  color: z.enum(['neutral', 'blue', 'green', 'orange', 'red', 'salvaje']).optional(),
 })
 
 export async function updateStage(

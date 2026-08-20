@@ -145,7 +145,7 @@ export function getPricingVariant(tipo: TipoProducto): PricingVariant {
 
 export const coloresMarca = [
   // Rojos / granates
-  { hex: '#8B1A2B', nombre: 'Granate WildsLaunch' },
+  { hex: '#2F6262', nombre: 'Granate WildsLaunch' },
   { hex: '#B91C1C', nombre: 'Rojo intenso' },
   { hex: '#DC2626', nombre: 'Rojo vivo' },
   { hex: '#E11D48', nombre: 'Carmín' },

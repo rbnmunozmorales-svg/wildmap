@@ -16,8 +16,8 @@ import type { ReelAd, PostAd } from '../prompts/postAdsArchitect'
 import type { Carousel } from '../prompts/carouselArchitect'
 import { InfoTooltip } from '@/shared/components/InfoTooltip'
 
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_ROSE = '#A85565'
+const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_ROSE = '#A85565'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"
@@ -36,7 +36,7 @@ export function CaptacionV2Client({ launchId, initialContent }: Props) {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-[22px] font-bold text-garnet-deep">Captación</h1>
+        <h1 className="text-[22px] font-bold text-salvaje-deep">Captación</h1>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-[1.6] text-neutral-500">
           Reels, anuncios Meta, carruseles y calendario completo para llenar
           tu evento. Generado siguiendo la metodología (PLF + Hormozi +
@@ -154,7 +154,7 @@ function Tabs({
         backdropFilter: 'blur(20px) saturate(180%)',
         WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         border: '1px solid rgba(255,255,255,0.45)',
-        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+        boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
       }}
     >
       {items.map((it) => {
@@ -166,8 +166,8 @@ function Tabs({
             onClick={() => onChange(it.key)}
             className="group flex items-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-semibold transition-colors"
             style={{
-              backgroundColor: active ? GARNET_DEEP : 'transparent',
-              color: active ? '#FFFFFF' : GARNET_DEEP,
+              backgroundColor: active ? SALVAJE_DEEP : 'transparent',
+              color: active ? '#FFFFFF' : SALVAJE_DEEP,
             }}
           >
             <span>{it.label}</span>
@@ -176,8 +176,8 @@ function Tabs({
               style={{
                 backgroundColor: active
                   ? 'rgba(255,255,255,0.18)'
-                  : 'rgba(107,26,26,0.08)',
-                color: active ? '#FFFFFF' : GARNET_DEEP,
+                  : 'rgba(36, 75, 75,0.08)',
+                color: active ? '#FFFFFF' : SALVAJE_DEEP,
               }}
             >
               {it.count}
@@ -257,7 +257,7 @@ function ReelCard({
         backdropFilter: 'blur(20px) saturate(180%)',
         WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         border: '1px solid rgba(255,255,255,0.45)',
-        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+        boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         borderRadius: '14px',
         overflow: 'hidden',
       }}
@@ -270,7 +270,7 @@ function ReelCard({
         <div
           className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
           style={{
-            backgroundColor: GARNET_DEEP,
+            backgroundColor: SALVAJE_DEEP,
             color: '#FFFFFF',
             fontFamily: fontSerif,
             fontWeight: 700,
@@ -284,8 +284,8 @@ function ReelCard({
             <span
               className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.10em]"
               style={{
-                backgroundColor: 'rgba(107,26,26,0.08)',
-                color: GARNET_DEEP,
+                backgroundColor: 'rgba(36, 75, 75,0.08)',
+                color: SALVAJE_DEEP,
               }}
             >
               {reel.duration_seconds}s · 1 minuto
@@ -297,7 +297,7 @@ function ReelCard({
               fontFamily: fontSerif,
               fontWeight: 700,
               fontSize: '17px',
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               lineHeight: 1.25,
               letterSpacing: '-0.01em',
             }}
@@ -318,7 +318,7 @@ function ReelCard({
         </div>
         <span
           style={{
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             fontSize: '16px',
             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
             transition: 'transform 0.18s ease',
@@ -360,8 +360,8 @@ function ReelCard({
                   key={h}
                   className="rounded-md px-2 py-0.5 text-[12px]"
                   style={{
-                    backgroundColor: 'rgba(107,26,26,0.06)',
-                    color: GARNET_DEEP,
+                    backgroundColor: 'rgba(36, 75, 75,0.06)',
+                    color: SALVAJE_DEEP,
                     fontFamily: fontSans,
                   }}
                 >
@@ -392,7 +392,7 @@ function ReelCard({
               disabled={busy}
               className="rounded-md px-3 py-2 text-[12px] font-semibold transition-opacity hover:opacity-90"
               style={{
-                backgroundColor: GARNET_DEEP,
+                backgroundColor: SALVAJE_DEEP,
                 color: '#FFFFFF',
                 opacity: busy ? 0.6 : 1,
               }}
@@ -454,7 +454,7 @@ function AdsBlock({
           disabled={pending}
           className="rounded-md px-3 py-2 text-[12px] font-semibold"
           style={{
-            backgroundColor: GARNET_DEEP,
+            backgroundColor: SALVAJE_DEEP,
             color: '#FFFFFF',
             opacity: pending ? 0.6 : 1,
           }}
@@ -495,11 +495,11 @@ function SubTab({
       onClick={onClick}
       className="rounded-md px-3 py-1.5 text-[12.5px] font-semibold transition-colors"
       style={{
-        backgroundColor: active ? GARNET_DEEP : 'transparent',
-        color: active ? '#FFFFFF' : GARNET_DEEP,
+        backgroundColor: active ? SALVAJE_DEEP : 'transparent',
+        color: active ? '#FFFFFF' : SALVAJE_DEEP,
         border: active
           ? '1px solid transparent'
-          : '1px solid rgba(107,26,26,0.12)',
+          : '1px solid rgba(36, 75, 75,0.12)',
       }}
     >
       {label}
@@ -515,7 +515,7 @@ function ReelAdCard({ ad, index }: { ad: ReelAd; index: number }) {
         backdropFilter: 'blur(20px) saturate(180%)',
         WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         border: '1px solid rgba(255,255,255,0.45)',
-        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+        boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         borderRadius: '14px',
         padding: '20px',
       }}
@@ -523,7 +523,7 @@ function ReelAdCard({ ad, index }: { ad: ReelAd; index: number }) {
       <span
         className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.10em]"
         style={{
-          backgroundColor: GARNET_DEEP,
+          backgroundColor: SALVAJE_DEEP,
           color: '#FFFFFF',
         }}
       >
@@ -536,7 +536,7 @@ function ReelAdCard({ ad, index }: { ad: ReelAd; index: number }) {
           fontFamily: fontSerif,
           fontWeight: 700,
           fontSize: '18px',
-          color: GARNET_DEEP,
+          color: SALVAJE_DEEP,
           lineHeight: 1.2,
           letterSpacing: '-0.01em',
         }}
@@ -588,7 +588,7 @@ function ReelAdCard({ ad, index }: { ad: ReelAd; index: number }) {
 
       <div
         className="mt-4 inline-block rounded-md px-3 py-1.5 text-[12px] font-bold"
-        style={{ backgroundColor: GARNET_DEEP, color: '#FFFFFF' }}
+        style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
       >
         {ad.cta_text}
       </div>
@@ -606,14 +606,14 @@ function PostAdCard({ ad, index }: { ad: PostAd; index: number }) {
         backdropFilter: 'blur(20px) saturate(180%)',
         WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         border: '1px solid rgba(255,255,255,0.45)',
-        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+        boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         borderRadius: '14px',
         padding: '20px',
       }}
     >
       <span
         className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.10em]"
-        style={{ backgroundColor: GARNET_DEEP, color: '#FFFFFF' }}
+        style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
       >
         Post ad {index + 1}
       </span>
@@ -624,7 +624,7 @@ function PostAdCard({ ad, index }: { ad: PostAd; index: number }) {
           fontFamily: fontSerif,
           fontWeight: 700,
           fontSize: '18px',
-          color: GARNET_DEEP,
+          color: SALVAJE_DEEP,
           lineHeight: 1.2,
           letterSpacing: '-0.01em',
         }}
@@ -646,7 +646,7 @@ function PostAdCard({ ad, index }: { ad: PostAd; index: number }) {
 
       <div
         className="mt-3 inline-block rounded-md px-3 py-1.5 text-[12px] font-bold"
-        style={{ backgroundColor: GARNET_DEEP, color: '#FFFFFF' }}
+        style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
       >
         {ad.cta_text}
       </div>
@@ -666,7 +666,7 @@ function PostAdCard({ ad, index }: { ad: PostAd; index: number }) {
             className="mt-2 overflow-hidden rounded-lg"
             style={{
               border: '1px solid rgba(255,255,255,0.5)',
-              boxShadow: '0 4px 18px -6px rgba(107,20,38,0.18)',
+              boxShadow: '0 4px 18px -6px rgba(36, 75, 75,0.18)',
               aspectRatio: '1 / 1',
             }}
           >
@@ -703,18 +703,18 @@ function SegmentationBlock({ seg }: { seg: PostAd['segmentation'] }) {
   return (
     <div className="mt-3 space-y-1.5 text-[12px]">
       <div>
-        <strong style={{ color: GARNET_DEEP }}>Edad:</strong>{' '}
+        <strong style={{ color: SALVAJE_DEEP }}>Edad:</strong>{' '}
         {seg.edad_min}-{seg.edad_max} · {seg.generos.join(', ')}
       </div>
       <div>
-        <strong style={{ color: GARNET_DEEP }}>Intereses:</strong>{' '}
+        <strong style={{ color: SALVAJE_DEEP }}>Intereses:</strong>{' '}
         <span style={{ color: SUBTITLE_GRAY }}>
           {seg.intereses.join(' · ')}
         </span>
       </div>
       {seg.comportamientos.length > 0 && (
         <div>
-          <strong style={{ color: GARNET_DEEP }}>Comportamientos:</strong>{' '}
+          <strong style={{ color: SALVAJE_DEEP }}>Comportamientos:</strong>{' '}
           <span style={{ color: SUBTITLE_GRAY }}>
             {seg.comportamientos.join(' · ')}
           </span>
@@ -724,8 +724,8 @@ function SegmentationBlock({ seg }: { seg: PostAd['segmentation'] }) {
         <div
           className="inline-block rounded px-2 py-0.5 text-[11px] font-bold"
           style={{
-            backgroundColor: 'rgba(168,85,101,0.12)',
-            color: GARNET_ROSE,
+            backgroundColor: 'rgba(90, 154, 154,0.12)',
+            color: SALVAJE_ROSE,
           }}
         >
           Usa Advantage+ Audience
@@ -769,7 +769,7 @@ function CarouselsBlock({
           disabled={pending}
           className="rounded-md px-3 py-2 text-[12px] font-semibold"
           style={{
-            backgroundColor: GARNET_DEEP,
+            backgroundColor: SALVAJE_DEEP,
             color: '#FFFFFF',
             opacity: pending ? 0.6 : 1,
           }}
@@ -808,7 +808,7 @@ function CarouselCard({
         backdropFilter: 'blur(20px) saturate(180%)',
         WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         border: '1px solid rgba(255,255,255,0.45)',
-        boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+        boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         borderRadius: '14px',
         overflow: 'hidden',
       }}
@@ -821,7 +821,7 @@ function CarouselCard({
         <div
           className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
           style={{
-            backgroundColor: GARNET_DEEP,
+            backgroundColor: SALVAJE_DEEP,
             color: '#FFFFFF',
             fontFamily: fontSerif,
             fontWeight: 700,
@@ -835,8 +835,8 @@ function CarouselCard({
             <span
               className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.10em]"
               style={{
-                backgroundColor: 'rgba(107,26,26,0.08)',
-                color: GARNET_DEEP,
+                backgroundColor: 'rgba(36, 75, 75,0.08)',
+                color: SALVAJE_DEEP,
               }}
             >
               {carousel.slides.length} slides
@@ -848,7 +848,7 @@ function CarouselCard({
               fontFamily: fontSerif,
               fontWeight: 700,
               fontSize: '17px',
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               lineHeight: 1.25,
               letterSpacing: '-0.01em',
             }}
@@ -869,7 +869,7 @@ function CarouselCard({
         </div>
         <span
           style={{
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             fontSize: '16px',
             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
             transition: 'transform 0.18s ease',
@@ -899,7 +899,7 @@ function CarouselCard({
                   <span
                     className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em]"
                     style={{
-                      backgroundColor: GARNET_DEEP,
+                      backgroundColor: SALVAJE_DEEP,
                       color: '#FFFFFF',
                     }}
                   >
@@ -918,7 +918,7 @@ function CarouselCard({
                     fontFamily: fontSerif,
                     fontWeight: 700,
                     fontSize: '15px',
-                    color: GARNET_DEEP,
+                    color: SALVAJE_DEEP,
                     lineHeight: 1.2,
                   }}
                 >
@@ -963,8 +963,8 @@ function CarouselCard({
                   key={h}
                   className="rounded-md px-2 py-0.5 text-[12px]"
                   style={{
-                    backgroundColor: 'rgba(107,26,26,0.06)',
-                    color: GARNET_DEEP,
+                    backgroundColor: 'rgba(36, 75, 75,0.06)',
+                    color: SALVAJE_DEEP,
                     fontFamily: fontSans,
                   }}
                 >
@@ -1048,16 +1048,16 @@ function CalendarBlock({
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           border: '1px solid rgba(255,255,255,0.45)',
-          boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+          boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         }}
       >
         <div className="flex flex-wrap items-center gap-4 text-[12px]">
           <span>
-            <strong style={{ color: GARNET_DEEP }}>{calendar.total_days}</strong>{' '}
+            <strong style={{ color: SALVAJE_DEEP }}>{calendar.total_days}</strong>{' '}
             días totales
           </span>
           <span>
-            <strong style={{ color: GARNET_DEEP }}>{calendar.days.length}</strong>{' '}
+            <strong style={{ color: SALVAJE_DEEP }}>{calendar.days.length}</strong>{' '}
             publicaciones (día sí / día no)
           </span>
           <span style={{ color: '#1E7A3B' }}>
@@ -1085,9 +1085,9 @@ function CalendarBlock({
               className="rounded-md px-2.5 py-1 text-[11.5px] font-semibold transition-colors"
               style={{
                 backgroundColor:
-                  calendar.total_days === n ? GARNET_DEEP : '#FFFFFF',
-                color: calendar.total_days === n ? '#FFFFFF' : GARNET_DEEP,
-                border: '1px solid rgba(107,26,26,0.12)',
+                  calendar.total_days === n ? SALVAJE_DEEP : '#FFFFFF',
+                color: calendar.total_days === n ? '#FFFFFF' : SALVAJE_DEEP,
+                border: '1px solid rgba(36, 75, 75,0.12)',
                 opacity: pending ? 0.6 : 1,
               }}
             >
@@ -1105,7 +1105,7 @@ function CalendarBlock({
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           border: '1px solid rgba(255,255,255,0.45)',
-          boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+          boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         }}
       >
         <div
@@ -1134,14 +1134,14 @@ function CalendarBlock({
                 style={{
                   background: isPublishing
                     ? entry?.format === 'carrusel'
-                      ? 'linear-gradient(160deg, rgba(168,85,101,0.18), rgba(168,85,101,0.06))'
-                      : 'linear-gradient(160deg, rgba(107,26,26,0.16), rgba(107,26,26,0.04))'
+                      ? 'linear-gradient(160deg, rgba(90, 154, 154,0.18), rgba(90, 154, 154,0.06))'
+                      : 'linear-gradient(160deg, rgba(36, 75, 75,0.16), rgba(36, 75, 75,0.04))'
                     : 'rgba(110,98,88,0.06)',
                   border: isPublishing
                     ? `1.5px solid ${
                         entry?.format === 'carrusel'
-                          ? 'rgba(168,85,101,0.45)'
-                          : 'rgba(107,26,26,0.40)'
+                          ? 'rgba(90, 154, 154,0.45)'
+                          : 'rgba(36, 75, 75,0.40)'
                       }`
                     : '1px dashed rgba(110,98,88,0.18)',
                   borderRadius: '10px',
@@ -1157,7 +1157,7 @@ function CalendarBlock({
                     fontFamily: fontSans,
                     fontSize: '11px',
                     fontWeight: 700,
-                    color: isPublishing ? GARNET_DEEP : SUBTITLE_GRAY,
+                    color: isPublishing ? SALVAJE_DEEP : SUBTITLE_GRAY,
                   }}
                 >
                   <span>Día {dayNum}</span>
@@ -1166,7 +1166,7 @@ function CalendarBlock({
                       className="rounded-full px-1.5 py-0.5 text-[9px]"
                       style={{
                         backgroundColor:
-                          funnelColor[entry.funnel_stage] ?? GARNET_DEEP,
+                          funnelColor[entry.funnel_stage] ?? SALVAJE_DEEP,
                         color: '#FFFFFF',
                       }}
                     >
@@ -1182,7 +1182,7 @@ function CalendarBlock({
                         fontFamily: fontSerif,
                         fontWeight: 700,
                         fontSize: '11.5px',
-                        color: GARNET_DEEP,
+                        color: SALVAJE_DEEP,
                         lineHeight: 1.25,
                       }}
                     >
@@ -1220,7 +1220,7 @@ function CalendarBlock({
             backdropFilter: 'blur(20px) saturate(180%)',
             WebkitBackdropFilter: 'blur(20px) saturate(180%)',
             border: '1px solid rgba(255,255,255,0.45)',
-            boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+            boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
           }}
         >
           {(() => {
@@ -1234,7 +1234,7 @@ function CalendarBlock({
                       fontFamily: fontSerif,
                       fontWeight: 700,
                       fontSize: '17px',
-                      color: GARNET_DEEP,
+                      color: SALVAJE_DEEP,
                       letterSpacing: '-0.01em',
                     }}
                   >
@@ -1248,7 +1248,7 @@ function CalendarBlock({
                       className="rounded-full px-2 py-0.5 font-bold uppercase tracking-[0.08em]"
                       style={{
                         backgroundColor:
-                          funnelColor[d.funnel_stage] ?? GARNET_DEEP,
+                          funnelColor[d.funnel_stage] ?? SALVAJE_DEEP,
                         color: '#FFFFFF',
                       }}
                     >
@@ -1257,8 +1257,8 @@ function CalendarBlock({
                     <span
                       className="rounded-full px-2 py-0.5 font-bold uppercase tracking-[0.08em]"
                       style={{
-                        backgroundColor: 'rgba(107,26,26,0.08)',
-                        color: GARNET_DEEP,
+                        backgroundColor: 'rgba(36, 75, 75,0.08)',
+                        color: SALVAJE_DEEP,
                       }}
                     >
                       {d.format === 'carrusel'
@@ -1350,8 +1350,8 @@ function CalendarReelDetail({ reel }: { reel: Reel }) {
               key={h}
               className="rounded-md px-2 py-0.5 text-[12px]"
               style={{
-                backgroundColor: 'rgba(107,26,26,0.06)',
-                color: GARNET_DEEP,
+                backgroundColor: 'rgba(36, 75, 75,0.06)',
+                color: SALVAJE_DEEP,
                 fontFamily: fontSans,
               }}
             >
@@ -1384,7 +1384,7 @@ function CalendarCarouselDetail({ carousel }: { carousel: Carousel }) {
           >
             <span
               className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em]"
-              style={{ backgroundColor: GARNET_DEEP, color: '#FFFFFF' }}
+              style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
             >
               {i + 1}/{carousel.slides.length}
             </span>
@@ -1394,7 +1394,7 @@ function CalendarCarouselDetail({ carousel }: { carousel: Carousel }) {
                 fontFamily: fontSerif,
                 fontWeight: 700,
                 fontSize: '15px',
-                color: GARNET_DEEP,
+                color: SALVAJE_DEEP,
                 lineHeight: 1.2,
               }}
             >
@@ -1456,7 +1456,7 @@ function HooksBlock({
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           border: '1px solid rgba(255,255,255,0.45)',
-          boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+          boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
         }}
       >
         <div>
@@ -1467,7 +1467,7 @@ function HooksBlock({
               fontWeight: 700,
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
             }}
           >
             Tema del pack
@@ -1478,7 +1478,7 @@ function HooksBlock({
               fontFamily: fontSerif,
               fontWeight: 600,
               fontSize: '15px',
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               letterSpacing: '-0.005em',
             }}
           >
@@ -1491,7 +1491,7 @@ function HooksBlock({
           disabled={pending}
           className="rounded-md px-3 py-2 text-[12px] font-semibold"
           style={{
-            backgroundColor: GARNET_DEEP,
+            backgroundColor: SALVAJE_DEEP,
             color: '#FFFFFF',
             opacity: pending ? 0.6 : 1,
           }}
@@ -1509,7 +1509,7 @@ function HooksBlock({
               backdropFilter: 'blur(20px) saturate(180%)',
               WebkitBackdropFilter: 'blur(20px) saturate(180%)',
               border: '1px solid rgba(255,255,255,0.45)',
-              boxShadow: '0 8px 28px -10px rgba(107,20,38,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+              boxShadow: '0 8px 28px -10px rgba(36, 75, 75,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
               borderRadius: '12px',
               padding: '16px',
             }}
@@ -1519,7 +1519,7 @@ function HooksBlock({
                 fontFamily: fontSerif,
                 fontWeight: 700,
                 fontSize: '17px',
-                color: GARNET_DEEP,
+                color: SALVAJE_DEEP,
                 lineHeight: 1.25,
                 letterSpacing: '-0.01em',
               }}
@@ -1562,7 +1562,7 @@ function SubHeading({
         fontWeight: 700,
         letterSpacing: '0.12em',
         textTransform: 'uppercase',
-        color: GARNET_DEEP,
+        color: SALVAJE_DEEP,
       }}
     >
       {children}
@@ -1613,7 +1613,7 @@ function Empty({ label }: { label: string }) {
       className="rounded-xl p-10 text-center"
       style={{
         backgroundColor: '#FFFFFF',
-        border: '1px dashed rgba(107,26,26,0.15)',
+        border: '1px dashed rgba(36, 75, 75,0.15)',
         color: SUBTITLE_GRAY,
         fontSize: '13px',
       }}

@@ -10,7 +10,7 @@ interface Props {
 }
 
 /**
- * Cliente ideal — header oscuro garnet-deep con identidad (Laura) y body claro
+ * Cliente ideal — header oscuro salvaje-deep con identidad (Laura) y body claro
  * con 6 columnas de bullets (Dolores · Objeciones · Miedos · Sueños · Dónde
  * está · Palabras que usa), mismo lenguaje visual que TuAutoridadCard.
  */
@@ -42,7 +42,7 @@ export function ClienteIdealCard({ launchId, data }: Props) {
         </header>
         <div className="block-body">
           <p className="text-[13px] italic text-neutral-500">
-            Aún no generado. Pulsa <span className="font-bold text-garnet-deep">✦ Regenerar con IA</span> abajo.
+            Aún no generado. Pulsa <span className="font-bold text-salvaje-deep">✦ Regenerar con IA</span> abajo.
           </p>
         </div>
         <footer className="block-foot">
@@ -62,9 +62,9 @@ export function ClienteIdealCard({ launchId, data }: Props) {
   const initial = (data.nombre_ficticio || '?').charAt(0).toUpperCase()
 
   return (
-    <article className="overflow-hidden rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(107,20,38,0.04)]">
-      {/* Identidad — bloque oscuro garnet-deep */}
-      <div className="flex items-start gap-4 bg-garnet-deep px-6 pt-6 pb-5">
+    <article className="overflow-hidden rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]">
+      {/* Identidad — bloque oscuro salvaje-deep */}
+      <div className="flex items-start gap-4 bg-salvaje-deep px-6 pt-6 pb-5">
         <div
           className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full border-2 text-[22px] font-black"
           style={{
@@ -80,7 +80,7 @@ export function ClienteIdealCard({ launchId, data }: Props) {
             <div className="min-w-0 flex-1">
               <div
                 className="text-[10px] font-bold uppercase tracking-[0.14em]"
-                style={{ color: '#F0D4D8' }}
+                style={{ color: '#C5DCDC' }}
               >
                 Cliente ideal — una persona concreta
               </div>
@@ -121,7 +121,7 @@ export function ClienteIdealCard({ launchId, data }: Props) {
         <BulletColumn label="Miedos" tone="orange" items={data.miedos} />
         <BulletColumn label="Sueños" tone="green" items={data.sueños} />
         <BulletColumn label="Dónde está" tone="blue" items={data.dónde_está} />
-        <BulletColumn label="Palabras que usa" tone="garnet" items={data.palabras_que_usa} />
+        <BulletColumn label="Palabras que usa" tone="salvaje" items={data.palabras_que_usa} />
       </div>
 
       {error && (
@@ -133,7 +133,7 @@ export function ClienteIdealCard({ launchId, data }: Props) {
   )
 }
 
-type Tone = 'red' | 'orange' | 'green' | 'blue' | 'garnet'
+type Tone = 'red' | 'orange' | 'green' | 'blue' | 'salvaje'
 
 function BulletColumn({
   label,
@@ -149,14 +149,14 @@ function BulletColumn({
     orange: 'text-status-orange',
     green: 'text-status-green',
     blue: 'text-status-blue',
-    garnet: 'text-garnet-deep',
+    salvaje: 'text-salvaje-deep',
   }[tone]
   const dotCls = {
     red: 'bg-status-red',
     orange: 'bg-status-orange',
     green: 'bg-status-green',
     blue: 'bg-status-blue',
-    garnet: 'bg-garnet-deep',
+    salvaje: 'bg-salvaje-deep',
   }[tone]
 
   return (

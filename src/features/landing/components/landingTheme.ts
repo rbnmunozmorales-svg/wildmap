@@ -3,7 +3,7 @@ import type { LandingSection, VentaSection } from '../types'
 export type SectionTheme =
   | 'hero-dark'      // gradient brand → tinta, cream text
   | 'inverse-deep'   // tinta sólido, cream text
-  | 'garnet-band'    // brand-primary sólido, cream text
+  | 'salvaje-band'    // brand-primary sólido, cream text
   | 'cream'          // beige b1, ink text
   | 'feature-light'  // cream wh, ink text, leve diferencia con cream
   | 'accent-band'    // brand-secondary tono, brand-primary text
@@ -38,13 +38,13 @@ export interface ResolvedTheme {
 export const SECTION_THEMES: Record<LandingSection, SectionTheme> = {
   hero: 'hero-dark',
   casos_exito: 'cream',
-  cta_intermedio: 'garnet-band',
+  cta_intermedio: 'salvaje-band',
   pregunta_transicion: 'inverse-deep',
   problema: 'cream',
   solucion: 'feature-light',
   que_aprenderas: 'cream',
   sobre_mi: 'accent-band',
-  garantia: 'garnet-band',
+  garantia: 'salvaje-band',
   faq: 'cream',
   cta_final: 'hero-dark',
 }
@@ -58,7 +58,7 @@ export const VENTA_SECTION_THEMES: Record<VentaSection, SectionTheme> = {
   bonus: 'accent-band',
   testimonios_venta: 'cream',
   sobre_mi_venta: 'inverse-deep',
-  pricing: 'garnet-band',
+  pricing: 'salvaje-band',
   garantia_venta: 'cream',
   faq_venta: 'feature-light',
   cta_final_venta: 'hero-dark',
@@ -117,7 +117,7 @@ export function resolveTheme(
         formMicrocopy: 'rgba(253,250,247,0.6)',
         isDark: true,
       }
-    case 'garnet-band':
+    case 'salvaje-band':
       return {
         bg: brand.primary,
         text: CREAM,
@@ -179,7 +179,7 @@ export function resolveTheme(
       }
     case 'accent-band':
       // Banda de acento: usamos brand.secondary como tinte de fondo si es claro,
-      // si no, fallback a un tono crema pálido garnet.
+      // si no, fallback a un tono crema pálido salvaje.
       return {
         bg: brand.secondary,
         text: brand.primary,

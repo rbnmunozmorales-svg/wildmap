@@ -48,8 +48,8 @@ export function WaitNode({ node, eventDate, onDelete }: Props) {
       onClick={() => !open && setOpen(true)}
       className={`mx-auto w-full max-w-md rounded-[12px] border bg-cream transition-colors ${
         open
-          ? 'border-garnet-deep shadow-[0_4px_16px_rgba(107,20,38,0.08)]'
-          : 'cursor-pointer border-neutral-200 hover:border-garnet-mid'
+          ? 'border-salvaje-deep shadow-[0_4px_16px_rgba(36, 75, 75,0.08)]'
+          : 'cursor-pointer border-neutral-200 hover:border-salvaje-mid'
       }`}
     >
       <div className="flex items-center gap-3 px-4 py-3">
@@ -114,7 +114,7 @@ export function WaitNode({ node, eventDate, onDelete }: Props) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex-1 rounded-md border border-neutral-200 bg-cream px-2 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep"
+              className="flex-1 rounded-md border border-neutral-200 bg-cream px-2 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep"
             >
               Cancelar
             </button>
@@ -122,7 +122,7 @@ export function WaitNode({ node, eventDate, onDelete }: Props) {
               type="button"
               onClick={save}
               disabled={isPending}
-              className="flex-1 rounded-md bg-garnet-deep px-2 py-1.5 text-[11px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+              className="flex-1 rounded-md bg-salvaje-deep px-2 py-1.5 text-[11px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
             >
               {isPending ? 'Guardando…' : 'Guardar'}
             </button>
@@ -134,7 +134,7 @@ export function WaitNode({ node, eventDate, onDelete }: Props) {
 }
 
 const inputCls =
-  'w-full rounded-md border border-neutral-200 bg-cream px-2 py-1.5 text-[12px] focus:border-garnet-deep focus:outline-none'
+  'w-full rounded-md border border-neutral-200 bg-cream px-2 py-1.5 text-[12px] focus:border-salvaje-deep focus:outline-none'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

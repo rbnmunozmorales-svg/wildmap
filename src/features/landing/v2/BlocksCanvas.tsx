@@ -28,7 +28,7 @@ export const BlocksCanvas = forwardRef<HTMLDivElement, Props>(function BlocksCan
   const fontFamily = `'${brand.font}', Lato, sans-serif`
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[14px] border border-neutral-200 shadow-[0_1px_3px_rgba(107,20,38,0.04)]" style={{ fontFamily, background: '#1A0A0E' }}>
+    <div ref={ref} className="overflow-hidden rounded-[14px] border border-neutral-200 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]" style={{ fontFamily, background: '#1A0A0E' }}>
       {blocks.map((b) => {
         if (b.hidden) return null
         const theme = resolveTheme(BLOCK_DEFAULT_THEME[b.type], brand)
@@ -94,22 +94,22 @@ function Frame({
         background: theme.bg,
         minHeight: isCompact ? 'auto' : 'clamp(440px, 70vh, 760px)',
         ...(isActive && {
-          ['--tw-ring-color' as string]: theme.isDark ? 'rgba(253,250,247,0.55)' : 'rgba(107,20,38,0.55)',
+          ['--tw-ring-color' as string]: theme.isDark ? 'rgba(253,250,247,0.55)' : 'rgba(36, 75, 75,0.55)',
         }),
       }}
       onMouseEnter={() => onSelect(block.id)}
     >
       <div className={`pointer-events-none absolute right-3 top-3 z-10 flex flex-col items-end gap-1.5 transition-opacity ${isActive || askOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-md border bg-cream px-2 py-1.5 shadow-md" style={{ borderColor: '#D9CFBF' }}>
-          <span className="flex h-5 w-5 items-center justify-center rounded text-[11px] font-black" style={{ background: '#6B1426', color: '#FDFAF7' }}>
+          <span className="flex h-5 w-5 items-center justify-center rounded text-[11px] font-black" style={{ background: '#244B4B', color: '#FDFAF7' }}>
             {meta.icon}
           </span>
           <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.08em] text-neutral-700">{meta.label}</span>
-          <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(block.id) }} className="rounded border border-neutral-200 bg-cream px-2 py-0.5 text-[10px] font-bold text-neutral-700 hover:border-garnet-deep hover:bg-garnet-faint hover:text-garnet-deep">
+          <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(block.id) }} className="rounded border border-neutral-200 bg-cream px-2 py-0.5 text-[10px] font-bold text-neutral-700 hover:border-salvaje-deep hover:bg-salvaje-faint hover:text-salvaje-deep">
             Editar
           </button>
           {meta.aiRegenerable && (
-            <button type="button" onClick={(e) => { e.stopPropagation(); setAskOpen((v) => !v) }} disabled={isBusy} className="rounded border bg-garnet-faint px-2 py-0.5 text-[10px] font-bold text-garnet-deep hover:bg-garnet-pale disabled:opacity-50" style={{ borderColor: '#F0D4D8' }}>
+            <button type="button" onClick={(e) => { e.stopPropagation(); setAskOpen((v) => !v) }} disabled={isBusy} className="rounded border bg-salvaje-faint px-2 py-0.5 text-[10px] font-bold text-salvaje-deep hover:bg-salvaje-pale disabled:opacity-50" style={{ borderColor: '#C5DCDC' }}>
               {isBusy ? '…' : askOpen ? 'Cerrar' : '✦ IA'}
             </button>
           )}
@@ -123,7 +123,7 @@ function Frame({
               onChange={(e) => setDirective(e.target.value)}
               placeholder="Pídele a la IA: más urgencia · más cercano · acortar copy…"
               rows={2}
-              className="w-full resize-none rounded border border-neutral-200 bg-off-white px-2 py-1.5 text-[12px] text-neutral-900 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-deep"
+              className="w-full resize-none rounded border border-neutral-200 bg-off-white px-2 py-1.5 text-[12px] text-neutral-900 focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-deep"
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault()
@@ -134,10 +134,10 @@ function Frame({
             <div className="mt-1.5 flex items-center justify-between gap-2">
               <span className="text-[9.5px] text-neutral-400">⌘+↵</span>
               <div className="flex gap-1.5">
-                <button type="button" onClick={() => onRegenerate(block.id)} className="rounded border border-neutral-200 bg-cream px-2 py-0.5 text-[10px] font-bold text-neutral-700 hover:border-garnet-deep hover:bg-garnet-faint hover:text-garnet-deep">
+                <button type="button" onClick={() => onRegenerate(block.id)} className="rounded border border-neutral-200 bg-cream px-2 py-0.5 text-[10px] font-bold text-neutral-700 hover:border-salvaje-deep hover:bg-salvaje-faint hover:text-salvaje-deep">
                   Solo regenerar
                 </button>
-                <button type="button" onClick={submit} className="rounded border bg-garnet-deep px-2 py-0.5 text-[10px] font-bold text-cream hover:bg-garnet-mid" style={{ borderColor: '#6B1426' }}>
+                <button type="button" onClick={submit} className="rounded border bg-salvaje-deep px-2 py-0.5 text-[10px] font-bold text-cream hover:bg-salvaje-mid" style={{ borderColor: '#244B4B' }}>
                   ✦ Aplicar
                 </button>
               </div>

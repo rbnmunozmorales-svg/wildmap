@@ -265,7 +265,7 @@ function Header({
           title="Guión y dirección"
           className={`relative flex h-8 w-8 items-center justify-center rounded-full transition ${
             hasNotes
-              ? 'bg-garnet text-white hover:bg-garnet-mid'
+              ? 'bg-salvaje text-white hover:bg-salvaje-mid'
               : 'bg-white/10 text-white hover:bg-white/20'
           }`}
         >
@@ -453,7 +453,7 @@ function ThumbnailItem({
         onClick={onPick}
         className={`block w-full transition-all ${
           active
-            ? 'ring-2 ring-garnet-light shadow-md scale-[1.02] rounded'
+            ? 'ring-2 ring-salvaje-light shadow-md scale-[1.02] rounded'
             : 'rounded brightness-90 saturate-75 hover:brightness-100 hover:saturate-100'
         }`}
         title={`${slide.position}. ${slide.function_label}`}

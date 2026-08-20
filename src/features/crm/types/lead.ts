@@ -6,7 +6,7 @@ export type LegacyLeadStatus = 'NEW' | 'CONFIRMED' | 'PURCHASED' | 'CHURNED'
 export type LeadSource = 'landing' | 'crm-manual' | 'import' | 'api'
 
 /** Color de etapa, mapeado a la paleta de status del brandbook. */
-export type StageColor = 'neutral' | 'blue' | 'green' | 'orange' | 'red' | 'garnet'
+export type StageColor = 'neutral' | 'blue' | 'green' | 'orange' | 'red' | 'salvaje'
 
 export interface Lead {
   id: string
@@ -123,9 +123,9 @@ export const STAGE_COLOR_CLASSES: Record<StageColor, { bar: string; pill: string
     bar: 'bg-status-red',
     pill: 'border-status-red/30 bg-status-red-bg text-status-red',
   },
-  garnet: {
-    bar: 'bg-garnet-deep',
-    pill: 'border-garnet-pale bg-garnet-faint text-garnet-deep',
+  salvaje: {
+    bar: 'bg-salvaje-deep',
+    pill: 'border-salvaje-pale bg-salvaje-faint text-salvaje-deep',
   },
 }
 

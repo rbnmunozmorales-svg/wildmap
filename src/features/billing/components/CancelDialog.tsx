@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import type { CancelReason } from '@/types/database'
 
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_BORDER = '#7B2D2D'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 
@@ -63,7 +63,7 @@ export function CancelDialog({ onCancel, onSubmit, pending }: Props) {
         className="w-full max-w-lg overflow-hidden"
         style={{
           backgroundColor: '#FFFFFF',
-          border: `1.5px solid ${GARNET_BORDER}`,
+          border: `1.5px solid ${SALVAJE_BORDER}`,
           borderRadius: '16px',
         }}
       >
@@ -73,7 +73,7 @@ export function CancelDialog({ onCancel, onSubmit, pending }: Props) {
               style={{
                 fontFamily: fontSerif,
                 fontWeight: 700,
-                color: GARNET_DEEP,
+                color: SALVAJE_DEEP,
                 fontSize: '22px',
                 lineHeight: 1.2,
               }}
@@ -100,7 +100,7 @@ export function CancelDialog({ onCancel, onSubmit, pending }: Props) {
                   style={{
                     border:
                       reason === r.value
-                        ? `1.5px solid ${GARNET_DEEP}`
+                        ? `1.5px solid ${SALVAJE_DEEP}`
                         : '1.5px solid #E8DFCB',
                     backgroundColor:
                       reason === r.value ? '#FAF5EB' : '#FFFFFF',
@@ -119,7 +119,7 @@ export function CancelDialog({ onCancel, onSubmit, pending }: Props) {
                       style={{
                         fontSize: '14px',
                         fontWeight: 600,
-                        color: GARNET_DEEP,
+                        color: SALVAJE_DEEP,
                       }}
                     >
                       {r.label}
@@ -144,7 +144,7 @@ export function CancelDialog({ onCancel, onSubmit, pending }: Props) {
                 style={{
                   fontSize: '12px',
                   fontWeight: 600,
-                  color: GARNET_DEEP,
+                  color: SALVAJE_DEEP,
                   marginBottom: '6px',
                 }}
               >
@@ -189,7 +189,7 @@ export function CancelDialog({ onCancel, onSubmit, pending }: Props) {
               disabled={!reason || pending}
               className="rounded-full px-5 py-2 text-[13px] font-bold"
               style={{
-                backgroundColor: GARNET_DEEP,
+                backgroundColor: SALVAJE_DEEP,
                 color: '#FFFFFF',
                 cursor: pending ? 'wait' : 'pointer',
                 opacity: !reason || pending ? 0.6 : 1,

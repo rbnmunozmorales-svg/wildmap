@@ -10,7 +10,7 @@ interface NavItemConfig {
   href: string
   label: string
   icon: string
-  badge?: { value: string; color?: 'garnet' | 'green' }
+  badge?: { value: string; color?: 'salvaje' | 'green' }
   /** True si el ítem está disponible en MVP_MODE. Default false. */
   mvp?: boolean
 }
@@ -111,7 +111,7 @@ export function Sidebar({
   const pathname = usePathname()
 
   return (
-    <nav className="flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-garnet-deep text-white">
+    <nav className="flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-salvaje-deep text-white">
       <div className="flex items-center gap-2.5 border-b border-white/10 px-4 pb-4 pt-5">
         <Logo size={36} className="flex-shrink-0 rounded" />
         <div>
@@ -181,7 +181,7 @@ function NavItem({
       {badge && (
         <span
           className={`ml-auto rounded-full px-1.5 py-px text-[10px] font-bold text-white ${
-            badge.color === 'green' ? 'bg-status-green' : 'bg-garnet-light'
+            badge.color === 'green' ? 'bg-status-green' : 'bg-salvaje-light'
           }`}
         >
           {badge.value}

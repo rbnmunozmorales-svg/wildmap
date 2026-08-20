@@ -311,7 +311,7 @@ export function ImageEditor({
   }
 
   const borderCls = editing
-    ? 'outline-2 outline-dashed outline-garnet-deep outline-offset-2'
+    ? 'outline-2 outline-dashed outline-salvaje-deep outline-offset-2'
     : selected
       ? 'outline-2 outline-solid outline-status-blue outline-offset-2'
       : 'outline-1 outline-transparent hover:outline-neutral-300 hover:outline-solid outline-offset-2'
@@ -387,7 +387,7 @@ export function ImageEditor({
                 e.stopPropagation()
                 commitAndExit()
               }}
-              className="rounded bg-garnet-deep px-2 py-0.5 text-[10px] font-bold text-cream hover:bg-garnet-mid"
+              className="rounded bg-salvaje-deep px-2 py-0.5 text-[10px] font-bold text-cream hover:bg-salvaje-mid"
               title="Aplicar (Esc)"
             >
               ✓ Listo
@@ -427,7 +427,7 @@ function CornerHandle({
     <span
       onMouseDown={onMouseDown}
       onClick={(e) => e.stopPropagation()}
-      className={`absolute z-10 h-3.5 w-3.5 rounded-full border-2 border-garnet-deep bg-white shadow ${cursor} ${pos}`}
+      className={`absolute z-10 h-3.5 w-3.5 rounded-full border-2 border-salvaje-deep bg-white shadow ${cursor} ${pos}`}
       role="presentation"
     />
   )

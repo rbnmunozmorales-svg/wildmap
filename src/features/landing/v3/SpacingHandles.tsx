@@ -12,7 +12,7 @@ interface Props {
   onChange: (next: Spacing) => void
   /** Solo visibles cuando el nodo está seleccionado. */
   visible: boolean
-  /** Color del overlay visual durante el drag (tinte garnet por defecto). */
+  /** Color del overlay visual durante el drag (tinte salvaje por defecto). */
   tint?: string
 }
 
@@ -27,7 +27,7 @@ interface Props {
  *   - Tooltip con el valor en px durante el drag.
  *   - Mientras se arrastra, mostramos un overlay tintado del área de padding.
  */
-export function SpacingHandles({ padding, onChange, visible, tint = 'rgba(107,20,38,0.12)' }: Props) {
+export function SpacingHandles({ padding, onChange, visible, tint = 'rgba(36, 75, 75,0.12)' }: Props) {
   const [dragSide, setDragSide] = useState<Side | null>(null)
   const [tooltip, setTooltip] = useState<{ side: Side; value: number; x: number; y: number } | null>(null)
   const startRef = useRef<{ value: number; x: number; y: number } | null>(null)
@@ -86,8 +86,8 @@ export function SpacingHandles({ padding, onChange, visible, tint = 'rgba(107,20
   if (!visible && !dragSide) return null
 
   const baseStrip = `absolute pointer-events-auto z-30 transition-colors`
-  const stripActive = 'bg-garnet-deep/40'
-  const stripIdle = 'bg-transparent hover:bg-garnet-deep/20'
+  const stripActive = 'bg-salvaje-deep/40'
+  const stripIdle = 'bg-transparent hover:bg-salvaje-deep/20'
 
   return (
     <>
@@ -127,7 +127,7 @@ export function SpacingHandles({ padding, onChange, visible, tint = 'rgba(107,20
       {/* Tooltip con el valor numérico */}
       {tooltip && (
         <div
-          className="pointer-events-none fixed z-50 rounded-md bg-garnet-deep px-2 py-1 text-[11px] font-bold text-cream shadow-md"
+          className="pointer-events-none fixed z-50 rounded-md bg-salvaje-deep px-2 py-1 text-[11px] font-bold text-cream shadow-md"
           style={{ left: tooltip.x + 12, top: tooltip.y + 12 }}
         >
           {labelFor(tooltip.side)}: {tooltip.value}px

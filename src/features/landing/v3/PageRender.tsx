@@ -202,7 +202,7 @@ function RowRender({ row, sectionId, theme, variant, device, selectedId, onSelec
                     e.stopPropagation()
                     onSelect?.(el.id)
                   }}
-                  className={variant === 'editor' ? `relative ${elSelected ? 'ring-2 ring-garnet-deep ring-offset-2 rounded' : 'hover:ring-1 hover:ring-garnet-pale rounded'}` : ''}
+                  className={variant === 'editor' ? `relative ${elSelected ? 'ring-2 ring-salvaje-deep ring-offset-2 rounded' : 'hover:ring-1 hover:ring-salvaje-pale rounded'}` : ''}
                 >
                   <ElementRender
                     element={el}
@@ -241,7 +241,7 @@ function SelectableWrap({ variant, id, isSelected, onSelect, bg, children }: {
         e.stopPropagation()
         onSelect?.(id)
       }}
-      className={`group relative cursor-pointer ${isSelected ? 'ring-2 ring-inset ring-garnet-deep' : 'hover:ring-1 hover:ring-inset hover:ring-garnet-pale'}`}
+      className={`group relative cursor-pointer ${isSelected ? 'ring-2 ring-inset ring-salvaje-deep' : 'hover:ring-1 hover:ring-inset hover:ring-salvaje-pale'}`}
       style={{ background: bg }}
     >
       {children}

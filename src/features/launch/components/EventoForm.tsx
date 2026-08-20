@@ -268,13 +268,13 @@ export function EventoForm({ launchId, initial }: Props) {
                     onClick={() => syncModulesToDuration(opt.value)}
                     className={`rounded-lg border p-3 text-left transition-colors ${
                       isSel
-                        ? 'border-garnet-deep bg-garnet-faint'
-                        : 'border-neutral-200 bg-cream hover:border-garnet-pale'
+                        ? 'border-salvaje-deep bg-salvaje-faint'
+                        : 'border-neutral-200 bg-cream hover:border-salvaje-pale'
                     }`}
                   >
                     <div
                       className={`text-[13px] font-bold ${
-                        isSel ? 'text-garnet-deep' : 'text-neutral-900'
+                        isSel ? 'text-salvaje-deep' : 'text-neutral-900'
                       }`}
                     >
                       {opt.label}
@@ -337,7 +337,7 @@ export function EventoForm({ launchId, initial }: Props) {
               className={inputCls()}
             />
             {dateLabel && (
-              <p className="mt-1.5 text-[12px] font-bold text-garnet-deep">
+              <p className="mt-1.5 text-[12px] font-bold text-salvaje-deep">
                 {dateLabel}
               </p>
             )}
@@ -387,7 +387,7 @@ export function EventoForm({ launchId, initial }: Props) {
           <button
             type="button"
             onClick={addTakeaway}
-            className="text-[12px] font-bold text-garnet-deep hover:underline"
+            className="text-[12px] font-bold text-salvaje-deep hover:underline"
           >
             + Añadir takeaway
           </button>
@@ -436,12 +436,12 @@ export function EventoForm({ launchId, initial }: Props) {
                   className="rounded-lg border border-neutral-200 bg-cream p-3.5"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-garnet-deep text-[11px] font-black text-cream">
+                    <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-salvaje-deep text-[11px] font-black text-cream">
                       {duration === 1 ? '✦' : String(idx + 1).padStart(2, '0')}
                     </div>
                     <div className="flex-1 space-y-2">
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
                           {duration === 1 ? 'Sesión única' : `Día ${idx + 1}`}
                         </span>
                         <span className="text-[11px] text-neutral-500">
@@ -539,8 +539,8 @@ export function EventoForm({ launchId, initial }: Props) {
                   onClick={() => setCartDays(d)}
                   className={`rounded-md border px-3 py-2 text-[12px] font-bold transition-colors ${
                     cartDays === d
-                      ? 'border-garnet-deep bg-garnet-faint text-garnet-deep'
-                      : 'border-neutral-200 bg-cream text-neutral-700 hover:border-garnet-pale'
+                      ? 'border-salvaje-deep bg-salvaje-faint text-salvaje-deep'
+                      : 'border-neutral-200 bg-cream text-neutral-700 hover:border-salvaje-pale'
                   }`}
                 >
                   {d} días
@@ -617,7 +617,7 @@ export function EventoForm({ launchId, initial }: Props) {
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0 }}
-              className="rounded-md border border-garnet-pale bg-garnet-faint px-3 py-2 text-[12px] font-bold text-garnet-deep"
+              className="rounded-md border border-salvaje-pale bg-salvaje-faint px-3 py-2 text-[12px] font-bold text-salvaje-deep"
             >
               {aiInfo}
             </motion.p>
@@ -643,7 +643,7 @@ function Field({
   return (
     <label className="block">
       <div className="mb-1.5 flex items-center gap-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
           {label}
         </span>
         {hint && <InfoTooltip>{hint}</InfoTooltip>}
@@ -654,5 +654,5 @@ function Field({
 }
 
 function inputCls(extra = '') {
-  return `block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[13px] text-neutral-900 placeholder-neutral-400 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-pale ${extra}`
+  return `block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[13px] text-neutral-900 placeholder-neutral-400 focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-pale ${extra}`
 }

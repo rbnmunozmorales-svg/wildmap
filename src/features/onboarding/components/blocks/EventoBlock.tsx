@@ -46,7 +46,7 @@ export function EventoBlock({ value, onChange }: Props) {
           value={value.event_name}
           onChange={(e) => set('event_name', e.target.value)}
           placeholder="Ej. Reto: De cero a tu primer cliente en 7 días"
-          className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+          className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
         />
       </Field>
 
@@ -60,7 +60,7 @@ export function EventoBlock({ value, onChange }: Props) {
           value={value.event_promise}
           onChange={(e) => set('event_promise', e.target.value)}
           placeholder="Ej. Coaches sin clientes salen del evento con una oferta validada en 3 días aunque aún no sepan a quién venderle."
-          className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+          className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
         />
       </Field>
 
@@ -70,7 +70,7 @@ export function EventoBlock({ value, onChange }: Props) {
             type="date"
             value={value.event_date ?? ''}
             onChange={(e) => set('event_date', e.target.value || null)}
-            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </Field>
         <Field label="Hora">
@@ -78,7 +78,7 @@ export function EventoBlock({ value, onChange }: Props) {
             type="time"
             value={value.event_time ?? ''}
             onChange={(e) => set('event_time', e.target.value || null)}
-            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </Field>
       </div>
@@ -99,14 +99,14 @@ export function EventoBlock({ value, onChange }: Props) {
               onClick={() => set('event_duration_days', opt.d)}
               className={`block w-full rounded-lg border p-3 text-left transition ${
                 value.event_duration_days === opt.d
-                  ? 'border-garnet bg-garnet-faint'
-                  : 'border-neutral-200 bg-white hover:border-garnet/40'
+                  ? 'border-salvaje bg-salvaje-faint'
+                  : 'border-neutral-200 bg-white hover:border-salvaje/40'
               }`}
             >
               <div
                 className={`text-sm font-bold ${
                   value.event_duration_days === opt.d
-                    ? 'text-garnet'
+                    ? 'text-salvaje'
                     : 'text-neutral-900'
                 }`}
               >
@@ -129,8 +129,8 @@ export function EventoBlock({ value, onChange }: Props) {
               onClick={() => set('cart_open_days', d)}
               className={`rounded-lg border px-4 py-2 text-sm font-bold transition ${
                 value.cart_open_days === d
-                  ? 'border-garnet bg-garnet-faint text-garnet'
-                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-garnet/40'
+                  ? 'border-salvaje bg-salvaje-faint text-salvaje'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-salvaje/40'
               }`}
             >
               {d} días
@@ -151,7 +151,7 @@ export function EventoBlock({ value, onChange }: Props) {
               set('price_final', n)
             }}
             placeholder="497"
-            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </Field>
         <Field label="Early bird (€)" hint="Opcional">
@@ -165,7 +165,7 @@ export function EventoBlock({ value, onChange }: Props) {
               set('price_early_bird', n)
             }}
             placeholder="397"
-            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </Field>
         <Field label="Plazas disponibles" hint="Opcional">
@@ -179,7 +179,7 @@ export function EventoBlock({ value, onChange }: Props) {
               set('event_seats', n)
             }}
             placeholder="50"
-            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="block w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </Field>
       </div>

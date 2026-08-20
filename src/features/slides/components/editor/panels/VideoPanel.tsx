@@ -42,7 +42,7 @@ export function VideoPanel({ api }: { api: CanvasApi | null }) {
           setError(null)
         }}
         placeholder="https://youtube.com/watch?v=…"
-        className="block w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet"
+        className="block w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] focus:border-salvaje focus:bg-white focus:outline-none focus:ring-1 focus:ring-salvaje"
       />
       {error && (
         <p className="mt-1 text-[11px] text-status-red">{error}</p>
@@ -64,7 +64,7 @@ export function VideoPanel({ api }: { api: CanvasApi | null }) {
         onMouseDown={(e) => e.preventDefault()}
         onClick={handleAdd}
         disabled={!embed}
-        className="mt-3 w-full rounded-md bg-garnet-deep px-3 py-2 text-[12px] font-bold text-cream transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300"
+        className="mt-3 w-full rounded-md bg-salvaje-deep px-3 py-2 text-[12px] font-bold text-cream transition hover:bg-salvaje-mid disabled:cursor-not-allowed disabled:bg-neutral-300"
       >
         Añadir a la slide
       </button>

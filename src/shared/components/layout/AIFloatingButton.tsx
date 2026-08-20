@@ -16,7 +16,7 @@ export function AIFloatingButton() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Asistente IA"
-        className="fixed bottom-6 right-6 z-[90] flex h-[50px] w-[50px] items-center justify-center rounded-full bg-garnet text-lg text-white shadow-garnet-glow transition-transform hover:scale-110 hover:bg-garnet-mid"
+        className="fixed bottom-6 right-6 z-[90] flex h-[50px] w-[50px] items-center justify-center rounded-full bg-salvaje text-lg text-white shadow-salvaje-glow transition-transform hover:scale-110 hover:bg-salvaje-mid"
       >
         ✦
       </button>
@@ -31,7 +31,7 @@ export function AIFloatingButton() {
             className="fixed bottom-[86px] right-6 z-[89] flex w-[320px] flex-col overflow-hidden rounded border border-neutral-200 bg-white shadow-md"
           >
             {/* Header granate-deep */}
-            <div className="flex items-center gap-2.5 border-b border-neutral-100 bg-garnet-deep px-3.5 py-3">
+            <div className="flex items-center gap-2.5 border-b border-neutral-100 bg-salvaje-deep px-3.5 py-3">
               <span
                 className="h-[7px] w-[7px] rounded-full bg-[#5CDF9E]"
                 style={{ animation: 'pulse-dot 2s infinite' }}
@@ -73,7 +73,7 @@ export function AIFloatingButton() {
               <input
                 type="text"
                 placeholder="Escribe tu pregunta…"
-                className="flex-1 rounded-sm border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[12px] focus:border-garnet-border focus:bg-white focus:outline-none"
+                className="flex-1 rounded-sm border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[12px] focus:border-salvaje-border focus:bg-white focus:outline-none"
               />
               <button className="btn-primary btn-sm" disabled>
                 ➤
@@ -90,7 +90,7 @@ function Suggestion({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="rounded-sm border border-neutral-100 bg-neutral-50 px-2.5 py-1.5 text-left text-[11px] text-neutral-600 transition-all hover:border-garnet-border hover:bg-garnet-faint hover:text-garnet"
+      className="rounded-sm border border-neutral-100 bg-neutral-50 px-2.5 py-1.5 text-left text-[11px] text-neutral-600 transition-all hover:border-salvaje-border hover:bg-salvaje-faint hover:text-salvaje"
     >
       {text}
     </button>

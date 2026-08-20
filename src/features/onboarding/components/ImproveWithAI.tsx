@@ -77,7 +77,7 @@ export function ImproveWithAI({
           opacity: disabled ? 0.45 : 1,
           fontFamily: "'Inter', system-ui, sans-serif",
           letterSpacing: '0.01em',
-          boxShadow: disabled ? 'none' : '0 4px 12px -6px rgba(168,85,101,0.55)',
+          boxShadow: disabled ? 'none' : '0 4px 12px -6px rgba(90, 154, 154,0.55)',
         }}
         title={value.trim().length < 3 ? 'Escribe algo primero' : 'Mejora tu respuesta con IA'}
       >
@@ -95,12 +95,12 @@ export function ImproveWithAI({
         type="button"
         onClick={trigger}
         disabled={disabled}
-        className="inline-flex items-center gap-1.5 rounded-sm border border-garnet-border bg-garnet-faint px-3 py-1.5 text-[11.5px] font-bold text-garnet transition-all hover:bg-garnet-pale disabled:opacity-40"
+        className="inline-flex items-center gap-1.5 rounded-sm border border-salvaje-border bg-salvaje-faint px-3 py-1.5 text-[11.5px] font-bold text-salvaje transition-all hover:bg-salvaje-pale disabled:opacity-40"
         title={value.trim().length < 3 ? 'Escribe algo primero' : 'Mejora tu respuesta con IA'}
       >
         {isPending ? (
           <>
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-garnet" />
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-salvaje" />
             Pensando…
           </>
         ) : (
@@ -125,8 +125,8 @@ export function ImproveWithAI({
             transition={{ duration: 0.2 }}
             className="mt-3 overflow-hidden"
           >
-            <div className="rounded-sm border-l-[3px] border-garnet bg-garnet-faint p-3.5">
-              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-upper text-garnet">
+            <div className="rounded-sm border-l-[3px] border-salvaje bg-salvaje-faint p-3.5">
+              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-upper text-salvaje">
                 ✦ Propuesta IA
               </div>
               <p className="whitespace-pre-line text-[13px] leading-relaxed text-neutral-800">

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
  *
  * Diseño:
  *  · Silueta del cerebro construida con un único `path` curvo translúcido
- *    en granate `#7A1F2B` con stroke fino — se ve como un contorno suave.
+ *    en granate `#2A5757` con stroke fino — se ve como un contorno suave.
  *  · 18 nodos (neuronas) distribuidos orgánicamente DENTRO del contorno.
  *  · Líneas de conexión entre nodos cercanos: ~22 conexiones, cada una con
  *    un dasharray + animación CSS que recorre la línea como impulso nervioso.
@@ -157,7 +157,7 @@ export function BrainLoader({
         <path
           d={BRAIN_OUTLINE}
           fill="none"
-          stroke="#7A1F2B"
+          stroke="#2A5757"
           strokeOpacity="0.18"
           strokeWidth="1.5"
           strokeLinejoin="round"
@@ -165,7 +165,7 @@ export function BrainLoader({
         {/* Halo suave detrás */}
         <path
           d={BRAIN_OUTLINE}
-          fill="#7A1F2B"
+          fill="#2A5757"
           fillOpacity="0.04"
         />
 
@@ -184,7 +184,7 @@ export function BrainLoader({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke="#7A1F2B"
+                stroke="#2A5757"
                 strokeOpacity="0.12"
                 strokeWidth="0.8"
               />
@@ -195,7 +195,7 @@ export function BrainLoader({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke="#7A1F2B"
+                stroke="#2A5757"
                 strokeWidth="1.4"
                 strokeOpacity="0"
                 strokeLinecap="round"
@@ -217,7 +217,7 @@ export function BrainLoader({
               cx={n.x}
               cy={n.y}
               r={n.r + 4}
-              fill="#7A1F2B"
+              fill="#2A5757"
               fillOpacity="0.06"
               className="brain-node-halo"
               style={{ animationDelay: `${n.pulseDelay}s` }}
@@ -226,7 +226,7 @@ export function BrainLoader({
               cx={n.x}
               cy={n.y}
               r={n.r}
-              fill="#7A1F2B"
+              fill="#2A5757"
               className="brain-node"
               style={{ animationDelay: `${n.pulseDelay}s` }}
             />
@@ -295,7 +295,7 @@ function TravellingParticle({ nodes }: { nodes: NodePos[] }) {
     <>
       {/* Path invisible solo para la animación */}
       <path id="brain-route" d={route} fill="none" stroke="none" />
-      <circle r="2.2" fill="#7A1F2B" opacity="0.95">
+      <circle r="2.2" fill="#2A5757" opacity="0.95">
         <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
           <mpath href="#brain-route" />
         </animateMotion>

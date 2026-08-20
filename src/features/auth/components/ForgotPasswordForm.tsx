@@ -25,8 +25,8 @@ export function ForgotPasswordForm() {
 
   if (success) {
     return (
-      <div className="rounded-md bg-garnet-faint p-4 text-center">
-        <p className="text-garnet-deep">
+      <div className="rounded-md bg-salvaje-faint p-4 text-center">
+        <p className="text-salvaje-deep">
           Te hemos enviado un enlace para restablecer tu contraseña. Revisa tu email.
         </p>
       </div>
@@ -44,7 +44,7 @@ export function ForgotPasswordForm() {
           name="email"
           type="email"
           required
-          className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+          className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
         />
       </div>
 
@@ -55,7 +55,7 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md bg-garnet px-4 py-2 font-display font-bold text-white hover:bg-garnet-deep disabled:opacity-50 transition-colors"
+        className="w-full rounded-md bg-salvaje px-4 py-2 font-display font-bold text-white hover:bg-salvaje-deep disabled:opacity-50 transition-colors"
       >
         {loading ? 'Enviando...' : 'Enviar enlace de recuperación'}
       </button>

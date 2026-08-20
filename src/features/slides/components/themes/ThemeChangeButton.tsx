@@ -71,7 +71,7 @@ export function ThemeChangeButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-[12px] font-bold text-neutral-700 transition hover:border-garnet/40 hover:text-garnet-deep"
+        className="flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-[12px] font-bold text-neutral-700 transition hover:border-salvaje/40 hover:text-salvaje-deep"
         title="Cambiar estilo visual del deck"
       >
         <span>✦</span>
@@ -134,7 +134,7 @@ export function ThemeChangeButton({
                 type="button"
                 onClick={handleApply}
                 disabled={isSaving || !picked || picked === currentThemeId}
-                className="rounded-md bg-garnet-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300"
+                className="rounded-md bg-salvaje-deep px-4 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:cursor-not-allowed disabled:bg-neutral-300"
               >
                 {isSaving ? 'Aplicando…' : 'Aplicar estilo'}
               </button>

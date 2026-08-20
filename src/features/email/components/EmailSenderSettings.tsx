@@ -194,7 +194,7 @@ export function EmailSenderSettings({ config }: Props) {
         type="button"
         onClick={handleSave}
         disabled={saving || !senderName || !senderEmail}
-        className="w-full rounded-[12px] bg-garnet-deep py-3 text-[13px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-40"
+        className="w-full rounded-[12px] bg-salvaje-deep py-3 text-[13px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-40"
       >
         {saving ? 'Guardando…' : 'Guardar configuración'}
       </button>
@@ -219,7 +219,7 @@ export function EmailSenderSettings({ config }: Props) {
             type="button"
             onClick={handleTest}
             disabled={testing || !testEmail}
-            className="rounded-[10px] bg-garnet-deep px-5 py-2 text-[12.5px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-40"
+            className="rounded-[10px] bg-salvaje-deep px-5 py-2 text-[12.5px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-40"
           >
             {testing ? 'Enviando…' : 'Enviar prueba'}
           </button>
@@ -277,17 +277,17 @@ function ProviderCard({
       onClick={onClick}
       className={`rounded-[12px] border p-4 text-left transition-all ${
         active
-          ? 'border-garnet-deep bg-garnet-faint ring-1 ring-garnet-deep'
-          : 'border-neutral-200 bg-off-white hover:border-garnet-pale'
+          ? 'border-salvaje-deep bg-salvaje-faint ring-1 ring-salvaje-deep'
+          : 'border-neutral-200 bg-off-white hover:border-salvaje-pale'
       }`}
     >
       <div className="mb-2 flex items-center gap-2">
         <span className="text-[18px]">{icon}</span>
-        <span className={`text-[13px] font-black ${active ? 'text-garnet-deep' : 'text-neutral-900'}`}>
+        <span className={`text-[13px] font-black ${active ? 'text-salvaje-deep' : 'text-neutral-900'}`}>
           {title}
         </span>
         {active && (
-          <span className="ml-auto rounded-full bg-garnet-deep px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-cream">
+          <span className="ml-auto rounded-full bg-salvaje-deep px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-cream">
             Activo
           </span>
         )}
@@ -310,4 +310,4 @@ function Toast({ ok, text }: { ok: boolean; text: string }) {
 }
 
 const inputCls =
-  'w-full rounded-[10px] border border-neutral-200 bg-off-white px-3 py-2 text-[13px] focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-deep/20'
+  'w-full rounded-[10px] border border-neutral-200 bg-off-white px-3 py-2 text-[13px] focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-deep/20'

@@ -82,7 +82,7 @@ export function FotosPanel({
         rows={4}
         placeholder="Describe la imagen que quieres... Ej: mujer emprendedora trabajando en su laptop en una cafetería moderna"
         disabled={isGenerating}
-        className="block w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet disabled:opacity-50"
+        className="block w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] focus:border-salvaje focus:bg-white focus:outline-none focus:ring-1 focus:ring-salvaje disabled:opacity-50"
       />
 
       <button
@@ -90,7 +90,7 @@ export function FotosPanel({
         onMouseDown={(e) => e.preventDefault()}
         onClick={handleGenerate}
         disabled={isGenerating || !prompt.trim()}
-        className="flex w-full items-center justify-center gap-1.5 rounded-md bg-garnet-deep px-3 py-2 text-[12px] font-bold text-cream transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300"
+        className="flex w-full items-center justify-center gap-1.5 rounded-md bg-salvaje-deep px-3 py-2 text-[12px] font-bold text-cream transition hover:bg-salvaje-mid disabled:cursor-not-allowed disabled:bg-neutral-300"
       >
         {isGenerating ? (
           <>
@@ -124,7 +124,7 @@ export function FotosPanel({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleAdd}
-              className="rounded-md bg-garnet-deep px-2 py-1.5 text-[11px] font-bold text-cream hover:bg-garnet-mid"
+              className="rounded-md bg-salvaje-deep px-2 py-1.5 text-[11px] font-bold text-cream hover:bg-salvaje-mid"
             >
               Añadir a slide
             </button>
@@ -132,7 +132,7 @@ export function FotosPanel({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleGenerate}
-              className="rounded-md border border-garnet/40 bg-white px-2 py-1.5 text-[11px] font-bold text-garnet hover:bg-garnet-faint"
+              className="rounded-md border border-salvaje/40 bg-white px-2 py-1.5 text-[11px] font-bold text-salvaje hover:bg-salvaje-faint"
             >
               ↻ Regenerar
             </button>

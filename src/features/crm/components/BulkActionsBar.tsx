@@ -79,7 +79,7 @@ export function BulkActionsBar({ selectedIds, stages, onClear }: Props) {
 
   return (
     <div className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-neutral-200 bg-cream px-2 py-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
-      <span className="rounded-full bg-garnet-deep px-2.5 py-0.5 text-[11px] font-bold text-cream">
+      <span className="rounded-full bg-salvaje-deep px-2.5 py-0.5 text-[11px] font-bold text-cream">
         {selectedIds.length} seleccionados
       </span>
 
@@ -92,7 +92,7 @@ export function BulkActionsBar({ selectedIds, stages, onClear }: Props) {
             setOpenTag(false)
           }}
           disabled={isPending}
-          className="rounded-full px-3 py-1 text-[11.5px] font-bold text-neutral-700 hover:bg-garnet-faint hover:text-garnet-deep disabled:opacity-50"
+          className="rounded-full px-3 py-1 text-[11.5px] font-bold text-neutral-700 hover:bg-salvaje-faint hover:text-salvaje-deep disabled:opacity-50"
         >
           ⇄ Mover a etapa
         </button>
@@ -105,7 +105,7 @@ export function BulkActionsBar({ selectedIds, stages, onClear }: Props) {
                   key={s.id}
                   type="button"
                   onClick={() => moveToStage(s.id)}
-                  className="flex w-full items-center gap-2 border-b border-neutral-200 px-3 py-2 text-left text-[12.5px] last:border-0 hover:bg-garnet-faint"
+                  className="flex w-full items-center gap-2 border-b border-neutral-200 px-3 py-2 text-left text-[12.5px] last:border-0 hover:bg-salvaje-faint"
                 >
                   <span className={`h-2 w-2 rounded-full ${cls.bar}`} />
                   <span className="font-bold text-neutral-700">{s.name}</span>
@@ -125,7 +125,7 @@ export function BulkActionsBar({ selectedIds, stages, onClear }: Props) {
             setOpenStage(false)
           }}
           disabled={isPending}
-          className="rounded-full px-3 py-1 text-[11.5px] font-bold text-neutral-700 hover:bg-garnet-faint hover:text-garnet-deep disabled:opacity-50"
+          className="rounded-full px-3 py-1 text-[11.5px] font-bold text-neutral-700 hover:bg-salvaje-faint hover:text-salvaje-deep disabled:opacity-50"
         >
           # Añadir etiqueta
         </button>
@@ -143,12 +143,12 @@ export function BulkActionsBar({ selectedIds, stages, onClear }: Props) {
                 }
               }}
               placeholder="Nueva etiqueta…"
-              className="flex-1 rounded-[8px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12px] focus:border-garnet-deep focus:outline-none"
+              className="flex-1 rounded-[8px] border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12px] focus:border-salvaje-deep focus:outline-none"
             />
             <button
               type="button"
               onClick={addTag}
-              className="rounded-[8px] bg-garnet-deep px-2.5 py-1.5 text-[11px] font-bold text-cream hover:bg-garnet-mid"
+              className="rounded-[8px] bg-salvaje-deep px-2.5 py-1.5 text-[11px] font-bold text-cream hover:bg-salvaje-mid"
             >
               Aplicar
             </button>
@@ -171,7 +171,7 @@ export function BulkActionsBar({ selectedIds, stages, onClear }: Props) {
       <button
         type="button"
         onClick={onClear}
-        className="rounded-full px-3 py-1 text-[11.5px] font-bold text-neutral-500 hover:text-garnet-deep"
+        className="rounded-full px-3 py-1 text-[11.5px] font-bold text-neutral-500 hover:text-salvaje-deep"
       >
         Limpiar
       </button>

@@ -21,9 +21,9 @@
   body {
     background-color: #F4EFE6;
     background-image:
-      radial-gradient(at 8% 0%, rgba(168, 85, 101, 0.10) 0px, transparent 45%),
-      radial-gradient(at 95% 30%, rgba(107, 26, 26, 0.08) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, rgba(168, 85, 101, 0.07) 0px, transparent 55%);
+      radial-gradient(at 8% 0%, rgba(90, 154, 154, 0.10) 0px, transparent 45%),
+      radial-gradient(at 95% 30%, rgba(36, 75, 75, 0.08) 0px, transparent 50%),
+      radial-gradient(at 50% 100%, rgba(90, 154, 154, 0.07) 0px, transparent 55%);
     background-attachment: fixed;
     color: #2A1A1E;
     min-height: 100vh;
@@ -55,7 +55,7 @@
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     box-shadow:
-      0 8px 32px -12px rgba(107, 20, 38, 0.10),
+      0 8px 32px -12px rgba(36, 75, 75, 0.10),
       inset 0 1px 0 rgba(255, 255, 255, 0.65);
   }
   .glass-strong {
@@ -64,7 +64,7 @@
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     box-shadow:
-      0 12px 40px -14px rgba(107, 20, 38, 0.14),
+      0 12px 40px -14px rgba(36, 75, 75, 0.14),
       inset 0 1px 0 rgba(255, 255, 255, 0.75);
   }
   .glass-soft {
@@ -72,7 +72,7 @@
     border: 1px solid rgba(255, 255, 255, 0.30);
     backdrop-filter: blur(14px) saturate(170%);
     -webkit-backdrop-filter: blur(14px) saturate(170%);
-    box-shadow: 0 4px 16px -6px rgba(107, 20, 38, 0.08);
+    box-shadow: 0 4px 16px -6px rgba(36, 75, 75, 0.08);
   }
   .glass-dark {
     background: rgba(31, 14, 14, 0.55);
@@ -107,7 +107,7 @@
   .accent-line {
     height: 2px;
     border-radius: 1px;
-    background: linear-gradient(90deg, #8B1A2B, #C4384D, transparent);
+    background: linear-gradient(90deg, #2F6262, #5A9A9A, transparent);
   }
 
   .btn-primary {
@@ -123,14 +123,14 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #FDFAF7;
-    background-color: #6B1426; /* g1 */
-    box-shadow: 0 1px 3px rgba(107,20,38,0.25);
+    background-color: #244B4B; /* g1 */
+    box-shadow: 0 1px 3px rgba(36, 75, 75,0.25);
     transition: all 0.15s;
     border: none;
     cursor: pointer;
   }
   .btn-primary:hover {
-    background-color: #8B1A2B; /* g2 */
+    background-color: #2F6262; /* g2 */
   }
   .btn-primary:disabled {
     opacity: 0.5;
@@ -148,7 +148,7 @@
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: #6B1426;
+    color: #244B4B;
     background: #EDE7DE; /* sand */
     border: 1px solid #D9CFBF;
     transition: all 0.15s;
@@ -174,9 +174,9 @@
     font-size: 11px;
     font-weight: 500;
   }
-  .badge-garnet {
+  .badge-salvaje {
     background-color: #F7E8EA;
-    color: #8B1A2B;
+    color: #2F6262;
     border: 1px solid #E8C4C9;
   }
   .badge-green {
@@ -206,22 +206,22 @@
     letter-spacing: 0.02em;
   }
   .act-btn:hover {
-    color: #6B1426;
-    border-color: #6B1426;
-    background: #F9ECEE;
+    color: #244B4B;
+    border-color: #244B4B;
+    background: #EDF5F5;
   }
   .act-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
   .act-btn-ai {
-    color: #6B1426;
-    background: #F9ECEE; /* gu */
-    border-color: #F0D4D8; /* gp */
+    color: #244B4B;
+    background: #EDF5F5; /* gu */
+    border-color: #C5DCDC; /* gp */
   }
   .act-btn-ai:hover {
-    background: #F0D4D8;
-    border-color: #8B1A2B;
+    background: #C5DCDC;
+    border-color: #2F6262;
   }
 
   /* Block shell — Brandbook v1.0:
@@ -238,13 +238,13 @@
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-radius: 16px;
     box-shadow:
-      0 8px 32px -12px rgba(107, 20, 38, 0.10),
+      0 8px 32px -12px rgba(36, 75, 75, 0.10),
       inset 0 1px 0 rgba(255, 255, 255, 0.65);
     transition: box-shadow 0.2s ease;
   }
   .block-card:hover {
     box-shadow:
-      0 16px 48px -16px rgba(107, 20, 38, 0.14),
+      0 16px 48px -16px rgba(36, 75, 75, 0.14),
       inset 0 1px 0 rgba(255, 255, 255, 0.70);
   }
   .block-head {
@@ -254,7 +254,7 @@
     gap: 0.75rem;
     padding: 0.875rem 1.25rem;
     /* Glass dark: granate semi-transparente con backdrop blur */
-    background: rgba(107, 20, 38, 0.92);
+    background: rgba(36, 75, 75, 0.92);
     backdrop-filter: blur(12px) saturate(160%);
     -webkit-backdrop-filter: blur(12px) saturate(160%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
@@ -268,7 +268,7 @@
     height: 26px;
     border-radius: 7px;
     background: #FDFAF7;          /* cream sólido — alto contraste */
-    color: #6B1426;               /* dígito en granate profundo */
+    color: #244B4B;               /* dígito en granate profundo */
     font-size: 12px;
     font-weight: 900;
     flex-shrink: 0;
@@ -304,7 +304,7 @@
   }
   .block-text p { margin-bottom: 0.625rem; }
   .block-text p:last-child { margin-bottom: 0; }
-  .block-text strong { font-weight: 700; color: #6B1426; }
+  .block-text strong { font-weight: 700; color: #244B4B; }
   .block-foot {
     display: flex;
     align-items: center;
@@ -325,18 +325,18 @@
   }
   .rt-editor p { margin: 0 0 0.85em 0; }
   .rt-editor p:last-child { margin-bottom: 0; }
-  .rt-editor h1 { font-size: 22px; font-weight: 900; margin: 1em 0 0.5em; color: #6B1426; }
-  .rt-editor h2 { font-size: 18px; font-weight: 900; margin: 1em 0 0.5em; color: #6B1426; }
-  .rt-editor h3 { font-size: 15px; font-weight: 700; margin: 0.85em 0 0.5em; color: #6B1426; }
+  .rt-editor h1 { font-size: 22px; font-weight: 900; margin: 1em 0 0.5em; color: #244B4B; }
+  .rt-editor h2 { font-size: 18px; font-weight: 900; margin: 1em 0 0.5em; color: #244B4B; }
+  .rt-editor h3 { font-size: 15px; font-weight: 700; margin: 0.85em 0 0.5em; color: #244B4B; }
   .rt-editor strong { font-weight: 700; color: #2A1A1E; }
   .rt-editor em { font-style: italic; }
-  .rt-editor a { color: #6B1426; text-decoration: underline; text-underline-offset: 2px; }
+  .rt-editor a { color: #244B4B; text-decoration: underline; text-underline-offset: 2px; }
   .rt-editor ul, .rt-editor ol { margin: 0 0 0.85em 1.5em; }
   .rt-editor ul { list-style: disc; }
   .rt-editor ol { list-style: decimal; }
   .rt-editor li { margin: 0.2em 0; }
   .rt-editor blockquote {
-    border-left: 3px solid #6B1426;
+    border-left: 3px solid #244B4B;
     padding-left: 1em;
     margin: 0.85em 0;
     color: #4A3038;

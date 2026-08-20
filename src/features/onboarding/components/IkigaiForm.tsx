@@ -10,8 +10,8 @@ import { MicButton } from './MicButton'
 type Answers = Partial<IkigaiAnswers>
 
 // PAGE_BG ahora vive en OnboardingShell — el form ya no pinta fondo
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_BORDER = '#7B2D2D'
 const SUBTITLE_GRAY = '#6E6258'
 const TEXT_DARK = '#2A1F1B'
 
@@ -154,7 +154,7 @@ export function IkigaiForm() {
                 // del banner — establece jerarquía: la pregunta es
                 // subordinada al título de la pantalla.
                 fontWeight: 600,
-                color: GARNET_DEEP,
+                color: SALVAJE_DEEP,
                 fontSize: 'clamp(1.25rem, 2.4vw, 1.75rem)',
                 lineHeight: 1.3,
                 letterSpacing: '-0.005em',
@@ -197,7 +197,7 @@ export function IkigaiForm() {
                 }}
                 style={{
                   backgroundColor: '#FFFFFF',
-                  border: `1.5px solid ${GARNET_BORDER}`,
+                  border: `1.5px solid ${SALVAJE_BORDER}`,
                   borderRadius: '14px',
                   // pb extra para que el botón de micrófono no tape el texto
                   padding: '18px 22px 52px',
@@ -253,7 +253,7 @@ export function IkigaiForm() {
             disabled={!canAdvance || isPending}
             className="ob-btn-primary transition-all"
             style={{
-              backgroundColor: GARNET_DEEP,
+              backgroundColor: SALVAJE_DEEP,
               color: '#FFFFFF',
               fontFamily: fontSans,
               fontWeight: 600,
@@ -267,7 +267,7 @@ export function IkigaiForm() {
               boxShadow:
                 !canAdvance || isPending
                   ? 'none'
-                  : '0 6px 18px -8px rgba(107,26,26,0.55)',
+                  : '0 6px 18px -8px rgba(36, 75, 75,0.55)',
             }}
           >
             {isPending

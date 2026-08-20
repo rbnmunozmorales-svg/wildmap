@@ -1,26 +1,28 @@
 import type { Config } from 'tailwindcss'
 
 /**
- * WildsLaunch Brandbook v1.0
+ * Brandbook Salvaje v1.0
  *  - Beige protagonista (70%): F7F3ED canvas / FDFAF7 surfaces / EDE7DE secondary
- *  - Granate identidad (20%): 6B1426 / 8B1A2B / A82035
+ *  - Teal identidad (20%): 244B4B / 2F6262 / 3A7A7A  (verde de marca 11.10K)
  *  - Tinta y mut: 2A1A1E / 4A3038 / 8A7070
  *  - Fuente principal: Lato (300/400/700/900)
+ *
+ *  Base heredada de WildsLaunch (Anha Zuniga). Estado original congelado en el tag v1-anha.
  */
 const config: Config = {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       colors: {
-        // Granate — acento de identidad
-        garnet: {
-          DEFAULT: '#8B1A2B',   // g2 — Hover · Acentos · Bordes activos
-          deep: '#6B1426',      // g1 — Sidebar · Logo · Botones · Headers
-          mid: '#A82035',       // g3 — Sello IA · Badges · Elementos clave
-          light: '#C4384D',
-          pale: '#F0D4D8',      // gp — Bordes pálidos
-          faint: '#F9ECEE',     // gu — Fondos de estado · Tags · Highlights
-          border: '#F0D4D8',
+        // Teal — acento de identidad (verde de marca 11.10K)
+        salvaje: {
+          DEFAULT: '#2F6262',   // g2 — Hover · Acentos · Bordes activos
+          deep: '#244B4B',      // g1 — Sidebar · Logo · Botones · Headers
+          mid: '#3A7A7A',       // g3 — Sello IA · Badges · Elementos clave
+          light: '#5A9A9A',
+          pale: '#C5DCDC',      // gp — Bordes pálidos
+          faint: '#EDF5F5',     // gu — Fondos de estado · Tags · Highlights
+          border: '#C5DCDC',
         },
         // Beige — protagonista
         'off-white': '#F7F3ED',  // b1 — Canvas / fondo de página
@@ -64,7 +66,7 @@ const config: Config = {
       boxShadow: {
         soft: '0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)',
         md: '0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04)',
-        'garnet-glow': '0 4px 16px rgba(139,26,43,0.35)',
+        'salvaje-glow': '0 4px 16px rgba(36, 75, 75, 0.35)',
       },
       width: {
         sidebar: '228px',

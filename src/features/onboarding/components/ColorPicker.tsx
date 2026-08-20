@@ -208,7 +208,7 @@ export function ColorPicker({ value, onChange, presets = [] }: ColorPickerProps)
             value={hexInput}
             onChange={onHex}
             spellCheck={false}
-            className="block w-full rounded-md border border-neutral-300 bg-neutral-50 px-3 py-2 font-mono text-[13px] uppercase focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="block w-full rounded-md border border-neutral-300 bg-neutral-50 px-3 py-2 font-mono text-[13px] uppercase focus:border-salvaje focus:bg-white focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </div>
       </div>

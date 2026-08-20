@@ -65,7 +65,7 @@ interface Props {
 
 /**
  * Tarjeta editorial de bloque (estilo wilds_launch_mi_lanzamiento.html):
- * header rosa-garnet con badge numerado + pill de longitud, body con
+ * header rosa-salvaje con badge numerado + pill de longitud, body con
  * line-height holgada, footer con act-btn outline + AI button.
  */
 export function OfertaBlockCard({
@@ -134,7 +134,7 @@ export function OfertaBlockCard({
               rows={6}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              className="block w-full resize-y rounded-sm border border-neutral-200 bg-off-white px-3 py-2 text-[14px] leading-[1.75] text-neutral-900 focus:border-garnet focus:bg-white focus:outline-none focus:ring-1 focus:ring-garnet"
+              className="block w-full resize-y rounded-sm border border-neutral-200 bg-off-white px-3 py-2 text-[14px] leading-[1.75] text-neutral-900 focus:border-salvaje focus:bg-white focus:outline-none focus:ring-1 focus:ring-salvaje"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -162,7 +162,7 @@ export function OfertaBlockCard({
           </div>
         ) : isEmpty ? (
           <p className="text-[13px] italic text-neutral-400">
-            Aún no generado. Pulsa <span className="font-bold text-garnet">✦ Regenerar con IA</span> abajo o usa el botón de la barra superior.
+            Aún no generado. Pulsa <span className="font-bold text-salvaje">✦ Regenerar con IA</span> abajo o usa el botón de la barra superior.
           </p>
         ) : (
           <BlockMarkdown text={displayValue} />

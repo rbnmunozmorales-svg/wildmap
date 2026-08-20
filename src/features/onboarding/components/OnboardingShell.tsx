@@ -22,7 +22,7 @@ export const ONBOARDING_PAGE_BG = '#F0EBE1'
 // que la tarjeta se SEPARE visualmente del fondo crema de la página
 // — antes el contraste era casi imperceptible.
 export const ONBOARDING_CARD_BG = '#DCCFB4'
-export const ONBOARDING_GARNET = '#6B1A1A'
+export const ONBOARDING_SALVAJE = '#6B1A1A'
 export const ONBOARDING_GRAY = '#6E6258'
 
 const FONT_SERIF = "'Playfair Display', Georgia, serif"
@@ -96,7 +96,7 @@ export function OnboardingShell({
             fontWeight: 700,
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
-            color: ONBOARDING_GARNET,
+            color: ONBOARDING_SALVAJE,
             opacity: 0.8,
           }}
         >
@@ -107,7 +107,7 @@ export function OnboardingShell({
           style={{
             fontFamily: FONT_SERIF,
             fontWeight: 700,
-            color: ONBOARDING_GARNET,
+            color: ONBOARDING_SALVAJE,
             lineHeight: 1.05,
             letterSpacing: '-0.015em',
           }}
@@ -146,10 +146,10 @@ export function OnboardingShell({
             className="ob-card"
             style={{
               backgroundColor: ONBOARDING_CARD_BG,
-              border: '1px solid rgba(107,26,26,0.08)',
+              border: '1px solid rgba(36, 75, 75,0.08)',
               borderRadius: '20px',
               boxShadow:
-                '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
+                '0 2px 0 rgba(36, 75, 75,0.05), 0 18px 40px -22px rgba(36, 75, 75,0.22)',
             }}
           >
             {children}

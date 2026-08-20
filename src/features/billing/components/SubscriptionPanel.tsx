@@ -10,8 +10,8 @@ import {
 import type { CancelReason, Profile } from '@/types/database'
 import { CancelDialog } from './CancelDialog'
 
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_BORDER = '#7B2D2D'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 
@@ -114,7 +114,7 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
       {/* Estado actual */}
       <section
         style={{
-          border: `1.5px solid ${GARNET_BORDER}`,
+          border: `1.5px solid ${SALVAJE_BORDER}`,
           borderRadius: '16px',
           backgroundColor: '#FFFFFF',
           padding: '24px',
@@ -136,7 +136,7 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
               style={{
                 fontFamily: fontSerif,
                 fontWeight: 700,
-                color: GARNET_DEEP,
+                color: SALVAJE_DEEP,
                 fontSize: '24px',
                 lineHeight: 1.2,
               }}
@@ -197,7 +197,7 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
       {/* Acciones */}
       <section
         style={{
-          border: `1.5px solid ${GARNET_BORDER}`,
+          border: `1.5px solid ${SALVAJE_BORDER}`,
           borderRadius: '16px',
           backgroundColor: '#FFFFFF',
           padding: '24px',
@@ -207,7 +207,7 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
           style={{
             fontFamily: fontSerif,
             fontWeight: 700,
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             fontSize: '17px',
             marginBottom: '14px',
           }}
@@ -223,7 +223,7 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
               disabled={pending}
               className="rounded-full px-5 py-2.5 text-[13px] font-bold transition-colors"
               style={{
-                backgroundColor: GARNET_DEEP,
+                backgroundColor: SALVAJE_DEEP,
                 color: '#FFFFFF',
                 cursor: pending ? 'wait' : 'pointer',
                 opacity: pending ? 0.6 : 1,
@@ -241,8 +241,8 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
               className="rounded-full px-5 py-2.5 text-[13px] font-bold transition-colors"
               style={{
                 backgroundColor: 'transparent',
-                color: GARNET_DEEP,
-                border: `1.5px solid ${GARNET_BORDER}`,
+                color: SALVAJE_DEEP,
+                border: `1.5px solid ${SALVAJE_BORDER}`,
                 cursor: pending ? 'wait' : 'pointer',
               }}
             >
@@ -257,7 +257,7 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
               disabled={pending}
               className="rounded-full px-5 py-2.5 text-[13px] font-bold transition-colors"
               style={{
-                backgroundColor: GARNET_DEEP,
+                backgroundColor: SALVAJE_DEEP,
                 color: '#FFFFFF',
                 cursor: pending ? 'wait' : 'pointer',
               }}

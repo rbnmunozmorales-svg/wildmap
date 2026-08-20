@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 
 const PAGE_BG = '#F0EBE1'
-const GARNET_DEEP = '#6B1A1A'
+const SALVAJE_DEEP = '#6B1A1A'
 const SUBTITLE_GRAY = '#6E6258'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
@@ -28,7 +28,7 @@ export default function Loading() {
           style={{
             fontFamily: fontSerif,
             fontWeight: 700,
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             fontSize: 'clamp(1.4rem, 3vw, 2rem)',
             lineHeight: 1.15,
           }}
@@ -53,7 +53,7 @@ export default function Loading() {
           style={{
             fontFamily: fontSerif,
             fontWeight: 700,
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             lineHeight: 1.15,
           }}
         >

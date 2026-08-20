@@ -103,7 +103,7 @@ export function PropertiesPanel({ page, selectedId, subSelection, device = 'desk
     return (
       <aside className="sticky top-0 flex h-screen w-[320px] flex-shrink-0 flex-col items-center justify-center border-l border-neutral-200 bg-cream px-5 text-center">
         <div className="text-[12px] text-neutral-400">Selección no encontrada.</div>
-        <button onClick={onClose} className="mt-3 text-[11px] font-bold text-garnet-deep">Limpiar</button>
+        <button onClick={onClose} className="mt-3 text-[11px] font-bold text-salvaje-deep">Limpiar</button>
       </aside>
     )
   }
@@ -123,7 +123,7 @@ export function PropertiesPanel({ page, selectedId, subSelection, device = 'desk
         onDelete={() => onDelete(selectedId)}
       />
       {device === 'mobile' && (
-        <div className="border-b border-garnet-pale/60 bg-garnet-faint px-4 py-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-garnet-deep">
+        <div className="border-b border-salvaje-pale/60 bg-salvaje-faint px-4 py-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-salvaje-deep">
           📱 Editando vista móvil — los cambios solo afectan a pantallas pequeñas
         </div>
       )}
@@ -152,7 +152,7 @@ function PropsHeader({ found, onClose, onMoveUp, onMoveDown, onDuplicate, onDele
   return (
     <header className="border-b border-neutral-200 bg-cream">
       <div className="flex items-center justify-between gap-2 px-4 py-3">
-        <button onClick={onClose} className="flex items-center gap-1 text-[12px] font-bold text-neutral-700 hover:text-garnet-deep">
+        <button onClick={onClose} className="flex items-center gap-1 text-[12px] font-bold text-neutral-700 hover:text-salvaje-deep">
           ← Atrás
         </button>
         <div className="flex items-center gap-1">
@@ -162,7 +162,7 @@ function PropsHeader({ found, onClose, onMoveUp, onMoveDown, onDuplicate, onDele
           <IconBtn title="Eliminar" onClick={onDelete} danger>🗑</IconBtn>
         </div>
       </div>
-      <div className="px-4 pb-3 text-[18px] font-black text-garnet-deep">{label}</div>
+      <div className="px-4 pb-3 text-[18px] font-black text-salvaje-deep">{label}</div>
     </header>
   )
 }
@@ -173,7 +173,7 @@ function IconBtn({ children, title, onClick, danger }: { children: React.ReactNo
       type="button"
       title={title}
       onClick={onClick}
-      className={`flex h-8 w-8 items-center justify-center rounded-md border text-[14px] transition-colors ${danger ? 'border-status-red/30 text-status-red hover:bg-status-red-bg' : 'border-neutral-200 text-neutral-700 hover:border-garnet-deep hover:bg-garnet-faint'}`}
+      className={`flex h-8 w-8 items-center justify-center rounded-md border text-[14px] transition-colors ${danger ? 'border-status-red/30 text-status-red hover:bg-status-red-bg' : 'border-neutral-200 text-neutral-700 hover:border-salvaje-deep hover:bg-salvaje-faint'}`}
     >
       {children}
     </button>
@@ -239,13 +239,13 @@ function SubElementPanel({ field, style, onChange, onBack }: {
     <aside className="sticky top-0 flex h-screen w-[320px] flex-shrink-0 flex-col overflow-hidden border-l border-neutral-200 bg-cream">
       <header className="border-b border-neutral-200 bg-cream">
         <div className="flex items-center justify-between gap-2 px-4 py-3">
-          <button onClick={onBack} className="flex items-center gap-1 text-[12px] font-bold text-neutral-700 hover:text-garnet-deep">
+          <button onClick={onBack} className="flex items-center gap-1 text-[12px] font-bold text-neutral-700 hover:text-salvaje-deep">
             ← Atrás
           </button>
         </div>
         <div className="px-4 pb-3">
-          <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">Editando texto</div>
-          <div className="mt-0.5 text-[18px] font-black text-garnet-deep">{label}</div>
+          <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">Editando texto</div>
+          <div className="mt-0.5 text-[18px] font-black text-salvaje-deep">{label}</div>
         </div>
       </header>
 
@@ -292,7 +292,7 @@ function SubElementPanel({ field, style, onChange, onBack }: {
               <button
                 type="button"
                 onClick={() => set('bg_color', undefined)}
-                className="flex h-9 w-9 items-center justify-center rounded border border-neutral-200 bg-cream text-[14px] hover:border-garnet-deep"
+                className="flex h-9 w-9 items-center justify-center rounded border border-neutral-200 bg-cream text-[14px] hover:border-salvaje-deep"
                 title="Sin color"
               >
                 ⊘
@@ -657,7 +657,7 @@ function SectionProps({ section, update, device = 'desktop' }: { section: Sectio
         </Field>
         {s.bg_kind === 'theme' && (
           <Field label="Tema">
-            <Select value={s.theme ?? 'cream'} onChange={(v) => setStyle({ theme: v as 'hero-dark' | 'inverse-deep' | 'garnet-band' | 'cream' | 'feature-light' | 'accent-band' })} options={['hero-dark', 'inverse-deep', 'garnet-band', 'cream', 'feature-light', 'accent-band']} />
+            <Select value={s.theme ?? 'cream'} onChange={(v) => setStyle({ theme: v as 'hero-dark' | 'inverse-deep' | 'salvaje-band' | 'cream' | 'feature-light' | 'accent-band' })} options={['hero-dark', 'inverse-deep', 'salvaje-band', 'cream', 'feature-light', 'accent-band']} />
           </Field>
         )}
         {s.bg_kind === 'color' && (
@@ -757,7 +757,7 @@ function FourSides({ value, onChange }: { value?: Spacing; onChange: (v: Spacing
       <button
         type="button"
         onClick={() => setLinked((l) => !l)}
-        className={`flex w-full items-center justify-center gap-1.5 rounded-md border py-1 text-[10.5px] font-bold uppercase tracking-[0.06em] transition-colors ${linked ? 'border-garnet-deep bg-garnet-faint text-garnet-deep' : 'border-neutral-200 bg-cream text-neutral-500 hover:border-garnet-deep'}`}
+        className={`flex w-full items-center justify-center gap-1.5 rounded-md border py-1 text-[10.5px] font-bold uppercase tracking-[0.06em] transition-colors ${linked ? 'border-salvaje-deep bg-salvaje-faint text-salvaje-deep' : 'border-neutral-200 bg-cream text-neutral-500 hover:border-salvaje-deep'}`}
       >
         {linked ? '🔗 Lados sincronizados' : '⛓ Sincronizar 4 lados'}
       </button>
@@ -844,13 +844,13 @@ function MobileOverridesGroup({ value, onChange, showFontSize, showWidth }: {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="mb-2 flex w-full items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid hover:text-garnet-deep"
+        className="mb-2 flex w-full items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid hover:text-salvaje-deep"
       >
         <span>📱 Móvil — overrides</span>
         <span>{open ? '▾' : '▸'}</span>
       </button>
       {open && (
-        <div className="space-y-3 rounded-lg border border-garnet-pale/50 bg-garnet-faint/30 p-3">
+        <div className="space-y-3 rounded-lg border border-salvaje-pale/50 bg-salvaje-faint/30 p-3">
           <div className="text-[10.5px] leading-[1.5] text-neutral-500">
             Estos valores ganan sobre los valores base solo en pantallas pequeñas (≤640px). Útil para ajustar el espaciado o tamaño cuando el escritorio se ve perfecto pero el móvil no.
           </div>
@@ -886,7 +886,7 @@ function VisibilityGroup({ hideDesktop, hideMobile, onChange }: {
 }) {
   return (
     <div>
-      <div className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+      <div className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
         Elemento visible en
       </div>
       <div className="space-y-2 rounded-lg border border-neutral-200 bg-off-white p-3">
@@ -909,7 +909,7 @@ function CheckRow({ label, checked, onChange }: { label: string; checked: boolea
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 rounded border-neutral-300 accent-garnet-deep"
+        className="h-4 w-4 rounded border-neutral-300 accent-salvaje-deep"
       />
       <span className="text-[12.5px] text-neutral-700">{label}</span>
     </label>
@@ -921,7 +921,7 @@ function CheckRow({ label, checked, onChange }: { label: string; checked: boolea
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-garnet-mid">{label}</div>
+      <div className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">{label}</div>
       <div className="space-y-3 rounded-lg border border-neutral-200 bg-off-white p-3">{children}</div>
     </div>
   )
@@ -943,7 +943,7 @@ function Input({ value, onChange, placeholder }: { value: string; onChange: (v: 
       value={value}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-md border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] focus:border-garnet-deep focus:outline-none"
+      className="w-full rounded-md border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] focus:border-salvaje-deep focus:outline-none"
     />
   )
 }
@@ -954,7 +954,7 @@ function Textarea({ value, onChange, rows = 4 }: { value: string; onChange: (v: 
       value={value}
       rows={rows}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-md border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] focus:border-garnet-deep focus:outline-none"
+      className="w-full rounded-md border border-neutral-200 bg-cream px-2.5 py-2 text-[12.5px] focus:border-salvaje-deep focus:outline-none"
     />
   )
 }
@@ -964,7 +964,7 @@ function Select({ value, onChange, options }: { value: string; onChange: (v: str
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-md border border-neutral-200 bg-cream px-2 py-2 text-[12.5px] focus:border-garnet-deep focus:outline-none"
+      className="w-full rounded-md border border-neutral-200 bg-cream px-2 py-2 text-[12.5px] focus:border-salvaje-deep focus:outline-none"
     >
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>
@@ -979,7 +979,7 @@ function ButtonGroup<T extends string>({ options, value, onChange }: { options: 
           key={opt.v}
           type="button"
           onClick={() => onChange(opt.v)}
-          className={`flex-1 min-w-[42px] rounded border px-2 py-1.5 text-[11px] font-bold transition-colors ${value === opt.v ? 'border-garnet-deep bg-garnet-faint text-garnet-deep' : 'border-neutral-200 bg-cream text-neutral-700 hover:border-garnet-deep'}`}
+          className={`flex-1 min-w-[42px] rounded border px-2 py-1.5 text-[11px] font-bold transition-colors ${value === opt.v ? 'border-salvaje-deep bg-salvaje-faint text-salvaje-deep' : 'border-neutral-200 bg-cream text-neutral-700 hover:border-salvaje-deep'}`}
         >
           {opt.l}
         </button>
@@ -1008,7 +1008,7 @@ function ColorInput({ value, onChange }: { value: string; onChange: (v: string) 
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="#hex"
-        className="flex-1 rounded-md border border-neutral-200 bg-cream px-2.5 py-2 text-[12px] font-mono focus:border-garnet-deep focus:outline-none"
+        className="flex-1 rounded-md border border-neutral-200 bg-cream px-2.5 py-2 text-[12px] font-mono focus:border-salvaje-deep focus:outline-none"
       />
     </div>
   )
@@ -1025,7 +1025,7 @@ function Slider({ value, onChange, min = 0, max = 200, step = 4, unit = 'px' }: 
         step={step}
         value={num}
         onChange={(e) => onChange(e.target.value)}
-        className="flex-1 accent-garnet-deep"
+        className="flex-1 accent-salvaje-deep"
       />
       <input
         type="number"
@@ -1033,7 +1033,7 @@ function Slider({ value, onChange, min = 0, max = 200, step = 4, unit = 'px' }: 
         max={max}
         value={num}
         onChange={(e) => onChange(e.target.value)}
-        className="w-14 rounded-md border border-neutral-200 bg-cream px-1.5 py-1 text-[11.5px] focus:border-garnet-deep focus:outline-none"
+        className="w-14 rounded-md border border-neutral-200 bg-cream px-1.5 py-1 text-[11.5px] focus:border-salvaje-deep focus:outline-none"
       />
       <span className="text-[10px] text-neutral-400">{unit}</span>
     </div>
@@ -1047,7 +1047,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
       <button
         type="button"
         onClick={() => onChange(!checked)}
-        className={`relative h-5 w-9 rounded-full transition-colors ${checked ? 'bg-garnet-deep' : 'bg-neutral-300'}`}
+        className={`relative h-5 w-9 rounded-full transition-colors ${checked ? 'bg-salvaje-deep' : 'bg-neutral-300'}`}
       >
         <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : 'translate-x-0.5'}`} />
       </button>

@@ -179,8 +179,8 @@ export function LeadsTableShell({
                   onClick={() => toggleCol(c.key)}
                   className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
                     on
-                      ? 'border-garnet-deep bg-garnet-faint text-garnet-deep'
-                      : 'border-neutral-200 bg-cream text-neutral-500 hover:border-garnet-deep'
+                      ? 'border-salvaje-deep bg-salvaje-faint text-salvaje-deep'
+                      : 'border-neutral-200 bg-cream text-neutral-500 hover:border-salvaje-deep'
                   }`}
                 >
                   {on ? '✓ ' : ''}
@@ -195,7 +195,7 @@ export function LeadsTableShell({
       {leads.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(107,20,38,0.04)]">
+        <div className="overflow-hidden rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]">
           <table className="w-full border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-neutral-200 bg-sand text-left text-[10px] font-bold uppercase tracking-[0.1em] text-neutral-500">
@@ -204,7 +204,7 @@ export function LeadsTableShell({
                     type="checkbox"
                     checked={selected.size > 0 && selected.size === leads.length}
                     onChange={toggleSelectAll}
-                    className="h-3.5 w-3.5 rounded border-neutral-300 accent-garnet-deep"
+                    className="h-3.5 w-3.5 rounded border-neutral-300 accent-salvaje-deep"
                   />
                 </th>
                 {visibleCols.has('name') && <th className="px-3 py-3">Nombre</th>}
@@ -230,7 +230,7 @@ export function LeadsTableShell({
                     key={lead.id}
                     onClick={() => setOpenLead(lead)}
                     className={`group cursor-pointer border-b border-neutral-200 transition-colors last:border-0 ${
-                      isSelected ? 'bg-garnet-faint/40' : 'hover:bg-off-white'
+                      isSelected ? 'bg-salvaje-faint/40' : 'hover:bg-off-white'
                     }`}
                   >
                     <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
@@ -238,11 +238,11 @@ export function LeadsTableShell({
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleSelect(lead.id)}
-                        className="h-3.5 w-3.5 rounded border-neutral-300 accent-garnet-deep"
+                        className="h-3.5 w-3.5 rounded border-neutral-300 accent-salvaje-deep"
                       />
                     </td>
                     {visibleCols.has('name') && (
-                      <td className="px-3 py-3 font-bold text-neutral-900 group-hover:text-garnet-deep">
+                      <td className="px-3 py-3 font-bold text-neutral-900 group-hover:text-salvaje-deep">
                         {lead.full_name}
                       </td>
                     )}
@@ -263,7 +263,7 @@ export function LeadsTableShell({
                             {lead.tags.slice(0, 2).map((t) => (
                               <span
                                 key={t}
-                                className="rounded-full border border-garnet-pale bg-garnet-faint px-1.5 py-0.5 text-[10px] font-bold text-garnet-deep"
+                                className="rounded-full border border-salvaje-pale bg-salvaje-faint px-1.5 py-0.5 text-[10px] font-bold text-salvaje-deep"
                               >
                                 {t}
                               </span>
@@ -332,7 +332,7 @@ export function LeadsTableShell({
               type="button"
               onClick={() => goToPage(page - 1)}
               disabled={page <= 1}
-              className="rounded-[8px] border border-neutral-200 bg-cream px-3 py-1.5 font-bold text-neutral-700 hover:border-garnet-deep disabled:opacity-30"
+              className="rounded-[8px] border border-neutral-200 bg-cream px-3 py-1.5 font-bold text-neutral-700 hover:border-salvaje-deep disabled:opacity-30"
             >
               ← Anterior
             </button>
@@ -340,7 +340,7 @@ export function LeadsTableShell({
               type="button"
               onClick={() => goToPage(page + 1)}
               disabled={page >= totalPages}
-              className="rounded-[8px] border border-neutral-200 bg-cream px-3 py-1.5 font-bold text-neutral-700 hover:border-garnet-deep disabled:opacity-30"
+              className="rounded-[8px] border border-neutral-200 bg-cream px-3 py-1.5 font-bold text-neutral-700 hover:border-salvaje-deep disabled:opacity-30"
             >
               Siguiente →
             </button>
@@ -382,7 +382,7 @@ function EmptyState() {
   return (
     <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
       <div className="mb-2 text-[40px]">◉</div>
-      <h3 className="text-[16px] font-black text-garnet-deep">
+      <h3 className="text-[16px] font-black text-salvaje-deep">
         Aún no tienes leads
       </h3>
       <p className="mx-auto mt-1 max-w-md text-[13px] text-neutral-500">

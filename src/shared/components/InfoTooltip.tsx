@@ -87,7 +87,7 @@ export function InfoTooltip({
           height: size,
           borderRadius: '50%',
           background: '#FFFFFF',
-          border: '1px solid rgba(107,26,26,0.35)',
+          border: '1px solid rgba(36, 75, 75,0.35)',
           color: '#6B1A1A',
           fontFamily: "'Playfair Display', Georgia, serif",
           fontStyle: 'italic',

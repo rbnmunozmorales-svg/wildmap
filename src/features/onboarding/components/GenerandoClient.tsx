@@ -99,7 +99,7 @@ export function GenerandoClient({ launchId, launchName }: Props) {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.4 }}
           >
-            <div className="mx-auto mb-3 inline-block rounded-full bg-garnet-faint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-garnet">
+            <div className="mx-auto mb-3 inline-block rounded-full bg-salvaje-faint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-salvaje">
               ✦ La fábrica está construyendo tu lanzamiento
             </div>
           </motion.div>
@@ -111,7 +111,7 @@ export function GenerandoClient({ launchId, launchName }: Props) {
           >
             <BrainLoader width={280} height={220} />
           </motion.div>
-          <h1 className="mt-2 font-display text-3xl font-bold text-garnet-deep sm:text-4xl">
+          <h1 className="mt-2 font-display text-3xl font-bold text-salvaje-deep sm:text-4xl">
             {launchName}
           </h1>
           <p className="mx-auto mt-3 max-w-md text-sm text-neutral-600">
@@ -127,7 +127,7 @@ export function GenerandoClient({ launchId, launchName }: Props) {
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-200">
             <motion.div
-              className="h-full bg-garnet"
+              className="h-full bg-salvaje"
               initial={false}
               animate={{ width: `${overallProgress}%` }}
               transition={{ duration: 0.4 }}
@@ -151,7 +151,7 @@ export function GenerandoClient({ launchId, launchName }: Props) {
                           : status === 'failed'
                             ? 'text-status-orange'
                             : status === 'running'
-                              ? 'font-bold text-garnet-deep'
+                              ? 'font-bold text-salvaje-deep'
                               : 'text-neutral-400'
                       }`}
                     >
@@ -230,11 +230,11 @@ function StatusDot({ status }: { status: Status }) {
     return (
       <span className="relative mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center">
         <motion.span
-          className="absolute h-5 w-5 rounded-full bg-garnet-pale"
+          className="absolute h-5 w-5 rounded-full bg-salvaje-pale"
           animate={{ scale: [1, 1.4, 1], opacity: [0.6, 0.2, 0.6] }}
           transition={{ duration: 1.2, repeat: Infinity }}
         />
-        <span className="relative h-2 w-2 rounded-full bg-garnet" />
+        <span className="relative h-2 w-2 rounded-full bg-salvaje" />
       </span>
     )
   }

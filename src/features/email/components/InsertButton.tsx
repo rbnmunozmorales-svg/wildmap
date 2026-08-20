@@ -48,8 +48,8 @@ export function InsertButton({ flowId, atPosition }: Props) {
         disabled={isPending}
         className={`group/btn flex h-7 w-7 items-center justify-center rounded-full text-[14px] font-bold transition-all disabled:opacity-50 ${
           open
-            ? 'rotate-45 bg-garnet-deep text-cream shadow-md'
-            : 'border border-neutral-200 bg-cream text-neutral-400 opacity-0 hover:border-garnet-deep hover:text-garnet-deep group-hover/canvas:opacity-100'
+            ? 'rotate-45 bg-salvaje-deep text-cream shadow-md'
+            : 'border border-neutral-200 bg-cream text-neutral-400 opacity-0 hover:border-salvaje-deep hover:text-salvaje-deep group-hover/canvas:opacity-100'
         }`}
         title="Insertar nodo"
       >
@@ -69,7 +69,7 @@ export function InsertButton({ flowId, atPosition }: Props) {
           <button
             type="button"
             onClick={() => insert('send')}
-            className="flex items-center gap-1.5 rounded-full bg-garnet-deep px-3 py-1 text-[11px] font-bold text-cream hover:bg-garnet-mid"
+            className="flex items-center gap-1.5 rounded-full bg-salvaje-deep px-3 py-1 text-[11px] font-bold text-cream hover:bg-salvaje-mid"
           >
             <span>✈</span>
             <span>Email</span>

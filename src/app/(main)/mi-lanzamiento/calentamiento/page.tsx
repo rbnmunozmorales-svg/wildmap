@@ -59,7 +59,7 @@ export default async function CalentamientoPage() {
   if (list.length === 0 && !launch.event_date) {
     return (
       <div className="mx-auto max-w-2xl py-12 text-center">
-        <h1 className="font-display text-2xl font-bold text-garnet-deep">
+        <h1 className="font-display text-2xl font-bold text-salvaje-deep">
           Configura primero la fecha del evento
         </h1>
         <p className="mt-3 text-[13px] leading-[1.6] text-neutral-600">
@@ -69,7 +69,7 @@ export default async function CalentamientoPage() {
         </p>
         <a
           href="/mi-lanzamiento/evento"
-          className="mt-5 inline-block rounded-full bg-garnet-deep px-5 py-2.5 text-[13px] font-bold text-cream"
+          className="mt-5 inline-block rounded-full bg-salvaje-deep px-5 py-2.5 text-[13px] font-bold text-cream"
         >
           Ir a Evento →
         </a>

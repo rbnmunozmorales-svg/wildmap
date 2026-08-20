@@ -5,7 +5,7 @@ export default function UpdatePasswordPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md space-y-8 p-8">
         <div className="text-center">
-          <h1 className="font-display text-3xl font-bold text-garnet">Nueva contraseña</h1>
+          <h1 className="font-display text-3xl font-bold text-salvaje">Nueva contraseña</h1>
           <p className="mt-2 text-neutral-600">Establece tu nueva contraseña</p>
         </div>
 

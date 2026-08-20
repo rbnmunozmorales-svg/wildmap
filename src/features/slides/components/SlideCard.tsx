@@ -49,9 +49,9 @@ export function SlideCard({
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       title="Click para seleccionar · Doble click para edición a pantalla completa"
-      className={`group relative flex flex-col overflow-hidden rounded-[12px] border bg-cream text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(107,20,38,0.12)] ${
+      className={`group relative flex flex-col overflow-hidden rounded-[12px] border bg-cream text-left transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(36, 75, 75,0.12)] ${
         selected
-          ? 'border-garnet-deep shadow-[0_4px_16px_rgba(107,20,38,0.18)] ring-2 ring-garnet-deep/30'
+          ? 'border-salvaje-deep shadow-[0_4px_16px_rgba(36, 75, 75,0.18)] ring-2 ring-salvaje-deep/30'
           : 'border-neutral-200'
       }`}
     >

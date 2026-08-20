@@ -57,10 +57,10 @@ export function BlockLibrary({ open, kind, onClose, onPick }: Props) {
             onClick={onClose}
           >
             <div onClick={(e) => e.stopPropagation()} className="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-[14px] border border-neutral-200 bg-cream shadow-2xl">
-              <header className="border-b border-neutral-200 bg-garnet-deep px-5 py-4">
+              <header className="border-b border-neutral-200 bg-salvaje-deep px-5 py-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-garnet-pale">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-salvaje-pale">
                       Añadir bloque
                     </div>
                     <div className="mt-0.5 text-[15px] font-black text-cream">
@@ -94,8 +94,8 @@ export function BlockLibrary({ open, kind, onClose, onPick }: Props) {
                     {filtered.map((t) => {
                       const meta = BLOCK_REGISTRY[t]
                       return (
-                        <button key={t} type="button" onClick={() => pick(t)} className="group flex items-start gap-3 rounded-lg border border-neutral-200 bg-cream p-3 text-left transition-colors hover:border-garnet-deep hover:bg-garnet-faint">
-                          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-sand text-[16px] font-bold text-garnet-deep group-hover:bg-cream">
+                        <button key={t} type="button" onClick={() => pick(t)} className="group flex items-start gap-3 rounded-lg border border-neutral-200 bg-cream p-3 text-left transition-colors hover:border-salvaje-deep hover:bg-salvaje-faint">
+                          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-sand text-[16px] font-bold text-salvaje-deep group-hover:bg-cream">
                             {meta.icon}
                           </span>
                           <div className="min-w-0 flex-1">
@@ -117,5 +117,5 @@ export function BlockLibrary({ open, kind, onClose, onPick }: Props) {
 }
 
 function catBtn(active: boolean) {
-  return `rounded-full border px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] transition-colors ${active ? 'border-garnet-deep bg-garnet-deep text-cream' : 'border-neutral-200 bg-cream text-neutral-700 hover:border-garnet-deep'}`
+  return `rounded-full border px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] transition-colors ${active ? 'border-salvaje-deep bg-salvaje-deep text-cream' : 'border-neutral-200 bg-cream text-neutral-700 hover:border-salvaje-deep'}`
 }

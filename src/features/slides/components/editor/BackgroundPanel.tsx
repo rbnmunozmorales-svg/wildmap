@@ -6,12 +6,12 @@ import type { SlideBackground } from '../../types'
 const COLOR_PRESETS = [
   '#FFFFFF', '#FAFAFA', '#F4EFE6', '#F1E8DC', '#FDFAF7',
   '#0E0608', '#1F1F1F', '#0F172A', '#1E293B',
-  '#7A1F2B', '#A82035', '#DC2626', '#EA580C', '#F59E0B',
+  '#2A5757', '#3A7A7A', '#DC2626', '#EA580C', '#F59E0B',
   '#16A34A', '#0891B2', '#2563EB', '#7C3AED', '#DB2777',
 ]
 
 const GRADIENT_PRESETS: Array<{ from: string; to: string; angle: number }> = [
-  { from: '#7A1F2B', to: '#1F0508', angle: 135 },
+  { from: '#2A5757', to: '#1F0508', angle: 135 },
   { from: '#FCA5A5', to: '#7F1D1D', angle: 135 },
   { from: '#0EA5E9', to: '#1E3A8A', angle: 135 },
   { from: '#FDE68A', to: '#F59E0B', angle: 135 },
@@ -99,7 +99,7 @@ export function BackgroundPanel({ value, onChange, onClear, onUpload, onClose }:
               type="button"
               onClick={onClear}
               title="Reset al color del template"
-              className="flex h-7 w-7 items-center justify-center rounded border border-neutral-300 text-[12px] text-neutral-400 hover:border-garnet"
+              className="flex h-7 w-7 items-center justify-center rounded border border-neutral-300 text-[12px] text-neutral-400 hover:border-salvaje"
             >
               ⊘
             </button>
@@ -112,8 +112,8 @@ export function BackgroundPanel({ value, onChange, onClear, onUpload, onClose }:
                 className={`h-7 w-7 rounded border-2 ${
                   value.type === 'solid' &&
                   value.color?.toLowerCase() === c.toLowerCase()
-                    ? 'border-garnet shadow-sm'
-                    : 'border-neutral-200 hover:border-garnet/40'
+                    ? 'border-salvaje shadow-sm'
+                    : 'border-neutral-200 hover:border-salvaje/40'
                 }`}
                 style={{ background: c }}
               />
@@ -149,8 +149,8 @@ export function BackgroundPanel({ value, onChange, onClear, onUpload, onClose }:
                   value.type === 'gradient' &&
                   value.gradientFrom?.toLowerCase() === g.from.toLowerCase() &&
                   value.gradientTo?.toLowerCase() === g.to.toLowerCase()
-                    ? 'border-garnet'
-                    : 'border-neutral-200 hover:border-garnet/40'
+                    ? 'border-salvaje'
+                    : 'border-neutral-200 hover:border-salvaje/40'
                 }`}
                 style={{
                   background: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})`,
@@ -163,7 +163,7 @@ export function BackgroundPanel({ value, onChange, onClear, onUpload, onClose }:
               <div className="mb-1 text-[10px] font-bold text-neutral-500">DESDE</div>
               <input
                 type="color"
-                value={value.gradientFrom ?? '#7A1F2B'}
+                value={value.gradientFrom ?? '#2A5757'}
                 onChange={(e) =>
                   onChange({
                     type: 'gradient',
@@ -183,7 +183,7 @@ export function BackgroundPanel({ value, onChange, onClear, onUpload, onClose }:
                 onChange={(e) =>
                   onChange({
                     type: 'gradient',
-                    gradientFrom: value.gradientFrom ?? '#7A1F2B',
+                    gradientFrom: value.gradientFrom ?? '#2A5757',
                     gradientTo: e.target.value,
                     gradientAngle: value.gradientAngle ?? 135,
                   })
@@ -205,7 +205,7 @@ export function BackgroundPanel({ value, onChange, onClear, onUpload, onClose }:
               onChange={(e) =>
                 onChange({
                   type: 'gradient',
-                  gradientFrom: value.gradientFrom ?? '#7A1F2B',
+                  gradientFrom: value.gradientFrom ?? '#2A5757',
                   gradientTo: value.gradientTo ?? '#1F0508',
                   gradientAngle: Number(e.target.value),
                 })
@@ -232,7 +232,7 @@ export function BackgroundPanel({ value, onChange, onClear, onUpload, onClose }:
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={isUploading}
-            className="flex w-full items-center justify-center gap-2 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 p-4 text-[12px] font-bold text-neutral-700 hover:border-garnet/40 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 p-4 text-[12px] font-bold text-neutral-700 hover:border-salvaje/40 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isUploading ? '⏳ Subiendo…' : '📤 Subir imagen de fondo'}
           </button>

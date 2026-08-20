@@ -5,7 +5,7 @@
  *   import { getResolvedTheme, ALL_THEMES, type ThemeId } from
  *     '@/features/slides/themes'
  *
- *   const theme = getResolvedTheme('elegante_calido', '#7A1F2B', '#F5E0D0')
+ *   const theme = getResolvedTheme('elegante_calido', '#2A5757', '#F5E0D0')
  *   // theme.colors.background → '#F5E0D0'
  *   // theme.colors.text → '#1A1A1A'
  *   // theme.typography.titleScale → 1.4
@@ -62,7 +62,7 @@ export function getResolvedTheme(
 ): ResolvedTheme {
   const id = (themeId && THEMES_BY_ID[themeId]) ? themeId : DEFAULT_THEME_ID
   const base = THEMES_BY_ID[id] ?? THEMES_BY_ID[DEFAULT_THEME_ID]
-  const primary = isValidHex(brandPrimary) ? brandPrimary! : '#7A1F2B'
+  const primary = isValidHex(brandPrimary) ? brandPrimary! : '#2A5757'
   const secondary = isValidHex(brandSecondary) ? brandSecondary! : '#F1E8DC'
   const colors = base.applyBrand(primary, secondary)
   return { base, colors }

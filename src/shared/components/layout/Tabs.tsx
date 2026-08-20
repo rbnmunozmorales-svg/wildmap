@@ -27,8 +27,8 @@ export function Tabs({ tabs }: TabsProps) {
             href={t.href}
             className={`-mb-[2px] border-b-2 px-5 py-2 text-[13.5px] font-medium transition-colors ${
               isActive
-                ? 'border-garnet text-garnet'
-                : 'border-transparent text-neutral-500 hover:text-garnet'
+                ? 'border-salvaje text-salvaje'
+                : 'border-transparent text-neutral-500 hover:text-salvaje'
             }`}
           >
             {t.label}

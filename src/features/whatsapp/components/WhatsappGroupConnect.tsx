@@ -112,7 +112,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                 WebkitBackdropFilter: 'blur(24px) saturate(180%)',
                 border: '1px solid rgba(255,255,255,0.55)',
                 boxShadow:
-                  '0 32px 64px -24px rgba(107,20,38,0.32), inset 0 1px 0 rgba(255,255,255,0.75)',
+                  '0 32px 64px -24px rgba(36, 75, 75,0.32), inset 0 1px 0 rgba(255,255,255,0.75)',
               }}
             >
               <div className="p-6">
@@ -162,7 +162,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                       placeholder="Ej. Mi comunidad Paz Canina"
                       className="w-full rounded-md px-3 py-2 text-[13px]"
                       style={{
-                        border: '1px solid rgba(107,26,26,0.20)',
+                        border: '1px solid rgba(36, 75, 75,0.20)',
                         background: '#FFFFFF',
                       }}
                     />
@@ -188,7 +188,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                       placeholder="https://chat.whatsapp.com/XXXX"
                       className="w-full rounded-md px-3 py-2 text-[13px]"
                       style={{
-                        border: '1px solid rgba(107,26,26,0.20)',
+                        border: '1px solid rgba(36, 75, 75,0.20)',
                         background: '#FFFFFF',
                       }}
                     />

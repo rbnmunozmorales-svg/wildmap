@@ -10,9 +10,9 @@ import {
   type CaptacionContent,
 } from '../services/captacionService'
 
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
-const GARNET_ROSE = '#A85565'
+const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_BORDER = '#7B2D2D'
+const SALVAJE_ROSE = '#A85565'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"
@@ -47,7 +47,7 @@ export function CaptacionClient({
             fontWeight: 700,
             letterSpacing: '0.16em',
             textTransform: 'uppercase',
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             opacity: 0.85,
           }}
         >
@@ -58,7 +58,7 @@ export function CaptacionClient({
           style={{
             fontFamily: fontSerif,
             fontWeight: 700,
-            color: GARNET_DEEP,
+            color: SALVAJE_DEEP,
             fontSize: 'clamp(1.8rem, 3.6vw, 2.6rem)',
             lineHeight: 1.15,
             letterSpacing: '-0.01em',
@@ -195,7 +195,7 @@ function BloqueOrganico({
               <div
                 key={i}
                 style={{
-                  border: `1.5px solid ${isOpen ? GARNET_DEEP : GARNET_BORDER}`,
+                  border: `1.5px solid ${isOpen ? SALVAJE_DEEP : SALVAJE_BORDER}`,
                   borderRadius: '12px',
                   backgroundColor: '#FFFFFF',
                   overflow: 'hidden',
@@ -213,7 +213,7 @@ function BloqueOrganico({
                       fontWeight: 700,
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: GARNET_DEEP,
+                      color: SALVAJE_DEEP,
                       opacity: 0.85,
                       flexShrink: 0,
                       marginTop: 4,
@@ -227,7 +227,7 @@ function BloqueOrganico({
                         fontFamily: fontSerif,
                         fontWeight: 700,
                         fontSize: '15.5px',
-                        color: GARNET_DEEP,
+                        color: SALVAJE_DEEP,
                         lineHeight: 1.35,
                       }}
                     >
@@ -236,7 +236,7 @@ function BloqueOrganico({
                   </div>
                   <span
                     style={{
-                      color: GARNET_DEEP,
+                      color: SALVAJE_DEEP,
                       fontSize: '13px',
                       transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                       transition: 'transform 0.2s',
@@ -295,7 +295,7 @@ function BloqueOrganico({
                     >
                       {r.desarrollo.map((p, j) => (
                         <li key={j} className="flex gap-2.5">
-                          <span style={{ color: GARNET_ROSE, fontWeight: 700 }}>
+                          <span style={{ color: SALVAJE_ROSE, fontWeight: 700 }}>
                             {j + 1}.
                           </span>
                           <span>{p}</span>
@@ -310,7 +310,7 @@ function BloqueOrganico({
                         fontFamily: fontSans,
                         fontSize: '13.5px',
                         fontStyle: 'italic',
-                        color: GARNET_ROSE,
+                        color: SALVAJE_ROSE,
                         lineHeight: 1.55,
                       }}
                     >
@@ -326,8 +326,8 @@ function BloqueOrganico({
                         }
                         style={{
                           background: 'transparent',
-                          border: `1px solid ${GARNET_BORDER}`,
-                          color: GARNET_DEEP,
+                          border: `1px solid ${SALVAJE_BORDER}`,
+                          color: SALVAJE_DEEP,
                           fontFamily: fontSans,
                           fontWeight: 600,
                           fontSize: '11.5px',
@@ -388,7 +388,7 @@ function BloqueOrganico({
                               style={{
                                 fontFamily: fontMono,
                                 fontSize: '11px',
-                                color: GARNET_DEEP,
+                                color: SALVAJE_DEEP,
                                 backgroundColor: '#F5EDE6',
                                 padding: '3px 9px',
                                 borderRadius: '999px',
@@ -468,7 +468,7 @@ function BloqueAds({
             <div
               key={i}
               style={{
-                border: `1.5px solid ${GARNET_BORDER}`,
+                border: `1.5px solid ${SALVAJE_BORDER}`,
                 borderRadius: '12px',
                 backgroundColor: '#FFFFFF',
                 padding: '16px',
@@ -481,7 +481,7 @@ function BloqueAds({
                   fontFamily: fontSerif,
                   fontWeight: 700,
                   fontSize: '17px',
-                  color: GARNET_DEEP,
+                  color: SALVAJE_DEEP,
                   lineHeight: 1.3,
                 }}
               >
@@ -507,7 +507,7 @@ function BloqueAds({
                   fontFamily: fontSans,
                   fontSize: '13px',
                   fontStyle: 'italic',
-                  color: GARNET_ROSE,
+                  color: SALVAJE_ROSE,
                 }}
               >
                 {a.cta}
@@ -526,7 +526,7 @@ function BloqueAds({
                   <span
                     style={{
                       display: 'inline-block',
-                      backgroundColor: GARNET_DEEP,
+                      backgroundColor: SALVAJE_DEEP,
                       color: '#FFFFFF',
                       padding: '3px 9px',
                       borderRadius: '999px',
@@ -564,15 +564,15 @@ function BloqueAds({
                 }}
               >
                 <div>
-                  <strong style={{ color: GARNET_DEEP }}>Edad: </strong>
+                  <strong style={{ color: SALVAJE_DEEP }}>Edad: </strong>
                   {a.segmentacion.edad}
                 </div>
                 <div>
-                  <strong style={{ color: GARNET_DEEP }}>Intereses: </strong>
+                  <strong style={{ color: SALVAJE_DEEP }}>Intereses: </strong>
                   {a.segmentacion.intereses.join(', ')}
                 </div>
                 <div>
-                  <strong style={{ color: GARNET_DEEP }}>
+                  <strong style={{ color: SALVAJE_DEEP }}>
                     Comportamientos:{' '}
                   </strong>
                   {a.segmentacion.comportamientos.join(', ')}
@@ -644,7 +644,7 @@ function BloqueCalendario({
       {dias.length > 0 && (
         <div
           style={{
-            border: `1.5px solid ${GARNET_BORDER}`,
+            border: `1.5px solid ${SALVAJE_BORDER}`,
             borderRadius: '12px',
             backgroundColor: '#FFFFFF',
             overflow: 'hidden',
@@ -682,7 +682,7 @@ function BloqueCalendario({
                       style={{
                         display: 'inline-block',
                         backgroundColor: '#F5EDE6',
-                        color: GARNET_DEEP,
+                        color: SALVAJE_DEEP,
                         padding: '3px 9px',
                         borderRadius: '999px',
                         fontSize: '11px',
@@ -700,8 +700,8 @@ function BloqueCalendario({
                       onClick={() => setOpenDay(isOpen ? null : i)}
                       style={{
                         background: 'transparent',
-                        border: `1px solid ${GARNET_BORDER}`,
-                        color: GARNET_DEEP,
+                        border: `1px solid ${SALVAJE_BORDER}`,
+                        color: SALVAJE_DEEP,
                         fontFamily: fontSans,
                         fontWeight: 600,
                         fontSize: '11px',
@@ -776,11 +776,11 @@ function BlockShell({
     <section
       style={{
         backgroundColor: '#DCCFB4',
-        border: '1px solid rgba(107,26,26,0.08)',
+        border: '1px solid rgba(36, 75, 75,0.08)',
         borderRadius: '20px',
         padding: 'clamp(20px, 3vw, 28px)',
         boxShadow:
-          '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
+          '0 2px 0 rgba(36, 75, 75,0.05), 0 18px 40px -22px rgba(36, 75, 75,0.22)',
       }}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -792,7 +792,7 @@ function BlockShell({
               fontWeight: 700,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               opacity: 0.78,
             }}
           >
@@ -803,7 +803,7 @@ function BlockShell({
             style={{
               fontFamily: fontSerif,
               fontWeight: 700,
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               fontSize: '20px',
               lineHeight: 1.25,
             }}
@@ -827,7 +827,7 @@ function BlockShell({
           onClick={onRegen}
           disabled={pending}
           style={{
-            backgroundColor: pending ? '#A85565' : GARNET_DEEP,
+            backgroundColor: pending ? '#A85565' : SALVAJE_DEEP,
             color: '#FFFFFF',
             fontFamily: fontSans,
             fontWeight: 600,
@@ -868,7 +868,7 @@ function BlockShell({
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                backgroundColor: GARNET_DEEP,
+                backgroundColor: SALVAJE_DEEP,
               }}
               animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85] }}
               transition={{
@@ -883,7 +883,7 @@ function BlockShell({
             style={{
               fontFamily: fontSans,
               fontSize: '12.5px',
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               opacity: 0.85,
             }}
           >
@@ -930,7 +930,7 @@ function SubLabel({
         fontWeight: 700,
         letterSpacing: '0.14em',
         textTransform: 'uppercase',
-        color: GARNET_DEEP,
+        color: SALVAJE_DEEP,
         opacity: 0.85,
       }}
     >
@@ -948,7 +948,7 @@ function Th({ children }: { children: React.ReactNode }) {
         fontWeight: 700,
         letterSpacing: '0.12em',
         textTransform: 'uppercase',
-        color: GARNET_DEEP,
+        color: SALVAJE_DEEP,
       }}
     >
       {children}

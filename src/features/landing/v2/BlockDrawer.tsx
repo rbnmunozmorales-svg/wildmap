@@ -48,9 +48,9 @@ export function BlockDrawer({ block, onClose, onSave }: Props) {
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
             className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-neutral-200 bg-cream shadow-2xl"
           >
-            <header className="flex items-center justify-between border-b border-neutral-200 bg-garnet-deep px-5 py-4">
+            <header className="flex items-center justify-between border-b border-neutral-200 bg-salvaje-deep px-5 py-4">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-garnet-pale">
+                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-salvaje-pale">
                   Editar bloque
                 </div>
                 <div className="mt-0.5 text-[16px] font-black text-cream">
@@ -387,7 +387,7 @@ export function MethodBlockFields<T extends BlockType>({
         <div className="space-y-4">
           <Field label="Título"><input value={d.titulo} onChange={(e) => setData<'modulos_programa'>((x) => ({ ...x, titulo: e.target.value }))} className={input()} /></Field>
           <div>
-            <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">Módulos</div>
+            <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">Módulos</div>
             <div className="space-y-3">
               {d.modulos.map((m, idx) => (
                 <div key={idx} className="rounded-md border border-neutral-200 bg-off-white p-3">
@@ -401,7 +401,7 @@ export function MethodBlockFields<T extends BlockType>({
                 </div>
               ))}
             </div>
-            <button type="button" onClick={() => setData<'modulos_programa'>((x) => ({ ...x, modulos: [...d.modulos, { numero: String(d.modulos.length + 1).padStart(2, '0'), nombre: '', descripcion: '', sesiones: [] }] }))} className="mt-2 text-[12px] font-bold text-garnet-deep hover:underline">+ Añadir módulo</button>
+            <button type="button" onClick={() => setData<'modulos_programa'>((x) => ({ ...x, modulos: [...d.modulos, { numero: String(d.modulos.length + 1).padStart(2, '0'), nombre: '', descripcion: '', sesiones: [] }] }))} className="mt-2 text-[12px] font-bold text-salvaje-deep hover:underline">+ Añadir módulo</button>
           </div>
         </div>
       )
@@ -478,7 +478,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <label className="block">
       <div className="mb-1.5 flex items-center gap-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
           {label}
         </span>
         {hint && <InfoTooltip>{hint}</InfoTooltip>}
@@ -489,11 +489,11 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 function input() {
-  return 'block w-full rounded-md border border-neutral-200 bg-off-white px-3 py-2.5 text-[14px] text-neutral-900 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-deep'
+  return 'block w-full rounded-md border border-neutral-200 bg-off-white px-3 py-2.5 text-[14px] text-neutral-900 focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-deep'
 }
 
 function btnSel(active: boolean) {
-  return `flex-1 rounded-md border px-3 py-2 text-[12px] font-bold transition-colors ${active ? 'border-garnet-deep bg-garnet-faint text-garnet-deep' : 'border-neutral-200 bg-cream text-neutral-700'}`
+  return `flex-1 rounded-md border px-3 py-2 text-[12px] font-bold transition-colors ${active ? 'border-salvaje-deep bg-salvaje-faint text-salvaje-deep' : 'border-neutral-200 bg-cream text-neutral-700'}`
 }
 
 function AlignField({ value, onChange }: { value: 'left' | 'center'; onChange: (v: 'left' | 'center') => void }) {
@@ -511,7 +511,7 @@ function AlignField({ value, onChange }: { value: 'left' | 'center'; onChange: (
 function StringList({ label, items, onChange }: { label: string; items: string[]; onChange: (items: string[]) => void }) {
   return (
     <div>
-      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">{label}</div>
+      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">{label}</div>
       <div className="space-y-2">
         {items.map((it, i) => (
           <div key={i} className="flex gap-2">
@@ -520,7 +520,7 @@ function StringList({ label, items, onChange }: { label: string; items: string[]
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => onChange([...items, ''])} className="mt-2 text-[12px] font-bold text-garnet-deep hover:underline">+ Añadir</button>
+      <button type="button" onClick={() => onChange([...items, ''])} className="mt-2 text-[12px] font-bold text-salvaje-deep hover:underline">+ Añadir</button>
     </div>
   )
 }
@@ -546,7 +546,7 @@ function ObjectList<T extends Record<string, unknown>>({
 }) {
   return (
     <div>
-      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">{label}</div>
+      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">{label}</div>
       <div className="space-y-3">
         {items.map((it, idx) => (
           <div key={idx} className="rounded-md border border-neutral-200 bg-off-white p-3">
@@ -566,7 +566,7 @@ function ObjectList<T extends Record<string, unknown>>({
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => onChange([...items, { ...empty }])} className="mt-2 text-[12px] font-bold text-garnet-deep hover:underline">+ Añadir</button>
+      <button type="button" onClick={() => onChange([...items, { ...empty }])} className="mt-2 text-[12px] font-bold text-salvaje-deep hover:underline">+ Añadir</button>
     </div>
   )
 }

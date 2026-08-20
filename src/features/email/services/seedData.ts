@@ -41,7 +41,7 @@ function placeholderBody(opts: {
 }): string {
   const cta = opts.cta
     ? `\n  <p style="margin:24px 0;text-align:center;">
-    <a href="${opts.cta.href}" style="display:inline-block;background:#7A1F2B;color:#FDFAF7;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;">${opts.cta.label}</a>
+    <a href="${opts.cta.href}" style="display:inline-block;background:#2A5757;color:#FDFAF7;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;">${opts.cta.label}</a>
   </p>`
     : ''
   const pd = opts.pd ? `\n  <p style="margin-top:18px;color:#4A3038;"><strong>PD:</strong> ${opts.pd}</p>` : ''

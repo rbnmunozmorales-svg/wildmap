@@ -8,7 +8,7 @@
 
 import { FEATURE_ICONS, type FeatureIconKey } from './FeatureIcons'
 
-const GARNET_DEEP = '#6B1A1A'
+const SALVAJE_DEEP = '#6B1A1A'
 const SUBTITLE_GRAY = '#5C5249'
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"
@@ -26,7 +26,7 @@ export function HomeFeatureCard({ iconKey, title, description }: Props) {
       className="group flex h-full flex-col transition-colors"
       style={{
         backgroundColor: '#FFFFFF',
-        border: '1px solid rgba(107,26,26,0.10)',
+        border: '1px solid rgba(36, 75, 75,0.10)',
         borderRadius: '12px',
         padding: '24px',
       }}
@@ -36,20 +36,20 @@ export function HomeFeatureCard({ iconKey, title, description }: Props) {
           width: '38px',
           height: '38px',
           borderRadius: '8px',
-          backgroundColor: 'rgba(107,26,26,0.06)',
+          backgroundColor: 'rgba(36, 75, 75,0.06)',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: '18px',
         }}
       >
-        <Icon size={20} color={GARNET_DEEP} />
+        <Icon size={20} color={SALVAJE_DEEP} />
       </div>
       <h3
         style={{
           fontFamily: fontSerif,
           fontWeight: 600,
-          color: GARNET_DEEP,
+          color: SALVAJE_DEEP,
           fontSize: '16px',
           lineHeight: 1.3,
           letterSpacing: '-0.01em',

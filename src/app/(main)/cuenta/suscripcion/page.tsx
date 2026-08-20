@@ -10,7 +10,7 @@ export default async function SubscripcionPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <header className="mb-6">
-        <h1 className="text-[22px] font-bold text-garnet-deep">Suscripción</h1>
+        <h1 className="text-[22px] font-bold text-salvaje-deep">Suscripción</h1>
         <p className="mt-1.5 text-[13px] leading-[1.6] text-neutral-500">
           Gestiona tu plan, método de pago y facturación.
         </p>

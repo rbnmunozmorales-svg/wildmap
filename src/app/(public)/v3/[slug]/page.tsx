@@ -54,7 +54,7 @@ async function loadPublic(slug: string) {
   return {
     slug,
     page,
-    brand: { primary: colors.primary || '#8B1A2B', secondary: colors.secondary || '#F7E8EA', font: fonts.primary || 'Lato' },
+    brand: { primary: colors.primary || '#2F6262', secondary: colors.secondary || '#F7E8EA', font: fonts.primary || 'Lato' },
     font: fonts.primary || 'Lato',
   }
 }

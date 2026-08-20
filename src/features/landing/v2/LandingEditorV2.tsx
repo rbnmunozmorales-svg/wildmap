@@ -216,8 +216,8 @@ export function LandingEditorV2({
   return (
     <div className="space-y-4">
       {/* Top bar — directiva + publicación */}
-      <div className="rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(107,20,38,0.04)]">
-        <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-garnet-deep px-5 py-3">
+      <div className="rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]">
+        <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-salvaje-deep px-5 py-3">
           <div className="flex flex-1 items-center gap-2.5">
             <span className="text-base">✦</span>
             <input
@@ -248,7 +248,7 @@ export function LandingEditorV2({
               </div>
               <div className="mt-0.5 truncate text-[12.5px] text-neutral-700">
                 {isPublished && publicUrl ? (
-                  <span className="font-mono text-garnet-deep">{publicUrl.replace(/^https?:\/\//, '')}</span>
+                  <span className="font-mono text-salvaje-deep">{publicUrl.replace(/^https?:\/\//, '')}</span>
                 ) : isPublished ? 'Sin URL' : filled ? 'Pulsa Publicar para activar la URL pública' : 'Genera la landing para empezar'}
                 {publishedAt && isPublished && (
                   <span className="ml-2 text-[11px] text-neutral-400">desde {new Date(publishedAt).toLocaleDateString('es-ES')}</span>
@@ -289,11 +289,11 @@ export function LandingEditorV2({
       </div>
 
       {!filled ? (
-        <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center shadow-[0_1px_3px_rgba(107,20,38,0.04)]">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-garnet-faint text-[20px]">
+        <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-salvaje-faint text-[20px]">
             {kind === 'venta' ? '🛒' : '✦'}
           </div>
-          <h2 className="text-[16px] font-black text-garnet-deep">
+          <h2 className="text-[16px] font-black text-salvaje-deep">
             Aún no hay landing de {kind}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-[13px] text-neutral-500">

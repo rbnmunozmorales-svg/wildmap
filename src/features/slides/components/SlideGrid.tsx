@@ -135,7 +135,7 @@ export function SlideGrid({
         {phases.map((p) => (
           <section key={p.key} className="mb-8">
             <header className="mb-3 flex items-center gap-3">
-              <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+              <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
                 Fase {phaseNum(p.key)} · {PHASE_LABELS[p.key as keyof typeof PHASE_LABELS]}
               </h3>
               <span className="font-mono text-[11px] text-neutral-400">
@@ -193,7 +193,7 @@ export function SlideGrid({
           type="button"
           onClick={handleRegenerate}
           disabled={isPending}
-          className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep disabled:opacity-50"
+          className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep disabled:opacity-50"
         >
           ↻ Regenerar
         </button>
@@ -204,7 +204,7 @@ export function SlideGrid({
             // Por ahora abre el panel del primer slide para "editar guión"
             if (data.slides.length > 0) setSelectedId(data.slides[0].id)
           }}
-          className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep"
+          className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep"
         >
           ✎ Editar guión
         </Link>
@@ -212,7 +212,7 @@ export function SlideGrid({
           type="button"
           onClick={() => handleExport('pdf')}
           disabled={exporting !== null}
-          className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep disabled:opacity-50"
+          className="rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep disabled:opacity-50"
         >
           {exporting === 'pdf' ? 'Generando PDF…' : '↓ Descargar PDF'}
         </button>
@@ -220,7 +220,7 @@ export function SlideGrid({
           type="button"
           onClick={() => handleExport('pptx')}
           disabled={exporting !== null}
-          className="rounded-md bg-garnet-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+          className="rounded-md bg-salvaje-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
         >
           {exporting === 'pptx' ? 'Generando PPTX…' : '↓ Descargar PPTX'}
         </button>

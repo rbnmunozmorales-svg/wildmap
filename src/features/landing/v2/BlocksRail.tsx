@@ -63,8 +63,8 @@ export function BlocksRail({
   }
 
   return (
-    <aside className="sticky top-4 flex h-[calc(100vh-200px)] w-[300px] flex-shrink-0 flex-col overflow-hidden rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(107,20,38,0.04)]">
-      <div className="flex items-center justify-between border-b border-neutral-200 bg-garnet-deep px-4 py-3">
+    <aside className="sticky top-4 flex h-[calc(100vh-200px)] w-[300px] flex-shrink-0 flex-col overflow-hidden rounded-[14px] border border-neutral-200 bg-cream shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]">
+      <div className="flex items-center justify-between border-b border-neutral-200 bg-salvaje-deep px-4 py-3">
         <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-cream">{headerLabel}</span>
         <span className="rounded-full border border-cream/25 bg-cream/15 px-2.5 py-0.5 text-[10px] font-bold text-cream">
           {blocks.filter((b) => !b.hidden).length}/{blocks.length}
@@ -95,7 +95,7 @@ export function BlocksRail({
       <button
         type="button"
         onClick={onOpenLibrary}
-        className="border-t border-neutral-200 bg-sand px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.1em] text-garnet-deep transition-colors hover:bg-garnet-faint"
+        className="border-t border-neutral-200 bg-sand px-4 py-3 text-left text-[12px] font-bold uppercase tracking-[0.1em] text-salvaje-deep transition-colors hover:bg-salvaje-faint"
       >
         + Añadir bloque
       </button>
@@ -134,14 +134,14 @@ function SortableItem({
     <li ref={setNodeRef} style={style}>
       <div
         className={`group flex items-center gap-1.5 rounded-[8px] px-1.5 py-1.5 transition-colors ${
-          isActive ? 'bg-garnet-faint' : 'hover:bg-sand'
+          isActive ? 'bg-salvaje-faint' : 'hover:bg-sand'
         } ${block.hidden ? 'opacity-50' : ''}`}
       >
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab touch-none rounded p-1 text-neutral-300 transition-colors hover:text-garnet-deep active:cursor-grabbing"
+          className="cursor-grab touch-none rounded p-1 text-neutral-300 transition-colors hover:text-salvaje-deep active:cursor-grabbing"
           title="Arrastrar"
           aria-label="Arrastrar para reordenar"
         >
@@ -160,11 +160,11 @@ function SortableItem({
           onClick={() => onSelect(block.id)}
           className="flex flex-1 items-center gap-2 text-left"
         >
-          <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${isActive ? 'bg-garnet-deep text-cream' : 'bg-sand text-garnet-deep'}`}>
+          <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${isActive ? 'bg-salvaje-deep text-cream' : 'bg-sand text-salvaje-deep'}`}>
             {meta.icon}
           </span>
           <div className="min-w-0 flex-1">
-            <div className={`truncate text-[12.5px] font-bold ${isActive ? 'text-garnet-deep' : 'text-neutral-900'}`}>
+            <div className={`truncate text-[12.5px] font-bold ${isActive ? 'text-salvaje-deep' : 'text-neutral-900'}`}>
               {meta.label}
             </div>
             <div className="truncate text-[9.5px] uppercase tracking-[0.08em] text-neutral-400">
@@ -173,11 +173,11 @@ function SortableItem({
           </div>
         </button>
 
-        <button type="button" onClick={() => onToggleVisibility(block.id)} className="rounded p-1 text-neutral-400 transition-colors hover:bg-cream hover:text-garnet-deep" title={block.hidden ? 'Mostrar' : 'Ocultar'}>
+        <button type="button" onClick={() => onToggleVisibility(block.id)} className="rounded p-1 text-neutral-400 transition-colors hover:bg-cream hover:text-salvaje-deep" title={block.hidden ? 'Mostrar' : 'Ocultar'}>
           <span className="text-[11px]">{block.hidden ? '○' : '●'}</span>
         </button>
 
-        <button type="button" onClick={() => onDuplicate(block.id)} className="rounded p-1 text-neutral-400 transition-colors hover:bg-cream hover:text-garnet-deep" title="Duplicar">
+        <button type="button" onClick={() => onDuplicate(block.id)} className="rounded p-1 text-neutral-400 transition-colors hover:bg-cream hover:text-salvaje-deep" title="Duplicar">
           <span className="text-[11px]">⧉</span>
         </button>
 

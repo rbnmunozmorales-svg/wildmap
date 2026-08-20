@@ -89,7 +89,7 @@ function renderBlock(b: Block, key: number): ReactNode {
     return (
       <h3
         key={key}
-        className="mt-1 text-[15px] font-bold uppercase tracking-upper text-garnet-deep"
+        className="mt-1 text-[15px] font-bold uppercase tracking-upper text-salvaje-deep"
       >
         {renderInline(b.text)}
       </h3>
@@ -107,7 +107,7 @@ function renderBlock(b: Block, key: number): ReactNode {
       <ul key={key} className="space-y-1.5 pl-1">
         {b.items.map((it, i) => (
           <li key={i} className="flex items-start gap-2">
-            <span className="mt-2 block h-1 w-1 flex-shrink-0 rounded-full bg-garnet" />
+            <span className="mt-2 block h-1 w-1 flex-shrink-0 rounded-full bg-salvaje" />
             <span>{renderInline(it)}</span>
           </li>
         ))}

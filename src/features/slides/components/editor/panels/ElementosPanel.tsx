@@ -28,10 +28,10 @@ export function ElementosPanel({ api }: { api: CanvasApi | null }) {
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => api?.addShape(s.kind)}
-            className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-white text-neutral-700 transition hover:border-garnet hover:bg-neutral-50"
+            className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-white text-neutral-700 transition hover:border-salvaje hover:bg-neutral-50"
             title={s.label}
           >
-            <span className="flex h-8 w-8 items-center justify-center text-garnet">
+            <span className="flex h-8 w-8 items-center justify-center text-salvaje">
               {s.preview}
             </span>
             <span className="text-[10px] font-medium">{s.label}</span>

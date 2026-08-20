@@ -527,7 +527,7 @@ function NodeWrap({ id, kind, selected, busy, onSelect, bg, draggableId, onDupli
       ref={setNodeRef}
       data-node-id={id}
       onClick={(e) => { e.stopPropagation(); onSelect(id) }}
-      className={`group relative cursor-pointer ${selected ? 'ring-2 ring-inset ring-garnet-deep' : 'hover:ring-1 hover:ring-inset hover:ring-garnet-pale'} ${busy ? 'animate-pulse' : ''}`}
+      className={`group relative cursor-pointer ${selected ? 'ring-2 ring-inset ring-salvaje-deep' : 'hover:ring-1 hover:ring-inset hover:ring-salvaje-pale'} ${busy ? 'animate-pulse' : ''}`}
       style={{ background: bg, ...style }}
     >
       {/* Toolbar superior izquierda — etiqueta de tipo */}
@@ -546,7 +546,7 @@ function NodeWrap({ id, kind, selected, busy, onSelect, bg, draggableId, onDupli
           {kind === 'method' && onRegenerate && (
             <button type="button" disabled={busy}
               onClick={(e) => { e.stopPropagation(); setAskOpen((v) => !v) }}
-              className="flex items-center gap-1 rounded-md bg-garnet-deep px-3 py-1.5 text-[11px] font-bold text-cream shadow-md hover:bg-garnet-mid disabled:opacity-50"
+              className="flex items-center gap-1 rounded-md bg-salvaje-deep px-3 py-1.5 text-[11px] font-bold text-cream shadow-md hover:bg-salvaje-mid disabled:opacity-50"
               title="Regenerar con IA">
               <span>✦</span>
               <span>{busy ? 'Generando…' : 'IA'}</span>
@@ -563,17 +563,17 @@ function NodeWrap({ id, kind, selected, busy, onSelect, bg, draggableId, onDupli
         </div>
         {askOpen && kind === 'method' && (
           <div className="pointer-events-auto w-[300px] rounded-lg border bg-white p-3 shadow-xl" style={{ borderColor: '#D9CFBF' }} onClick={(e) => e.stopPropagation()}>
-            <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">Pídele a la IA</div>
+            <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">Pídele a la IA</div>
             <textarea autoFocus rows={3} value={directive} onChange={(e) => setDirective(e.target.value)}
               placeholder="Más urgencia · más cercano · acortar copy…"
-              className="w-full resize-none rounded-md border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] text-neutral-900 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-deep"
+              className="w-full resize-none rounded-md border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] text-neutral-900 focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-deep"
               onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submitAI() } }}
             />
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="text-[10px] text-neutral-400">⌘+↵ enviar</span>
               <div className="flex gap-1.5">
-                <button type="button" onClick={() => onRegenerate?.('')} className="rounded-md border border-neutral-200 bg-cream px-3 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep">Solo regenerar</button>
-                <button type="button" onClick={submitAI} className="rounded-md bg-garnet-deep px-3 py-1.5 text-[11px] font-bold text-cream hover:bg-garnet-mid">✦ Aplicar</button>
+                <button type="button" onClick={() => onRegenerate?.('')} className="rounded-md border border-neutral-200 bg-cream px-3 py-1.5 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep">Solo regenerar</button>
+                <button type="button" onClick={submitAI} className="rounded-md bg-salvaje-deep px-3 py-1.5 text-[11px] font-bold text-cream hover:bg-salvaje-mid">✦ Aplicar</button>
               </div>
             </div>
           </div>
@@ -655,7 +655,7 @@ function ElementWrap({ id, selected, busy, onSelect, onDuplicate, onDelete, onRe
       ref={setNodeRef}
       data-el-id={id}
       onClick={(e) => { e.stopPropagation(); onSelect(id) }}
-      className={`group/el relative my-1 rounded ${selected ? 'ring-2 ring-garnet-deep ring-offset-1' : 'hover:ring-1 hover:ring-garnet-pale'} ${busy ? 'animate-pulse' : ''}`}
+      className={`group/el relative my-1 rounded ${selected ? 'ring-2 ring-salvaje-deep ring-offset-1' : 'hover:ring-1 hover:ring-salvaje-pale'} ${busy ? 'animate-pulse' : ''}`}
       style={style}
     >
       <div className={`pointer-events-none absolute -left-2 top-1 z-10 flex flex-col gap-1 transition-opacity ${selected ? 'opacity-100' : 'opacity-0 group-hover/el:opacity-100'}`}>
@@ -668,18 +668,18 @@ function ElementWrap({ id, selected, busy, onSelect, onDuplicate, onDelete, onRe
         <div className={`pointer-events-none absolute -right-2 top-1 z-10 flex flex-col items-end gap-1 transition-opacity ${selected || askOpen ? 'opacity-100' : 'opacity-0 group-hover/el:opacity-100'}`}>
           <button type="button" disabled={busy}
             onClick={(e) => { e.stopPropagation(); setAskOpen((v) => !v) }}
-            className="pointer-events-auto flex items-center gap-1 rounded-md bg-garnet-deep px-2.5 py-1 text-[11px] font-bold text-cream shadow ring-1 ring-garnet-deep/20 hover:bg-garnet-mid disabled:opacity-50"
+            className="pointer-events-auto flex items-center gap-1 rounded-md bg-salvaje-deep px-2.5 py-1 text-[11px] font-bold text-cream shadow ring-1 ring-salvaje-deep/20 hover:bg-salvaje-mid disabled:opacity-50"
             title="Regenerar con IA"><span>✦</span><span>{busy ? '…' : 'IA'}</span></button>
           {askOpen && (
             <div className="pointer-events-auto w-[280px] rounded-lg border bg-white p-3 shadow-xl" style={{ borderColor: '#D9CFBF' }} onClick={(e) => e.stopPropagation()}>
-              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">Pídele a la IA</div>
+              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">Pídele a la IA</div>
               <textarea autoFocus rows={2} value={directive} onChange={(e) => setDirective(e.target.value)}
                 placeholder="Más urgencia · más corto · más cálido…"
-                className="w-full resize-none rounded-md border border-neutral-200 bg-off-white px-2.5 py-2 text-[12px] text-neutral-900 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-deep"
+                className="w-full resize-none rounded-md border border-neutral-200 bg-off-white px-2.5 py-2 text-[12px] text-neutral-900 focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-deep"
                 onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submitAI() } }}
               />
               <div className="mt-2 flex items-center justify-end gap-1.5">
-                <button type="button" onClick={submitAI} className="rounded-md bg-garnet-deep px-3 py-1.5 text-[11px] font-bold text-cream hover:bg-garnet-mid">✦ Aplicar</button>
+                <button type="button" onClick={submitAI} className="rounded-md bg-salvaje-deep px-3 py-1.5 text-[11px] font-bold text-cream hover:bg-salvaje-mid">✦ Aplicar</button>
               </div>
             </div>
           )}
@@ -727,7 +727,7 @@ function ElementDropStrip({ id }: { id: string }) {
   return (
     <div
       ref={setNodeRef}
-      className={`flex items-center justify-center transition-all ${isOver ? 'h-8 rounded bg-garnet-faint text-[10px] font-bold text-garnet-deep' : 'h-1.5 text-transparent hover:h-3 hover:bg-garnet-faint/40'}`}
+      className={`flex items-center justify-center transition-all ${isOver ? 'h-8 rounded bg-salvaje-faint text-[10px] font-bold text-salvaje-deep' : 'h-1.5 text-transparent hover:h-3 hover:bg-salvaje-faint/40'}`}
     >
       {isOver ? '↓ Soltar elemento aquí' : ''}
     </div>
@@ -739,7 +739,7 @@ function ColumnEmptyDrop({ colId }: { colId: string }) {
   return (
     <div
       ref={setNodeRef}
-      className={`flex min-h-[80px] items-center justify-center rounded-lg border-2 border-dashed text-[11px] transition-colors ${isOver ? 'border-garnet-deep bg-garnet-faint text-garnet-deep' : 'border-blue-200 text-blue-400'}`}
+      className={`flex min-h-[80px] items-center justify-center rounded-lg border-2 border-dashed text-[11px] transition-colors ${isOver ? 'border-salvaje-deep bg-salvaje-faint text-salvaje-deep' : 'border-blue-200 text-blue-400'}`}
     >
       {isOver ? '↓ Soltar elemento aquí' : 'Arrastra un elemento aquí'}
     </div>

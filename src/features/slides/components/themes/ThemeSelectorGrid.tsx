@@ -54,8 +54,8 @@ export function ThemeSelectorGrid({
             onClick={() => onChange(theme.base.id)}
             className={`group relative overflow-hidden rounded-xl border-2 bg-white p-3 text-left transition ${
               selected
-                ? 'border-garnet shadow-lg ring-2 ring-garnet/20'
-                : 'border-neutral-200 hover:border-garnet/40 hover:shadow-md'
+                ? 'border-salvaje shadow-lg ring-2 ring-salvaje/20'
+                : 'border-neutral-200 hover:border-salvaje/40 hover:shadow-md'
             }`}
           >
             {/* Preview visual real */}
@@ -72,7 +72,7 @@ export function ThemeSelectorGrid({
                 </div>
               </div>
               {selected && (
-                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-garnet text-[10px] font-bold text-white">
+                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-salvaje text-[10px] font-bold text-white">
                   ✓
                 </span>
               )}

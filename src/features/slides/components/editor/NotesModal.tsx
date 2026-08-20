@@ -85,7 +85,7 @@ export function NotesModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-xl font-bold text-garnet-deep">
+            <h2 className="font-display text-xl font-bold text-salvaje-deep">
               🎙 Guión y dirección
             </h2>
             <p className="text-[12px] text-neutral-500">
@@ -109,7 +109,7 @@ export function NotesModal({
         )}
 
         <div className="mb-4">
-          <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-garnet-mid">
+          <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-salvaje-mid">
             Guión del presentador
           </label>
           <textarea
@@ -121,12 +121,12 @@ export function NotesModal({
               persist({ script_text: script })
             }
             placeholder="Lo que vas a decir cuando muestres este slide…"
-            className="block w-full resize-y rounded-md border border-neutral-300 bg-white px-3 py-2 text-[13px] focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-deep"
+            className="block w-full resize-y rounded-md border border-neutral-300 bg-white px-3 py-2 text-[13px] focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-deep"
           />
         </div>
 
-        <div className="mb-4 rounded-md border border-garnet-pale bg-garnet-faint p-3">
-          <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-garnet-mid">
+        <div className="mb-4 rounded-md border border-salvaje-pale bg-salvaje-faint p-3">
+          <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-salvaje-mid">
             ✦ Refinar con IA
           </div>
           <input
@@ -134,20 +134,20 @@ export function NotesModal({
             value={refineDirective}
             onChange={(e) => setRefineDirective(e.target.value)}
             placeholder="Más urgencia · más cercano · más corto…"
-            className="block w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-[12px] focus:border-garnet-deep focus:outline-none"
+            className="block w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-[12px] focus:border-salvaje-deep focus:outline-none"
           />
           <button
             type="button"
             onClick={handleRefine}
             disabled={refining}
-            className="mt-2 w-full rounded-md bg-garnet-deep py-2 text-[12px] font-bold text-cream transition hover:bg-garnet-mid disabled:opacity-50"
+            className="mt-2 w-full rounded-md bg-salvaje-deep py-2 text-[12px] font-bold text-cream transition hover:bg-salvaje-mid disabled:opacity-50"
           >
             {refining ? 'Refinando…' : 'Aplicar refinamiento'}
           </button>
         </div>
 
         <div>
-          <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-garnet-mid">
+          <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-salvaje-mid">
             Indicaciones de dirección
           </label>
           <textarea
@@ -159,7 +159,7 @@ export function NotesModal({
               persist({ direction_notes: direction })
             }
             placeholder="[Pausa dramática] [Mirar a cámara] [Bajar la voz]…"
-            className="block w-full resize-y rounded-md border border-garnet-pale/60 bg-garnet-faint px-2.5 py-2 text-[12px] font-bold text-garnet-deep focus:border-garnet-deep focus:outline-none"
+            className="block w-full resize-y rounded-md border border-salvaje-pale/60 bg-salvaje-faint px-2.5 py-2 text-[12px] font-bold text-salvaje-deep focus:border-salvaje-deep focus:outline-none"
           />
         </div>
 

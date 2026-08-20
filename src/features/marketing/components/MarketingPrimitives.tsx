@@ -13,18 +13,18 @@ import type React from 'react'
 export const PALETTE = {
   pageBg: '#F0EBE1',
   sectionAlt: '#EAE3D2',
-  garnetDeep: '#6B1A1A',
-  garnetBorder: '#7B2D2D',
-  garnetRose: '#A85565',
-  garnetInk: '#2A1F1B',
+  salvajeDeep: '#6B1A1A',
+  salvajeBorder: '#7B2D2D',
+  salvajeRose: '#A85565',
+  salvajeInk: '#2A1F1B',
   cardCream: '#DCCFB4',
   subtitleGray: '#5C5249',
-  hairline: 'rgba(107,26,26,0.12)',
-  hairlineSoft: 'rgba(107,26,26,0.08)',
+  hairline: 'rgba(36, 75, 75,0.12)',
+  hairlineSoft: 'rgba(36, 75, 75,0.08)',
   hairlineDark: 'rgba(255,235,210,0.12)',
-  darkGarnet: '#1F0E0E',
-  darkGarnetSoft: '#2A1518',
-  warmGlow: 'rgba(168,85,101,0.40)',
+  darkSalvaje: '#1F0E0E',
+  darkSalvajeSoft: '#2A1518',
+  warmGlow: 'rgba(90, 154, 154,0.40)',
 } as const
 
 /* ─── Tipografía ─────────────────────────────────────────────────── */
@@ -68,12 +68,12 @@ export function Eyebrow({
         fontWeight: 600,
         letterSpacing: '0.14em',
         textTransform: 'uppercase',
-        color: inverted ? 'rgba(240,235,225,0.7)' : PALETTE.garnetDeep,
+        color: inverted ? 'rgba(240,235,225,0.7)' : PALETTE.salvajeDeep,
         opacity: inverted ? 1 : 0.78,
       }}
     >
       {withSparkle && (
-        <span style={{ color: PALETTE.garnetRose, fontSize: '13px' }}>✦</span>
+        <span style={{ color: PALETTE.salvajeRose, fontSize: '13px' }}>✦</span>
       )}
       {children}
     </p>
@@ -105,7 +105,7 @@ export function SectionTitle({
       style={{
         fontFamily: FONT_SERIF,
         fontWeight: 600,
-        color: inverted ? PALETTE.pageBg : PALETTE.garnetDeep,
+        color: inverted ? PALETTE.pageBg : PALETTE.salvajeDeep,
         fontSize: sizes[size],
         lineHeight: 1.05,
         letterSpacing: '-0.025em',
@@ -131,7 +131,7 @@ export function Accent({
         fontFamily: FONT_SERIF,
         fontStyle: 'italic',
         fontWeight: 500,
-        color: inverted ? PALETTE.garnetRose : PALETTE.garnetDeep,
+        color: inverted ? PALETTE.salvajeRose : PALETTE.salvajeDeep,
       }}
     >
       {children}
@@ -148,8 +148,8 @@ export function AmbientBlobs({
 }) {
   const colors =
     variant === 'dark'
-      ? ['rgba(168,85,101,0.45)', 'rgba(107,26,26,0.55)']
-      : ['rgba(168,85,101,0.20)', 'rgba(107,26,26,0.18)']
+      ? ['rgba(90, 154, 154,0.45)', 'rgba(36, 75, 75,0.55)']
+      : ['rgba(90, 154, 154,0.20)', 'rgba(36, 75, 75,0.18)']
 
   return (
     <div
@@ -227,7 +227,7 @@ export function StatCounter({
           fontSize: 'clamp(2.4rem, 5vw, 3.8rem)',
           lineHeight: 1,
           letterSpacing: '-0.03em',
-          color: inverted ? PALETTE.pageBg : PALETTE.garnetDeep,
+          color: inverted ? PALETTE.pageBg : PALETTE.salvajeDeep,
         }}
       >
         {value}
@@ -266,10 +266,10 @@ export function MarqueeRow({
   const doubled = [...items, ...items]
   const color = inverted
     ? 'rgba(240,235,225,0.75)'
-    : PALETTE.garnetDeep
+    : PALETTE.salvajeDeep
   const dotColor = inverted
-    ? 'rgba(168,85,101,0.85)'
-    : PALETTE.garnetRose
+    ? 'rgba(90, 154, 154,0.85)'
+    : PALETTE.salvajeRose
 
   return (
     <div
@@ -333,8 +333,8 @@ export function CTAHaloButton({
   }
   const s = sizes[size]
 
-  const solidBg = inverted ? PALETTE.pageBg : PALETTE.garnetDeep
-  const solidText = inverted ? PALETTE.garnetDeep : '#FFFFFF'
+  const solidBg = inverted ? PALETTE.pageBg : PALETTE.salvajeDeep
+  const solidText = inverted ? PALETTE.salvajeDeep : '#FFFFFF'
 
   if (variant === 'outline') {
     return (
@@ -343,7 +343,7 @@ export function CTAHaloButton({
         className="inline-flex items-center justify-center rounded-md font-semibold transition-opacity hover:opacity-85"
         style={{
           background: 'transparent',
-          color: inverted ? PALETTE.pageBg : PALETTE.garnetDeep,
+          color: inverted ? PALETTE.pageBg : PALETTE.salvajeDeep,
           border: `1px solid ${inverted ? 'rgba(240,235,225,0.32)' : PALETTE.hairline}`,
           padding: `${s.py} ${s.px}`,
           fontSize: s.fs,
@@ -369,7 +369,7 @@ export function CTAHaloButton({
         letterSpacing: '-0.005em',
         boxShadow: inverted
           ? `0 24px 50px -22px ${PALETTE.warmGlow}, 0 6px 20px -12px rgba(255,255,255,0.18)`
-          : '0 18px 40px -22px rgba(107,26,26,0.55)',
+          : '0 18px 40px -22px rgba(36, 75, 75,0.55)',
       }}
     >
       {children}
@@ -410,7 +410,7 @@ export function BentoCard({
     : isRose
       ? 'rgba(220, 207, 180, 0.65)'
       : 'rgba(253, 250, 247, 0.62)'
-  const fg = isDark ? PALETTE.pageBg : PALETTE.garnetDeep
+  const fg = isDark ? PALETTE.pageBg : PALETTE.salvajeDeep
   const muted = isDark
     ? 'rgba(240,235,225,0.72)'
     : PALETTE.subtitleGray
@@ -419,7 +419,7 @@ export function BentoCard({
     : 'rgba(255, 255, 255, 0.45)'
   const shadow = isDark
     ? '0 16px 40px -16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,235,210,0.22)'
-    : '0 12px 36px -12px rgba(107,20,38,0.12), inset 0 1px 0 rgba(255,255,255,0.70)'
+    : '0 12px 36px -12px rgba(36, 75, 75,0.12), inset 0 1px 0 rgba(255,255,255,0.70)'
 
   return (
     <motion.div
@@ -443,7 +443,7 @@ export function BentoCard({
           backgroundColor:
             variant === 'dark'
               ? 'rgba(255,235,210,0.10)'
-              : 'rgba(107,26,26,0.08)',
+              : 'rgba(36, 75, 75,0.08)',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',

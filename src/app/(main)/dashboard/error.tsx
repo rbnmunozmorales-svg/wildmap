@@ -33,7 +33,7 @@ export default function DashboardError({
             <button
               type="button"
               onClick={reset}
-              className="rounded-md bg-garnet px-4 py-2 text-sm font-bold text-white hover:bg-garnet-deep"
+              className="rounded-md bg-salvaje px-4 py-2 text-sm font-bold text-white hover:bg-salvaje-deep"
             >
               Reintentar
             </button>

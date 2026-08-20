@@ -175,7 +175,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
             ✕
           </button>
         </div>
-        <h3 className="mt-1 text-[16px] font-black text-garnet-deep">
+        <h3 className="mt-1 text-[16px] font-black text-salvaje-deep">
           {slide.function_label}
         </h3>
         <div className="mt-2 flex items-center gap-2">
@@ -219,7 +219,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
                 type="button"
                 onClick={handleRegenerateImage}
                 disabled={imageBusy !== null}
-                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep disabled:opacity-50"
+                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep disabled:opacity-50"
                 title="Regenerar imagen con IA"
               >
                 {imageBusy === 'regen' ? 'Regenerando…' : '↻ Regenerar imagen'}
@@ -228,7 +228,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={imageBusy !== null}
-                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep disabled:opacity-50"
+                className="rounded-md border border-neutral-200 bg-cream px-2.5 py-1 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep disabled:opacity-50"
               >
                 {imageBusy === 'upload' ? 'Subiendo…' : '↑ Subir mi imagen'}
               </button>
@@ -261,7 +261,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
               <button
                 type="button"
                 onClick={() => setEditingAudience(true)}
-                className="text-[10px] font-bold uppercase tracking-[0.06em] text-garnet-deep hover:text-garnet-mid"
+                className="text-[10px] font-bold uppercase tracking-[0.06em] text-salvaje-deep hover:text-salvaje-mid"
               >
                 ✎ Editar
               </button>
@@ -282,7 +282,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
                     setAudienceText(slide.audience_text ?? '')
                     setEditingAudience(false)
                   }}
-                  className="rounded-md border border-neutral-200 bg-cream px-3 py-1 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep"
+                  className="rounded-md border border-neutral-200 bg-cream px-3 py-1 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep"
                 >
                   Cancelar
                 </button>
@@ -294,7 +294,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
                     }
                     setEditingAudience(false)
                   }}
-                  className="rounded-md bg-garnet-deep px-3 py-1 text-[11px] font-bold text-cream hover:bg-garnet-mid"
+                  className="rounded-md bg-salvaje-deep px-3 py-1 text-[11px] font-bold text-cream hover:bg-salvaje-mid"
                 >
                   Guardar
                 </button>
@@ -321,7 +321,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
               <button
                 type="button"
                 onClick={() => setEditingScript(true)}
-                className="text-[10px] font-bold uppercase tracking-[0.06em] text-garnet-deep hover:text-garnet-mid"
+                className="text-[10px] font-bold uppercase tracking-[0.06em] text-salvaje-deep hover:text-salvaje-mid"
               >
                 ✎ Editar
               </button>
@@ -342,7 +342,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
                     setScriptText(slide.script_text ?? '')
                     setEditingScript(false)
                   }}
-                  className="rounded-md border border-neutral-200 bg-cream px-3 py-1 text-[11px] font-bold text-neutral-700 hover:border-garnet-deep"
+                  className="rounded-md border border-neutral-200 bg-cream px-3 py-1 text-[11px] font-bold text-neutral-700 hover:border-salvaje-deep"
                 >
                   Cancelar
                 </button>
@@ -354,7 +354,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
                     }
                     setEditingScript(false)
                   }}
-                  className="rounded-md bg-garnet-deep px-3 py-1 text-[11px] font-bold text-cream hover:bg-garnet-mid"
+                  className="rounded-md bg-salvaje-deep px-3 py-1 text-[11px] font-bold text-cream hover:bg-salvaje-mid"
                 >
                   Guardar
                 </button>
@@ -379,7 +379,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
             onChange={(e) => setDuration(e.target.value)}
             onBlur={() => duration !== (slide.duration_estimate ?? '') && persist({ id: slide.id, duration_estimate: duration })}
             placeholder="~2 min"
-            className="w-full rounded-full border border-neutral-200 bg-cream px-3 py-1 text-[11.5px] font-mono text-neutral-700 focus:border-garnet-deep focus:outline-none"
+            className="w-full rounded-full border border-neutral-200 bg-cream px-3 py-1 text-[11.5px] font-mono text-neutral-700 focus:border-salvaje-deep focus:outline-none"
           />
         </Section>
 
@@ -390,7 +390,7 @@ export function ScriptPanel({ slide, onClose }: Props) {
             onBlur={() => direction !== (slide.direction_notes ?? '') && persist({ id: slide.id, direction_notes: direction })}
             rows={3}
             placeholder="[Pausa dramática] [Mirar a cámara] …"
-            className="w-full rounded-[10px] border border-garnet-pale/60 bg-garnet-faint px-2.5 py-2 text-[12px] font-bold leading-[1.5] text-garnet-deep focus:border-garnet-deep focus:outline-none"
+            className="w-full rounded-[10px] border border-salvaje-pale/60 bg-salvaje-faint px-2.5 py-2 text-[12px] font-bold leading-[1.5] text-salvaje-deep focus:border-salvaje-deep focus:outline-none"
           />
         </Section>
 
@@ -398,14 +398,14 @@ export function ScriptPanel({ slide, onClose }: Props) {
           type="button"
           onClick={() => setShowRefine((s) => !s)}
           disabled={isPending || refining}
-          className="mt-2 w-full rounded-[10px] bg-garnet-deep px-3 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+          className="mt-2 w-full rounded-[10px] bg-salvaje-deep px-3 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
         >
           {refining ? 'Refinando…' : '✦ Refinar con IA'}
         </button>
 
         {showRefine && (
-          <div className="mt-2 rounded-[10px] border border-garnet-pale bg-garnet-faint p-3">
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-garnet-mid">
+          <div className="mt-2 rounded-[10px] border border-salvaje-pale bg-salvaje-faint p-3">
+            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-salvaje-mid">
               Directiva opcional
             </p>
             <input
@@ -413,13 +413,13 @@ export function ScriptPanel({ slide, onClose }: Props) {
               value={refineDirective}
               onChange={(e) => setRefineDirective(e.target.value)}
               placeholder="Más urgencia · más cercano · más corto…"
-              className="w-full rounded-md border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12px] focus:border-garnet-deep focus:outline-none"
+              className="w-full rounded-md border border-neutral-200 bg-cream px-2.5 py-1.5 text-[12px] focus:border-salvaje-deep focus:outline-none"
             />
             <button
               type="button"
               onClick={handleRefine}
               disabled={refining}
-              className="mt-2 w-full rounded-md bg-garnet-deep px-3 py-1.5 text-[11px] font-bold text-cream hover:bg-garnet-mid disabled:opacity-50"
+              className="mt-2 w-full rounded-md bg-salvaje-deep px-3 py-1.5 text-[11px] font-bold text-cream hover:bg-salvaje-mid disabled:opacity-50"
             >
               {refining ? 'Refinando…' : 'Aplicar'}
             </button>
@@ -442,7 +442,7 @@ function Section({
   return (
     <div className="mb-4">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
           {label}
         </p>
         {action}

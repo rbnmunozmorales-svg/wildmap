@@ -49,7 +49,7 @@ export function LoginForm() {
             name="email"
             type="email"
             required
-            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </div>
 
@@ -62,7 +62,7 @@ export function LoginForm() {
             name="password"
             type="password"
             required
-            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-garnet focus:outline-none focus:ring-1 focus:ring-garnet"
+            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 shadow-sm focus:border-salvaje focus:outline-none focus:ring-1 focus:ring-salvaje"
           />
         </div>
 
@@ -73,13 +73,13 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-garnet px-4 py-2 font-display font-bold text-white hover:bg-garnet-deep disabled:opacity-50 transition-colors"
+          className="w-full rounded-md bg-salvaje px-4 py-2 font-display font-bold text-white hover:bg-salvaje-deep disabled:opacity-50 transition-colors"
         >
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
 
         <p className="text-center text-sm text-neutral-600">
-          <Link href="/forgot-password" className="text-garnet hover:underline">
+          <Link href="/forgot-password" className="text-salvaje hover:underline">
             ¿Olvidaste tu contraseña?
           </Link>
         </p>

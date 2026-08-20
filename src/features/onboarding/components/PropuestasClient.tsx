@@ -23,8 +23,8 @@ interface SelectedRef {
 }
 
 const PAGE_BG = '#F0EBE1'
-const GARNET_DEEP = '#6B1A1A'
-const GARNET_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_BORDER = '#7B2D2D'
 const SUBTITLE_GRAY = '#6E6258'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
@@ -110,7 +110,7 @@ export function PropuestasClient({
             style={{
               fontFamily: fontSerif,
               fontWeight: 700,
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               fontSize: 'clamp(1.6rem, 3.4vw, 2.4rem)',
               lineHeight: 1.15,
               letterSpacing: '-0.005em',
@@ -137,7 +137,7 @@ export function PropuestasClient({
             style={{
               fontFamily: fontSerif,
               fontWeight: 700,
-              color: GARNET_DEEP,
+              color: SALVAJE_DEEP,
               lineHeight: 1.1,
               letterSpacing: '-0.01em',
             }}
@@ -211,7 +211,7 @@ export function PropuestasClient({
             disabled={!selected || isSelect || isRegen}
             className="transition-all"
             style={{
-              backgroundColor: GARNET_DEEP,
+              backgroundColor: SALVAJE_DEEP,
               color: '#FFFFFF',
               fontFamily: fontSans,
               fontWeight: 600,
@@ -226,7 +226,7 @@ export function PropuestasClient({
               boxShadow:
                 !selected || isSelect || isRegen
                   ? 'none'
-                  : '0 6px 18px -8px rgba(107,26,26,0.55)',
+                  : '0 6px 18px -8px rgba(36, 75, 75,0.55)',
             }}
           >
             {isSelect ? 'Avanzando…' : 'Elegir esta propuesta →'}
@@ -242,9 +242,9 @@ export function PropuestasClient({
                 fontFamily: fontSans,
                 fontWeight: 500,
                 fontSize: '12.5px',
-                color: GARNET_DEEP,
+                color: SALVAJE_DEEP,
                 background: 'transparent',
-                border: `1px solid ${GARNET_BORDER}`,
+                border: `1px solid ${SALVAJE_BORDER}`,
                 borderRadius: '999px',
                 padding: '9px 22px',
                 opacity: isRegen || isSelect ? 0.5 : 1,
@@ -284,9 +284,9 @@ export function PropuestasClient({
               className="mx-auto flex w-full max-w-3xl items-center justify-between rounded-xl px-5 py-4 transition-colors"
               style={{
                 backgroundColor: 'rgba(255,255,255,0.45)',
-                border: `1px dashed ${GARNET_BORDER}`,
+                border: `1px dashed ${SALVAJE_BORDER}`,
                 fontFamily: fontSans,
-                color: GARNET_DEEP,
+                color: SALVAJE_DEEP,
                 cursor: 'pointer',
               }}
             >
@@ -400,12 +400,12 @@ function PropuestasGrid({
                   ? 'rgba(255,255,255,0.55)'
                   : '#FFFFFF',
                 border: isSelected
-                  ? `2px solid ${GARNET_DEEP}`
-                  : `1.5px solid ${GARNET_BORDER}`,
+                  ? `2px solid ${SALVAJE_DEEP}`
+                  : `1.5px solid ${SALVAJE_BORDER}`,
                 borderRadius: '16px',
                 padding: '26px 24px 24px',
                 boxShadow: isSelected
-                  ? '0 10px 30px -14px rgba(107,26,26,0.35)'
+                  ? '0 10px 30px -14px rgba(36, 75, 75,0.35)'
                   : 'none',
                 opacity: disabled ? 0.55 : 1,
                 margin: isSelected ? '-0.5px' : 0,
@@ -415,7 +415,7 @@ function PropuestasGrid({
                 <span
                   className="absolute -top-2.5 right-4 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5"
                   style={{
-                    backgroundColor: GARNET_DEEP,
+                    backgroundColor: SALVAJE_DEEP,
                     color: '#FFFFFF',
                     fontFamily: "'Inter', system-ui, sans-serif",
                     fontSize: '10px',
@@ -433,7 +433,7 @@ function PropuestasGrid({
                 style={{
                   fontFamily: fontSerif,
                   fontWeight: 700,
-                  color: GARNET_DEEP,
+                  color: SALVAJE_DEEP,
                   fontSize: '18.5px',
                   lineHeight: 1.25,
                   letterSpacing: '-0.005em',
@@ -469,7 +469,7 @@ function Field({
           fontWeight: 700,
           letterSpacing: '0.14em',
           textTransform: 'uppercase',
-          color: GARNET_DEEP,
+          color: SALVAJE_DEEP,
           opacity: 0.85,
           marginBottom: '6px',
         }}

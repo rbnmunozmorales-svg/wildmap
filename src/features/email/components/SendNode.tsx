@@ -35,7 +35,7 @@ export function SendNode({
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onClick={onClick}
-      className="group relative mx-auto w-full max-w-md cursor-pointer rounded-[14px] bg-garnet-deep px-5 py-4 text-cream shadow-[0_4px_16px_rgba(107,20,38,0.18)] transition-all hover:-translate-y-0.5 hover:bg-garnet-mid hover:shadow-[0_8px_24px_rgba(107,20,38,0.28)]"
+      className="group relative mx-auto w-full max-w-md cursor-pointer rounded-[14px] bg-salvaje-deep px-5 py-4 text-cream shadow-[0_4px_16px_rgba(36, 75, 75,0.18)] transition-all hover:-translate-y-0.5 hover:bg-salvaje-mid hover:shadow-[0_8px_24px_rgba(36, 75, 75,0.28)]"
     >
       {/* Toolbar flotante (hover) */}
       {hover && (

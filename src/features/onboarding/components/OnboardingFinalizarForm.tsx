@@ -165,7 +165,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   const [incluyeExtra, setIncluyeExtra] = useState<string>(initialIncluye.extra)
   const productQueIncluye = joinQueIncluye(incluyeChips, incluyeExtra)
 
-  const [colorPrimario, setColorPrimario] = useState(prefill.color_primario ?? '#7A1F2B')
+  const [colorPrimario, setColorPrimario] = useState(prefill.color_primario ?? '#2A5757')
   const [colorSecundario, setColorSecundario] = useState(prefill.color_secundario ?? '#F1E8DC')
 
   const [logoUrl, setLogoUrl] = useState<string | null>(prefill.logo_url ?? null)
@@ -323,10 +323,10 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
           className="ob-card"
           style={{
             backgroundColor: '#DCCFB4',
-            border: '1px solid rgba(107,26,26,0.08)',
+            border: '1px solid rgba(36, 75, 75,0.08)',
             borderRadius: '20px',
             boxShadow:
-              '0 2px 0 rgba(107,26,26,0.05), 0 18px 40px -22px rgba(107,26,26,0.22)',
+              '0 2px 0 rgba(36, 75, 75,0.05), 0 18px 40px -22px rgba(36, 75, 75,0.22)',
           }}
         >
           {/* Barra de progreso — DENTRO de la tarjeta */}
@@ -337,7 +337,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
               <motion.div
-                className="h-full bg-garnet"
+                className="h-full bg-salvaje"
                 initial={false}
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.35 }}
@@ -506,8 +506,8 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
                     onClick={() => setTono(t.key)}
                     className={`rounded-lg border-2 px-4 py-3 text-left transition ${
                       tono === t.key
-                        ? 'border-garnet bg-garnet-faint/30 ring-2 ring-garnet/20'
-                        : 'border-neutral-200 bg-white hover:border-garnet/40'
+                        ? 'border-salvaje bg-salvaje-faint/30 ring-2 ring-salvaje/20'
+                        : 'border-neutral-200 bg-white hover:border-salvaje/40'
                     }`}
                   >
                     <div className="text-sm font-bold text-neutral-900">{t.label}</div>
@@ -530,7 +530,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
               type="button"
               onClick={back}
               disabled={step === 0 || isSubmitting}
-              className="ob-btn-back text-sm font-bold text-neutral-500 underline-offset-2 hover:text-garnet hover:underline disabled:cursor-not-allowed disabled:text-neutral-300 disabled:no-underline"
+              className="ob-btn-back text-sm font-bold text-neutral-500 underline-offset-2 hover:text-salvaje hover:underline disabled:cursor-not-allowed disabled:text-neutral-300 disabled:no-underline"
             >
               ← Atrás
             </button>
@@ -538,7 +538,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
               type="button"
               onClick={next}
               disabled={!canAdvance || isSubmitting}
-              className="ob-btn-primary rounded-full bg-garnet-deep px-8 py-3 text-sm font-bold text-cream shadow-md transition hover:bg-garnet-mid disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
+              className="ob-btn-primary rounded-full bg-salvaje-deep px-8 py-3 text-sm font-bold text-cream shadow-md transition hover:bg-salvaje-mid disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
             >
               {isSubmitting
                 ? 'Guardando…'
@@ -603,7 +603,7 @@ function ProductoBlock({
                   borderRadius: '14px',
                   padding: '18px 16px',
                   boxShadow: active
-                    ? '0 6px 18px -10px rgba(107,26,26,0.45)'
+                    ? '0 6px 18px -10px rgba(36, 75, 75,0.45)'
                     : 'none',
                   margin: active ? '-0.5px' : 0,
                 }}
@@ -994,7 +994,7 @@ function NombreProductoField({
             boxShadow:
               isLoading || intentos >= MAX_INTENTOS
                 ? 'none'
-                : '0 4px 12px -6px rgba(168,85,101,0.55)',
+                : '0 4px 12px -6px rgba(90, 154, 154,0.55)',
           }}
         >
           {isLoading ? 'Generando…' : '✦ Generar con IA'}

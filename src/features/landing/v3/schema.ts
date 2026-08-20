@@ -105,7 +105,7 @@ export const sectionStyleSchema = z.object({
   bg_gradient_b: z.string().optional(),
   bg_image_url: z.string().optional(),
   /** Tema preset cuando bg_kind = 'theme'. */
-  theme: z.enum(['hero-dark', 'inverse-deep', 'garnet-band', 'cream', 'feature-light', 'accent-band']).optional(),
+  theme: z.enum(['hero-dark', 'inverse-deep', 'salvaje-band', 'cream', 'feature-light', 'accent-band']).optional(),
   full_width: z.boolean().optional(),
   min_height: z.enum(['auto', 'half', 'full']).optional(),
   // Borde

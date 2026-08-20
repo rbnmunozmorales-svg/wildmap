@@ -40,7 +40,7 @@ export function GenerateAssetsButton({ launchId, size = 'md' }: Props) {
         type="button"
         onClick={trigger}
         disabled={isPending}
-        className={`rounded-md bg-garnet font-display font-bold text-white transition-colors hover:bg-garnet-deep disabled:opacity-60 ${padClass}`}
+        className={`rounded-md bg-salvaje font-display font-bold text-white transition-colors hover:bg-salvaje-deep disabled:opacity-60 ${padClass}`}
       >
         {isPending ? 'Generando con IA...' : '✦ Generar con IA'}
       </button>

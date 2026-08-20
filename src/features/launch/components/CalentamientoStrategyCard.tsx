@@ -138,7 +138,7 @@ function Field({
   return (
     <label className="block">
       <div className="mb-1.5 flex items-center gap-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-garnet-mid">
+        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje-mid">
           {label}
         </span>
         {hint && <InfoTooltip>{hint}</InfoTooltip>}
@@ -149,5 +149,5 @@ function Field({
 }
 
 function inputCls(extra = '') {
-  return `block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[13px] text-neutral-900 placeholder-neutral-400 focus:border-garnet-deep focus:outline-none focus:ring-1 focus:ring-garnet-pale ${extra}`
+  return `block w-full rounded-md border border-neutral-200 bg-cream px-3 py-2 text-[13px] text-neutral-900 placeholder-neutral-400 focus:border-salvaje-deep focus:outline-none focus:ring-1 focus:ring-salvaje-pale ${extra}`
 }

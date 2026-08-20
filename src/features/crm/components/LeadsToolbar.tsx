@@ -91,7 +91,7 @@ export function LeadsToolbar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar por nombre, email o teléfono…"
-          className="w-full rounded-[10px] border border-neutral-200 bg-off-white py-2 pl-9 pr-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-garnet-deep focus:outline-none"
+          className="w-full rounded-[10px] border border-neutral-200 bg-off-white py-2 pl-9 pr-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-salvaje-deep focus:outline-none"
         />
       </form>
 
@@ -103,7 +103,7 @@ export function LeadsToolbar({
           setStatus(v)
           applyFilter({ status: v })
         }}
-        className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] font-medium text-neutral-700 focus:border-garnet-deep focus:outline-none"
+        className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] font-medium text-neutral-700 focus:border-salvaje-deep focus:outline-none"
       >
         {STATUS_OPTIONS.map((o) => (
           <option key={o.v} value={o.v}>
@@ -119,7 +119,7 @@ export function LeadsToolbar({
           setSource(e.target.value)
           applyFilter({ source: e.target.value })
         }}
-        className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] font-medium text-neutral-700 focus:border-garnet-deep focus:outline-none"
+        className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] font-medium text-neutral-700 focus:border-salvaje-deep focus:outline-none"
       >
         <option value="ALL">Todas las fuentes</option>
         <option value="landing">Landing</option>
@@ -143,7 +143,7 @@ export function LeadsToolbar({
             setTag(e.target.value)
             applyFilter({ tag: e.target.value })
           }}
-          className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] font-medium text-neutral-700 focus:border-garnet-deep focus:outline-none"
+          className="rounded-[10px] border border-neutral-200 bg-off-white px-2.5 py-2 text-[12.5px] font-medium text-neutral-700 focus:border-salvaje-deep focus:outline-none"
         >
           <option value="">Todas las etiquetas</option>
           {allTags.map((t) => (
@@ -160,7 +160,7 @@ export function LeadsToolbar({
       <button
         type="button"
         onClick={onToggleColumns}
-        className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep"
+        className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep"
         title="Mostrar / ocultar columnas"
       >
         ⫶ Columnas
@@ -168,7 +168,7 @@ export function LeadsToolbar({
       <button
         type="button"
         onClick={onImport}
-        className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep"
+        className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep"
       >
         ↑ Importar
       </button>
@@ -176,14 +176,14 @@ export function LeadsToolbar({
         type="button"
         onClick={onExport}
         disabled={exporting}
-        className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-garnet-deep hover:text-garnet-deep disabled:opacity-50"
+        className="rounded-[10px] border border-neutral-200 bg-cream px-3 py-2 text-[12px] font-bold text-neutral-700 hover:border-salvaje-deep hover:text-salvaje-deep disabled:opacity-50"
       >
         ↓ Export CSV
       </button>
       <button
         type="button"
         onClick={onAdd}
-        className="rounded-[10px] bg-garnet-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-garnet-mid"
+        className="rounded-[10px] bg-salvaje-deep px-3.5 py-2 text-[12px] font-bold text-cream hover:bg-salvaje-mid"
       >
         + Añadir lead
       </button>

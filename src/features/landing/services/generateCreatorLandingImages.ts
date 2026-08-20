@@ -77,7 +77,7 @@ export async function seedCreatorImagesIntoLanding(
       .maybeSingle()
     const brandColor =
       ((brand?.colors as Record<string, string> | null)?.primary as string) ??
-      '#7A1F2B'
+      '#2A5757'
 
     const scenes = planLandingScenes({
       launchId,

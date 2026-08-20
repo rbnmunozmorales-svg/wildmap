@@ -32,8 +32,8 @@ export default async function LandingCaptacionPage() {
   }
 
   const brandColors = {
-    primary: colors.primary || '#6B1426',
-    secondary: colors.secondary || '#F0D4D8',
+    primary: colors.primary || '#244B4B',
+    secondary: colors.secondary || '#C5DCDC',
     font: fonts.primary || 'Lato',
   }
 
@@ -50,7 +50,7 @@ export default async function LandingCaptacionPage() {
   return (
     <div className="mx-auto max-w-7xl">
       <header className="mb-5">
-        <h1 className="text-[22px] font-black text-garnet-deep">Landing de captación</h1>
+        <h1 className="text-[22px] font-black text-salvaje-deep">Landing de captación</h1>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-[1.6] text-neutral-500">
           La página que captura leads para tu evento gratuito. Mueve, duplica, oculta o regenera cada bloque.
           <strong> No incluye precios ni detalles del producto</strong> — eso vive en la landing de venta.
