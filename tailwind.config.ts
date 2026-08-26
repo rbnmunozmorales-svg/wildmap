@@ -24,6 +24,29 @@ const config: Config = {
           faint: '#EDF5F5',     // gu — Fondos de estado · Tags · Highlights
           border: '#C5DCDC',
         },
+        // ---- ESCALERA DE VALOR ----
+        // Un color por escalon. Se usa en el menu lateral para que
+        // el usuario vea de un vistazo que tiene abierto y que no.
+        // Las secciones bloqueadas van en gris, nunca en su color.
+        nivel: {
+          // AURA DORADA · crea tu marca · oro
+          marca: '#A67A2C',
+          'marca-deep': '#8B6215',
+          'marca-faint': '#FBF3E4',
+
+          // 11.10K · monetiza tu marca · verde de marca
+          monetiza: '#244B4B',
+          'monetiza-deep': '#163333',
+          'monetiza-faint': '#EDF5F5',
+
+          // 11.100K · sistematiza tu negocio · negro metalizado
+          sistematiza: '#1A1A1C',
+          'sistematiza-deep': '#000000',
+          'sistematiza-faint': '#F0F0F1',
+
+          // Bloqueado
+          cerrado: '#B8B2A8',
+        },
         // Beige — protagonista
         'off-white': '#F7F3ED',  // b1 — Canvas / fondo de página
         cream: '#FDFAF7',        // wh — Superficies activas / cards principales
@@ -62,6 +85,14 @@ const config: Config = {
       borderRadius: {
         DEFAULT: '0.625rem',
         sm: '0.4375rem',
+      },
+      backgroundImage: {
+        // Negro metalizado del escalon 11.100K
+        'metal-negro':
+          'linear-gradient(135deg,#000000 0%,#2A2A2E 22%,#4A4A50 42%,#6B6B72 50%,#4A4A50 58%,#2A2A2E 78%,#000000 100%)',
+        // Oro metalizado del escalon Aura Dorada
+        'metal-oro':
+          'linear-gradient(135deg,#8B6215 0%,#B8873C 20%,#E4C169 40%,#F9E5AC 50%,#E4C169 60%,#B8873C 80%,#8B6215 100%)',
       },
       boxShadow: {
         soft: '0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)',
