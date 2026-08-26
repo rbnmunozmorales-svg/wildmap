@@ -89,7 +89,7 @@ const sections: NavSectionConfig[] = [
     label: 'Resultados',
     nivel: 'monetiza',
     items: [
-      { href: '/resultados', label: 'Tus números', icon: '◫', proximamente: true },
+      { href: '/resultados', label: 'Tus números', icon: '◫' },
     ],
   },
   {
