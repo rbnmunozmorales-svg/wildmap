@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Logo } from './Logo'
+import { PuntoCarga } from '@/shared/components/ui/PuntoCarga'
 import { LaunchSelector } from '@/features/launch/components/LaunchSelector'
 import type { Launch } from '@/types/database'
 
@@ -341,6 +342,8 @@ function NavItem({
     >
       <span className="w-[16px] text-center text-[12px] opacity-80">{icon}</span>
       <span className="flex-1">{label}</span>
+      {/* Gira en el instante del clic, sin esperar a la red. */}
+      <PuntoCarga />
       {badge && (
         <span
           className={`ml-auto rounded-full px-1.5 py-px text-[10px] font-bold text-white ${
