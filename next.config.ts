@@ -88,13 +88,27 @@ const nextConfig: NextConfig = {
           { key: 'Expires', value: '0' },
         ],
       },
-      // Chunks JS/CSS hasheados — inmutables
-      {
-        source: '/_next/static/:path*',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
+      // Chunks JS/CSS hasheados — inmutables SOLO en produccion.
+      //
+      // En desarrollo este header rompe el hot reload: el navegador se
+      // queda con los chunks viejos durante un ano y no vuelve a
+      // pedirlos nunca, asi que los cambios de codigo no se ven hasta
+      // vaciar cache o abrir una ventana privada. El propio Next avisa
+      // por consola ("Custom Cache-Control headers detected ... can
+      // break Next.js development behavior").
+      ...(process.env.NODE_ENV === 'production'
+        ? [
+            {
+              source: '/_next/static/:path*',
+              headers: [
+                {
+                  key: 'Cache-Control',
+                  value: 'public, max-age=31536000, immutable',
+                },
+              ],
+            },
+          ]
+        : []),
       // Security headers — aplicar a TODO
       {
         source: '/:path*',

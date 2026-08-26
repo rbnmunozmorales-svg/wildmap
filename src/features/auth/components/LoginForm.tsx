@@ -4,8 +4,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { login } from '@/actions/auth'
-import { GoogleSignInButton } from './GoogleSignInButton'
-import { GoogleRedirectButton } from './GoogleRedirectButton'
+import { GoogleAuthButton } from './GoogleAuthButton'
 import { AuthDivider } from './AuthDivider'
 
 export function LoginForm() {
@@ -33,8 +32,7 @@ export function LoginForm() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center gap-4">
-        <GoogleSignInButton />
-        <GoogleRedirectButton />
+        <GoogleAuthButton />
       </div>
 
       <AuthDivider />

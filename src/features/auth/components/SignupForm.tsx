@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { signup } from '@/actions/auth'
-import { GoogleSignInButton } from './GoogleSignInButton'
+import { GoogleAuthButton } from './GoogleAuthButton'
 import { AuthDivider } from './AuthDivider'
 
 export function SignupForm() {
@@ -35,7 +35,7 @@ export function SignupForm() {
 
   return (
     <div className="space-y-6">
-      <GoogleSignInButton redirectTo={next} />
+      <GoogleAuthButton redirectTo={next} />
 
       <AuthDivider />
 

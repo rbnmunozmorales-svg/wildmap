@@ -63,14 +63,8 @@ export function GoogleRedirectButton({ redirectTo = '/dashboard' }: Props) {
         style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
       >
         <GoogleLogo />
-        {loading ? 'Redirigiendo a Google…' : 'Continuar con Google (redirección)'}
+        {loading ? 'Redirigiendo a Google…' : 'Continuar con Google'}
       </button>
-      <p
-        className="text-[11px] text-neutral-500"
-        style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
-      >
-        Usa este botón si el de arriba no funciona en tu navegador
-      </p>
       {error && (
         <p className="text-[12px] text-red-600">{error}</p>
       )}
