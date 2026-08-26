@@ -40,50 +40,61 @@ interface NavSectionConfig {
  * aun no sabes que diras en el evento, ni prometer en la captacion un
  * bonus que no has decidido.
  */
-const NIVEL_META: Record<Nivel, { producto: string; promesa: string; color: string; punto: string }> = {
+const NIVEL_META: Record<
+  Nivel,
+  { producto: string; promesa: string; etiqueta: string; punto: string; titulo: string }
+> = {
   marca: {
     producto: 'Aura Dorada',
     promesa: 'crea tu marca',
-    color: 'text-nivel-marca',
-    punto: 'bg-nivel-marca',
+    // Oro metalizado de verdad: degradado recortado sobre el texto.
+    etiqueta: 'bg-oro-texto bg-clip-text text-transparent',
+    punto: 'bg-nivel-marca-light',
+    titulo: 'text-nivel-marca-light',
   },
   monetiza: {
     producto: '11.10K',
     promesa: 'monetiza tu marca',
-    color: 'text-white/45',
-    punto: 'bg-white/45',
+    etiqueta: 'text-white/70',
+    punto: 'bg-white/70',
+    titulo: 'text-white',
   },
   sistematiza: {
     producto: '11.100K',
     promesa: 'sistematiza tu negocio',
-    color: 'text-white/25',
-    punto: 'bg-white/25',
+    etiqueta: 'text-white/30',
+    punto: 'bg-white/30',
+    titulo: 'text-white/45',
   },
 }
 
+/** Orden de las fases en pantalla. 11.10K es el grueso: Aura Dorada
+ *  abre y 11.100K cierra, las dos son una franja pequena. */
+const ORDEN_FASES: Nivel[] = ['marca', 'monetiza', 'sistematiza']
+
 const sections: NavSectionConfig[] = [
-  {
-    label: 'Resultados',
-    nivel: 'marca',
-    items: [
-      { href: '/resultados', label: 'Tus números', icon: '◫', proximamente: true },
-    ],
-  },
-  {
-    label: 'Fundamentos',
-    nivel: 'marca',
-    items: [
-      { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉' },
-      { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇' },
-      { href: '/fundamentos/negocio', label: 'Tu negocio', icon: '⬡', proximamente: true },
-    ],
-  },
   {
     label: 'Marca',
     nivel: 'marca',
     items: [
       { href: '/marca/identidad', label: 'Identidad', icon: '✦', proximamente: true },
       { href: '/marca/contenido', label: 'Ideas de contenido', icon: '✎', proximamente: true },
+    ],
+  },
+  {
+    label: 'Resultados',
+    nivel: 'monetiza',
+    items: [
+      { href: '/resultados', label: 'Tus números', icon: '◫', proximamente: true },
+    ],
+  },
+  {
+    label: 'Fundamentos',
+    nivel: 'monetiza',
+    items: [
+      { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉' },
+      { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇' },
+      { href: '/fundamentos/negocio', label: 'Tu negocio', icon: '⬡', proximamente: true },
     ],
   },
   {
@@ -198,53 +209,69 @@ export function Sidebar({
         max={max}
       />
 
-      <div className="flex-1 px-2 pt-2">
-        {sections.map((section) => {
-          const meta = NIVEL_META[section.nivel]
-          const abierta = seccionAbierta === section.label
-          return (
-            <div key={section.label} className="mb-0.5">
-              <button
-                type="button"
-                onClick={() => setSeccionAbierta(abierta ? null : section.label)}
-                aria-expanded={abierta}
-                className={`flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left transition-colors ${
-                  abierta ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]'
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${meta.punto}`}
-                  title={`${meta.producto} · ${meta.promesa}`}
-                />
-                <span
-                  className={`flex-1 text-[10px] uppercase tracking-[0.13em] transition-colors ${
-                    abierta
-                      ? 'font-bold text-nivel-marca-light'
-                      : `font-normal ${meta.color}`
-                  }`}
-                >
-                  {section.label}
-                </span>
-                <span
-                  className={`text-[9px] leading-none transition-colors ${
-                    abierta ? 'text-nivel-marca-light' : 'text-white/35'
-                  }`}
-                  aria-hidden
-                >
-                  {abierta ? '▼' : '▶'}
-                </span>
-              </button>
+      <div className="flex-1 px-2 pt-1">
+        {ORDEN_FASES.map((nivel) => {
+          const meta = NIVEL_META[nivel]
+          const deLaFase = sections.filter((sec) => sec.nivel === nivel)
+          if (deLaFase.length === 0) return null
 
-              {abierta && (
-                <div className="mb-1.5 mt-1 flex flex-col gap-1 pl-[14px]">
-                  {section.items.map((item) => {
-                    const isActive =
-                      pathname === item.href ||
-                      (item.href !== '/dashboard' && pathname.startsWith(item.href))
-                    return <NavItem key={item.href} {...item} isActive={isActive} />
-                  })}
-                </div>
-              )}
+          return (
+            <div key={nivel} className="mb-1.5">
+              {/* Cabecera de fase. Dice de que producto es este tramo. */}
+              <div className="flex items-center gap-1.5 px-2 pb-1 pt-2">
+                <span className={`h-1 w-1 flex-shrink-0 rounded-full ${meta.punto}`} />
+                <span
+                  className={`text-[8.5px] font-bold uppercase tracking-[0.2em] ${meta.etiqueta}`}
+                >
+                  {meta.producto}
+                </span>
+                <span className="ml-1 h-px flex-1 bg-white/[0.07]" />
+              </div>
+
+              {deLaFase.map((section) => {
+                const abierta = seccionAbierta === section.label
+                return (
+                  <div key={section.label} className="mb-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setSeccionAbierta(abierta ? null : section.label)}
+                      aria-expanded={abierta}
+                      className={`flex w-full items-center gap-2 rounded-sm px-2 py-[7px] text-left transition-colors ${
+                        abierta ? 'bg-white/[0.07]' : 'hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      <span
+                        className={`flex-1 text-[10.5px] uppercase tracking-[0.12em] transition-colors ${
+                          abierta
+                            ? 'bg-oro-texto bg-clip-text font-bold text-transparent'
+                            : `font-normal ${meta.titulo}`
+                        }`}
+                      >
+                        {section.label}
+                      </span>
+                      <span
+                        className={`text-[8px] leading-none ${
+                          abierta ? 'text-nivel-marca-light' : 'text-white/30'
+                        }`}
+                        aria-hidden
+                      >
+                        {abierta ? '▼' : '▶'}
+                      </span>
+                    </button>
+
+                    {abierta && (
+                      <div className="mb-1.5 mt-1 flex flex-col gap-1 pl-2">
+                        {section.items.map((item) => {
+                          const isActive =
+                            pathname === item.href ||
+                            (item.href !== '/dashboard' && pathname.startsWith(item.href))
+                          return <NavItem key={item.href} {...item} isActive={isActive} />
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )
         })}
@@ -288,6 +315,10 @@ function NavItem({
   return (
     <Link
       href={href}
+      // Descarga la pantalla antes de que la pulses. Con la base de
+      // datos al otro lado del mundo, esto es lo que convierte un
+      // clic de 3 segundos en uno instantaneo.
+      prefetch
       className={`flex items-center gap-2.5 rounded-md border px-2.5 py-[9px] text-[13px] transition-all ${
         isActive
           ? 'border-white/25 bg-white/[0.14] font-semibold text-white'

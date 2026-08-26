@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { getMyProfile } from '@/lib/supabase/profile'
 import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 
@@ -9,11 +10,7 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('onboarded_at')
-    .eq('id', user.id)
-    .single()
+  const profile = await getMyProfile()
 
   if (!profile?.onboarded_at) redirect('/onboarding')
 

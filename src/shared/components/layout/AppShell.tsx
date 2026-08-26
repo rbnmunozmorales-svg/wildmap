@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { getMyProfile } from '@/lib/supabase/profile'
 import {
   getActiveLaunchServer,
   listMyLaunches,
@@ -27,11 +28,7 @@ export async function AppShell({ title, children }: AppShellProps) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, email, active_launch_id')
-    .eq('id', user.id)
-    .single()
+  const profile = await getMyProfile()
 
   const [launches, launch, capacity] = await Promise.all([
     listMyLaunches(),

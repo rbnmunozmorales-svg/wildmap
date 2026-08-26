@@ -1,4 +1,6 @@
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { getMyProfile } from '@/lib/supabase/profile'
 import type { Launch, ProfileType } from '@/types/database'
 import { getPlan, type PlanId } from '../config/planLimits'
 
@@ -7,16 +9,13 @@ import { getPlan, type PlanId } from '../config/planLimits'
  * Si no hay ninguno marcado, toma el más reciente (fallback para usuarios
  * antiguos sin active_launch_id aún, o para flujos recién creados).
  */
-export async function getActiveLaunchServer(): Promise<Launch | null> {
+export const getActiveLaunchServer = cache(async (): Promise<Launch | null> => {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('active_launch_id')
-    .eq('id', user.id)
-    .maybeSingle()
+  // Reutiliza el perfil ya traido en esta peticion, no lo vuelve a pedir.
+  const profile = await getMyProfile()
 
   if (profile?.active_launch_id) {
     const { data } = await supabase
@@ -38,10 +37,10 @@ export async function getActiveLaunchServer(): Promise<Launch | null> {
     .maybeSingle()
 
   return (data as Launch | null) ?? null
-}
+})
 
 /** Lista todos los lanzamientos del usuario actual. */
-export async function listMyLaunches(): Promise<Launch[]> {
+export const listMyLaunches = cache(async (): Promise<Launch[]> => {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
@@ -53,18 +52,18 @@ export async function listMyLaunches(): Promise<Launch[]> {
     .order('created_at', { ascending: false })
 
   return (data as Launch[] | null) ?? []
-}
+})
 
 /**
  * Cuántos lanzamientos tiene el usuario y cuántos le permite su plan.
  * Un lanzamiento CERRADO no cuenta como "activo" en el sentido de cupo.
  */
-export async function getLaunchCapacity(): Promise<{
+export const getLaunchCapacity = cache(async (): Promise<{
   plan: ReturnType<typeof getPlan>
   used: number
   max: number
   canCreate: boolean
-}> {
+}> => {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -72,11 +71,7 @@ export async function getLaunchCapacity(): Promise<{
     return { plan: getPlan(null), used: 0, max: 0, canCreate: false }
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('plan')
-    .eq('id', user.id)
-    .maybeSingle()
+  const profile = await getMyProfile()
 
   const plan = getPlan(profile?.plan as PlanId | null)
 
@@ -93,7 +88,7 @@ export async function getLaunchCapacity(): Promise<{
     max: plan.maxActiveLaunches,
     canCreate: used < plan.maxActiveLaunches,
   }
-}
+})
 
 interface CreateLaunchInput {
   name: string

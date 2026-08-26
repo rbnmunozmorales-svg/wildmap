@@ -33,9 +33,11 @@ const config: Config = {
           marca: '#A67A2C',
           'marca-deep': '#8B6215',
           'marca-faint': '#FBF3E4',
-          // Oro claro: el #A67A2C no tiene contraste suficiente sobre el
-          // fondo oscuro del menu. Este es el oro de marca del brandbook.
-          'marca-light': '#F9CB85',
+          // Oro claro para texto sobre fondo oscuro. El #A67A2C se apaga
+          // sobre el teal del menu.
+          'marca-light': '#F4D47F',
+          // Punto mas alto del oro metalizado, el brillo del degradado.
+          'marca-brillo': '#F9E5AC',
 
           // 11.10K · monetiza tu marca · verde de marca
           monetiza: '#244B4B',
@@ -94,6 +96,10 @@ const config: Config = {
         'metal-negro':
           'linear-gradient(135deg,#000000 0%,#2A2A2E 22%,#4A4A50 42%,#6B6B72 50%,#4A4A50 58%,#2A2A2E 78%,#000000 100%)',
         // Oro metalizado del escalon Aura Dorada
+        // Oro metalizado horizontal, pensado para TEXTO pequeno. El
+        // vertical de 135 grados se ve sucio en tipografia de 10px.
+        'oro-texto':
+          'linear-gradient(92deg,#C9A55B 0%,#F4D47F 26%,#FFF6DC 48%,#F4D47F 70%,#C9A55B 100%)',
         'metal-oro':
           'linear-gradient(135deg,#8B6215 0%,#B8873C 20%,#E4C169 40%,#F9E5AC 50%,#E4C169 60%,#B8873C 80%,#8B6215 100%)',
       },
