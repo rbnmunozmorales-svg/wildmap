@@ -39,9 +39,13 @@ export async function AppShell({ title, children }: AppShellProps) {
 
   const fullName = profile?.full_name ?? profile?.email ?? 'Usuario'
   const initial = (profile?.full_name ?? profile?.email ?? 'U').charAt(0).toUpperCase()
-  // MVP: todos los users están en plan Free (1 lanzamiento, sin coste).
-  // Cuando habilitemos pagos, este label se construirá desde capacity.plan.
-  const userPlanLabel = 'Plan Free'
+  // El SaaS NO se vende por suscripcion: es la entrega de 11.10K. Por
+  // eso aqui no se habla de precios ni de tiers, solo de lo que puede
+  // hacer la cuenta. El limite real vive en planLimits.ts:
+  //   starter (por defecto) → 1 lanzamiento
+  //   professional / pro    → 3 lanzamientos
+  const userPlanLabel =
+    capacity.max > 1 ? 'Acceso completo' : 'Tu lanzamiento'
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -49,7 +53,7 @@ export async function AppShell({ title, children }: AppShellProps) {
         launches={launches}
         activeLaunchId={profile?.active_launch_id ?? launch?.id ?? null}
         canCreate={capacity.canCreate}
-        planLabel="Free"
+        planLabel={userPlanLabel}
         used={capacity.used}
         max={capacity.max}
         userName={fullName}
