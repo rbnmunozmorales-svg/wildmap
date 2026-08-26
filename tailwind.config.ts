@@ -33,6 +33,9 @@ const config: Config = {
           marca: '#A67A2C',
           'marca-deep': '#8B6215',
           'marca-faint': '#FBF3E4',
+          // Oro claro: el #A67A2C no tiene contraste suficiente sobre el
+          // fondo oscuro del menu. Este es el oro de marca del brandbook.
+          'marca-light': '#F9CB85',
 
           // 11.10K · monetiza tu marca · verde de marca
           monetiza: '#244B4B',

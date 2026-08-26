@@ -217,19 +217,21 @@ export function Sidebar({
                   title={`${meta.producto} · ${meta.promesa}`}
                 />
                 <span
-                  className={`flex-1 text-[10px] uppercase tracking-[0.13em] ${
-                    abierta ? 'text-white/85' : meta.color
+                  className={`flex-1 text-[10px] uppercase tracking-[0.13em] transition-colors ${
+                    abierta
+                      ? 'font-bold text-nivel-marca-light'
+                      : `font-normal ${meta.color}`
                   }`}
                 >
                   {section.label}
                 </span>
                 <span
-                  className={`text-[9px] text-white/35 transition-transform duration-200 ${
-                    abierta ? 'rotate-90' : ''
+                  className={`text-[9px] leading-none transition-colors ${
+                    abierta ? 'text-nivel-marca-light' : 'text-white/35'
                   }`}
                   aria-hidden
                 >
-                  ▶
+                  {abierta ? '▼' : '▶'}
                 </span>
               </button>
 
