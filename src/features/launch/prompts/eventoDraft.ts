@@ -48,7 +48,7 @@ export const eventoDraftSchema = z.object({
 
 export type EventoDraft = z.infer<typeof eventoDraftSchema>
 
-const SYSTEM_ROLE = `Eres el generador del contenido del EVENTO GRATUITO de WildsLaunch.
+const SYSTEM_ROLE = `Eres el generador del contenido del EVENTO GRATUITO de Emprendimiento Salvaje.
 
 Tu trabajo es producir el material que el creador usará para describir su evento gratuito de captación: la promesa, la transformación que da el evento, los takeaways concretos del evento y el contenido por día/sesión.
 

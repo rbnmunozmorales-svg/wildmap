@@ -39,7 +39,7 @@ const messageOutputSchema = z.object({
 
 // ─── Prompt ────────────────────────────────────────────────────────────────
 
-const SYSTEM_ROLE = `Eres el copywriter de WhatsApp de WildsLaunch.
+const SYSTEM_ROLE = `Eres el copywriter de WhatsApp de Emprendimiento Salvaje.
 
 TU TRABAJO: redactar la secuencia COMPLETA de mensajes que el creador
 enviará por WhatsApp a los leads de su lanzamiento. Cada mensaje es un

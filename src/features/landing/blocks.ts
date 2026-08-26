@@ -1,4 +1,4 @@
-// WildsLaunch — Landing Blocks
+// Emprendimiento Salvaje — Landing Blocks
 // Contrato del layout libre encima del esqueleto AI fijo.
 // El array de blocks vive en `landings.blocks` o `sales_landings.blocks` (jsonb).
 // - kind: 'core'   → renderiza la sección AI ya generada (hero, problema...)

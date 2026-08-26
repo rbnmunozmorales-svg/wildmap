@@ -53,7 +53,7 @@ export interface ResolvedTheme {
 /**
  * Devuelve el tema resuelto con los colores del usuario aplicados.
  * Si el `themeId` no existe, cae al default. Si los colores no son hex
- * válidos, asume defaults seguros (granate WildsLaunch + crema).
+ * válidos, asume defaults seguros (granate Emprendimiento Salvaje + crema).
  */
 export function getResolvedTheme(
   themeId: ThemeId | string | null | undefined,

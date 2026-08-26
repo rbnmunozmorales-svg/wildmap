@@ -12,7 +12,7 @@ interface Props {
 
 /**
  * Formulario de configuración del remitente de email.
- * Permite elegir entre usar la plataforma (API key de WildsLaunch)
+ * Permite elegir entre usar la plataforma (API key de Emprendimiento Salvaje)
  * o conectar el propio Resend del cliente.
  */
 export function EmailSenderSettings({ config }: Props) {
@@ -84,7 +84,7 @@ export function EmailSenderSettings({ config }: Props) {
           </Field>
           <Field
             label="Email del remitente"
-            hint={provider === 'platform' ? 'Con la plataforma, usa un email de tu dominio verificado en Resend o el email de WildsLaunch.' : undefined}
+            hint={provider === 'platform' ? 'Con la plataforma, usa un email de tu dominio verificado en Resend o el email de Emprendimiento Salvaje.' : undefined}
           >
             <input
               type="email"
@@ -120,8 +120,8 @@ export function EmailSenderSettings({ config }: Props) {
             active={provider === 'platform'}
             onClick={() => setProvider('platform')}
             icon="🚀"
-            title="Plataforma WildsLaunch"
-            description="Sin configuración. Usa la infraestructura de WildsLaunch (Resend compartido). Ideal para empezar."
+            title="Plataforma Emprendimiento Salvaje"
+            description="Sin configuración. Usa la infraestructura de Emprendimiento Salvaje (Resend compartido). Ideal para empezar."
           />
           <ProviderCard
             active={provider === 'resend'}

@@ -2,7 +2,7 @@
  * Layout del onboarding.
  *
  * Antes este layout añadía un wrapper con `bg-neutral-50` y una barra
- * superior blanca con el branding "WildsLaunch · Onboarding". Esa
+ * superior blanca con el branding "Emprendimiento Salvaje · Onboarding". Esa
  * cadena (body → wrapper neutral-50 → header blanco → main) creaba
  * una "caja dentro de caja" visible: la franja gris claro asomaba
  * entre el fondo de página y la tarjeta del formulario.

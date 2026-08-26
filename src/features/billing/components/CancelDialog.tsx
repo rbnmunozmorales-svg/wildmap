@@ -23,7 +23,7 @@ const REASONS: { value: CancelReason; label: string; subtitle: string }[] = [
   {
     value: 'funcionalidad',
     label: 'Me falta alguna funcionalidad',
-    subtitle: 'Necesito algo que WildsLaunch no hace',
+    subtitle: 'Necesito algo que Emprendimiento Salvaje no hace',
   },
   {
     value: 'poco_uso',

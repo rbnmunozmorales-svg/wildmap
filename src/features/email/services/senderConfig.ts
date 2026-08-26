@@ -97,7 +97,7 @@ export async function sendTestEmail(
         : process.env.RESEND_API_KEY
     if (!apiKey) return { success: false, error: 'RESEND_API_KEY no configurada' }
 
-    const fromName = config?.sender_name ?? process.env.RESEND_FROM_NAME ?? 'WildsLaunch'
+    const fromName = config?.sender_name ?? process.env.RESEND_FROM_NAME ?? 'Emprendimiento Salvaje'
     const fromEmail = config?.sender_email ?? process.env.RESEND_FROM_EMAIL ?? 'hola@wildslaunch.com'
 
     const resp = await fetch('https://api.resend.com/emails', {

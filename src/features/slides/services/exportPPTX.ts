@@ -26,8 +26,8 @@ export async function buildPPTXBuffer(
 
   const pptx = new PptxGenJS()
   pptx.layout = 'LAYOUT_WIDE' // 13.33 x 7.5"
-  pptx.author = 'WildsLaunch'
-  pptx.company = 'WildsLaunch'
+  pptx.author = 'Emprendimiento Salvaje'
+  pptx.company = 'Emprendimiento Salvaje'
   pptx.title = eventName
   pptx.subject = `Presentación · ${eventName}`
 

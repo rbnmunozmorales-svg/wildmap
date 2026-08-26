@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const headline = heroBlock?.type === 'method_block' && heroBlock.block.type === 'hero_venta'
     ? heroBlock.block.data.headline
     : null
-  return { title: headline ?? 'WildsLaunch · Venta' }
+  return { title: headline ?? 'Emprendimiento Salvaje · Venta' }
 }
 
 export default async function PublicVentaPage({ params }: { params: Promise<{ slug: string }> }) {

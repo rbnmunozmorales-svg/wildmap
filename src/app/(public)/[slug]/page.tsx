@@ -72,7 +72,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? heroBlock.block.data.headline
     : null
   return {
-    title: data.eventName ?? headline ?? 'WildsLaunch',
+    title: data.eventName ?? headline ?? 'Emprendimiento Salvaje',
   }
 }
 

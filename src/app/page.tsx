@@ -64,20 +64,20 @@ const FAQ = [
     a: 'Sí. Te registras con tu tarjeta y tienes 30 días de acceso completo sin coste. No se realiza ningún cargo durante el periodo de prueba. Si decides que no encaja, cancelas con un clic desde tu panel antes del día 30 y no se te factura nada.',
   },
   {
-    q: '¿Cómo accedo a WildsLaunch?',
+    q: '¿Cómo accedo a Emprendimiento Salvaje?',
     a: 'Pulsa "Empezar 30 días gratis" arriba, regístrate con tu email o con Google en menos de un minuto y entras directo al onboarding guiado.',
   },
   {
     q: '¿Necesito conocimientos técnicos?',
-    a: 'No. WildsLaunch está pensada para creadores, coaches y expertos sin background técnico. La IA realiza el trabajo pesado y tú solo respondes preguntas sobre tu negocio.',
+    a: 'No. Emprendimiento Salvaje está pensada para creadores, coaches y expertos sin background técnico. La IA realiza el trabajo pesado y tú solo respondes preguntas sobre tu negocio.',
   },
   {
     q: '¿Puedo cancelar en cualquier momento?',
     a: 'Sí. Cancelas con un clic desde tu panel. Sin permanencias ni penalizaciones. Si cancelas, conservas el acceso hasta el final del periodo ya facturado.',
   },
   {
-    q: '¿Qué tipo de negocios pueden usar WildsLaunch?',
-    a: 'Cualquier negocio que venda conocimiento: cursos, mentorías, formaciones, programas, comunidades, ebooks y membresías. Si monetizas lo que sabes, WildsLaunch encaja.',
+    q: '¿Qué tipo de negocios pueden usar Emprendimiento Salvaje?',
+    a: 'Cualquier negocio que venda conocimiento: cursos, mentorías, formaciones, programas, comunidades, ebooks y membresías. Si monetizas lo que sabes, Emprendimiento Salvaje encaja.',
   },
   {
     q: '¿Mis datos están seguros?',
@@ -198,7 +198,7 @@ function ProductMockup() {
               letterSpacing: '-0.01em',
             }}
           >
-            WildsLaunch
+            Emprendimiento Salvaje
           </div>
           {[
             'Dashboard',
@@ -351,7 +351,7 @@ export default function Home() {
               textDecoration: 'none',
             }}
           >
-            WildsLaunch
+            Emprendimiento Salvaje
           </Link>
           <div className="hidden items-center gap-8 sm:flex">
             <a href="#features" className="nav-link">
@@ -624,7 +624,7 @@ export default function Home() {
                   negocio: tienes infraestructura fragmentada.
                 </p>
                 <p>
-                  WildsLaunch reemplaza el stack con una única plataforma
+                  Emprendimiento Salvaje reemplaza el stack con una única plataforma
                   pensada para lanzar y escalar productos digitales.
                 </p>
               </div>
@@ -1111,7 +1111,7 @@ export default function Home() {
                 textDecoration: 'none',
               }}
             >
-              WildsLaunch
+              Emprendimiento Salvaje
             </Link>
             <p
               className="mt-1"
@@ -1120,7 +1120,7 @@ export default function Home() {
                 color: PALETTE.subtitleGray,
               }}
             >
-              © 2026 WildsLaunch. Todos los derechos reservados.
+              © 2026 Emprendimiento Salvaje. Todos los derechos reservados.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-6">

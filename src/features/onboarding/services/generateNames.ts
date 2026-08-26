@@ -57,7 +57,7 @@ interface NameInput {
 }
 
 const SYSTEM_NAMES = `Eres el generador de nombres para productos digitales
-de WildsLaunch.
+de Emprendimiento Salvaje.
 
 Genera EXACTAMENTE 6 nombres para un producto digital.
 

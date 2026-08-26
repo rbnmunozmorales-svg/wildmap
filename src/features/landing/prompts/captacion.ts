@@ -112,7 +112,7 @@ export type LandingCaptacion = z.infer<typeof landingCaptacionSchema>
 
 // ─── Generador completo ───
 
-const SYSTEM_ROLE = `Eres el generador del landing de captación de WildsLaunch.
+const SYSTEM_ROLE = `Eres el generador del landing de captación de Emprendimiento Salvaje.
 Tu misión: producir una landing **de captación a un EVENTO GRATUITO** — taller, masterclass, reto o sesión en directo — siguiendo el estilo del landing del curso "El Método" de Emprendimiento Salvaje.
 
 ═══════════════════════════════════════════════════════════════

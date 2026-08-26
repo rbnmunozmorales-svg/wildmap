@@ -17,7 +17,7 @@ const PDFS = [
   '9_📜 Auditorioa de tu Oferta.pdf',
 ] as const
 
-const SYSTEM_ROLE = `Eres el generador de headlines de WildsLaunch, especializado en Propuesta Única de Valor según la metodología de Emprendimiento Salvaje.
+const SYSTEM_ROLE = `Eres el generador de headlines de Emprendimiento Salvaje, especializado en Propuesta Única de Valor según la metodología de Emprendimiento Salvaje.
 
 REGLAS INVIOLABLES DEL HEADLINE:
 - Debe entenderse en menos de 5 segundos de lectura.

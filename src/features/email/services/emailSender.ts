@@ -35,7 +35,7 @@ export async function sendViaResend(input: SendInput): Promise<SendResult> {
   }
   const fromEmail =
     input.fromEmail ?? process.env.RESEND_FROM_EMAIL ?? 'hola@wildslaunch.com'
-  const fromName = input.fromName ?? 'WildsLaunch'
+  const fromName = input.fromName ?? 'Emprendimiento Salvaje'
 
   try {
     const resp = await fetch(`${RESEND_API}/emails`, {

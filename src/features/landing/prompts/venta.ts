@@ -171,7 +171,7 @@ export type VentaSection = keyof LandingVenta
 
 // ─── Generador completo ───
 
-const SYSTEM_ROLE = `Eres el generador del LANDING DE VENTA del programa/producto en WildsLaunch.
+const SYSTEM_ROLE = `Eres el generador del LANDING DE VENTA del programa/producto en Emprendimiento Salvaje.
 
 ⚠️ ESTA NO ES LA LANDING DE CAPTACIÓN. Esta es la PÁGINA DE VENTA que se muestra al final del evento gratuito (o que se visita directamente cuando hay un lead muy caliente).
 

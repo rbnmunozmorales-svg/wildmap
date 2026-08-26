@@ -1,7 +1,7 @@
 /**
  * Wrapper centralizado para llamadas a la IA con metodología cacheada.
  *
- * Todos los prompts de WildsLaunch pasan por aquí. El beneficio clave:
+ * Todos los prompts de Emprendimiento Salvaje pasan por aquí. El beneficio clave:
  * la metodología del curso (PDFs leídos) va en una parte SEPARADA del
  * system message y se marca con `cacheControl: ephemeral`. Anthropic
  * reutiliza ese bloque cacheado en llamadas subsecuentes dentro de 5 min

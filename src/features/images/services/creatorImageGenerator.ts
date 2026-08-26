@@ -232,7 +232,7 @@ async function callOpenRouterImage(
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://wildslaunch.com',
-          'X-Title': 'WildsLaunch Creator Images',
+          'X-Title': 'Emprendimiento Salvaje Creator Images',
         },
         body: JSON.stringify({
           model,

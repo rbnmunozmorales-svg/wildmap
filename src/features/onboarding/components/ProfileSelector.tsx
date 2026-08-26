@@ -180,7 +180,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 lineHeight: 1.55,
               }}
             >
-              «Tu experiencia en WildsLaunch cambia según el perfil que elijas —
+              «Tu experiencia en Emprendimiento Salvaje cambia según el perfil que elijas —
               elige el que más se acerque a donde estás hoy.»
             </p>
           </div>

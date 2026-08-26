@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'WildsLaunch — Lanzamientos con IA',
+  title: 'Emprendimiento Salvaje',
   description:
     'Plataforma SaaS para lanzar productos digitales con IA guiada por la metodología del curso 11.10K',
 }

@@ -239,7 +239,7 @@ function DecorationRenderer({
               fontWeight: 600,
             }}
           >
-            {projectName ?? 'WildsLaunch'}
+            {projectName ?? 'Emprendimiento Salvaje'}
           </span>
           {slidePosition !== undefined && (
             <span

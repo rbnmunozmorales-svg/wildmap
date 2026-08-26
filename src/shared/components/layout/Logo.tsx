@@ -5,12 +5,12 @@ interface LogoProps {
   className?: string
 }
 
-/** Logo oficial de WildsLaunch — PNG en /public/images/. */
+/** Logo oficial de Emprendimiento Salvaje — PNG en /public/images/. */
 export function Logo({ size = 36, className = '' }: LogoProps) {
   return (
     <Image
       src="/images/logo-wildslaunch.png"
-      alt="WildsLaunch"
+      alt="Emprendimiento Salvaje"
       width={size}
       height={size}
       className={className}

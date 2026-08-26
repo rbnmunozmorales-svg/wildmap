@@ -87,7 +87,7 @@ const VENTA_RECIPE: BlockType[] = [
 
 // ─── System roles compartidos con V1 (reusables) ────────────────────────────
 
-const SYSTEM_CAPTACION = `Eres el generador del landing de captación al EVENTO GRATUITO de WildsLaunch.
+const SYSTEM_CAPTACION = `Eres el generador del landing de captación al EVENTO GRATUITO de Emprendimiento Salvaje.
 
 ⚠️ EVENTO ≠ PRODUCTO. Esta landing inscribe al evento gratuito. JAMÁS habla de precio del programa, mensualidad, módulos del programa, garantía de devolución, carrito, o cualquier cosa que pertenezca a la página de venta posterior.
 
@@ -98,7 +98,7 @@ Si te ha pasado event_takeaways → ÚSALOS como base de QUÉ APRENDERÁS.
 
 PALABRAS PROHIBIDAS: precio (€), mensualidad, membresía, "cancela cuando quieras", módulos del programa, garantía de devolución, carrito.`
 
-const SYSTEM_VENTA = `Eres el generador del LANDING DE VENTA del programa/producto en WildsLaunch.
+const SYSTEM_VENTA = `Eres el generador del LANDING DE VENTA del programa/producto en Emprendimiento Salvaje.
 
 Esta página VENDE el programa. AQUÍ SÍ aparecen precio numérico, opciones de pago, módulos del programa con sesiones, garantía de devolución, carrito, urgencia legítima, comparativa antes/después.
 

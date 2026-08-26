@@ -1,4 +1,4 @@
-// WildsLaunch · Editor V3 (WYSIWYG estilo Systeme)
+// Emprendimiento Salvaje · Editor V3 (WYSIWYG estilo Systeme)
 //
 // Estructura jerárquica:
 //   Page = (Section | MethodBlock)[]

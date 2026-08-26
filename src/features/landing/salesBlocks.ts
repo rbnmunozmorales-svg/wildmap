@@ -1,4 +1,4 @@
-// WildsLaunch — Sales Landing Blocks
+// Emprendimiento Salvaje — Sales Landing Blocks
 // Equivalente a blocks.ts pero para la landing de venta. Reusa los tipos
 // genéricos de blocks.ts y solo aporta la lista de secciones venta.
 

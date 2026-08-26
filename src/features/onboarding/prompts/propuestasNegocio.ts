@@ -43,7 +43,7 @@ export const propuestasNegocioSchema = z.object({
 
 export type PropuestaNegocio = z.infer<typeof propuestaNegocioSchema>
 
-const SYSTEM_ROLE = `Eres el generador de propuestas de negocio para el Soñador de WildsLaunch.
+const SYSTEM_ROLE = `Eres el generador de propuestas de negocio para el Soñador de Emprendimiento Salvaje.
 El usuario ha respondido 4 preguntas Ikigai (pasión / habilidades / misión / mercado). Tu trabajo es cruzar sus respuestas con el método del micro-nicho del curso Emprendimiento Salvaje y proponer 3 negocios digitales viables.
 
 REGLAS GENERALES

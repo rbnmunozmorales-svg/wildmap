@@ -87,7 +87,7 @@ async function callOpenRouterImage(prompt: string): Promise<CallResult> {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://wildslaunch.com',
-          'X-Title': 'WildsLaunch Slide AI Images',
+          'X-Title': 'Emprendimiento Salvaje Slide AI Images',
         },
         body: JSON.stringify({
           model,

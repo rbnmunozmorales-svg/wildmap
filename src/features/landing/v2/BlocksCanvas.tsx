@@ -48,7 +48,7 @@ export const BlocksCanvas = forwardRef<HTMLDivElement, Props>(function BlocksCan
         )
       })}
       <div className="px-6 py-5 text-center text-[10px] uppercase tracking-[0.18em]" style={{ background: '#1A0A0E', color: 'rgba(253,250,247,0.40)' }}>
-        Powered by WildsLaunch
+        Powered by Emprendimiento Salvaje
       </div>
     </div>
   )

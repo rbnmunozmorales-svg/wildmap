@@ -7,8 +7,8 @@ import path from 'node:path'
 import { buildConfirmAccountEmail } from '../templates/confirmAccount'
 import { sendResendEmail, type ResendSendResult } from './resendClient'
 
-/** From oficial de WildsLaunch. Requiere dominio verificado en Resend. */
-const FROM = 'WildsLaunch <hola@wildslaunch.com>'
+/** From oficial de Emprendimiento Salvaje. Requiere dominio verificado en Resend. */
+const FROM = 'Emprendimiento Salvaje <hola@wildslaunch.com>'
 
 function readKey(name: string): string | null {
   const env = process.env[name]?.trim()

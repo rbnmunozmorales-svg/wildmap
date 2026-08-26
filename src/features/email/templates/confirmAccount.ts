@@ -1,5 +1,5 @@
 /**
- * Plantilla HTML del email "Confirma tu cuenta · WildsLaunch".
+ * Plantilla HTML del email "Confirma tu cuenta · Emprendimiento Salvaje".
  *
  * HTML inline + tablas (no flex/grid, no CSS externo) para máxima
  * compatibilidad con Gmail, Outlook, Apple Mail, Yahoo y clientes
@@ -9,7 +9,7 @@
  *   - Background general:  #FDFAF9 (blanco roto)
  *   - Header / Footer bg:  #4A0E1B (granate oscuro)
  *   - CTA button bg:       #7B1C2E (granate)
- *   - Logo "WildsLaunch":  Georgia serif, white, letter-spacing 4px
+ *   - Logo "Emprendimiento Salvaje":  Georgia serif, white, letter-spacing 4px
  */
 
 export interface ConfirmAccountEmailInput {
@@ -23,7 +23,7 @@ export interface ConfirmAccountEmailOutput {
   text: string
 }
 
-const SUBJECT = '¡Bienvenida a WildsLaunch! Confirma tu cuenta 🚀'
+const SUBJECT = '¡Bienvenida a Emprendimiento Salvaje! Confirma tu cuenta 🚀'
 
 export function buildConfirmAccountEmail(
   input: ConfirmAccountEmailInput
@@ -32,7 +32,7 @@ export function buildConfirmAccountEmail(
 
   // Fallback de texto plano para clientes que bloqueen HTML.
   const text = [
-    'Bienvenida a WildsLaunch',
+    'Bienvenida a Emprendimiento Salvaje',
     '',
     'Ya casi estás dentro. Confirma tu cuenta y empieza a lanzar tu primer',
     'producto digital con IA.',
@@ -42,7 +42,7 @@ export function buildConfirmAccountEmail(
     '',
     'Si no creaste esta cuenta, ignora este email.',
     '',
-    '— WildsLaunch · https://wildslaunch.com',
+    '— Emprendimiento Salvaje · https://wildslaunch.com',
   ].join('\n')
 
   const html = `<!DOCTYPE html>
@@ -51,7 +51,7 @@ export function buildConfirmAccountEmail(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="x-apple-disable-message-reformatting">
-<title>Confirma tu cuenta · WildsLaunch</title>
+<title>Confirma tu cuenta · Emprendimiento Salvaje</title>
 </head>
 <body style="margin:0; padding:0; background:#FDFAF9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; color:#0E0608;">
   <!-- Preheader oculto (lo que se ve en la lista de emails antes de abrir) -->
@@ -70,7 +70,7 @@ export function buildConfirmAccountEmail(
           <tr>
             <td align="center" style="background:#4A0E1B; padding:36px 24px;">
               <h1 style="margin:0; color:#ffffff; font-family:Georgia,'Times New Roman',serif; font-size:30px; font-weight:300; letter-spacing:6px; line-height:1;">
-                WildsLaunch
+                Emprendimiento Salvaje
               </h1>
             </td>
           </tr>
@@ -120,7 +120,7 @@ export function buildConfirmAccountEmail(
           <tr>
             <td align="center" style="background:#4A0E1B; padding:22px 24px;">
               <p style="margin:0; font-size:12px; color:rgba(255,255,255,0.78); letter-spacing:0.05em;">
-                © 2026 WildsLaunch ·
+                © 2026 Emprendimiento Salvaje ·
                 <a href="https://wildslaunch.com" target="_blank" style="color:rgba(255,255,255,0.78); text-decoration:none;">wildslaunch.com</a>
               </p>
             </td>

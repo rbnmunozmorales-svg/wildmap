@@ -188,7 +188,7 @@ const ELEMENT_DATA_SCHEMAS: Partial<Record<ElementType, z.ZodTypeAny>> = {
   icon: iconDataSchema,
 }
 
-const SYSTEM_ELEMENT = `Eres un copywriter que regenera un elemento de una landing page de WildsLaunch.
+const SYSTEM_ELEMENT = `Eres un copywriter que regenera un elemento de una landing page de Emprendimiento Salvaje.
 - Mantén el TIPO de elemento exacto (no cambies el shape del data).
 - Aplica la directiva del usuario al copy si la hay.
 - 1ª persona del creador, español neutro hispanohablante.

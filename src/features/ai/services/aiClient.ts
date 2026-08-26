@@ -1,5 +1,5 @@
 /**
- * Cliente de IA de WildsLaunch.
+ * Cliente de IA de Emprendimiento Salvaje.
  *
  * Provider por defecto: **Anthropic directo**.
  * Lee la API key con fallback robusto:

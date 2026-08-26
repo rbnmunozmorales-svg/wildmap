@@ -1,4 +1,4 @@
-// WildsLaunch — Editor V2 · Schema de bloques
+// Emprendimiento Salvaje — Editor V2 · Schema de bloques
 // Discriminated union sobre `type`. Cada bloque tiene id + hidden + data.
 // data depende del type. Los bloques metodológicos guardan el copy
 // estructurado (igual que las viejas secciones fijas); los freeform guardan

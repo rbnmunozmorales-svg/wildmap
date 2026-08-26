@@ -194,7 +194,11 @@ export function Sidebar({
 
   return (
     <nav className="flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-salvaje-deep text-white">
-      <div className="flex items-center gap-2.5 border-b border-white/10 px-4 pb-4 pt-5">
+      <Link
+        href="/dashboard"
+        prefetch
+        className="flex items-center gap-2.5 border-b border-white/10 px-4 pb-4 pt-5 transition-colors hover:bg-white/[0.04]"
+      >
         <Logo size={36} className="flex-shrink-0 rounded" />
         <div>
           <div className="text-base font-bold leading-none text-white">Tu negocio</div>
@@ -202,7 +206,7 @@ export function Sidebar({
             Emprendimiento Salvaje
           </div>
         </div>
-      </div>
+      </Link>
 
       <LaunchSelector
         launches={launches}
@@ -212,6 +216,24 @@ export function Sidebar({
         used={used}
         max={max}
       />
+
+      {/* El panel es la casa. Siempre visible, nunca dentro de un
+          desplegable, porque es a donde se vuelve. */}
+      <div className="px-2 pt-2">
+        <Link
+          href="/dashboard"
+          prefetch
+          className={`flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
+            pathname === '/dashboard'
+              ? 'border-nivel-marca-light/40 bg-white/[0.12] font-semibold text-white'
+              : 'border-white/[0.09] bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
+          }`}
+        >
+          <span className="w-[16px] text-center text-[13px] opacity-85">⌂</span>
+          <span className="flex-1">Panel principal</span>
+          <PuntoCarga />
+        </Link>
+      </div>
 
       <div className="flex-1 px-2 pt-1">
         {ORDEN_FASES.map((nivel) => {

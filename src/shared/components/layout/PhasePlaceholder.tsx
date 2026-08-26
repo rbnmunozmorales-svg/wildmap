@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { AppShell } from './AppShell'
 
 interface PhasePlaceholderProps {
   title: string
@@ -19,7 +18,7 @@ export async function PhasePlaceholder({
   features,
 }: PhasePlaceholderProps) {
   return (
-    <AppShell title={title}>
+    <>
       <div className="accent-line mb-6" />
       <div className="mx-auto max-w-2xl">
         <div className="rounded border border-neutral-100 bg-white p-8 shadow-soft">
@@ -50,6 +49,6 @@ export async function PhasePlaceholder({
           </div>
         </div>
       </div>
-    </AppShell>
+    </>
   )
 }
