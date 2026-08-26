@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   // pdf-parse tiene un arranque con `module.parent` que rompe al ser bundleado.
   // Lo dejamos como paquete externo en el runtime del servidor.
   serverExternalPackages: ['pdf-parse'],
+
+  // El indicador de desarrollo de Next.js (el circulo con la N) se
+  // pinta encima de la app en local. Por defecto sale abajo a la
+  // izquierda, justo sobre el menu. Lo mandamos a la derecha.
+  // En produccion no existe.
+  devIndicators: {
+    position: 'bottom-right',
+  },
   // NOTA (26 ago 2026): el problema de "macOS gatekeeper bloquea el SWC
   // native" esta RESUELTO. Eran dos causas encadenadas:
   //   1. El .node de @next/swc (~120 MB) venia con firma provisional y

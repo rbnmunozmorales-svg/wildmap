@@ -6,84 +6,129 @@ import { Logo } from './Logo'
 import { LaunchSelector } from '@/features/launch/components/LaunchSelector'
 import type { Launch } from '@/types/database'
 
+type Nivel = 'marca' | 'monetiza' | 'sistematiza'
+
 interface NavItemConfig {
   href: string
   label: string
   icon: string
   badge?: { value: string; color?: 'salvaje' | 'green' }
-  /** True si el ítem está disponible en MVP_MODE. Default false. */
-  mvp?: boolean
+  /** Sin construir todavia. Se ve, no se pulsa. */
+  proximamente?: boolean
 }
 
 interface NavSectionConfig {
   label: string
+  nivel: Nivel
   items: NavItemConfig[]
 }
 
 /**
- * MVP_MODE: cuando es true, oculta los módulos no marcados con `mvp: true`
- * en el array de secciones. Cambio de UNA línea para reactivar todo:
- * borrar `NEXT_PUBLIC_MVP_MODE` de .env.local o ponerlo a 'false'.
+ * LA ESCALERA
  *
- * Lectura segura: hacer toggle por env y no por feature flag para que NO
- * haya código a más no entregado en el MVP.
+ * Un color por escalon de producto. El usuario ve SIEMPRE el menu
+ * entero: lo que no ha comprado sale apagado y con candado, porque
+ * esas secciones son la mejor pagina de ventas del escalon siguiente.
+ *
+ *   marca        Aura Dorada  ·  oro          ·  crea tu marca
+ *   monetiza     11.10K       ·  verde marca  ·  monetiza tu marca
+ *   sistematiza  11.100K      ·  negro metal  ·  sistematiza tu negocio
+ *
+ * El orden NO es cronologico, es de construccion: el sistema se monta
+ * de atras hacia delante. No puedes sembrar en el calentamiento lo que
+ * aun no sabes que diras en el evento, ni prometer en la captacion un
+ * bonus que no has decidido.
  */
-const MVP_MODE =
-  process.env.NEXT_PUBLIC_MVP_MODE === 'true' ||
-  process.env.NEXT_PUBLIC_MVP_MODE === '1'
+const NIVEL_META: Record<Nivel, { producto: string; promesa: string; color: string; punto: string }> = {
+  marca: {
+    producto: 'Aura Dorada',
+    promesa: 'crea tu marca',
+    color: 'text-nivel-marca',
+    punto: 'bg-nivel-marca',
+  },
+  monetiza: {
+    producto: '11.10K',
+    promesa: 'monetiza tu marca',
+    color: 'text-white/45',
+    punto: 'bg-white/45',
+  },
+  sistematiza: {
+    producto: '11.100K',
+    promesa: 'sistematiza tu negocio',
+    color: 'text-white/25',
+    punto: 'bg-white/25',
+  },
+}
 
 const sections: NavSectionConfig[] = [
   {
-    label: 'Principal',
+    label: 'Resultados',
+    nivel: 'marca',
     items: [
-      { href: '/dashboard', label: 'Dashboard', icon: '⊞', mvp: true },
+      { href: '/resultados', label: 'Tus números', icon: '◫', proximamente: true },
     ],
   },
   {
-    label: 'Mi Lanzamiento',
+    label: 'Fundamentos',
+    nivel: 'marca',
     items: [
-      { href: '/mi-lanzamiento/evento', label: 'Evento', icon: '◈', mvp: true },
-      { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇', mvp: true },
-      { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉', mvp: true },
-      { href: '/mi-lanzamiento/captacion', label: 'Captación', icon: '⬚', mvp: true },
-      { href: '/mi-lanzamiento/calentamiento', label: 'Calentamiento', icon: '◍', mvp: true },
-      { href: '/slides', label: 'Slides del Evento', icon: '▭', mvp: true },
+      { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉' },
+      { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇' },
+      { href: '/fundamentos/negocio', label: 'Tu negocio', icon: '⬡', proximamente: true },
+    ],
+  },
+  {
+    label: 'Marca',
+    nivel: 'marca',
+    items: [
+      { href: '/marca/identidad', label: 'Identidad', icon: '✦', proximamente: true },
+      { href: '/marca/contenido', label: 'Ideas de contenido', icon: '✎', proximamente: true },
+    ],
+  },
+  {
+    label: 'Ventas',
+    nivel: 'monetiza',
+    items: [
+      { href: '/ventas/ofrenda', label: 'Guion OFRENDA', icon: '☎', proximamente: true },
+      { href: '/landing/venta', label: 'Página de venta', icon: '⬚', proximamente: true },
+      { href: '/ventas', label: 'Cobros', icon: '$' },
+    ],
+  },
+  {
+    label: 'Evento',
+    nivel: 'monetiza',
+    items: [
+      { href: '/mi-lanzamiento/evento', label: 'Fecha y checklist', icon: '◈' },
+      { href: '/slides', label: 'Diapositivas', icon: '▭' },
+    ],
+  },
+  {
+    label: 'Calentamiento',
+    nivel: 'monetiza',
+    items: [
+      { href: '/mi-lanzamiento/calentamiento', label: 'Plan', icon: '◍' },
+      { href: '/email', label: 'Correos', icon: '✉' },
+      { href: '/whatsapp', label: 'WhatsApp', icon: '◍' },
     ],
   },
   {
     label: 'Captación',
+    nivel: 'monetiza',
     items: [
-      { href: '/landing/captacion', label: 'Landing Pages', icon: '⬚' },
-      { href: '/crm', label: 'CRM · Leads', icon: '◉' },
+      { href: '/mi-lanzamiento/captacion', label: 'Contenido y anuncios', icon: '⬚' },
+      { href: '/landing/captacion', label: 'Página de registro', icon: '⌗' },
+      { href: '/crm', label: 'Personas', icon: '◉' },
     ],
   },
   {
-    label: 'Comunicación',
+    label: 'Tu negocio en marcha',
+    nivel: 'sistematiza',
     items: [
-      { href: '/email', label: 'Email Marketing', icon: '✉' },
-      { href: '/whatsapp', label: 'WhatsApp', icon: '◍', mvp: true },
+      { href: '/clientes', label: 'Tus clientes', icon: '☰', proximamente: true },
+      { href: '/automatizacion', label: 'Automatización', icon: '⟳', proximamente: true },
     ],
-  },
-  {
-    label: 'Monetización',
-    items: [
-      { href: '/ventas', label: 'Ventas', icon: '$' },
-      { href: '/calendario', label: 'Calendario', icon: '▦' },
-    ],
-  },
-  {
-    label: 'Cuenta',
-    items: [{ href: '/cuenta', label: 'Configuración', icon: '◎' }],
   },
 ]
-
-/** Filtra secciones según MVP_MODE — oculta secciones que queden vacías. */
-function visibleSections(): NavSectionConfig[] {
-  if (!MVP_MODE) return sections
-  return sections
-    .map((s) => ({ ...s, items: s.items.filter((i) => i.mvp) }))
-    .filter((s) => s.items.length > 0)
-}
 
 interface SidebarProps {
   launches: Launch[]
@@ -115,9 +160,9 @@ export function Sidebar({
       <div className="flex items-center gap-2.5 border-b border-white/10 px-4 pb-4 pt-5">
         <Logo size={36} className="flex-shrink-0 rounded" />
         <div>
-          <div className="text-base font-bold leading-none text-white">WildsLaunch</div>
+          <div className="text-base font-bold leading-none text-white">Tu negocio</div>
           <div className="mt-[3px] text-[9.5px] uppercase tracking-wider text-white/45">
-            Lanzamientos con IA
+            Emprendimiento Salvaje
           </div>
         </div>
       </div>
@@ -131,10 +176,18 @@ export function Sidebar({
         max={max}
       />
 
-      {visibleSections().map((section) => (
+      {sections.map((section) => (
         <div key={section.label} className="px-2 pb-0.5 pt-2.5">
-          <div className="mb-1 px-2 text-[9.5px] uppercase tracking-wider text-white/30">
-            {section.label}
+          <div className="mb-1 flex items-center gap-1.5 px-2">
+            <span
+              className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${NIVEL_META[section.nivel].punto}`}
+              title={`${NIVEL_META[section.nivel].producto} · ${NIVEL_META[section.nivel].promesa}`}
+            />
+            <span
+              className={`text-[9.5px] uppercase tracking-wider ${NIVEL_META[section.nivel].color}`}
+            >
+              {section.label}
+            </span>
           </div>
           {section.items.map((item) => {
             const isActive =
@@ -165,8 +218,22 @@ function NavItem({
   label,
   icon,
   badge,
+  proximamente,
   isActive,
 }: NavItemConfig & { isActive: boolean }) {
+  if (proximamente) {
+    return (
+      <div
+        className="mb-px flex cursor-default items-center gap-2.5 rounded-sm px-2.5 py-2 text-[13.5px] text-white/22"
+        title="Todavía no está construido"
+      >
+        <span className="w-[17px] text-center text-[13px] opacity-60">{icon}</span>
+        <span className="flex-1">{label}</span>
+        <span className="text-[10px] opacity-70">·</span>
+      </div>
+    )
+  }
+
   return (
     <Link
       href={href}
