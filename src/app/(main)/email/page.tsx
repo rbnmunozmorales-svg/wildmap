@@ -1,4 +1,3 @@
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import {
   listFlowsForActiveLaunch,
@@ -18,7 +17,7 @@ export default async function EmailIndexPage() {
 
   if (!launch) {
     return (
-      <AppShell title="Email Marketing">
+      <>
         <div className="mx-auto max-w-6xl">
           <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
             <h3 className="text-[16px] font-black text-salvaje-deep">
@@ -30,7 +29,7 @@ export default async function EmailIndexPage() {
             </p>
           </div>
         </div>
-      </AppShell>
+      </>
     )
   }
 
@@ -51,7 +50,7 @@ export default async function EmailIndexPage() {
   })
 
   return (
-    <AppShell title={`Email Marketing — ${launch.name}`}>
+    <>
       <div className="mx-auto max-w-6xl">
         <FlowList
           flows={flows}
@@ -59,6 +58,6 @@ export default async function EmailIndexPage() {
           nodeCountsByFlow={nodeCountsByFlow}
         />
       </div>
-    </AppShell>
+    </>
   )
 }

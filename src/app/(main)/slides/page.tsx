@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation'
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { getDeckForActiveLaunch } from '@/features/slides/services/deckCRUD'
 import { SlideGrid } from '@/features/slides/components/SlideGrid'
@@ -15,7 +14,7 @@ export default async function SlidesPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) {
     return (
-      <AppShell title="Slides del Evento" showGenerateButton={false}>
+      <>
         <div className="mx-auto max-w-3xl">
           <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
             <h3 className="text-[16px] font-black text-salvaje-deep">
@@ -26,7 +25,7 @@ export default async function SlidesPage() {
             </p>
           </div>
         </div>
-      </AppShell>
+      </>
     )
   }
 
@@ -61,10 +60,7 @@ export default async function SlidesPage() {
   const deckTitle = launch.name ?? launch.event_name ?? 'Sin título'
 
   return (
-    <AppShell
-      title={`Slides — ${deckTitle}`}
-      showGenerateButton={false}
-    >
+    <>
       <SlideGrid
         data={data}
         eventName={deckTitle}
@@ -73,6 +69,6 @@ export default async function SlidesPage() {
         themeId={themeId}
         logoUrl={logoUrl}
       />
-    </AppShell>
+    </>
   )
 }

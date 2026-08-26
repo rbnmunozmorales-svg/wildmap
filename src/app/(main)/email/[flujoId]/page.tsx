@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation'
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { getFlowById } from '@/features/email/services/emailFlow'
 import { FlowEditor } from '@/features/email/components/FlowEditor'
@@ -21,7 +20,7 @@ export default async function FlowEditorPage({ params }: PageProps) {
   const { flow, nodes } = result
 
   return (
-    <AppShell title={`Email · ${flow.name}`}>
+    <>
       <div className="mx-auto max-w-5xl">
         <FlowEditor
           flow={flow}
@@ -29,6 +28,6 @@ export default async function FlowEditorPage({ params }: PageProps) {
           eventDate={launch?.event_date ?? null}
         />
       </div>
-    </AppShell>
+    </>
   )
 }

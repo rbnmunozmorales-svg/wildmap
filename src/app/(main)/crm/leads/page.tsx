@@ -1,4 +1,3 @@
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import {
   listLeadsForActiveLaunch,
@@ -46,7 +45,7 @@ export default async function CrmLeadsPage({ searchParams }: PageProps) {
 
   if (!launch) {
     return (
-      <AppShell title="CRM · Leads">
+      <>
         <div className="mx-auto max-w-[1280px]">
           <CrmTabs />
           <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
@@ -58,7 +57,7 @@ export default async function CrmLeadsPage({ searchParams }: PageProps) {
             </p>
           </div>
         </div>
-      </AppShell>
+      </>
     )
   }
 
@@ -84,7 +83,7 @@ export default async function CrmLeadsPage({ searchParams }: PageProps) {
   const allTags = tagsWithCount.map((t) => t.name)
 
   return (
-    <AppShell title={`CRM · Leads — ${launch.name}`}>
+    <>
       <div className="mx-auto max-w-[1280px]">
         <CrmTabs />
         <LeadsKpisRow kpis={kpis} />
@@ -103,6 +102,6 @@ export default async function CrmLeadsPage({ searchParams }: PageProps) {
           allSources={sources}
         />
       </div>
-    </AppShell>
+    </>
   )
 }

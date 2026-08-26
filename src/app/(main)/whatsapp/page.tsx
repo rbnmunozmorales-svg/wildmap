@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { WhatsappQRConnection } from '@/features/whatsapp/components/WhatsappQRConnection'
 
 /**
@@ -17,8 +16,8 @@ export default async function WhatsappConnectPage() {
   if (!launch) redirect('/onboarding')
 
   return (
-    <AppShell title="WhatsApp">
+    <>
       <WhatsappQRConnection launchId={launch.id} />
-    </AppShell>
+    </>
   )
 }

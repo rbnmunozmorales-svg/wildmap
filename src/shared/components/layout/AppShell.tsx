@@ -12,7 +12,8 @@ import { Topbar } from './Topbar'
 import { signout } from '@/actions/auth'
 
 interface AppShellProps {
-  title: string
+  /** Opcional. Si no viene, la barra superior lo deduce de la ruta. */
+  title?: string
   children: ReactNode
   /**
    * @deprecated MVP: el botón "Generar con IA" se quita siempre — la

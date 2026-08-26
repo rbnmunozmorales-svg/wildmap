@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation'
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { getDeckForActiveLaunch } from '@/features/slides/services/deckCRUD'
 import { SlideCreationFlow } from '@/features/slides/components/SlideCreationFlow'
@@ -35,7 +34,7 @@ export default async function SlidesNewPage() {
   const currentThemeId = (launch as { theme_id?: string | null }).theme_id ?? null
 
   return (
-    <AppShell title="Slides del Evento — Nuevo deck" showGenerateButton={false}>
+    <>
       <SlideCreationFlow
         brandAccent={brandAccent}
         brandSecondary={brandSecondary}
@@ -45,6 +44,6 @@ export default async function SlidesNewPage() {
             | null
         }
       />
-    </AppShell>
+    </>
   )
 }

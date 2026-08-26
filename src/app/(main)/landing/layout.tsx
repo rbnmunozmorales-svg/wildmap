@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { Tabs } from '@/shared/components/layout/Tabs'
 
 const TABS = [
@@ -22,9 +21,9 @@ export default async function LandingLayout({
   if (!launch) redirect('/onboarding')
 
   return (
-    <AppShell title={`Landing — ${launch.name}`}>
+    <>
       <Tabs tabs={TABS} />
       {children}
-    </AppShell>
+    </>
   )
 }

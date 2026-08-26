@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import { AppShell } from '@/shared/components/layout/AppShell'
 
 // V2 (2026-05-03): tabs Evento · Oferta · Avatar eliminadas — la
 // navegación entre secciones del lanzamiento ya vive en el sidebar
@@ -21,9 +20,9 @@ export default async function MiLanzamientoLayout({
   if (!launch) redirect('/onboarding')
 
   return (
-    <AppShell title={`Mi Lanzamiento — ${launch.name}`}>
+    <>
       <div className="accent-line mb-6" />
       {children}
-    </AppShell>
+    </>
   )
 }

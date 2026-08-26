@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getMyProfile } from '@/lib/supabase/profile'
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 
 export default async function DashboardPage() {
@@ -82,7 +81,7 @@ export default async function DashboardPage() {
   const progressPct = Math.round((checklistDone / 5) * 100)
 
   return (
-    <AppShell title={launch ? `Dashboard — ${launch.name}` : 'Dashboard'}>
+    <>
       <div className="mx-auto max-w-6xl">
         {launch && (
           <>
@@ -237,7 +236,7 @@ export default async function DashboardPage() {
           </>
         )}
       </div>
-    </AppShell>
+    </>
   )
 }
 

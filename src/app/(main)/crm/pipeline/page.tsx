@@ -1,4 +1,3 @@
-import { AppShell } from '@/shared/components/layout/AppShell'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import {
   ensureDefaultPipelineForActiveLaunch,
@@ -26,7 +25,7 @@ export default async function CrmPipelinePage({ searchParams }: PageProps) {
 
   if (!launch) {
     return (
-      <AppShell title="CRM · Pipeline">
+      <>
         <div className="mx-auto max-w-[1280px]">
           <CrmTabs />
           <div className="rounded-[14px] border border-dashed border-neutral-200 bg-cream p-10 text-center">
@@ -38,7 +37,7 @@ export default async function CrmPipelinePage({ searchParams }: PageProps) {
             </p>
           </div>
         </div>
-      </AppShell>
+      </>
     )
   }
 
@@ -52,14 +51,14 @@ export default async function CrmPipelinePage({ searchParams }: PageProps) {
 
   if (!activePipelineId) {
     return (
-      <AppShell title="CRM · Pipeline">
+      <>
         <div className="mx-auto max-w-[1280px]">
           <CrmTabs />
           <p className="mt-10 text-center text-[13px] text-neutral-500">
             No se pudo cargar el pipeline.
           </p>
         </div>
-      </AppShell>
+      </>
     )
   }
 
@@ -71,7 +70,7 @@ export default async function CrmPipelinePage({ searchParams }: PageProps) {
   const filteredLeads = leads.filter((l) => l.stage_id && stageIds.has(l.stage_id))
 
   return (
-    <AppShell title={`CRM · Pipeline — ${launch.name}`}>
+    <>
       <div className="mx-auto max-w-[1600px]">
         <CrmTabs />
         <PipelineBoard
@@ -81,6 +80,6 @@ export default async function CrmPipelinePage({ searchParams }: PageProps) {
           leads={filteredLeads}
         />
       </div>
-    </AppShell>
+    </>
   )
 }
