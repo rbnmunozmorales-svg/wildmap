@@ -17,8 +17,18 @@ const nextConfig: NextConfig = {
   // pdf-parse tiene un arranque con `module.parent` que rompe al ser bundleado.
   // Lo dejamos como paquete externo en el runtime del servidor.
   serverExternalPackages: ['pdf-parse'],
-  // macOS gatekeeper bloquea el SWC native → forzar webpack dev build
-  // (npm run dev ya usa --webpack, esto es un safeguard por si se corre next dev sin flag)
+  // NOTA (26 ago 2026): el problema de "macOS gatekeeper bloquea el SWC
+  // native" esta RESUELTO. Eran dos causas encadenadas:
+  //   1. El .node de @next/swc (~120 MB) venia con firma provisional y
+  //      el atributo com.apple.provenance. macOS lo evaluaba como
+  //      'rejected' y su validacion no terminaba nunca. Arreglado en
+  //      scripts/fix-swc-macos.sh, que corre solo como postinstall.
+  //   2. El proyecto vivia dentro de ~/Documents, sincronizado con
+  //      iCloud Drive. Cada lectura hacia cola detras del demonio de
+  //      sincronizacion. Movido a ~/Developer, fuera de iCloud.
+  // Con las dos resueltas, turbopack arranca en 275 ms y las pantallas
+  // cargan por debajo del segundo. `npm run dev` ya usa turbopack.
+  // Queda `npm run dev:webpack` como respaldo.
 
   /**
    * Cache headers — Safari es agresivo cacheando el HTML y a veces
