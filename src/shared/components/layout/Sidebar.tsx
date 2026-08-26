@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Logo } from './Logo'
@@ -155,6 +156,27 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname()
 
+  // Se abre sola la seccion de la pantalla en la que estas. Si no
+  // coincide ninguna, arranca por Fundamentos, que es donde empieza
+  // todo el mundo.
+  const seccionDeLaRuta = () =>
+    sections.find((sec) =>
+      sec.items.some(
+        (it) => pathname === it.href || (it.href !== '/dashboard' && pathname.startsWith(it.href)),
+      ),
+    )?.label ?? 'Fundamentos'
+
+  const [seccionAbierta, setSeccionAbierta] = useState<string | null>(seccionDeLaRuta)
+
+  useEffect(() => {
+    const encontrada = sections.find((sec) =>
+      sec.items.some(
+        (it) => pathname === it.href || (it.href !== '/dashboard' && pathname.startsWith(it.href)),
+      ),
+    )?.label
+    if (encontrada) setSeccionAbierta(encontrada)
+  }, [pathname])
+
   return (
     <nav className="flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-salvaje-deep text-white">
       <div className="flex items-center gap-2.5 border-b border-white/10 px-4 pb-4 pt-5">
@@ -176,27 +198,55 @@ export function Sidebar({
         max={max}
       />
 
-      {sections.map((section) => (
-        <div key={section.label} className="px-2 pb-0.5 pt-2.5">
-          <div className="mb-1 flex items-center gap-1.5 px-2">
-            <span
-              className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${NIVEL_META[section.nivel].punto}`}
-              title={`${NIVEL_META[section.nivel].producto} · ${NIVEL_META[section.nivel].promesa}`}
-            />
-            <span
-              className={`text-[9.5px] uppercase tracking-wider ${NIVEL_META[section.nivel].color}`}
-            >
-              {section.label}
-            </span>
-          </div>
-          {section.items.map((item) => {
-            const isActive =
-              pathname === item.href ||
-              (item.href !== '/dashboard' && pathname.startsWith(item.href))
-            return <NavItem key={item.href} {...item} isActive={isActive} />
-          })}
-        </div>
-      ))}
+      <div className="flex-1 px-2 pt-2">
+        {sections.map((section) => {
+          const meta = NIVEL_META[section.nivel]
+          const abierta = seccionAbierta === section.label
+          return (
+            <div key={section.label} className="mb-0.5">
+              <button
+                type="button"
+                onClick={() => setSeccionAbierta(abierta ? null : section.label)}
+                aria-expanded={abierta}
+                className={`flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left transition-colors ${
+                  abierta ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${meta.punto}`}
+                  title={`${meta.producto} · ${meta.promesa}`}
+                />
+                <span
+                  className={`flex-1 text-[10px] uppercase tracking-[0.13em] ${
+                    abierta ? 'text-white/85' : meta.color
+                  }`}
+                >
+                  {section.label}
+                </span>
+                <span
+                  className={`text-[9px] text-white/35 transition-transform duration-200 ${
+                    abierta ? 'rotate-90' : ''
+                  }`}
+                  aria-hidden
+                >
+                  ▶
+                </span>
+              </button>
+
+              {abierta && (
+                <div className="mb-1.5 mt-1 flex flex-col gap-1 pl-[14px]">
+                  {section.items.map((item) => {
+                    const isActive =
+                      pathname === item.href ||
+                      (item.href !== '/dashboard' && pathname.startsWith(item.href))
+                    return <NavItem key={item.href} {...item} isActive={isActive} />
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
 
       <div className="mt-auto border-t border-white/10 p-2">
         <div className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 transition-colors hover:bg-white/[0.07]">
@@ -224,12 +274,11 @@ function NavItem({
   if (proximamente) {
     return (
       <div
-        className="mb-px flex cursor-default items-center gap-2.5 rounded-sm px-2.5 py-2 text-[13.5px] text-white/22"
+        className="flex cursor-default items-center gap-2.5 rounded-md border border-dashed border-white/[0.09] px-2.5 py-[9px] text-[13px] text-white/20"
         title="Todavía no está construido"
       >
-        <span className="w-[17px] text-center text-[13px] opacity-60">{icon}</span>
+        <span className="w-[16px] text-center text-[12px] opacity-60">{icon}</span>
         <span className="flex-1">{label}</span>
-        <span className="text-[10px] opacity-70">·</span>
       </div>
     )
   }
@@ -237,13 +286,13 @@ function NavItem({
   return (
     <Link
       href={href}
-      className={`mb-px flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-[13.5px] transition-all ${
+      className={`flex items-center gap-2.5 rounded-md border px-2.5 py-[9px] text-[13px] transition-all ${
         isActive
-          ? 'bg-white/[0.13] font-bold text-white'
-          : 'text-white/55 hover:bg-white/[0.07] hover:text-white/85'
+          ? 'border-white/25 bg-white/[0.14] font-semibold text-white'
+          : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:border-white/20 hover:bg-white/[0.08] hover:text-white'
       }`}
     >
-      <span className="w-[17px] text-center text-[13px] opacity-80">{icon}</span>
+      <span className="w-[16px] text-center text-[12px] opacity-80">{icon}</span>
       <span className="flex-1">{label}</span>
       {badge && (
         <span
