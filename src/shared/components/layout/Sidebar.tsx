@@ -42,7 +42,7 @@ interface NavSectionConfig {
  */
 const NIVEL_META: Record<
   Nivel,
-  { producto: string; promesa: string; etiqueta: string; punto: string; titulo: string }
+  { producto: string; promesa: string; etiqueta: string; punto: string; titulo: string; barra: string }
 > = {
   marca: {
     producto: 'Aura Dorada',
@@ -51,20 +51,23 @@ const NIVEL_META: Record<
     etiqueta: 'bg-oro-texto bg-clip-text text-transparent',
     punto: 'bg-nivel-marca-light',
     titulo: 'text-nivel-marca-light',
+    barra: 'bg-nivel-marca-light/55',
   },
   monetiza: {
     producto: '11.10K',
     promesa: 'monetiza tu marca',
     etiqueta: 'text-white/70',
     punto: 'bg-white/70',
-    titulo: 'text-white',
+    titulo: 'text-white/80',
+    barra: 'bg-white/25',
   },
   sistematiza: {
     producto: '11.100K',
     promesa: 'sistematiza tu negocio',
     etiqueta: 'text-white/30',
     punto: 'bg-white/30',
-    titulo: 'text-white/45',
+    titulo: 'text-white/40',
+    barra: 'bg-white/12',
   },
 }
 
@@ -216,7 +219,7 @@ export function Sidebar({
           if (deLaFase.length === 0) return null
 
           return (
-            <div key={nivel} className="mb-1.5">
+            <div key={nivel} className="mb-3.5">
               {/* Cabecera de fase. Dice de que producto es este tramo. */}
               <div className="flex items-center gap-1.5 px-2 pb-1 pt-2">
                 <span className={`h-1 w-1 flex-shrink-0 rounded-full ${meta.punto}`} />
@@ -231,27 +234,38 @@ export function Sidebar({
               {deLaFase.map((section) => {
                 const abierta = seccionAbierta === section.label
                 return (
-                  <div key={section.label} className="mb-0.5">
+                  <div key={section.label} className="mb-[5px]">
                     <button
                       type="button"
                       onClick={() => setSeccionAbierta(abierta ? null : section.label)}
                       aria-expanded={abierta}
-                      className={`flex w-full items-center gap-2 rounded-sm px-2 py-[7px] text-left transition-colors ${
-                        abierta ? 'bg-white/[0.07]' : 'hover:bg-white/[0.04]'
+                      className={`group relative flex w-full items-center gap-2 overflow-hidden rounded-md border pl-3 pr-2.5 py-[9px] text-left transition-all ${
+                        abierta
+                          ? 'border-nivel-marca-light/35 bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
+                          : 'border-white/[0.07] bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.06]'
                       }`}
                     >
+                      {/* Barra de color de la fase, el ancla visual del minibanner */}
                       <span
-                        className={`flex-1 text-[10.5px] uppercase tracking-[0.12em] transition-colors ${
+                        aria-hidden
+                        className={`absolute inset-y-0 left-0 w-[3px] transition-all ${
+                          abierta ? 'bg-metal-oro' : meta.barra
+                        }`}
+                      />
+
+                      <span
+                        className={`flex-1 text-[10.5px] uppercase tracking-[0.14em] transition-colors ${
                           abierta
                             ? 'bg-oro-texto bg-clip-text font-bold text-transparent'
-                            : `font-normal ${meta.titulo}`
+                            : `font-semibold ${meta.titulo}`
                         }`}
                       >
                         {section.label}
                       </span>
+
                       <span
-                        className={`text-[8px] leading-none ${
-                          abierta ? 'text-nivel-marca-light' : 'text-white/30'
+                        className={`text-[8px] leading-none transition-colors ${
+                          abierta ? 'text-nivel-marca-light' : 'text-white/25'
                         }`}
                         aria-hidden
                       >
