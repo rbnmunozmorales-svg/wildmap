@@ -127,7 +127,7 @@ export function OfertaBlockCard({
           {number != null && <span className="block-num">{number}</span>}
           <div className="min-w-0">
             <span className="block-name">{title}</span>
-            <p className="mt-1 text-[12px] font-normal normal-case leading-[1.5] tracking-normal text-white/65">
+            <p className="mt-1 text-[12px] font-normal normal-case leading-[1.5] tracking-normal text-nivel-marca-light">
               {description}
             </p>
           </div>
