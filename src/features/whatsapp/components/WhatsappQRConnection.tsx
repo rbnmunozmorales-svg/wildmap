@@ -3,74 +3,80 @@ import Link from 'next/link'
 /**
  * WHATSAPP · pantalla honesta de "todavía no está conectado".
  *
- * ---------------------------------------------------------------
- *  QUÉ HABÍA AQUÍ ANTES, Y POR QUÉ SE HA QUITADO
- * ---------------------------------------------------------------
- * Un código QR FALSO. El componente generaba una cuadrícula aleatoria
- * en SVG "para que visualmente parezca un QR" (comentario textual del
- * código original), con un estado "Esperando conexión…" que no
- * esperaba nada porque no había ninguna sesión detrás.
+ * Antes había un código QR FALSO: una cuadrícula aleatoria en SVG
+ * "para que visualmente parezca un QR" (comentario textual del código
+ * original), con un "Esperando conexión…" que no esperaba nada. Nunca
+ * se simula una capacidad que no existe.
  *
- * Eso es lo peor que puede tener un producto: algo que finge
- * funcionar. El cliente escanea, no pasa nada, y concluye que su
- * móvil falla. Nunca se muestra una interfaz que simula una
- * capacidad que no existe.
- *
- * Para que WhatsApp funcione de verdad hacen falta dos cosas que hoy
- * no están: un servidor de Evolution API y sus credenciales en
- * EVOLUTION_API_URL y EVOLUTION_API_KEY.
- *
- * Mientras tanto, esta pantalla dice la verdad y ofrece el camino que
- * sí funciona hoy: el grupo de WhatsApp por enlace de invitación.
+ * Diseño: aire, jerarquía y una sola línea de oro. Sin cajas dentro de
+ * cajas. Lo que separa secciones es el espacio y un filete, no un
+ * borde más.
  */
 export function WhatsappQRConnection() {
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="rounded-xl border border-neutral-200 bg-cream p-7">
-        <span className="inline-block rounded-full bg-neutral-200 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-600">
+    <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center px-4 py-12">
+      <article className="w-full max-w-[560px] rounded-2xl border border-neutral-200/80 bg-cream px-10 py-11 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_12px_40px_-12px_rgba(36,75,75,0.10)]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
           Todavía no disponible
-        </span>
-
-        <h1 className="mt-3 text-[20px] font-bold text-neutral-900">
-          Conectar tu WhatsApp está por construir
-        </h1>
-
-        <p className="mt-2.5 text-[14px] leading-[1.65] text-neutral-600">
-          La idea es que vincules tu número escaneando un código y gestiones
-          las conversaciones de tu lanzamiento desde aquí. Todavía no funciona
-          y no vamos a enseñarte una pantalla que lo simule.
         </p>
 
-        <div className="mt-5 rounded-lg border border-neutral-200 bg-white p-4">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500">
-            Qué falta para que funcione
-          </h2>
-          <ul className="mt-2 space-y-1.5 text-[13px] text-neutral-700">
-            <li>· Un servidor propio que hable con WhatsApp</li>
-            <li>· Sus credenciales configuradas en la aplicación</li>
-            <li>· El aviso de buenas prácticas y el calentamiento de envíos</li>
-          </ul>
-        </div>
+        <h1 className="mt-5 text-[26px] font-bold leading-[1.25] tracking-[-0.015em] text-neutral-900">
+          Conectar tu WhatsApp
+          <br />
+          está por construir
+        </h1>
 
-        <div className="mt-5 rounded-lg border border-salvaje/20 bg-salvaje-faint p-4">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-salvaje">
+        <div className="mt-5 h-px w-12 bg-nivel-marca" />
+
+        <p className="mt-5 text-[14.5px] leading-[1.7] text-neutral-600">
+          La idea es que vincules tu número escaneando un código y gestiones
+          las conversaciones de tu lanzamiento desde aquí.
+        </p>
+        <p className="mt-3 text-[14.5px] leading-[1.7] text-neutral-600">
+          Todavía no funciona, y no vamos a enseñarte una pantalla que lo
+          simule.
+        </p>
+
+        <section className="mt-9">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+            Qué falta
+          </h2>
+          <ul className="mt-4 space-y-3">
+            {[
+              'Un servidor propio que hable con WhatsApp',
+              'Sus credenciales configuradas',
+              'El aviso de buenas prácticas y el calentamiento de envíos',
+            ].map((t) => (
+              <li key={t} className="flex gap-3.5 text-[14px] leading-[1.6] text-neutral-700">
+                <span className="mt-[9px] h-[3px] w-[3px] flex-shrink-0 rounded-full bg-neutral-400" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mt-9 border-t border-neutral-200/70 pt-8">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-nivel-marca-deep">
             Lo que sí puedes hacer hoy
           </h2>
-          <p className="mt-2 text-[13px] leading-[1.6] text-neutral-700">
-            Crea tu grupo de WhatsApp a mano y pega aquí el enlace de
-            invitación. Es exactamente lo que hace falta para el primer
-            lanzamiento: tu página lleva al grupo, y el calentamiento ocurre
-            dentro.
+          <p className="mt-4 text-[14.5px] leading-[1.7] text-neutral-700">
+            Crea tu grupo a mano y pega el enlace de invitación. Es
+            exactamente lo que hace falta para tu primer lanzamiento: tu
+            página lleva al grupo, y el calentamiento ocurre dentro.
           </p>
+
           <Link
             href="/mi-lanzamiento/calentamiento"
             prefetch
-            className="mt-3 inline-flex rounded-md bg-salvaje px-3.5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-salvaje-deep px-5 py-3 text-[13.5px] font-semibold text-white transition-all hover:bg-salvaje hover:shadow-[0_6px_20px_-6px_rgba(36,75,75,0.5)]"
           >
             Ir al plan de calentamiento
+            <span aria-hidden className="text-[11px] opacity-70">
+              →
+            </span>
           </Link>
-        </div>
-      </div>
+        </section>
+      </article>
     </div>
   )
 }

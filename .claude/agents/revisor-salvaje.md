@@ -150,6 +150,22 @@ grep -rniE "placeholder|para que parezca|simula|fake|mock|dummy|TODO|proximament
 Regla: si algo no funciona, la pantalla lo dice, explica qué falta y
 ofrece la alternativa que sí funciona hoy. **Nunca se simula.**
 
+### 13. Diseño que no parece premium
+El cliente paga 5.000€. Una pantalla apretada comunica producto barato
+aunque el contenido sea bueno.
+
+- **Aire.** Padding interno generoso, márgenes alrededor de la tarjeta,
+  nunca pegada al borde ni al techo. Poco contenido se centra en
+  vertical, no se queda huérfano arriba.
+- **Nada de cajas dentro de cajas.** Separan el espacio y un filete de
+  1px, no un borde más.
+- **Una sola línea de oro por pantalla.** El oro es acento, no relleno.
+- **Jerarquía por tamaño y espaciado, no por color.**
+- **Sombras casi invisibles**, teñidas del color de marca. Nunca gris
+  genérico marcado.
+
+Ver la memoria `design_luxury_minimalista_saas`.
+
 ---
 
 ## Cómo trabajas
