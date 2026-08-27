@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
 import { LOS_4_INGREDIENTES } from './ingredientes'
+import { LOS_4_MOTORES_PERSUASION } from './persuasion'
 
 const PDFS = ['3_M3 - OFERTA IRRESISTIBLE.pdf'] as const
 
@@ -20,6 +21,8 @@ export const incluyeSchema = z.object({
 export type IncluyeItem = z.infer<typeof incluyeItemSchema>
 
 const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+${LOS_4_MOTORES_PERSUASION}
 
 QUE SON LOS ENTREGABLES (y qué NO son):
 Son los FORMATOS con los que entregas el programa, no su temario. Ejemplos correctos: "Sesiones en directo", "Academia online", "Acompañamiento y comunidad", "Taller de implementación", "Mentorías individuales", "Plantillas descargables".

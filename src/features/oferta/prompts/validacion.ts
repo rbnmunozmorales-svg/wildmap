@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
 import { LOS_4_INGREDIENTES } from './ingredientes'
+import { LOS_4_MOTORES_PERSUASION } from './persuasion'
 
 const PDFS = ['9_📜 Auditorioa de tu Oferta.pdf'] as const
 
@@ -17,6 +18,8 @@ export const validacionSchema = z.object({
 export type Validacion = z.infer<typeof validacionSchema>
 
 const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+${LOS_4_MOTORES_PERSUASION}
 
 Eres el auditor de ofertas según la Auditoría de la Oferta del curso Emprendimiento Salvaje.
 Tu trabajo es ser duro pero útil. Identifica qué falla, no qué podría ser.

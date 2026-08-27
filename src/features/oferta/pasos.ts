@@ -65,7 +65,7 @@ export const PASOS_OFERTA: PasoOferta[] = [
     campo: 'bonus',
     titulo: 'Los 2 bonus',
     ayuda:
-      'Cada bonus vale por sí solo lo mismo o más que la formación entera, y resuelve una objeción concreta. No son extras al azar.',
+      'Añades algo bueno por decidir. Cada bonus vale por sí solo lo mismo o más que la formación entera, y resuelve una objeción concreta. No son extras al azar.',
     sinIA: true,
   },
   {
@@ -80,13 +80,15 @@ export const PASOS_OFERTA: PasoOferta[] = [
     numero: 8,
     campo: 'garantia',
     titulo: 'La garantía',
-    ayuda: 'Quién asume el riesgo. Cuanto más lo asumas tú, más fácil el sí.',
+    ayuda:
+      'Le quitas algo malo de encima: el riesgo. Cuanto más lo asumas tú, más fácil el sí.',
   },
   {
     numero: 9,
     campo: 'bonus_accion_rapida',
     titulo: 'Bonus de acción rápida',
-    ayuda: 'Para quien decide en las primeras 48 horas. Genera urgencia real.',
+    ayuda:
+      'Lo que pierde si no decide ahora. Para quien se decide en las primeras 48 horas. Urgencia real, nunca fabricada.',
     sinIA: true,
   },
   {

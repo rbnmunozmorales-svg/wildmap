@@ -12,6 +12,7 @@ import { generateTextWithMetodologia } from '@/features/ai/services/callWithMeto
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
 import { buildPromiseFormulaConstraint } from '@/features/launch/prompts/promiseFormula'
 import { LOS_4_INGREDIENTES } from './ingredientes'
+import { LOS_4_MOTORES_PERSUASION } from './persuasion'
 
 const PDFS = [
   '18_M3 - PROPUESTA UNICA DE VALOR.pdf',
@@ -19,6 +20,8 @@ const PDFS = [
 ] as const
 
 const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+${LOS_4_MOTORES_PERSUASION}
 
 Eres el generador de headlines de Emprendimiento Salvaje, especializado en Propuesta Única de Valor según la metodología de Emprendimiento Salvaje.
 

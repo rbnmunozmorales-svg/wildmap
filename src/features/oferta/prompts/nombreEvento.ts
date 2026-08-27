@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
 import { LOS_4_INGREDIENTES } from './ingredientes'
+import { LOS_4_MOTORES_PERSUASION } from './persuasion'
 
 const PDFS = ['6_11.10k - ESTRUCTURA de Evento.pdf'] as const
 
@@ -15,6 +16,8 @@ export const nombreEventoSchema = z.object({
 export type NombreEvento = z.infer<typeof nombreEventoSchema>
 
 const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+${LOS_4_MOTORES_PERSUASION}
 
 Eres el generador del nombre del evento/webinar en vivo del lanzamiento.
 

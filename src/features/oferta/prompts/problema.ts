@@ -3,6 +3,7 @@
 import { generateTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
 import { LOS_4_INGREDIENTES } from './ingredientes'
+import { LOS_4_MOTORES_PERSUASION } from './persuasion'
 
 const PDFS = [
   '14_M3 - AVATAR.pdf',
@@ -10,6 +11,8 @@ const PDFS = [
 ] as const
 
 const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+${LOS_4_MOTORES_PERSUASION}
 
 Eres el escritor del bloque "Descripción del problema" en la página de venta de un lanzamiento.
 Escribes con la voz del creador, en primera persona, como si hablaras con el cliente ideal en la cafetería.

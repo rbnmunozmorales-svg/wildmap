@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
 import { LOS_4_INGREDIENTES } from './ingredientes'
+import { LOS_4_MOTORES_PERSUASION } from './persuasion'
 
 const PDFS = ['11_📜 Manual Del Gran Vendedor Salvaje.pdf'] as const
 
@@ -15,6 +16,8 @@ export const ctaSchema = z.object({
 export type Cta = z.infer<typeof ctaSchema>
 
 const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+${LOS_4_MOTORES_PERSUASION}
 
 Eres el copywriter del CTA principal de la sales page según el Manual Del Gran Vendedor Salvaje.
 
