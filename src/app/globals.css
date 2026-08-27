@@ -201,7 +201,13 @@
     background: #FDFAF7; /* cream */
     border: 1px solid #D9CFBF; /* sand-border */
     border-radius: 0.5rem;
-    transition: all 0.15s;
+    white-space: nowrap;
+    justify-content: center;
+    /* Solo color. `transition: all` animaba tambien el ancho, y al
+       cambiar el texto a "Generando..." el boton se encogia en
+       movimiento y recortaba la etiqueta. */
+    transition: color 0.15s, background 0.15s, border-color 0.15s,
+      opacity 0.15s;
     cursor: pointer;
     letter-spacing: 0.02em;
   }

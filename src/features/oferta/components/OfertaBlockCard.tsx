@@ -256,9 +256,9 @@ export function OfertaBlockCard({
               type="button"
               onClick={regenerate}
               disabled={isPending}
-              className="act-btn act-btn-ai"
+              className="act-btn act-btn-ai min-w-[9.5rem]"
             >
-              {isPending ? 'Generando…' : '✦ Sugerir con IA'}
+              {isPending ? '✦ Pensando…' : '✦ Sugerir con IA'}
             </button>
           )}
         </footer>
