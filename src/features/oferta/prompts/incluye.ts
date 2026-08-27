@@ -21,6 +21,10 @@ export type IncluyeItem = z.infer<typeof incluyeItemSchema>
 
 const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
 
+QUE SON LOS ENTREGABLES (y qué NO son):
+Son los FORMATOS con los que entregas el programa, no su temario. Ejemplos correctos: "Sesiones en directo", "Academia online", "Acompañamiento y comunidad", "Taller de implementación", "Mentorías individuales", "Plantillas descargables".
+NO son los módulos ni las lecciones. Nunca devuelvas "Módulo 1: ...", "Bloque 3: ...", ni un temario. El temario va dentro de la academia, no en la oferta.
+
 Eres el generador del bloque "Qué incluye" de la oferta — la lista de componentes tangibles del programa.
 
 REGLAS:

@@ -56,8 +56,9 @@ export const PASOS_OFERTA: PasoOferta[] = [
   {
     numero: 5,
     campo: 'entregables',
-    titulo: 'Entregables · la formación completa',
-    ayuda: 'Tu formación, módulo a módulo. Uno por línea.',
+    titulo: 'Entregables · qué incluye el programa',
+    ayuda:
+      'Los formatos con los que lo entregas, no los módulos. Sesiones en directo, academia online, acompañamiento, talleres. Uno por línea.',
   },
   {
     numero: 6,
