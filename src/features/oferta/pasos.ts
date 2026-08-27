@@ -1,0 +1,105 @@
+/**
+ * LOS 11 PASOS DE LA OFERTA ROMPE-MERCADOS
+ *
+ * La estructura que Rubén enseña en el Día 2 de El Método.
+ * Fuente: `Producto/1. EL METODO/dia-2.html`
+ *
+ * Este fichero NO lleva 'use server' a propósito: ahí solo pueden
+ * exportarse funciones asíncronas, nunca constantes ni listas.
+ */
+import type { OfertaBlock } from './services/ofertaService'
+
+export interface PasoOferta {
+  numero: number
+  campo: OfertaBlock
+  titulo: string
+  ayuda: string
+  /** true mientras no tenga generador de IA propio. */
+  sinIA?: boolean
+}
+
+export const PASOS_OFERTA: PasoOferta[] = [
+  {
+    numero: 1,
+    campo: 'nombres_alternativos',
+    titulo: 'Alternativas de nombre',
+    ayuda: 'Tres opciones para tu método o formación. Una por línea.',
+    sinIA: true,
+  },
+  {
+    numero: 2,
+    campo: 'promesa',
+    titulo: 'La promesa',
+    ayuda: 'El antes y el después. Medible y con plazo. Nada de "transformación profunda".',
+  },
+  {
+    numero: 3,
+    campo: 'beneficios',
+    titulo: 'Beneficios claros',
+    ayuda: 'Lo que se lleva tu cliente, traducido a su vida real. Uno por línea.',
+    sinIA: true,
+  },
+  {
+    numero: 4,
+    campo: 'para_quien_si',
+    titulo: 'Es para ti si…',
+    ayuda: 'Filtra antes de vender. Atrae a los buenos. Uno por línea.',
+    sinIA: true,
+  },
+  {
+    numero: 4,
+    campo: 'para_quien_no',
+    titulo: 'No es para ti si…',
+    ayuda: 'Espanta a los demás. Sin miedo. Uno por línea.',
+    sinIA: true,
+  },
+  {
+    numero: 5,
+    campo: 'entregables',
+    titulo: 'Entregables · la formación completa',
+    ayuda: 'Tu formación, módulo a módulo. Uno por línea.',
+  },
+  {
+    numero: 6,
+    campo: 'bonus',
+    titulo: 'Los 2 bonus',
+    ayuda:
+      'Cada bonus vale por sí solo lo mismo o más que la formación entera, y resuelve una objeción concreta. No son extras al azar.',
+    sinIA: true,
+  },
+  {
+    numero: 7,
+    campo: 'valor_real',
+    titulo: 'Valor real de lo que entregas',
+    ayuda:
+      'El precio al que podrías venderlo. Aquí solo sirve de anclaje, para que se vea lo que entregas de verdad.',
+    sinIA: true,
+  },
+  {
+    numero: 8,
+    campo: 'garantia',
+    titulo: 'La garantía',
+    ayuda: 'Quién asume el riesgo. Cuanto más lo asumas tú, más fácil el sí.',
+  },
+  {
+    numero: 9,
+    campo: 'bonus_accion_rapida',
+    titulo: 'Bonus de acción rápida',
+    ayuda: 'Para quien decide en las primeras 48 horas. Genera urgencia real.',
+    sinIA: true,
+  },
+  {
+    numero: 10,
+    campo: 'antiventa',
+    titulo: 'Antiventa',
+    ayuda:
+      'Tú no vendes a todos, eliges con quién trabajas. Las formaciones mediocres aceptan a cualquiera. Las premium seleccionan.',
+    sinIA: true,
+  },
+  {
+    numero: 11,
+    campo: 'cta',
+    titulo: 'Tu llamada a la acción',
+    ayuda: 'Dónde agendan contigo, y qué tienen que hacer exactamente.',
+  },
+]

@@ -1,27 +1,30 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import { loadOrGenerateOferta } from '@/features/oferta/services/ofertaService'
-import {
-  OfertaBlockCard,
-  IncluyeCard,
-  ValidacionCard,
-} from '@/features/oferta/components'
-import type { IncluyeItem } from '@/features/oferta/prompts'
+import { OfertaBlockCard } from '@/features/oferta/components'
+import { PASOS_OFERTA } from '@/features/oferta/pasos'
 import type { Oferta } from '@/types/database'
 
-// La primera carga puede tardar ~15-30s mientras la IA pre-genera los
-// 7 bloques en paralelo. Visitas siguientes son instantáneas (lee de DB).
 export const maxDuration = 60
 
+/**
+ * LA OFERTA ROMPE-MERCADOS, EN LOS 11 PASOS DE RUBEN.
+ *
+ * Antes esta pantalla tenia los 8 bloques heredados de la version
+ * anterior, que dejaban fuera siete pasos del metodo real: las
+ * alternativas de nombre, los beneficios, el para quien si y para
+ * quien no, los 2 bonus, el valor real, el bonus de accion rapida y
+ * la antiventa. Justo los que construyen valor percibido.
+ *
+ * El alumno construia su oferta con once pasos en el Dia 2 y luego el
+ * SaaS le pedia otra cosa distinta. Ahora es la misma estructura en
+ * los dos sitios.
+ *
+ * Fuente: `Producto/1. EL METODO/dia-2.html`
+ */
 export default async function OfertaPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
-
-  // Pre-genera y persiste todos los bloques vacíos. Si algún bloque
-  // falla (IA sin créditos, timeout, etc.) se queda vacío y el usuario
-  // puede regenerarlo manualmente con el botón "✦ Regenerar con IA".
-  await loadOrGenerateOferta(launch.id)
 
   const supabase = await createClient()
   const { data: oferta } = await supabase
@@ -30,70 +33,51 @@ export default async function OfertaPage() {
     .eq('launch_id', launch.id)
     .maybeSingle()
 
-  const o = (oferta ?? {}) as Partial<Oferta>
-  const incluyeItems = (o.incluye ?? []) as IncluyeItem[]
+  const o = (oferta ?? {}) as Record<string, unknown> & Partial<Oferta>
+
+  const rellenos = PASOS_OFERTA.filter((p) => {
+    const v = o[p.campo]
+    return typeof v === 'string' && v.trim().length > 0
+  }).length
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-3xl">
       <header className="mb-6">
-        <h1 className="text-[22px] font-bold text-salvaje-deep">Oferta</h1>
-        <p className="mt-1.5 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
-          Los 8 bloques que componen la venta de tu lanzamiento. Edita manual
-          o regenera cada uno con IA según la metodología del curso 11.10K.
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h1 className="text-[22px] font-bold text-salvaje-deep">Tu oferta</h1>
+          <span className="text-[12px] font-semibold text-neutral-500">
+            {rellenos} de {PASOS_OFERTA.length} pasos
+          </span>
+        </div>
+
+        <div className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-neutral-200">
+          <div
+            className="h-full rounded-full bg-salvaje transition-all duration-500"
+            style={{ width: `${(rellenos / PASOS_OFERTA.length) * 100}%` }}
+          />
+        </div>
+
+        <p className="mt-3 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
+          Los 11 pasos de la Oferta Rompe-Mercados, los mismos que construyes
+          en el Día 2 de El Método. Escríbelos tú o genéralos con IA.
         </p>
       </header>
 
-      <div className="space-y-4">
-        <OfertaBlockCard
-          launchId={launch.id}
-          block="headline"
-          number={1}
-          title="~1 línea"
-          description="Titular principal"
-          initialValue={o.headline ?? ''}
-        />
-        <OfertaBlockCard
-          launchId={launch.id}
-          block="problema"
-          number={2}
-          title="80–150 palabras"
-          description="Descripción del problema"
-          initialValue={o.problema ?? ''}
-        />
-        <OfertaBlockCard
-          launchId={launch.id}
-          block="solucion"
-          number={3}
-          title="120–200 palabras"
-          description="Tu solución diferenciada"
-          initialValue={o.solucion ?? ''}
-        />
-        <IncluyeCard launchId={launch.id} items={incluyeItems} />
-        <OfertaBlockCard
-          launchId={launch.id}
-          block="escasez_urgencia_garantia"
-          number={5}
-          title="~100–150 palabras"
-          description="Escasez · Urgencia · Garantía"
-          initialValue={o.escasez_urgencia_garantia ?? ''}
-        />
-        <OfertaBlockCard
-          launchId={launch.id}
-          block="nombre_evento"
-          number={6}
-          title="2–6 palabras"
-          description="Nombre del evento"
-          initialValue={o.nombre_evento ?? ''}
-        />
-        <OfertaBlockCard
-          launchId={launch.id}
-          block="cta"
-          number={7}
-          title="Botón + microcopy"
-          description="CTA principal"
-          initialValue={o.cta ?? ''}
-        />
-        <ValidacionCard raw={o.validacion ?? null} />
+      <div className="space-y-3">
+        {PASOS_OFERTA.map((paso) => (
+          <OfertaBlockCard
+            key={paso.campo}
+            launchId={launch.id}
+            block={paso.campo}
+            number={paso.numero}
+            title={paso.titulo}
+            description={paso.ayuda}
+            initialValue={
+              typeof o[paso.campo] === 'string' ? (o[paso.campo] as string) : ''
+            }
+            sinIA={paso.sinIA}
+          />
+        ))}
       </div>
     </div>
   )

@@ -94,10 +94,21 @@ del archivo, antes de cualquier import. Y en un fichero `'use server'`
 todo lo exportado es una acción de servidor: no se puede envolver con
 `cache()` ni con nada.
 
+Comprobación buena (la ingenua da falsos positivos con los ficheros
+que solo mencionan la directiva en un comentario):
+
 ```bash
-grep -rn "use server" src --include="*.ts" --include="*.tsx" | head
+# ¿la directiva está en la línea 1?
+for f in $(grep -rln "^'use server'" src --include="*.ts" --include="*.tsx"); do
+  n=$(grep -n "^'use server'" "$f" | head -1 | cut -d: -f1)
+  [ "$n" = "1" ] || echo "MAL, línea $n en $f"
+done
+
+# ¿alguna exportación que no sea función asíncrona?
+for f in $(grep -rln "^'use server'" src --include="*.ts" --include="*.tsx"); do
+  grep -nE "^export (const|let|var|class)" "$f" && echo "  ↑ en $f"
+done
 ```
-Comprueba que en cada uno esté en la línea 1.
 
 ---
 

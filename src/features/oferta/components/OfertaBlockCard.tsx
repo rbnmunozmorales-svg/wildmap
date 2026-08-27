@@ -61,6 +61,8 @@ interface Props {
   description: string
   initialValue: string
   number?: number
+  /** true si el paso todavia no tiene generador de IA propio. */
+  sinIA?: boolean
 }
 
 /**
@@ -75,6 +77,7 @@ export function OfertaBlockCard({
   description,
   initialValue,
   number,
+  sinIA,
 }: Props) {
   const [value, setValue] = useState(initialValue)
   const [editing, setEditing] = useState(false)
@@ -162,7 +165,9 @@ export function OfertaBlockCard({
           </div>
         ) : isEmpty ? (
           <p className="text-[13px] italic text-neutral-400">
-            Aún no generado. Pulsa <span className="font-bold text-salvaje">✦ Regenerar con IA</span> abajo o usa el botón de la barra superior.
+            {sinIA
+              ? 'Todavía vacío. Escríbelo tú con "Editar manual".'
+              : 'Todavía vacío. Escríbelo tú o genéralo con IA.'}
           </p>
         ) : (
           <BlockMarkdown text={displayValue} />
@@ -186,14 +191,16 @@ export function OfertaBlockCard({
           >
             Editar manual
           </button>
-          <button
-            type="button"
-            onClick={regenerate}
-            disabled={isPending}
-            className="act-btn act-btn-ai"
-          >
-            {isPending ? 'Generando…' : '✦ Regenerar con IA'}
-          </button>
+          {!sinIA && (
+            <button
+              type="button"
+              onClick={regenerate}
+              disabled={isPending}
+              className="act-btn act-btn-ai"
+            >
+              {isPending ? 'Generando…' : '✦ Generar con IA'}
+            </button>
+          )}
         </footer>
       )}
     </article>

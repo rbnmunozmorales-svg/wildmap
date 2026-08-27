@@ -14,14 +14,37 @@ import {
   generateCta,
 } from '@/features/oferta/prompts'
 
+/**
+ * LOS 11 PASOS DE LA OFERTA ROMPE-MERCADOS
+ *
+ * Es la estructura real que Ruben enseña en el Dia 2 de El Metodo.
+ * Sustituye a los 8 bloques heredados de la version anterior, que se
+ * dejaban fuera siete pasos, justo los que construyen valor
+ * percibido: los bonus, el anclaje de precio y la antiventa.
+ *
+ * Fuente: `Producto/1. EL METODO/dia-2.html`
+ */
 export type OfertaBlock =
+  | 'nombres_alternativos'   //  1
+  | 'promesa'                //  2
+  | 'beneficios'             //  3
+  | 'para_quien_si'          //  4
+  | 'para_quien_no'          //  4
+  | 'entregables'            //  5
+  | 'bonus'                  //  6
+  | 'valor_real'             //  7  (texto, con el desglose del anclaje)
+  | 'garantia'               //  8
+  | 'bonus_accion_rapida'    //  9
+  | 'antiventa'              // 10
+  | 'cta'                    // 11
+  // ---- heredados, siguen existiendo porque los leen las landings,
+  // las slides y los generadores de IA. No se muestran en la pantalla.
   | 'headline'
   | 'problema'
   | 'solucion'
   | 'incluye'
   | 'escasez_urgencia_garantia'
   | 'nombre_evento'
-  | 'cta'
 
 async function loadContextForLaunch(launchId: string): Promise<LaunchContext> {
   const supabase = await createClient()
@@ -233,6 +256,24 @@ export async function regenerateOfertaBlock(
     let update: Record<string, unknown> = {}
 
     switch (block) {
+      // Los pasos nuevos reutilizan el generador equivalente heredado.
+      case 'promesa':
+        update = { promesa: await generateHeadline(ctx) }
+        break
+      case 'entregables': {
+        const items = await generateIncluye(ctx)
+        update = {
+          entregables: (items as Array<{ item?: string } | string>)
+            .map((i) => (typeof i === 'string' ? i : i.item ?? ''))
+            .filter(Boolean)
+            .join('\n'),
+        }
+        break
+      }
+      case 'garantia':
+        update = { garantia: await generateEscasezUrgenciaGarantia(ctx) }
+        break
+
       case 'headline':
         update = { headline: await generateHeadline(ctx) }
         break
@@ -258,6 +299,13 @@ export async function regenerateOfertaBlock(
         update = { cta: `${cta.texto_boton}\n\n${cta.microcopy_debajo}` }
         break
       }
+
+      default:
+        return {
+          success: false,
+          error:
+            'Este paso todavía no tiene generador propio. Escríbelo tú y guárdalo.',
+        }
     }
 
     const { error } = await supabase
