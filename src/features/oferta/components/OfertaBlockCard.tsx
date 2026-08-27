@@ -123,11 +123,15 @@ export function OfertaBlockCard({
   return (
     <article className="block-card">
       <header className="block-head">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-start gap-2.5">
           {number != null && <span className="block-num">{number}</span>}
-          <span className="block-name">{description}</span>
+          <div className="min-w-0">
+            <span className="block-name">{title}</span>
+            <p className="mt-1 text-[12px] font-normal normal-case leading-[1.5] tracking-normal text-white/65">
+              {description}
+            </p>
+          </div>
         </div>
-        <span className="block-pill">{title}</span>
       </header>
 
       <div className="block-body">
