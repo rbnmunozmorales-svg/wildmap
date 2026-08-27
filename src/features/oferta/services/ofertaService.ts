@@ -1,4 +1,3 @@
-import { cache } from 'react'
 'use server'
 
 import { revalidatePath } from 'next/cache'
@@ -110,9 +109,9 @@ async function loadContextForLaunch(launchId: string): Promise<LaunchContext> {
  * créditos, timeout, etc.), ese bloque queda vacío — el resto se
  * persiste igualmente y el usuario puede pulsar Regenerar luego.
  */
-export const loadOrGenerateOferta = cache(async (
+export async function loadOrGenerateOferta(
   launchId: string
-): Promise<{ success: boolean; error?: string }> => {
+): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
     const {
@@ -221,7 +220,7 @@ export const loadOrGenerateOferta = cache(async (
       error: e instanceof Error ? e.message : 'Error desconocido',
     }
   }
-})
+}
 
 export async function regenerateOfertaBlock(
   launchId: string,

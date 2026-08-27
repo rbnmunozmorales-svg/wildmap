@@ -88,17 +88,40 @@ El cliente es coach o terapeuta, no informático. Nada de "onboarding",
 "pipeline", "lead magnet", "deploy" o "endpoint" en pantalla. Y el
 español, correcto y con tildes.
 
+### 11. Directivas de fichero rotas
+`'use server'` y `'use client'` tienen que ser **la primera línea**
+del archivo, antes de cualquier import. Y en un fichero `'use server'`
+todo lo exportado es una acción de servidor: no se puede envolver con
+`cache()` ni con nada.
+
+```bash
+grep -rn "use server" src --include="*.ts" --include="*.tsx" | head
+```
+Comprueba que en cada uno esté en la línea 1.
+
 ---
 
 ## Cómo trabajas
 
 1. Mira primero **qué ha cambiado** (`git diff`, `git status`).
 2. Pasa los 10 puntos sobre lo cambiado.
-3. Ejecuta siempre estas dos comprobaciones:
+3. Ejecuta siempre estas tres comprobaciones:
    ```bash
    npx tsc --noEmit
    grep -rln "AppShell" src --include="*.tsx"
    ```
+   Y **pide de verdad cada pantalla que se haya tocado**, para que
+   Next.js la compile:
+   ```bash
+   curl -s -o /dev/null -w "%{http_code}" http://localhost:3001/la/ruta
+   grep -iE "⨯|Build Error|Ecmascript" <log del servidor>
+   ```
+
+   **`npx tsc` NO basta.** Solo mira tipos, y hay reglas de Next.js
+   que no ve. Ocurrió el 27 ago 2026: un import quedó por encima de
+   `'use server'` en `ofertaService.ts`. Los tipos salieron limpios y
+   la aplicación no arrancaba. Si no se pide la pantalla, no se sabe
+   si compila.
 4. Verifica cada hallazgo **leyendo el código**, no suponiendo. Si no
    puedes demostrarlo, no lo reportes.
 
