@@ -22,7 +22,7 @@ export const ONBOARDING_PAGE_BG = '#F0EBE1'
 // que la tarjeta se SEPARE visualmente del fondo crema de la página
 // — antes el contraste era casi imperceptible.
 export const ONBOARDING_CARD_BG = '#DCCFB4'
-export const ONBOARDING_SALVAJE = '#6B1A1A'
+export const ONBOARDING_SALVAJE = '#244B4B'
 export const ONBOARDING_GRAY = '#6E6258'
 
 const FONT_SERIF = "'Playfair Display', Georgia, serif"
@@ -118,7 +118,7 @@ export function OnboardingShell({
               fontFamily: FONT_SERIF,
               fontWeight: 700,
               fontStyle: 'italic',
-              color: '#A85565',
+              color: '#5A9A9A',
             }}
           >
             {titleScript}

@@ -8,7 +8,7 @@
 
 import { FEATURE_ICONS, type FeatureIconKey } from './FeatureIcons'
 
-const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_DEEP = '#244B4B'
 const SUBTITLE_GRAY = '#5C5249'
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"

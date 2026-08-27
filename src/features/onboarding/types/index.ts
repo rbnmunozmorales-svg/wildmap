@@ -52,7 +52,7 @@ export const ikigaiQuestions = [
     area: 'PASIÓN',
     label: 'PASIÓN',
     emoji: '●',
-    barColor: '#C0392B', // rojo
+    barColor: '#2F6262', // rojo
     question: '¿De qué tema hablarías sin parar aunque nadie te pagara?',
     helper:
       'Piensa en lo que te obsesiona: lo que lees, ves, investigas y no puedes dejar de hablar sobre ello.',

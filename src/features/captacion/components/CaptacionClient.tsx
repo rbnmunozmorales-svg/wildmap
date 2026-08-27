@@ -10,9 +10,9 @@ import {
   type CaptacionContent,
 } from '../services/captacionService'
 
-const SALVAJE_DEEP = '#6B1A1A'
-const SALVAJE_BORDER = '#7B2D2D'
-const SALVAJE_ROSE = '#A85565'
+const SALVAJE_DEEP = '#244B4B'
+const SALVAJE_BORDER = '#2F6262'
+const SALVAJE_ROSE = '#5A9A9A'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"
@@ -85,8 +85,8 @@ export function CaptacionClient({
         <div
           className="mb-6 rounded-lg px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(181,59,46,0.08)',
-            color: '#B53B2E',
+            backgroundColor: 'rgba(58, 122, 122,0.08)',
+            color: '#3A7A7A',
             fontFamily: fontSans,
           }}
         >
@@ -827,7 +827,7 @@ function BlockShell({
           onClick={onRegen}
           disabled={pending}
           style={{
-            backgroundColor: pending ? '#A85565' : SALVAJE_DEEP,
+            backgroundColor: pending ? '#5A9A9A' : SALVAJE_DEEP,
             color: '#FFFFFF',
             fontFamily: fontSans,
             fontWeight: 600,
@@ -848,8 +848,8 @@ function BlockShell({
         <div
           className="mt-4 rounded-lg px-3 py-2 text-sm"
           style={{
-            backgroundColor: 'rgba(181,59,46,0.08)',
-            color: '#B53B2E',
+            backgroundColor: 'rgba(58, 122, 122,0.08)',
+            color: '#3A7A7A',
             fontFamily: fontSans,
           }}
         >

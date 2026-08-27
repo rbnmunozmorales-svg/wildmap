@@ -17,7 +17,7 @@ export default async function WhatsappConnectPage() {
 
   return (
     <>
-      <WhatsappQRConnection launchId={launch.id} />
+      <WhatsappQRConnection />
     </>
   )
 }

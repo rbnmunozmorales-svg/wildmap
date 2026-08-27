@@ -24,9 +24,9 @@ export function PagePublic({ page, brand, brandFont, slug }: Props) {
   }, [brandFont])
 
   return (
-    <div style={{ fontFamily: `'${brandFont}', Lato, sans-serif`, background: '#1A0A0E' }}>
+    <div style={{ fontFamily: `'${brandFont}', Lato, sans-serif`, background: '#0D1514' }}>
       <PageRender page={page} brand={brand} variant="public" slug={slug} />
-      <footer className="px-4 py-6 text-center text-[11px] uppercase tracking-[0.18em]" style={{ background: '#1A0A0E', color: 'rgba(253,250,247,0.45)' }}>
+      <footer className="px-4 py-6 text-center text-[11px] uppercase tracking-[0.18em]" style={{ background: '#0D1514', color: 'rgba(253,250,247,0.45)' }}>
         Powered by <strong>Emprendimiento Salvaje</strong>
       </footer>
     </div>

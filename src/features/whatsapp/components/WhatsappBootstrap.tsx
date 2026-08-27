@@ -142,7 +142,7 @@ function BootstrapBanner({
         className={COMMON}
         style={{
           backgroundColor: 'rgba(36, 75, 75,0.06)',
-          color: '#6B1A1A',
+          color: '#244B4B',
           fontFamily: "'Inter', system-ui, sans-serif",
           border: '1px solid rgba(36, 75, 75,0.10)',
         }}
@@ -157,7 +157,7 @@ function BootstrapBanner({
                 width: 6,
                 height: 6,
                 borderRadius: '50%',
-                backgroundColor: '#6B1A1A',
+                backgroundColor: '#244B4B',
               }}
               animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85] }}
               transition={{
@@ -202,10 +202,10 @@ function BootstrapBanner({
     <div
       className={COMMON}
       style={{
-        backgroundColor: 'rgba(181,59,46,0.08)',
-        color: '#B53B2E',
+        backgroundColor: 'rgba(58, 122, 122,0.08)',
+        color: '#3A7A7A',
         fontFamily: "'Inter', system-ui, sans-serif",
-        border: '1px solid rgba(181,59,46,0.20)',
+        border: '1px solid rgba(58, 122, 122,0.20)',
       }}
     >
       <span style={{ fontSize: '14px' }}>!</span>
@@ -219,7 +219,7 @@ function BootstrapBanner({
           type="button"
           onClick={() => window.location.reload()}
           style={{
-            color: '#B53B2E',
+            color: '#3A7A7A',
             textDecoration: 'underline',
             fontWeight: 600,
             background: 'transparent',

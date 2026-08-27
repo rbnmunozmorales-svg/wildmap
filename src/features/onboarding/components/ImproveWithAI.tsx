@@ -12,7 +12,7 @@ interface Props {
   contextoExtra?: string
   /**
    * Visual variant. `default` = pequeño botón con borde y bg-faint
-   * (LanzadorForm). `pill` = pill granate medio #A85565 alineado para
+   * (LanzadorForm). `pill` = pill granate medio #5A9A9A alineado para
    * el nuevo IkigaiForm 2026-04-30. El panel de propuesta es idéntico
    * en ambas variantes.
    */
@@ -73,7 +73,7 @@ export function ImproveWithAI({
         disabled={disabled}
         className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-semibold text-white transition-all disabled:cursor-not-allowed"
         style={{
-          backgroundColor: '#A85565',
+          backgroundColor: '#5A9A9A',
           opacity: disabled ? 0.45 : 1,
           fontFamily: "'Inter', system-ui, sans-serif",
           letterSpacing: '0.01em',

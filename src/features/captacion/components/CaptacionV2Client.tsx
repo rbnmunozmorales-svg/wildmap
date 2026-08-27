@@ -16,8 +16,8 @@ import type { ReelAd, PostAd } from '../prompts/postAdsArchitect'
 import type { Carousel } from '../prompts/carouselArchitect'
 import { InfoTooltip } from '@/shared/components/InfoTooltip'
 
-const SALVAJE_DEEP = '#6B1A1A'
-const SALVAJE_ROSE = '#A85565'
+const SALVAJE_DEEP = '#244B4B'
+const SALVAJE_ROSE = '#5A9A9A'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"
@@ -1009,7 +1009,7 @@ function CalendarBlock({
   const funnelColor: Record<string, string> = {
     tofu: '#1E7A3B',
     mofu: '#A65D00',
-    bofu: '#9B1818',
+    bofu: '#244B4B',
   }
 
   // Mapa día → entrada del plan + pieza real (el reel o carrusel que se
@@ -1066,7 +1066,7 @@ function CalendarBlock({
           <span style={{ color: '#A65D00' }}>
             <strong>{calendar.mofu_count}</strong> MOFU
           </span>
-          <span style={{ color: '#9B1818' }}>
+          <span style={{ color: '#244B4B' }}>
             <strong>{calendar.bofu_count}</strong> BOFU
           </span>
           <span style={{ color: SUBTITLE_GRAY }}>

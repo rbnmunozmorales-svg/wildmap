@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 
 const PAGE_BG = '#F0EBE1'
-const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_DEEP = '#244B4B'
 const SUBTITLE_GRAY = '#6E6258'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
@@ -40,7 +40,7 @@ export default function Loading() {
               fontWeight: 600,
               fontStyle: 'italic',
               fontSize: '1.35em',
-              color: '#A85565',
+              color: '#5A9A9A',
               marginLeft: '0.06em',
               display: 'inline-block',
             }}

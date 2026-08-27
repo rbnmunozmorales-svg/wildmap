@@ -13,17 +13,17 @@ import type React from 'react'
 export const PALETTE = {
   pageBg: '#F0EBE1',
   sectionAlt: '#EAE3D2',
-  salvajeDeep: '#6B1A1A',
-  salvajeBorder: '#7B2D2D',
-  salvajeRose: '#A85565',
+  salvajeDeep: '#244B4B',
+  salvajeBorder: '#2F6262',
+  salvajeRose: '#5A9A9A',
   salvajeInk: '#2A1F1B',
   cardCream: '#DCCFB4',
   subtitleGray: '#5C5249',
   hairline: 'rgba(36, 75, 75,0.12)',
   hairlineSoft: 'rgba(36, 75, 75,0.08)',
   hairlineDark: 'rgba(255,235,210,0.12)',
-  darkSalvaje: '#1F0E0E',
-  darkSalvajeSoft: '#2A1518',
+  darkSalvaje: '#0E1A1A',
+  darkSalvajeSoft: '#14201F',
   warmGlow: 'rgba(90, 154, 154,0.40)',
 } as const
 

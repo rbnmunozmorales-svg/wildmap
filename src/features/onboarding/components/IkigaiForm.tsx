@@ -10,8 +10,8 @@ import { MicButton } from './MicButton'
 type Answers = Partial<IkigaiAnswers>
 
 // PAGE_BG ahora vive en OnboardingShell — el form ya no pinta fondo
-const SALVAJE_DEEP = '#6B1A1A'
-const SALVAJE_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#244B4B'
+const SALVAJE_BORDER = '#2F6262'
 const SUBTITLE_GRAY = '#6E6258'
 const TEXT_DARK = '#2A1F1B'
 
@@ -25,8 +25,8 @@ const fontSans = "'Inter', system-ui, sans-serif"
  * progreso lineal cuyo color cambia por sección (rojo / ámbar / verde
  * / azul). Diseño editorial sobre fondo crema #F0EBE1, pregunta serif
  * granate centrada, textarea ancho con borde granate, dos pills:
- * "Mejorar con la IA ✦" (granate medio #A85565) y "Continuar →"
- * (granate oscuro #6B1A1A).
+ * "Mejorar con la IA ✦" (granate medio #5A9A9A) y "Continuar →"
+ * (granate oscuro #244B4B).
  */
 export function IkigaiForm() {
   const [step, setStep] = useState(0)
@@ -228,7 +228,7 @@ export function IkigaiForm() {
         {error && (
           <p
             className="mt-4 text-sm"
-            style={{ color: '#B53B2E', fontFamily: fontSans }}
+            style={{ color: '#3A7A7A', fontFamily: fontSans }}
           >
             {error}
           </p>

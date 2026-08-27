@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import type { CancelReason } from '@/types/database'
 
-const SALVAJE_DEEP = '#6B1A1A'
-const SALVAJE_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#244B4B'
+const SALVAJE_BORDER = '#2F6262'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 
@@ -112,7 +112,7 @@ export function CancelDialog({ onCancel, onSubmit, pending }: Props) {
                     value={r.value}
                     checked={reason === r.value}
                     onChange={() => setReason(r.value)}
-                    className="mt-0.5 accent-[#6B1A1A]"
+                    className="mt-0.5 accent-[#244B4B]"
                   />
                   <div>
                     <div

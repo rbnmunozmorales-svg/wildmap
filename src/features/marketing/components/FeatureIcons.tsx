@@ -13,7 +13,7 @@ interface IconProps {
   className?: string
 }
 
-const DEFAULT_COLOR = '#6B1A1A'
+const DEFAULT_COLOR = '#244B4B'
 
 function Base({
   size = 22,

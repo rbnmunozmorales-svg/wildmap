@@ -35,7 +35,7 @@ export default async function NuevoLanzadorPage() {
           className="rounded-full"
           style={{
             backgroundColor: 'rgba(36, 75, 75,0.08)',
-            color: '#6B1A1A',
+            color: '#244B4B',
             fontFamily: "'Inter', system-ui, sans-serif",
             fontSize: '11px',
             fontWeight: 700,

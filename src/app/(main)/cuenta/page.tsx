@@ -13,7 +13,7 @@ export default function CuentaPage() {
       <div className="space-y-3">
         <Link
           href="/cuenta/suscripcion"
-          className="block rounded-2xl border-[1.5px] border-[#7B2D2D] bg-white p-5 transition-colors hover:bg-[#FAF5EB]"
+          className="block rounded-2xl border-[1.5px] border-[#2F6262] bg-white p-5 transition-colors hover:bg-[#FAF5EB]"
         >
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -22,7 +22,7 @@ export default function CuentaPage() {
                   fontFamily: "'Playfair Display', Georgia, serif",
                   fontSize: '17px',
                   fontWeight: 700,
-                  color: '#6B1A1A',
+                  color: '#244B4B',
                 }}
               >
                 Suscripción y facturación
@@ -31,7 +31,7 @@ export default function CuentaPage() {
                 Tu plan actual, próximo cobro, método de pago y baja.
               </p>
             </div>
-            <span className="text-[#6B1A1A]">→</span>
+            <span className="text-[#244B4B]">→</span>
           </div>
         </Link>
       </div>

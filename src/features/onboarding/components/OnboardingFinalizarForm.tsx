@@ -598,8 +598,8 @@ function ProductoBlock({
                 style={{
                   backgroundColor: active ? '#F5EDE6' : '#FFFFFF',
                   border: active
-                    ? '2px solid #6B1A1A'
-                    : '1.5px solid #7B2D2D',
+                    ? '2px solid #244B4B'
+                    : '1.5px solid #2F6262',
                   borderRadius: '14px',
                   padding: '18px 16px',
                   boxShadow: active
@@ -617,7 +617,7 @@ function ProductoBlock({
                     fontFamily: "'Playfair Display', Georgia, serif",
                     fontWeight: 700,
                     fontSize: '16px',
-                    color: '#6B1A1A',
+                    color: '#244B4B',
                   }}
                 >
                   {t.label}
@@ -668,7 +668,7 @@ function ProductoBlock({
             className="block w-full resize-none focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1.5px solid #7B2D2D',
+              border: '1.5px solid #2F6262',
               borderRadius: '12px',
               padding: '14px 16px 48px',
               fontSize: '14px',
@@ -696,7 +696,7 @@ function ProductoBlock({
             className="block w-full resize-none focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1.5px solid #7B2D2D',
+              border: '1.5px solid #2F6262',
               borderRadius: '12px',
               padding: '14px 16px 48px',
               fontSize: '14px',
@@ -729,11 +729,11 @@ function ProductoBlock({
                   fontWeight: 500,
                   padding: '8px 14px',
                   borderRadius: '999px',
-                  backgroundColor: active ? '#6B1A1A' : '#FFFFFF',
-                  color: active ? '#FFFFFF' : '#6B1A1A',
+                  backgroundColor: active ? '#244B4B' : '#FFFFFF',
+                  color: active ? '#FFFFFF' : '#244B4B',
                   border: active
-                    ? '1.5px solid #6B1A1A'
-                    : '1.5px solid #7B2D2D',
+                    ? '1.5px solid #244B4B'
+                    : '1.5px solid #2F6262',
                   cursor: 'pointer',
                   letterSpacing: '0.005em',
                 }}
@@ -753,7 +753,7 @@ function ProductoBlock({
             className="block w-full resize-none focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1.5px solid #7B2D2D',
+              border: '1.5px solid #2F6262',
               borderRadius: '12px',
               padding: '12px 16px 46px',
               fontSize: '13.5px',
@@ -778,7 +778,7 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
         fontWeight: 700,
         letterSpacing: '0.14em',
         textTransform: 'uppercase',
-        color: '#6B1A1A',
+        color: '#244B4B',
         opacity: 0.9,
       }}
     >
@@ -790,7 +790,7 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 /**
  * Sugerencia silenciosa bajo el textarea de "Resultado prometido" —
  * si el texto no contiene los marcadores mínimos de la fórmula
- * ("ayudo a" y "aunque"), aparece debajo en granate rosado #A85565
+ * ("ayudo a" y "aunque"), aparece debajo en granate rosado #5A9A9A
  * sugerente, NO bloqueante. El usuario puede ignorarla y avanzar
  * igualmente.
  *
@@ -834,7 +834,7 @@ function ResultadoFormulaHint({ value }: { value: string }) {
         fontStyle: 'italic',
         fontSize: '12.5px',
         lineHeight: 1.5,
-        color: '#A85565',
+        color: '#5A9A9A',
       }}
     >
       💡 Tu promesa será más fuerte si añades {missing.join(' y ')}.
@@ -896,7 +896,7 @@ function NombreProductoField({
         ? '#1F8A4E' // verde
         : wordCount <= 6
           ? '#D08B17' // ámbar
-          : '#C0392B' // rojo
+          : '#2F6262' // rojo
 
   const MAX_INTENTOS = 3
 
@@ -953,7 +953,7 @@ function NombreProductoField({
             className="block w-full focus:outline-none"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1.5px solid #7B2D2D',
+              border: '1.5px solid #2F6262',
               borderRadius: '12px',
               // pr extra para que el botón de micrófono no tape el texto
               padding: '13px 50px 13px 16px',
@@ -980,7 +980,7 @@ function NombreProductoField({
           disabled={isLoading || intentos >= MAX_INTENTOS}
           className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all"
           style={{
-            backgroundColor: '#A85565',
+            backgroundColor: '#5A9A9A',
             color: '#FFFFFF',
             fontFamily: "'Inter', system-ui, sans-serif",
             fontWeight: 600,
@@ -1035,7 +1035,7 @@ function NombreProductoField({
           className="mt-4 rounded-xl p-4"
           style={{
             backgroundColor: '#FAF4EB',
-            border: '1px dashed #7B2D2D',
+            border: '1px dashed #2F6262',
           }}
         >
           <div
@@ -1046,7 +1046,7 @@ function NombreProductoField({
               fontWeight: 700,
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
-              color: '#6B1A1A',
+              color: '#244B4B',
               opacity: 0.85,
             }}
           >
@@ -1063,11 +1063,11 @@ function NombreProductoField({
                   fontFamily: "'Playfair Display', Georgia, serif",
                   fontSize: '14px',
                   fontWeight: 600,
-                  color: '#6B1A1A',
+                  color: '#244B4B',
                   padding: '8px 16px',
                   borderRadius: '999px',
                   backgroundColor: '#FFFFFF',
-                  border: '1.5px solid #6B1A1A',
+                  border: '1.5px solid #244B4B',
                   cursor: 'pointer',
                 }}
               >
@@ -1092,7 +1092,7 @@ function NombreProductoField({
               disabled={isLoading || intentos >= MAX_INTENTOS}
               style={{
                 fontWeight: 600,
-                color: '#6B1A1A',
+                color: '#244B4B',
                 background: 'transparent',
                 border: 'none',
                 cursor:
@@ -1114,7 +1114,7 @@ function NombreProductoField({
           style={{
             fontFamily: "'Inter', system-ui, sans-serif",
             fontSize: '12px',
-            color: '#B53B2E',
+            color: '#3A7A7A',
           }}
         >
           {genError}
@@ -1209,7 +1209,7 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
           style={{
             fontFamily: "'Playfair Display', Georgia, serif",
             fontWeight: 700,
-            color: '#6B1A1A',
+            color: '#244B4B',
             lineHeight: 1.12,
             letterSpacing: '-0.01em',
           }}
@@ -1227,7 +1227,7 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
                     fontFamily: "'Playfair Display', Georgia, serif",
                     fontWeight: 700,
                     fontStyle: 'italic',
-                    color: '#A85565',
+                    color: '#5A9A9A',
                   }}
                 >
                   {copy.line1Script}
@@ -1250,7 +1250,7 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
                     fontFamily: "'Playfair Display', Georgia, serif",
                     fontWeight: 700,
                     fontStyle: 'italic',
-                    color: '#A85565',
+                    color: '#5A9A9A',
                   }}
                 >
                   {copy.line2Script}

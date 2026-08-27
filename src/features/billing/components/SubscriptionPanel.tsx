@@ -10,8 +10,8 @@ import {
 import type { CancelReason, Profile } from '@/types/database'
 import { CancelDialog } from './CancelDialog'
 
-const SALVAJE_DEEP = '#6B1A1A'
-const SALVAJE_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#244B4B'
+const SALVAJE_BORDER = '#2F6262'
 const SUBTITLE_GRAY = '#6E6258'
 const fontSerif = "'Playfair Display', Georgia, serif"
 
@@ -68,7 +68,7 @@ export function SubscriptionPanel({ profile, planLabel, priceLabel }: Props) {
   const toneColors = {
     good: '#1E7A3B',
     warn: '#A65D00',
-    bad: '#9B1818',
+    bad: '#244B4B',
     neutral: SUBTITLE_GRAY,
   }
 

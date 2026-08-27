@@ -23,8 +23,8 @@ interface SelectedRef {
 }
 
 const PAGE_BG = '#F0EBE1'
-const SALVAJE_DEEP = '#6B1A1A'
-const SALVAJE_BORDER = '#7B2D2D'
+const SALVAJE_DEEP = '#244B4B'
+const SALVAJE_BORDER = '#2F6262'
 const SUBTITLE_GRAY = '#6E6258'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
@@ -123,7 +123,7 @@ export function PropuestasClient({
                 fontWeight: 600,
                 fontStyle: 'italic',
                 fontSize: '1.35em',
-                color: '#A85565',
+                color: '#5A9A9A',
                 marginLeft: '0.06em',
                 display: 'inline-block',
               }}
@@ -195,8 +195,8 @@ export function PropuestasClient({
           <div
             className="mx-auto mt-6 max-w-2xl rounded-lg px-4 py-3 text-center text-sm"
             style={{
-              backgroundColor: 'rgba(181,59,46,0.08)',
-              color: '#B53B2E',
+              backgroundColor: 'rgba(58, 122, 122,0.08)',
+              color: '#3A7A7A',
               fontFamily: fontSans,
             }}
           >

@@ -8,7 +8,7 @@ import { useState } from 'react'
  * en vez de carácter ▾.
  */
 
-const SALVAJE_DEEP = '#6B1A1A'
+const SALVAJE_DEEP = '#244B4B'
 const SUBTITLE_GRAY = '#5C5249'
 
 const fontSans = "'Inter', system-ui, sans-serif"

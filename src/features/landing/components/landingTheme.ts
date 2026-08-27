@@ -64,7 +64,7 @@ export const VENTA_SECTION_THEMES: Record<VentaSection, SectionTheme> = {
   cta_final_venta: 'hero-dark',
 }
 
-const TINTA = '#1A0A0E'
+const TINTA = '#0D1514'
 const CREAM = '#FDFAF7'
 const BEIGE_B1 = '#F7F3ED'
 const SAND = '#EDE7DE'

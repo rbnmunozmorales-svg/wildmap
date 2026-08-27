@@ -44,8 +44,8 @@ const perfiles: Array<{
   },
 ]
 
-const SALVAJE = '#6B1A1A'
-const SALVAJE_BORDER = '#7B2D2D'
+const SALVAJE = '#244B4B'
+const SALVAJE_BORDER = '#2F6262'
 const CARD_SELECTED_BG = '#F5EDE6'
 const PAGE_BG = '#F0EBE1'
 
@@ -118,7 +118,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                     fontWeight: 600,
                     fontStyle: 'italic',
                     fontSize: '1.18em',
-                    color: '#A85565',
+                    color: '#5A9A9A',
                     marginLeft: '0.06em',
                     display: 'inline-block',
                   }}
@@ -134,7 +134,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                     fontWeight: 600,
                     fontStyle: 'italic',
                     fontSize: '1.18em',
-                    color: '#A85565',
+                    color: '#5A9A9A',
                     marginLeft: '0.06em',
                     display: 'inline-block',
                   }}
@@ -294,7 +294,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
         {error && (
           <p
             className="mt-5 text-center text-sm"
-            style={{ color: '#B53B2E', fontFamily: fontSans }}
+            style={{ color: '#3A7A7A', fontFamily: fontSans }}
           >
             {error}
           </p>

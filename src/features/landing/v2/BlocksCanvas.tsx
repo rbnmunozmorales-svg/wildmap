@@ -28,7 +28,7 @@ export const BlocksCanvas = forwardRef<HTMLDivElement, Props>(function BlocksCan
   const fontFamily = `'${brand.font}', Lato, sans-serif`
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[14px] border border-neutral-200 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]" style={{ fontFamily, background: '#1A0A0E' }}>
+    <div ref={ref} className="overflow-hidden rounded-[14px] border border-neutral-200 shadow-[0_1px_3px_rgba(36, 75, 75,0.04)]" style={{ fontFamily, background: '#0D1514' }}>
       {blocks.map((b) => {
         if (b.hidden) return null
         const theme = resolveTheme(BLOCK_DEFAULT_THEME[b.type], brand)
@@ -47,7 +47,7 @@ export const BlocksCanvas = forwardRef<HTMLDivElement, Props>(function BlocksCan
           </Frame>
         )
       })}
-      <div className="px-6 py-5 text-center text-[10px] uppercase tracking-[0.18em]" style={{ background: '#1A0A0E', color: 'rgba(253,250,247,0.40)' }}>
+      <div className="px-6 py-5 text-center text-[10px] uppercase tracking-[0.18em]" style={{ background: '#0D1514', color: 'rgba(253,250,247,0.40)' }}>
         Powered by Emprendimiento Salvaje
       </div>
     </div>

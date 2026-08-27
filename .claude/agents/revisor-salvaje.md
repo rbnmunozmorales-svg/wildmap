@@ -74,9 +74,31 @@ sabemos" y jamás se sustituye por un cero o por una aproximación.
 Busca números escritos a mano en el código.
 
 ### 8. Restos de la versión heredada
-El proyecto viene de WildsLaunch, de Anha. Cualquier "WildsLaunch",
-color granate (`#6B1426`, `#8B1A2B`, `#A82035`) o token `garnet` que
-quede visible es un resto.
+El proyecto viene de WildsLaunch, de Anha. Cualquier "WildsLaunch" o
+token `garnet` que quede visible es un resto.
+
+**Con los colores, busca por TONO, nunca por una lista de códigos.**
+El 28 ago 2026 una revisión dio "cero granate" buscando cuatro hexes
+concretos, y quedaban 95 granates en 27 ficheros con otros tonos
+(`#6B1A1A`, `#7B2D2D`, `#A85565`, `#B53B2E`, `#9B1818`).
+
+```bash
+python3 - <<'EOF'
+import glob, re, colorsys
+for p in glob.glob("src/**/*.tsx", recursive=True) + glob.glob("src/**/*.ts", recursive=True):
+    s = open(p, encoding="utf-8").read()
+    for m in re.finditer(r"#([0-9a-fA-F]{6})\b", s):
+        h = m.group(1).lower()
+        r, g, b = (int(h[i:i+2], 16) / 255 for i in (0, 2, 4))
+        hue, lum, sat = colorsys.rgb_to_hls(r, g, b)
+        grados = hue * 360
+        if sat > 0.25 and (grados >= 335 or grados <= 22) and lum < 0.75:
+            print(f"#{h} en {p}")
+EOF
+```
+Rojos legítimos que NO hay que tocar: errores (`#DC2626`, `#B91C1C`),
+el rojo de Google, y las paletas que elige el usuario (ColorPicker,
+BackgroundPanel de las diapositivas).
 
 ### 9. Secretos expuestos
 Nada de claves fuera de `.env.local`. Ninguna variable sensible con
@@ -109,6 +131,24 @@ for f in $(grep -rln "^'use server'" src --include="*.ts" --include="*.tsx"); do
   grep -nE "^export (const|let|var|class)" "$f" && echo "  ↑ en $f"
 done
 ```
+
+### 12. Funcionalidad falsa
+**El peor fallo de todos.** Una pantalla que simula una capacidad que
+no existe. El cliente la usa, no pasa nada, y concluye que el fallo es
+suyo.
+
+Ocurrió el 28 ago 2026: la pantalla de WhatsApp pintaba un **código QR
+falso**, una cuadrícula aleatoria generada en SVG "para que
+visualmente parezca un QR" (comentario textual del código), con un
+"Esperando conexión…" que no esperaba nada. Y las credenciales de
+Evolution API estaban vacías.
+
+```bash
+grep -rniE "placeholder|para que parezca|simula|fake|mock|dummy|TODO|proximamente" src --include="*.tsx" | head -20
+```
+
+Regla: si algo no funciona, la pantalla lo dice, explica qué falta y
+ofrece la alternativa que sí funciona hoy. **Nunca se simula.**
 
 ---
 

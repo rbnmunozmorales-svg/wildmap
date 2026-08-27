@@ -56,11 +56,11 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
         style={{
           background: isConnected
             ? 'rgba(30, 122, 59, 0.10)'
-            : '#6B1A1A',
+            : '#244B4B',
           color: isConnected ? '#1E7A3B' : '#FFFFFF',
           border: isConnected
             ? '1px solid rgba(30, 122, 59, 0.30)'
-            : '1px solid #6B1A1A',
+            : '1px solid #244B4B',
         }}
       >
         <svg
@@ -120,7 +120,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                   style={{
                     fontFamily: "'Playfair Display', Georgia, serif",
                     fontWeight: 700,
-                    color: '#6B1A1A',
+                    color: '#244B4B',
                     fontSize: '20px',
                     letterSpacing: '-0.015em',
                   }}
@@ -149,7 +149,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                         fontWeight: 700,
                         letterSpacing: '0.12em',
                         textTransform: 'uppercase',
-                        color: '#6B1A1A',
+                        color: '#244B4B',
                       }}
                     >
                       Nombre del grupo *
@@ -176,7 +176,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                         fontWeight: 700,
                         letterSpacing: '0.12em',
                         textTransform: 'uppercase',
-                        color: '#6B1A1A',
+                        color: '#244B4B',
                       }}
                     >
                       Link de invitación (opcional)
@@ -210,7 +210,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                   {error && (
                     <p
                       className="text-[12px]"
-                      style={{ color: '#9B1818' }}
+                      style={{ color: '#244B4B' }}
                     >
                       {error}
                     </p>
@@ -238,7 +238,7 @@ export function WhatsappGroupConnect({ launchId, initial }: Props) {
                   disabled={busy}
                   className="rounded-md px-4 py-2 text-[13px] font-semibold"
                   style={{
-                    background: '#6B1A1A',
+                    background: '#244B4B',
                     color: '#FFFFFF',
                     opacity: busy ? 0.6 : 1,
                   }}
