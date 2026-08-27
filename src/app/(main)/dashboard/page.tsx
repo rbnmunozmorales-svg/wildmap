@@ -15,6 +15,17 @@ export default async function DashboardPage() {
 
   const launch = await getActiveLaunchServer()
 
+  // Las metricas del lanzamiento viven en launch_results, que es donde
+  // se registran los datos reales de la campaña. Antes estaban escritas
+  // a mano con un guion y no leian nada.
+  const { data: resultado } = launch
+    ? await supabase
+        .from('launch_results')
+        .select('leads, asistentes, llamadas, ventas, facturacion, inversion_ads, objetivo_ventas, objetivo_facturacion')
+        .eq('launch_id', launch.id)
+        .maybeSingle()
+    : { data: null }
+
   let ofertaCount = 0
   let avatarCount = 0
   let slidesCount = 0
@@ -87,12 +98,32 @@ export default async function DashboardPage() {
           <>
             {/* Fila 1 — 4 métricas */}
             <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <MetricCard label="Leads captados" value="—" sub="Fase 3" />
-              <MetricCard label="Ventas confirmadas" value="—" sub="Fase 6" />
-              <MetricCard label="Tasa de conversión" value="—" sub="Fase 6" />
+              <MetricCard
+                label="Personas captadas"
+                value={resultado?.leads != null ? new Intl.NumberFormat('es-ES').format(resultado.leads) : '—'}
+                sub="registradas al evento"
+              />
+              <MetricCard
+                label="Invertido"
+                value={
+                  resultado?.inversion_ads != null
+                    ? new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(resultado.inversion_ads) + ' €'
+                    : '—'
+                }
+                sub="en publicidad"
+              />
+              <MetricCard
+                label="Ventas"
+                value={resultado?.ventas != null ? String(resultado.ventas) : '—'}
+                sub={
+                  resultado?.objetivo_ventas != null
+                    ? `tu objetivo son ${resultado.objetivo_ventas}`
+                    : 'se cuentan al cerrar'
+                }
+              />
               <MetricCard
                 label="Días para el evento"
-                value={daysToEvent !== null ? String(daysToEvent) : '—'}
+                value={daysToEvent === null ? '—' : daysToEvent === 0 ? 'HOY' : String(daysToEvent)}
                 sub={
                   launch.event_date
                     ? new Date(launch.event_date).toLocaleDateString('es-ES', {
