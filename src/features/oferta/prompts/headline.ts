@@ -11,13 +11,16 @@
 import { generateTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
 import { buildPromiseFormulaConstraint } from '@/features/launch/prompts/promiseFormula'
+import { LOS_4_INGREDIENTES } from './ingredientes'
 
 const PDFS = [
   '18_M3 - PROPUESTA UNICA DE VALOR.pdf',
   '9_📜 Auditorioa de tu Oferta.pdf',
 ] as const
 
-const SYSTEM_ROLE = `Eres el generador de headlines de Emprendimiento Salvaje, especializado en Propuesta Única de Valor según la metodología de Emprendimiento Salvaje.
+const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+Eres el generador de headlines de Emprendimiento Salvaje, especializado en Propuesta Única de Valor según la metodología de Emprendimiento Salvaje.
 
 REGLAS INVIOLABLES DEL HEADLINE:
 - Debe entenderse en menos de 5 segundos de lectura.

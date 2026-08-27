@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
+import { LOS_4_INGREDIENTES } from './ingredientes'
 
 const PDFS = ['3_M3 - OFERTA IRRESISTIBLE.pdf'] as const
 
@@ -18,7 +19,9 @@ export const incluyeSchema = z.object({
 
 export type IncluyeItem = z.infer<typeof incluyeItemSchema>
 
-const SYSTEM_ROLE = `Eres el generador del bloque "Qué incluye" de la oferta — la lista de componentes tangibles del programa.
+const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+Eres el generador del bloque "Qué incluye" de la oferta — la lista de componentes tangibles del programa.
 
 REGLAS:
 - Devuelve entre 4 y 7 items. Cada item es ENTREGABLE (no aspiracional).

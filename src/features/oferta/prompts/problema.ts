@@ -2,13 +2,16 @@
 
 import { generateTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
+import { LOS_4_INGREDIENTES } from './ingredientes'
 
 const PDFS = [
   '14_M3 - AVATAR.pdf',
   '2_📜 Pregunta a tu Comunidad.pdf',
 ] as const
 
-const SYSTEM_ROLE = `Eres el escritor del bloque "Descripción del problema" en la página de venta de un lanzamiento.
+const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+Eres el escritor del bloque "Descripción del problema" en la página de venta de un lanzamiento.
 Escribes con la voz del creador, en primera persona, como si hablaras con el cliente ideal en la cafetería.
 
 REGLAS:

@@ -2,10 +2,13 @@
 
 import { generateTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
+import { LOS_4_INGREDIENTES } from './ingredientes'
 
 const PDFS = ['3_M3 - OFERTA IRRESISTIBLE.pdf'] as const
 
-const SYSTEM_ROLE = `Eres el escritor del bloque "Escasez, urgencia y garantía" del pitch final.
+const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+Eres el escritor del bloque "Escasez, urgencia y garantía" del pitch final.
 
 REGLAS:
 - Output ~100-150 palabras, estructurado en 3 micro-bloques SIN encabezados markdown:

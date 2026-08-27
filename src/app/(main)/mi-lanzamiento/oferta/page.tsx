@@ -59,8 +59,43 @@ export default async function OfertaPage() {
 
         <p className="mt-3 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
           Los 11 pasos de la Oferta Rompe-Mercados, los mismos que construyes
-          en el Día 2 de El Método. Escríbelos tú o genéralos con IA.
+          en el Día 2 de El Método. Escríbelos tú o pídele una sugerencia a la
+          IA.
         </p>
+
+        {/* El criterio antes que los pasos. Si el alumno no sabe contra
+            qué se mide, rellena casillas en vez de construir una oferta. */}
+        <section className="mt-5 rounded-xl border border-nivel-marca-light/50 bg-nivel-marca-faint p-4">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-nivel-marca-deep">
+            Los 4 ingredientes de toda oferta
+          </h2>
+          <p className="mt-1.5 text-[12.5px] text-neutral-600">
+            Si falla uno, tu oferta no está terminada.
+          </p>
+
+          <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+            {[
+              ['Lo que tu avatar más desea', 'No lo que tú crees que debería querer'],
+              ['Fácil, evidente y razonable', 'Se entiende a la primera y parece alcanzable'],
+              ['Sin riesgo', 'Si sale mal, no pierde él. Pierdes tú'],
+              ['Con un tiempo claro', 'Sin plazo no hay promesa, hay intención'],
+            ].map(([titulo, ayuda], i) => (
+              <li key={titulo} className="flex gap-2.5">
+                <span className="mt-[1px] flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full bg-nivel-marca-deep text-[10px] font-bold text-white">
+                  {i + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-semibold text-neutral-900">
+                    {titulo}
+                  </span>
+                  <span className="block text-[12px] leading-[1.45] text-neutral-600">
+                    {ayuda}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
       </header>
 
       <div className="space-y-3">

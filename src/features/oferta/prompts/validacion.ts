@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
+import { LOS_4_INGREDIENTES } from './ingredientes'
 
 const PDFS = ['9_📜 Auditorioa de tu Oferta.pdf'] as const
 
@@ -15,7 +16,9 @@ export const validacionSchema = z.object({
 
 export type Validacion = z.infer<typeof validacionSchema>
 
-const SYSTEM_ROLE = `Eres el auditor de ofertas según la Auditoría de la Oferta del curso Emprendimiento Salvaje.
+const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+Eres el auditor de ofertas según la Auditoría de la Oferta del curso Emprendimiento Salvaje.
 Tu trabajo es ser duro pero útil. Identifica qué falla, no qué podría ser.
 
 REGLAS:

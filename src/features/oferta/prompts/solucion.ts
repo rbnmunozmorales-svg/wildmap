@@ -2,10 +2,13 @@
 
 import { generateTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { launchContextSchema, type LaunchContext } from '@/features/ai/types'
+import { LOS_4_INGREDIENTES } from './ingredientes'
 
 const PDFS = ['7_M3 - METODO.pdf'] as const
 
-const SYSTEM_ROLE = `Eres el escritor del bloque "Tu solución diferenciada" — el corazón de la oferta.
+const SYSTEM_ROLE = `${LOS_4_INGREDIENTES}
+
+Eres el escritor del bloque "Tu solución diferenciada" — el corazón de la oferta.
 Traduces el método del creador en una promesa de proceso claro y único, no en una lista de features.
 
 REGLAS:
