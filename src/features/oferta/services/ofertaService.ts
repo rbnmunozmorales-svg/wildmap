@@ -77,7 +77,51 @@ async function loadContextForLaunch(launchId: string): Promise<LaunchContext> {
     tono: 'cercano_divertido',
   }
 
-  if (!onboarding) return base
+  // Sin respuestas de onboarding, la IA se quedaba solo con el nombre
+  // del lanzamiento y contestaba "necesito mas informacion". Pero los
+  // datos SI existen, en avatar, oferta y producto. Se leen de ahi.
+  if (!onboarding) {
+    const [{ data: avatar }, { data: producto }, { data: ofertaActual }] =
+      await Promise.all([
+        supabase.from('avatars').select('cliente_ideal').eq('launch_id', launchId).maybeSingle(),
+        supabase
+          .from('products')
+          .select('tipo, nombre, resultado_prometido, para_quien, que_incluye, duracion_programa')
+          .eq('launch_id', launchId)
+          .maybeSingle(),
+        supabase
+          .from('ofertas')
+          .select('promesa, beneficios, entregables, para_quien_si')
+          .eq('launch_id', launchId)
+          .maybeSingle(),
+      ])
+
+    const ci = avatar?.cliente_ideal as
+      | { contexto?: string; dolores?: string[]; sueños?: string[] }
+      | null
+
+    const avatarBreve = ci
+      ? [
+          ci.contexto,
+          ci.dolores?.length ? `Le duele: ${ci.dolores.join('. ')}` : '',
+          ci.sueños?.length ? `Quiere: ${ci.sueños.join('. ')}` : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : undefined
+
+    return {
+      ...base,
+      producto_tipo: producto?.tipo ?? undefined,
+      producto_nombre: producto?.nombre ?? undefined,
+      avatar_breve: avatarBreve || ofertaActual?.para_quien_si || undefined,
+      resultado_prometido:
+        producto?.resultado_prometido ?? ofertaActual?.promesa ?? '',
+      que_incluye:
+        producto?.que_incluye ?? ofertaActual?.entregables ?? undefined,
+      nicho: producto?.para_quien ?? undefined,
+    }
+  }
 
   if (onboarding.profile_type === 'lanzador') {
     const l = onboarding.answers as Partial<LanzadorAnswers>
@@ -245,61 +289,60 @@ export async function loadOrGenerateOferta(
   }
 }
 
+/**
+ * Genera una SUGERENCIA para un paso. NO la guarda.
+ *
+ * Antes esta funcion escribia directamente en la base de datos y se
+ * cargaba lo que el usuario tenia escrito. El 28 ago 2026 le borro a
+ * Ruben su promesa y la sustituyo por un mensaje de la IA pidiendo mas
+ * contexto. Eso es perdida de datos, y no se admite.
+ *
+ * Ahora devuelve el texto y decide el usuario: aceptar o descartar.
+ * Si descarta, lo suyo no se ha tocado en ningun momento.
+ */
 export async function regenerateOfertaBlock(
   launchId: string,
   block: OfertaBlock
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; texto?: string; error?: string }> {
   try {
     const ctx = await loadContextForLaunch(launchId)
-    const supabase = await createClient()
 
-    let update: Record<string, unknown> = {}
+    let texto = ''
 
     switch (block) {
-      // Los pasos nuevos reutilizan el generador equivalente heredado.
       case 'promesa':
-        update = { promesa: await generateHeadline(ctx) }
+      case 'headline':
+        texto = await generateHeadline(ctx)
         break
-      case 'entregables': {
+      case 'problema':
+        texto = await generateProblema(ctx)
+        break
+      case 'solucion':
+        texto = await generateSolucion(ctx)
+        break
+      case 'entregables':
+      case 'incluye': {
         const items = await generateIncluye(ctx)
-        update = {
-          entregables: (items as Array<{ item?: string } | string>)
-            .map((i) => (typeof i === 'string' ? i : i.item ?? ''))
-            .filter(Boolean)
-            .join('\n'),
-        }
+        texto = (items as Array<{ item?: string } | string>)
+          .map((i) => (typeof i === 'string' ? i : i.item ?? ''))
+          .filter(Boolean)
+          .join('\n')
         break
       }
       case 'garantia':
-        update = { garantia: await generateEscasezUrgenciaGarantia(ctx) }
-        break
-
-      case 'headline':
-        update = { headline: await generateHeadline(ctx) }
-        break
-      case 'problema':
-        update = { problema: await generateProblema(ctx) }
-        break
-      case 'solucion':
-        update = { solucion: await generateSolucion(ctx) }
-        break
-      case 'incluye':
-        update = { incluye: await generateIncluye(ctx) }
-        break
       case 'escasez_urgencia_garantia':
-        update = { escasez_urgencia_garantia: await generateEscasezUrgenciaGarantia(ctx) }
+        texto = await generateEscasezUrgenciaGarantia(ctx)
         break
       case 'nombre_evento': {
         const ne = await generateNombreEvento(ctx)
-        update = { nombre_evento: ne.principal }
+        texto = ne.principal
         break
       }
       case 'cta': {
         const cta = await generateCta(ctx)
-        update = { cta: `${cta.texto_boton}\n\n${cta.microcopy_debajo}` }
+        texto = `${cta.texto_boton}\n\n${cta.microcopy_debajo}`
         break
       }
-
       default:
         return {
           success: false,
@@ -308,14 +351,11 @@ export async function regenerateOfertaBlock(
         }
     }
 
-    const { error } = await supabase
-      .from('ofertas')
-      .update(update)
-      .eq('launch_id', launchId)
-    if (error) throw error
+    if (!texto || texto.trim().length === 0) {
+      return { success: false, error: 'La IA no devolvió nada. Vuelve a intentarlo.' }
+    }
 
-    revalidatePath('/mi-lanzamiento/oferta')
-    return { success: true }
+    return { success: true, texto }
   } catch (e) {
     return {
       success: false,
