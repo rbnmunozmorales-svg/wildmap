@@ -78,8 +78,11 @@ const ORDEN_FASES: Nivel[] = ['marca', 'monetiza', 'sistematiza']
 
 const sections: NavSectionConfig[] = [
   {
+    // Marca es el BLOQUE 4 de 11.10K, no una seccion de Aura Dorada.
+    // Que ademas se refuerce cada semana en Aura Dorada no la convierte
+    // en de otro producto.
     label: 'Marca',
-    nivel: 'marca',
+    nivel: 'monetiza',
     items: [
       { href: '/marca/identidad', label: 'Identidad', icon: '✦', proximamente: true },
       { href: '/marca/contenido', label: 'Ideas de contenido', icon: '✎', proximamente: true },

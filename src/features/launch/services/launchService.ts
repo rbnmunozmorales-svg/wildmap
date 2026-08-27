@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { getMyProfile } from '@/lib/supabase/profile'
+import { getMyProfile, getMyActiveLaunch } from '@/lib/supabase/profile'
 import type { Launch, ProfileType } from '@/types/database'
 import { getPlan, type PlanId } from '../config/planLimits'
 
@@ -10,24 +10,17 @@ import { getPlan, type PlanId } from '../config/planLimits'
  * antiguos sin active_launch_id aún, o para flujos recién creados).
  */
 export const getActiveLaunchServer = cache(async (): Promise<Launch | null> => {
+  // El lanzamiento activo llega EMBEBIDO en la consulta del perfil, asi
+  // que a estas alturas ya esta en memoria y no cuesta ningun viaje.
+  const activo = await getMyActiveLaunch()
+  if (activo) return activo
+
+  // Solo si el perfil no tiene activo marcado (usuario recien creado o
+  // que borro su lanzamiento) se busca el ultimo. Camino excepcional.
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
 
-  // Reutiliza el perfil ya traido en esta peticion, no lo vuelve a pedir.
-  const profile = await getMyProfile()
-
-  if (profile?.active_launch_id) {
-    const { data } = await supabase
-      .from('launches')
-      .select('*')
-      .eq('id', profile.active_launch_id)
-      .eq('owner_id', user.id)
-      .maybeSingle()
-    if (data) return data as Launch
-  }
-
-  // Fallback: último lanzamiento creado
   const { data } = await supabase
     .from('launches')
     .select('*')
