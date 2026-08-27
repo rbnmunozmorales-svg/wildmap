@@ -70,31 +70,60 @@ export default async function OfertaPage() {
             Los 4 ingredientes de toda oferta
           </h2>
           <p className="mt-1.5 text-[12.5px] text-neutral-600">
-            Si falla uno, tu oferta no está terminada.
+            No son una lista, son una ecuación. Dos suben el valor y dos lo
+            bajan.
           </p>
 
-          <ol className="mt-3 grid gap-2 sm:grid-cols-2">
-            {[
-              ['Lo que tu avatar más desea', 'No lo que tú crees que debería querer'],
-              ['Fácil, evidente y razonable', 'Se entiende a la primera y parece alcanzable'],
-              ['Sin riesgo', 'Si sale mal, no pierde él. Pierdes tú'],
-              ['Con un tiempo claro', 'Sin plazo no hay promesa, hay intención'],
-            ].map(([titulo, ayuda], i) => (
-              <li key={titulo} className="flex gap-2.5">
-                <span className="mt-[1px] flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full bg-nivel-marca-deep text-[10px] font-bold text-white">
-                  {i + 1}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-neutral-900">
-                    {titulo}
-                  </span>
-                  <span className="block text-[12px] leading-[1.45] text-neutral-600">
-                    {ayuda}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          {/* La fórmula, que es lo que se queda grabado */}
+          <div className="mt-3.5 rounded-lg border border-nivel-marca-light/40 bg-white/70 px-4 py-3 text-center">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500">
+              Valor
+            </div>
+            <div className="mt-1 inline-block">
+              <div className="border-b-2 border-nivel-marca-deep px-2 pb-1 text-[13.5px] font-bold text-neutral-900">
+                Resultado soñado × Probabilidad percibida
+              </div>
+              <div className="px-2 pt-1 text-[13.5px] font-bold text-neutral-900">
+                Tiempo × Esfuerzo
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+            <div>
+              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-status-green">
+                ↑ Súbelos
+              </div>
+              <ul className="space-y-1.5">
+                {[
+                  ['Resultado soñado', 'Qué quiere conseguir de verdad. En sus palabras'],
+                  ['Probabilidad percibida', 'Cuánto cree que funcionará para ÉL. Pruebas y garantía'],
+                ].map(([t, a]) => (
+                  <li key={t}>
+                    <span className="block text-[13px] font-semibold text-neutral-900">{t}</span>
+                    <span className="block text-[12px] leading-[1.45] text-neutral-600">{a}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-status-orange">
+                ↓ Bájalos
+              </div>
+              <ul className="space-y-1.5">
+                {[
+                  ['Tiempo hasta lograrlo', 'Cuanto antes llegue, mejor. Sin plazo no hay promesa'],
+                  ['Esfuerzo y sacrificio', 'Todo lo que le quites de encima sube el valor'],
+                ].map(([t, a]) => (
+                  <li key={t}>
+                    <span className="block text-[13px] font-semibold text-neutral-900">{t}</span>
+                    <span className="block text-[12px] leading-[1.45] text-neutral-600">{a}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
       </header>
 
