@@ -238,14 +238,25 @@ export function Sidebar({
         </Link>
       </div>
 
-      <div className="flex-1 px-2 pt-1">
+      <div className="flex flex-1 flex-col px-2 pt-1">
         {ORDEN_FASES.map((nivel) => {
           const meta = NIVEL_META[nivel]
           const deLaFase = sections.filter((sec) => sec.nivel === nivel)
           if (deLaFase.length === 0) return null
 
           return (
-            <div key={nivel} className="mb-3.5">
+            <div
+              key={nivel}
+              className={
+                nivel === 'sistematiza'
+                  ? // 11.100K es el escalon de arriba de la escalera y su
+                    // color es el negro metalizado. El degradado arranca
+                    // justo donde empieza la fase, sangrando a los bordes
+                    // del menu, para que se lea como otro territorio.
+                    '-mx-2 mt-5 bg-gradient-to-b from-transparent via-black/45 to-black px-2 pb-6 pt-1'
+                  : 'mb-3.5'
+              }
+            >
               {/* Cabecera de fase. Dice de que producto es este tramo. */}
               <div className="flex items-center gap-1.5 px-2 pb-1 pt-2">
                 <span className={`h-1 w-1 flex-shrink-0 rounded-full ${meta.punto}`} />
