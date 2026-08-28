@@ -133,10 +133,20 @@ const sections: NavSectionConfig[] = [
     ],
   },
   {
+    // La entrega basica vive en 11.10K para que el alumno no se quede
+    // colgado justo despues de vender. La version avanzada (academia
+    // propia, automatizaciones) es 11.100K, y desde aqui se ofrecera
+    // el salto cuando la quiera.
+    label: 'Entrega',
+    nivel: 'monetiza',
+    items: [
+      { href: '/entrega', label: 'Entrega tu formación', icon: '◨', proximamente: true },
+    ],
+  },
+  {
     label: 'Tu negocio en marcha',
     nivel: 'sistematiza',
     items: [
-      { href: '/entrega', label: 'Entrega tu formación', icon: '◨', proximamente: true },
       { href: '/clientes', label: 'Tus clientes', icon: '☰', proximamente: true },
       { href: '/automatizacion', label: 'Automatización', icon: '⟳', proximamente: true },
     ],
