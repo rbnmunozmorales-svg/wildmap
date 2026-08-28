@@ -21,7 +21,7 @@ export default async function DashboardPage() {
   const { data: resultado } = launch
     ? await supabase
         .from('launch_results')
-        .select('leads, asistentes, llamadas, ventas, facturacion, inversion_ads, objetivo_ventas, objetivo_facturacion')
+        .select('leads, asistentes, llamadas, ventas, facturacion, inversion_ads, visitas_landing, cpl, objetivo_ventas, objetivo_facturacion')
         .eq('launch_id', launch.id)
         .maybeSingle()
     : { data: null }
@@ -179,6 +179,46 @@ export default async function DashboardPage() {
                     meta="Manual"
                   />
                 </div>
+
+            {/* Fila 2 — los ratios. Lo que dice si el lanzamiento va
+                bien no es el volumen, son estos tres. */}
+            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <MetricCard
+                label="Coste por persona"
+                value={
+                  resultado?.cpl != null
+                    ? resultado.cpl.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
+                    : '—'
+                }
+                sub="lo que cuesta cada registro"
+              />
+              <MetricCard
+                label="Conversión de la web"
+                value={
+                  resultado?.visitas_landing && resultado?.leads
+                    ? ((resultado.leads / resultado.visitas_landing) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %'
+                    : '—'
+                }
+                sub={
+                  resultado?.visitas_landing
+                    ? `${new Intl.NumberFormat('es-ES').format(resultado.visitas_landing)} visitas`
+                    : 'faltan las visitas'
+                }
+              />
+              <MetricCard
+                label="Asistencia"
+                value={
+                  resultado?.asistentes && resultado?.leads
+                    ? ((resultado.asistentes / resultado.leads) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %'
+                    : '—'
+                }
+                sub={
+                  resultado?.asistentes
+                    ? `${new Intl.NumberFormat('es-ES').format(resultado.asistentes)} asistentes`
+                    : 'se calcula tras el evento'
+                }
+              />
+            </div>
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between text-[12px]">
                     <span className="font-bold uppercase tracking-upper text-neutral-500">
