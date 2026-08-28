@@ -78,6 +78,15 @@ const ORDEN_FASES: Nivel[] = ['marca', 'monetiza', 'sistematiza']
 
 const sections: NavSectionConfig[] = [
   {
+    label: 'Fundamentos',
+    nivel: 'monetiza',
+    items: [
+      { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉' },
+      { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇' },
+      { href: '/fundamentos/negocio', label: 'Tu negocio', icon: '⬡', proximamente: true },
+    ],
+  },
+  {
     // Marca es el BLOQUE 4 de 11.10K, no una seccion de Aura Dorada.
     // Que ademas se refuerce cada semana en Aura Dorada no la convierte
     // en de otro producto.
@@ -86,15 +95,6 @@ const sections: NavSectionConfig[] = [
     items: [
       { href: '/marca/identidad', label: 'Identidad', icon: '✦', proximamente: true },
       { href: '/marca/contenido', label: 'Ideas de contenido', icon: '✎', proximamente: true },
-    ],
-  },
-  {
-    label: 'Fundamentos',
-    nivel: 'monetiza',
-    items: [
-      { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉' },
-      { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇' },
-      { href: '/fundamentos/negocio', label: 'Tu negocio', icon: '⬡', proximamente: true },
     ],
   },
   {
@@ -136,6 +136,7 @@ const sections: NavSectionConfig[] = [
     label: 'Tu negocio en marcha',
     nivel: 'sistematiza',
     items: [
+      { href: '/entrega', label: 'Entrega tu formación', icon: '◨', proximamente: true },
       { href: '/clientes', label: 'Tus clientes', icon: '☰', proximamente: true },
       { href: '/automatizacion', label: 'Automatización', icon: '⟳', proximamente: true },
     ],
