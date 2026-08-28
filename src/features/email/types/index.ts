@@ -15,7 +15,7 @@ export const flowStatusSchema = z.enum(['active', 'paused'])
 export type FlowStatus = z.infer<typeof flowStatusSchema>
 
 export const PHASE_LABELS: Record<EmailPhase, string> = {
-  pre_event: 'Calentamiento pre-evento',
+  pre_event: 'Pre-evento',
   event:     'Días del evento',
   cart_open: 'Carrito abierto',
   close:     'Cierre de carrito',
