@@ -57,16 +57,16 @@ const NIVEL_META: Record<
   monetiza: {
     producto: '11.10K',
     promesa: 'monetiza tu marca',
-    etiqueta: 'text-white/70',
-    punto: 'bg-white/70',
+    etiqueta: 'bg-oro-texto bg-clip-text text-transparent',
+    punto: 'bg-nivel-marca-light',
     titulo: 'text-white/80',
     barra: 'bg-white/25',
   },
   sistematiza: {
     producto: '11.100K',
     promesa: 'sistematiza tu negocio',
-    etiqueta: 'text-white/30',
-    punto: 'bg-white/30',
+    etiqueta: 'bg-oro-texto bg-clip-text text-transparent',
+    punto: 'bg-nivel-marca-light',
     titulo: 'text-white/40',
     barra: 'bg-white/12',
   },
@@ -253,19 +253,23 @@ export function Sidebar({
                     // color es el negro metalizado. El degradado arranca
                     // justo donde empieza la fase, sangrando a los bordes
                     // del menu, para que se lea como otro territorio.
-                    '-mx-2 mt-5 bg-gradient-to-b from-transparent via-black/45 to-black px-2 pb-6 pt-1'
+                    '-mx-2 -mb-2 mt-6 flex flex-1 flex-col bg-gradient-to-b from-transparent via-black/55 to-black px-2 pb-8 pt-1'
                   : 'mb-3.5'
               }
             >
               {/* Cabecera de fase. Dice de que producto es este tramo. */}
-              <div className="flex items-center gap-1.5 px-2 pb-1 pt-2">
-                <span className={`h-1 w-1 flex-shrink-0 rounded-full ${meta.punto}`} />
-                <span
-                  className={`text-[8.5px] font-bold uppercase tracking-[0.2em] ${meta.etiqueta}`}
-                >
-                  {meta.producto}
-                </span>
-                <span className="ml-1 h-px flex-1 bg-white/[0.07]" />
+              <div className="mb-2 border-t border-nivel-marca-light/25 px-2 pb-1 pt-3.5">
+                <div className="flex items-center gap-1.5">
+                  <span className={`h-1 w-1 flex-shrink-0 rounded-full ${meta.punto}`} />
+                  <span
+                    className={`text-[9.5px] font-bold uppercase tracking-[0.24em] ${meta.etiqueta}`}
+                  >
+                    {meta.producto}
+                  </span>
+                </div>
+                <div className="mt-0.5 pl-[10px] text-[9px] uppercase tracking-[0.1em] text-white/25">
+                  {meta.promesa}
+                </div>
               </div>
 
               {deLaFase.map((section) => {
