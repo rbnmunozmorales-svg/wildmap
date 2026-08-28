@@ -166,6 +166,32 @@ aunque el contenido sea bueno.
 
 Ver la memoria `design_luxury_minimalista_saas`.
 
+### 14. Clases de Tailwind que no existen
+Una clase inventada o no soportada **no da error**: simplemente no se
+genera, el estilo no se aplica, y el fallo se ve en pantalla sin
+ninguna pista en consola ni en los tipos.
+
+Ocurrió el 28 ago 2026: `from-78%` y `via-93%` (posiciones de parada de
+degradado) NO se generan en esta versión. El degradado cayó a las
+posiciones por defecto y el negro se comió medio menú lateral.
+
+**Nunca des por hecho que una utilidad existe. Mídela.**
+
+```js
+// en la consola del navegador, con la app cargada
+const t = (cls, prop) => {
+  const d = document.createElement('div')
+  d.className = cls; d.style.position = 'absolute'; d.style.visibility = 'hidden'
+  document.body.appendChild(d)
+  const v = getComputedStyle(d)[prop]; d.remove(); return v
+}
+t('from-78%', 'backgroundImage')   // 'none' → NO se genera
+```
+
+Cuando un valor tiene que ser exacto y no puede fallar (un degradado
+con paradas concretas), escríbelo en `style={{ ... }}` en vez de
+confiar en que la clase exista.
+
 ---
 
 ## Cómo trabajas

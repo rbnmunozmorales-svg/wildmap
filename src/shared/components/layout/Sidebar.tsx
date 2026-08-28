@@ -200,7 +200,20 @@ export function Sidebar({
   }, [pathname])
 
   return (
-    <nav className="relative flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-salvaje-deep from-78% via-black/75 via-93% to-black text-white">
+    <nav className="relative flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto text-white"
+      // Degradado escrito a mano y NO con clases de Tailwind.
+      //
+      // Las posiciones de parada (`from-78%`, `via-93%`) NO se generan
+      // en esta version, comprobado midiendo en el navegador. Al
+      // descartarse, el degradado caia en las posiciones por defecto
+      // (0%, 50%, 100%) y el negro se comia medio menu.
+      //
+      // Aqui los porcentajes son exactos y no dependen de que Tailwind
+      // los reconozca: teal de marca hasta el 72%, negro al fondo.
+      style={{
+        background:
+          'linear-gradient(to bottom, #244B4B 0%, #244B4B 72%, #12201F 88%, #000000 100%)',
+      }}>
       <Link
         href="/dashboard"
         prefetch
