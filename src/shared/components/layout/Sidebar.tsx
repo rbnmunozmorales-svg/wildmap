@@ -67,8 +67,8 @@ const NIVEL_META: Record<
     promesa: 'sistematiza tu negocio',
     etiqueta: 'bg-oro-texto bg-clip-text text-transparent',
     punto: 'bg-nivel-marca-light',
-    titulo: 'text-white/40',
-    barra: 'bg-white/12',
+    titulo: 'text-white/55',
+    barra: 'bg-white/20',
   },
 }
 
@@ -200,7 +200,7 @@ export function Sidebar({
   }, [pathname])
 
   return (
-    <nav className="relative flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-salvaje-deep from-55% via-black/70 via-80% to-black text-white">
+    <nav className="relative flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-salvaje-deep from-78% via-black/75 via-93% to-black text-white">
       <Link
         href="/dashboard"
         prefetch
