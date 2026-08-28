@@ -89,13 +89,6 @@ const sections: NavSectionConfig[] = [
     ],
   },
   {
-    label: 'Resultados',
-    nivel: 'monetiza',
-    items: [
-      { href: '/resultados', label: 'Tus números', icon: '◫' },
-    ],
-  },
-  {
     label: 'Fundamentos',
     nivel: 'monetiza',
     items: [
@@ -234,6 +227,24 @@ export function Sidebar({
         >
           <span className="w-[16px] text-center text-[13px] opacity-85">⌂</span>
           <span className="flex-1">Panel principal</span>
+          <PuntoCarga />
+        </Link>
+
+        {/* Resultados va aqui, no dentro de las fases. Panel y
+            Resultados son pantallas de CONSULTA: donde estoy hoy y de
+            donde vengo. Las fases de abajo son de CONSTRUCCION. Nunca
+            "haces" Resultados, lo miras. */}
+        <Link
+          href="/resultados"
+          prefetch
+          className={`mt-1 flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
+            pathname.startsWith('/resultados')
+              ? 'border-nivel-marca-light/40 bg-white/[0.12] font-semibold text-white'
+              : 'border-white/[0.09] bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
+          }`}
+        >
+          <span className="w-[16px] text-center text-[13px] opacity-85">◫</span>
+          <span className="flex-1">Resultados</span>
           <PuntoCarga />
         </Link>
       </div>
