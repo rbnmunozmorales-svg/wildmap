@@ -96,45 +96,99 @@ export default async function DashboardPage() {
       <div className="mx-auto max-w-6xl">
         {launch && (
           <>
-            {/* Fila 1 — 4 métricas */}
-            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <MetricCard
-                label="Personas captadas"
-                value={resultado?.leads != null ? new Intl.NumberFormat('es-ES').format(resultado.leads) : '—'}
-                sub="registradas al evento"
-              />
-              <MetricCard
-                label="Invertido"
-                value={
-                  resultado?.inversion_ads != null
-                    ? new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(resultado.inversion_ads) + ' €'
-                    : '—'
-                }
-                sub="en publicidad"
-              />
-              <MetricCard
-                label="Ventas"
-                value={resultado?.ventas != null ? String(resultado.ventas) : '—'}
-                sub={
-                  resultado?.objetivo_ventas != null
-                    ? `tu objetivo son ${resultado.objetivo_ventas}`
-                    : 'se cuentan al cerrar'
-                }
-              />
-              <MetricCard
-                label="Días para el evento"
-                value={daysToEvent === null ? '—' : daysToEvent === 0 ? 'HOY' : String(daysToEvent)}
-                sub={
-                  launch.event_date
-                    ? new Date(launch.event_date).toLocaleDateString('es-ES', {
-                        day: '2-digit',
-                        month: 'short',
-                      })
-                    : 'Sin fecha'
-                }
-                accent
-              />
-            </div>
+            {/* ---------------------------------------------------------
+                LOS NÚMEROS DEL LANZAMIENTO
+                Dos niveles. Arriba lo que decide si el lanzamiento es
+                rentable. Abajo los ratios que explican POR QUÉ. Un solo
+                panel, separados por un filete, no dos cajas pegadas.
+                --------------------------------------------------------- */}
+            <section className="mb-6 rounded-2xl border border-neutral-200/80 bg-cream px-8 py-7 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_12px_40px_-16px_rgba(36,75,75,0.10)]">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+                  Los números de tu lanzamiento
+                </h2>
+                <span className="text-[12px] font-semibold text-salvaje">
+                  {daysToEvent === null
+                    ? 'sin fecha de evento'
+                    : daysToEvent === 0
+                      ? 'El evento es HOY'
+                      : daysToEvent > 0
+                        ? `Faltan ${daysToEvent} días para el evento`
+                        : 'Evento celebrado'}
+                </span>
+              </div>
+
+              {/* Nivel 1 · lo que decide si es rentable */}
+              <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+                <Cifra
+                  etiqueta="Inversión"
+                  valor={fmtEur(resultado?.inversion_ads)}
+                  apoyo="en publicidad"
+                />
+                <Cifra
+                  etiqueta="Personas captadas"
+                  valor={fmtNum(resultado?.leads)}
+                  apoyo="registradas al evento"
+                />
+                <Cifra
+                  etiqueta="Coste por persona"
+                  valor={fmtEur(resultado?.cpl, 2)}
+                  apoyo="cada registro"
+                />
+                <Cifra
+                  etiqueta="Facturado"
+                  valor={fmtEur(resultado?.facturacion)}
+                  apoyo={
+                    resultado?.objetivo_facturacion != null
+                      ? `tu objetivo, ${fmtEur(resultado.objetivo_facturacion)}`
+                      : 'al cerrar el carrito'
+                  }
+                  destacado
+                />
+              </div>
+
+              <div className="my-7 h-px bg-neutral-200/70" />
+
+              {/* Nivel 2 · los ratios que explican por qué */}
+              <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+                <Ratio
+                  etiqueta="Conversión de la web"
+                  valor={pctDe(resultado?.leads, resultado?.visitas_landing)}
+                  apoyo={
+                    resultado?.visitas_landing
+                      ? `${fmtNum(resultado.visitas_landing)} visitas`
+                      : 'faltan las visitas'
+                  }
+                />
+                <Ratio
+                  etiqueta="Asistencia al evento"
+                  valor={pctDe(resultado?.asistentes, resultado?.leads)}
+                  apoyo={
+                    resultado?.asistentes
+                      ? `${fmtNum(resultado.asistentes)} asistentes`
+                      : 'tras el evento'
+                  }
+                />
+                <Ratio
+                  etiqueta="Reserva de llamadas"
+                  valor={pctDe(resultado?.llamadas, resultado?.leads)}
+                  apoyo={
+                    resultado?.llamadas
+                      ? `${fmtNum(resultado.llamadas)} llamadas`
+                      : 'tras el evento'
+                  }
+                />
+                <Ratio
+                  etiqueta="Cierre en llamada"
+                  valor={pctDe(resultado?.ventas, resultado?.llamadas)}
+                  apoyo={
+                    resultado?.ventas
+                      ? `${fmtNum(resultado.ventas)} ventas`
+                      : 'al cerrar el carrito'
+                  }
+                />
+              </div>
+            </section>
 
             {/* Fila 2 — Checklist + Actividad reciente */}
             <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
@@ -180,45 +234,6 @@ export default async function DashboardPage() {
                   />
                 </div>
 
-            {/* Fila 2 — los ratios. Lo que dice si el lanzamiento va
-                bien no es el volumen, son estos tres. */}
-            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <MetricCard
-                label="Coste por persona"
-                value={
-                  resultado?.cpl != null
-                    ? resultado.cpl.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
-                    : '—'
-                }
-                sub="lo que cuesta cada registro"
-              />
-              <MetricCard
-                label="Conversión de la web"
-                value={
-                  resultado?.visitas_landing && resultado?.leads
-                    ? ((resultado.leads / resultado.visitas_landing) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %'
-                    : '—'
-                }
-                sub={
-                  resultado?.visitas_landing
-                    ? `${new Intl.NumberFormat('es-ES').format(resultado.visitas_landing)} visitas`
-                    : 'faltan las visitas'
-                }
-              />
-              <MetricCard
-                label="Asistencia"
-                value={
-                  resultado?.asistentes && resultado?.leads
-                    ? ((resultado.asistentes / resultado.leads) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %'
-                    : '—'
-                }
-                sub={
-                  resultado?.asistentes
-                    ? `${new Intl.NumberFormat('es-ES').format(resultado.asistentes)} asistentes`
-                    : 'se calcula tras el evento'
-                }
-              />
-            </div>
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between text-[12px]">
                     <span className="font-bold uppercase tracking-upper text-neutral-500">
@@ -475,5 +490,80 @@ function QuickLink({
       </h3>
       <p className="mt-1.5 text-[12.5px] font-bold text-neutral-500">{meta}</p>
     </Link>
+  )
+}
+
+
+/* ---------------------------------------------------------------
+   Formato. Un dato sin confirmar sale "—", nunca un cero ni una
+   estimación.
+   --------------------------------------------------------------- */
+function fmtNum(n: number | null | undefined): string {
+  return n == null ? '—' : new Intl.NumberFormat('es-ES').format(n)
+}
+
+function fmtEur(n: number | null | undefined, decimales = 0): string {
+  return n == null
+    ? '—'
+    : n.toLocaleString('es-ES', {
+        minimumFractionDigits: decimales,
+        maximumFractionDigits: decimales,
+      }) + ' €'
+}
+
+function pctDe(parte: number | null | undefined, total: number | null | undefined): string {
+  if (parte == null || !total) return '—'
+  return ((parte / total) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %'
+}
+
+/** Nivel 1. Lo que decide si el lanzamiento es rentable. */
+function Cifra({
+  etiqueta,
+  valor,
+  apoyo,
+  destacado = false,
+}: {
+  etiqueta: string
+  valor: string
+  apoyo?: string
+  destacado?: boolean
+}) {
+  return (
+    <div>
+      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+        {etiqueta}
+      </div>
+      <div
+        className={`mt-2 text-[30px] font-bold leading-none tracking-[-0.02em] ${
+          destacado ? 'text-salvaje-deep' : 'text-neutral-900'
+        }`}
+      >
+        {valor}
+      </div>
+      {apoyo && <div className="mt-2 text-[11.5px] text-neutral-500">{apoyo}</div>}
+    </div>
+  )
+}
+
+/** Nivel 2. Los ratios que explican por qué. */
+function Ratio({
+  etiqueta,
+  valor,
+  apoyo,
+}: {
+  etiqueta: string
+  valor: string
+  apoyo?: string
+}) {
+  return (
+    <div>
+      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+        {etiqueta}
+      </div>
+      <div className="mt-1.5 text-[19px] font-semibold leading-none tracking-[-0.01em] text-neutral-800">
+        {valor}
+      </div>
+      {apoyo && <div className="mt-1.5 text-[11px] text-neutral-500">{apoyo}</div>}
+    </div>
   )
 }
