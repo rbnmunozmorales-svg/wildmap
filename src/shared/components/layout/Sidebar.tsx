@@ -200,15 +200,7 @@ export function Sidebar({
   }, [pathname])
 
   return (
-    <nav className="relative flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-salvaje-deep text-white">
-      {/* El negro de 11.100K baña todo el tercio inferior, por detras
-          del contenido y del bloque de usuario, hasta el borde de
-          abajo. Un solo degradado en el lienzo, no un recuadro suelto
-          dentro de una fase. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-b from-transparent via-black/55 to-black"
-      />
+    <nav className="relative flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-salvaje-deep from-55% via-black/70 via-80% to-black text-white">
       <Link
         href="/dashboard"
         prefetch
