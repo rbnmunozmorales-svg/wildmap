@@ -190,11 +190,19 @@ export function Sidebar({
   }, [pathname])
 
   return (
-    <nav className="flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-salvaje-deep text-white">
+    <nav className="relative flex h-screen w-sidebar flex-shrink-0 flex-col overflow-y-auto bg-salvaje-deep text-white">
+      {/* El negro de 11.100K baña todo el tercio inferior, por detras
+          del contenido y del bloque de usuario, hasta el borde de
+          abajo. Un solo degradado en el lienzo, no un recuadro suelto
+          dentro de una fase. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-b from-transparent via-black/55 to-black"
+      />
       <Link
         href="/dashboard"
         prefetch
-        className="flex items-center gap-2.5 border-b border-white/10 px-4 pb-4 pt-5 transition-colors hover:bg-white/[0.04]"
+        className="relative z-10 flex items-center gap-2.5 border-b border-white/10 px-4 pb-4 pt-5 transition-colors hover:bg-white/[0.04]"
       >
         <Logo size={36} className="flex-shrink-0 rounded" />
         <div>
@@ -205,18 +213,20 @@ export function Sidebar({
         </div>
       </Link>
 
-      <LaunchSelector
+      <div className="relative z-10">
+        <LaunchSelector
         launches={launches}
         activeLaunchId={activeLaunchId}
         canCreate={canCreate}
         planLabel={planLabel}
         used={used}
         max={max}
-      />
+        />
+      </div>
 
       {/* El panel es la casa. Siempre visible, nunca dentro de un
           desplegable, porque es a donde se vuelve. */}
-      <div className="px-2 pt-2">
+      <div className="relative z-10 px-2 pt-2">
         <Link
           href="/dashboard"
           prefetch
@@ -250,7 +260,7 @@ export function Sidebar({
         </Link>
       </div>
 
-      <div className="flex flex-1 flex-col px-2 pt-1">
+      <div className="relative z-10 flex flex-1 flex-col px-2 pt-1">
         {ORDEN_FASES.map((nivel) => {
           const meta = NIVEL_META[nivel]
           const deLaFase = sections.filter((sec) => sec.nivel === nivel)
@@ -265,7 +275,7 @@ export function Sidebar({
                     // color es el negro metalizado. El degradado arranca
                     // justo donde empieza la fase, sangrando a los bordes
                     // del menu, para que se lea como otro territorio.
-                    '-mx-2 -mb-2 mt-6 flex flex-1 flex-col bg-gradient-to-b from-transparent via-black/55 to-black px-2 pb-8 pt-1'
+                    'mt-6 flex flex-1 flex-col'
                   : 'mb-3.5'
               }
             >
@@ -344,7 +354,7 @@ export function Sidebar({
         })}
       </div>
 
-      <div className="mt-auto border-t border-white/10 p-2">
+      <div className="relative z-10 mt-auto border-t border-white/10 p-2">
         <div className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 transition-colors hover:bg-white/[0.07]">
           <div className="flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center rounded-full border-[1.5px] border-white/25 bg-white/15 text-xs font-bold text-white">
             {userInitial}
