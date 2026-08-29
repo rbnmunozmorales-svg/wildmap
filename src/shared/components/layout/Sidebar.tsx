@@ -414,7 +414,13 @@ export function Sidebar({
                     </button>
 
                     {abierta && (
-                      <div className="mb-1.5 mt-1 flex flex-col gap-1 pl-2">
+                      /* Los hijos CUELGAN del padre por un raíl, no por
+                         una caja. Antes llevaban el mismo borde y el
+                         mismo fondo que la cabecera, asi que padre e
+                         hijo pesaban igual y el desplegable se leia
+                         como una lista plana. La jerarquia se hace con
+                         sangrado, tamaño y aire. */
+                      <div className="mb-2 ml-[10px] mt-1.5 flex flex-col border-l border-white/[0.10] pl-3">
                         {section.items.map((item) => {
                           const isActive =
                             pathname === item.href ||
@@ -457,10 +463,10 @@ function NavItem({
   if (proximamente) {
     return (
       <div
-        className="flex cursor-default items-center gap-2.5 rounded-md border border-dashed border-white/[0.09] px-2.5 py-[9px] text-[13px] text-white/20"
+        className="flex cursor-default items-center gap-2.5 py-[7px] text-[12.5px] text-white/25"
         title="Todavía no está construido"
       >
-        <span className="w-[16px] text-center text-[12px] opacity-60">{icon}</span>
+        <span className="w-[14px] text-center text-[11px] opacity-50">{icon}</span>
         <span className="flex-1">{label}</span>
       </div>
     )
@@ -473,13 +479,27 @@ function NavItem({
       // datos al otro lado del mundo, esto es lo que convierte un
       // clic de 3 segundos en uno instantaneo.
       prefetch
-      className={`flex items-center gap-2.5 rounded-md border px-2.5 py-[9px] text-[13px] transition-all ${
+      className={`group relative flex items-center gap-2.5 rounded-[5px] py-[7px] pl-2 pr-1.5 text-[12.5px] transition-colors ${
         isActive
-          ? 'border-white/25 bg-white/[0.14] font-semibold text-white'
-          : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:border-white/20 hover:bg-white/[0.08] hover:text-white'
+          ? 'font-semibold text-white'
+          : 'text-white/55 hover:bg-white/[0.05] hover:text-white/90'
       }`}
     >
-      <span className="w-[16px] text-center text-[12px] opacity-80">{icon}</span>
+      {/* El activo se marca EN el raíl, con un trazo de oro. Un
+          recuadro aqui volveria a igualar al hijo con el padre. */}
+      {isActive && (
+        <span
+          aria-hidden
+          className="absolute -left-[13px] top-1/2 h-[15px] w-[2px] -translate-y-1/2 rounded-full bg-metal-oro"
+        />
+      )}
+      <span
+        className={`w-[14px] text-center text-[11px] ${
+          isActive ? 'text-nivel-marca-light' : 'opacity-50'
+        }`}
+      >
+        {icon}
+      </span>
       <span className="flex-1">{label}</span>
       {/* Gira en el instante del clic, sin esperar a la red. */}
       <PuntoCarga />
