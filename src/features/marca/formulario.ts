@@ -2,8 +2,10 @@
  * Las 8 preguntas del Sistema de Marca.
  *
  * Vienen literales de la herramienta que Rubén ya tenía funcionando
- * (Producto/3. 11.10K/vercel-deploy/brandbook.html). No se reordenan
- * ni se "mejoran": ese formulario ya está validado con clientes.
+ * (Producto/3. 11.10K/vercel-deploy/brandbook.html), con UNA excepción:
+ * el cliente ideal y la transformación no se preguntan aquí. Ya se
+ * trabajaron en Fundamentos, y pedirlos otra vez acabaría con dos
+ * versiones distintas del mismo cliente.
  */
 
 export interface CampoTexto {
@@ -33,20 +35,6 @@ export const CAMPOS: CampoTexto[] = [
     etiqueta: 'A qué te dedicas, en una frase',
     ayuda: 'Como se lo contarías a alguien en un ascensor',
   },
-  {
-    clave: 'cliente',
-    numero: '04',
-    etiqueta: 'Tu cliente ideal',
-    ayuda: 'Una persona, no un grupo. Con edad y dolor concreto',
-    largo: true,
-  },
-  {
-    clave: 'transformacion',
-    numero: '05',
-    etiqueta: 'La transformación que provocas',
-    ayuda: 'De dónde sale y a dónde llega',
-    largo: true,
-  },
 ]
 
 /**
@@ -56,7 +44,7 @@ export const CAMPOS: CampoTexto[] = [
  */
 export const CAMPO_HISTORIA: CampoTexto = {
   clave: 'historia',
-  numero: '06',
+  numero: '04',
   etiqueta: 'Tus hitos y tu historia',
   ayuda:
     'Cifras, récords, trabajos, sitios donde has vivido, momentos que te marcaron. Cuanto más concreto, mejor sale tu Factor X',
@@ -89,8 +77,6 @@ export interface RespuestasMarca {
   nombre: string
   instagram: string
   dedicacion: string
-  cliente: string
-  transformacion: string
   historia: string
   sensacionVisual: string[]
   colores: string
@@ -101,8 +87,6 @@ export const RESPUESTAS_VACIAS: RespuestasMarca = {
   nombre: '',
   instagram: '',
   dedicacion: '',
-  cliente: '',
-  transformacion: '',
   historia: '',
   sensacionVisual: [],
   colores: '',

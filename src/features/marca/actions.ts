@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import { generarBrandbook } from './services/marcaService'
+import { generarBrandbook, getFundamentos } from './services/marcaService'
 import type { Brandbook, EleccionesMarca } from './esquema'
 import type { RespuestasMarca } from './formulario'
 
@@ -44,7 +44,7 @@ export async function crearBrandbook(
 
   let brandbook: Brandbook
   try {
-    brandbook = await generarBrandbook(respuestas)
+    brandbook = await generarBrandbook(respuestas, await getFundamentos(launchId))
   } catch (e) {
     const detalle = e instanceof Error ? e.message : String(e)
     console.error(`[marca] la generación falló: ${detalle}`)

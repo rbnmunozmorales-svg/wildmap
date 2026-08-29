@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { streamTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { ROL_BRANDBOOK } from '../prompts/brandbook'
+import { AMPLIACION_BRANDBOOK } from '../prompts/extension'
 import { esquemaBrandbook, esCoherente, type Brandbook, type EleccionesMarca } from '../esquema'
 import type { RespuestasMarca } from '../formulario'
 
@@ -48,6 +49,52 @@ function extraerJSON(texto: string): unknown {
   }
 }
 
+/**
+ * Lo que Marca hereda de Fundamentos.
+ *
+ * El cliente ideal y la transformación ya se trabajaron en el bloque
+ * 3. Volver a pedirlos aquí sería hacerle escribir dos veces lo mismo,
+ * y peor: acabaría con dos versiones distintas de su propio cliente.
+ */
+export interface DeFundamentos {
+  avatar: Record<string, unknown> | null
+  promesa: string | null
+  problema: string | null
+  paraQuien: string | null
+}
+
+export const getFundamentos = cache(
+  async (launchId: string): Promise<DeFundamentos> => {
+    const supabase = await createClient()
+    const [av, of] = await Promise.all([
+      supabase.from('avatars').select('cliente_ideal').eq('launch_id', launchId).maybeSingle(),
+      supabase
+        .from('ofertas')
+        .select('promesa, problema, para_quien_si')
+        .eq('launch_id', launchId)
+        .maybeSingle(),
+    ])
+
+    if (av.error) console.error(`[marca] avatar: ${av.error.message}`)
+    if (of.error) console.error(`[marca] oferta: ${of.error.message}`)
+
+    return {
+      avatar: (av.data?.cliente_ideal as Record<string, unknown> | null) ?? null,
+      promesa: (of.data?.promesa as string | null) ?? null,
+      problema: (of.data?.problema as string | null) ?? null,
+      paraQuien: (of.data?.para_quien_si as string | null) ?? null,
+    }
+  },
+)
+
+/** ¿Hay material en Fundamentos para trabajar la marca? */
+export function hayFundamentos(f: DeFundamentos): boolean {
+  return (
+    (f.avatar !== null && Object.keys(f.avatar).length > 0) ||
+    (f.promesa ?? '').trim() !== ''
+  )
+}
+
 export interface EstadoMarca {
   respuestas: RespuestasMarca | null
   brandbook: Brandbook | null
@@ -82,19 +129,37 @@ export const getMarca = cache(async (launchId: string): Promise<EstadoMarca> => 
  */
 export async function generarBrandbook(
   respuestas: RespuestasMarca,
+  fundamentos: DeFundamentos,
 ): Promise<Brandbook> {
+  // El cliente ideal y la transformación llegan de Fundamentos, no del
+  // formulario. La IA los recibe crudos y los usa; no se le pide a la
+  // persona que los reescriba.
   const userPrompt = `Datos de la persona y su marca personal:
 
 ${JSON.stringify(respuestas, null, 2)}
 
-Genera ahora el brand book de Instagram.`
+SU CLIENTE IDEAL Y SU OFERTA, ya definidos en el bloque de Fundamentos.
+Úsalos tal cual, no los contradigas y no inventes otro cliente:
+
+${JSON.stringify(
+  {
+    clienteIdeal: fundamentos.avatar,
+    promesa: fundamentos.promesa,
+    problemaQueResuelve: fundamentos.problema,
+    paraQuienSi: fundamentos.paraQuien,
+  },
+  null,
+  2,
+)}
+
+Genera ahora el brand book de Instagram con las 13 piezas.`
 
   const pedir = async (): Promise<Brandbook> => {
     // En flujo a proposito: la respuesta pasa del minuto y sin
     // flujo la conexion se cae. Ver streamTextWithMetodologia.
     const bruto = await streamTextWithMetodologia({
       pdfs: PDFS,
-      systemRole: ROL_BRANDBOOK,
+      systemRole: `${ROL_BRANDBOOK}\n\n${AMPLIACION_BRANDBOOK}`,
       userPrompt,
       tier: 'sonnet',
     })

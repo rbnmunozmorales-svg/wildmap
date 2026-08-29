@@ -1,10 +1,13 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import { getMarca } from '@/features/marca/services/marcaService'
+import {
+  getMarca,
+  getFundamentos,
+  hayFundamentos,
+} from '@/features/marca/services/marcaService'
 import { FormularioMarca } from '@/features/marca/components/FormularioMarca'
-import { Decisiones } from '@/features/marca/components/Decisiones'
-import { Referencia } from '@/features/marca/components/Referencia'
+import { Marca } from '@/features/marca/components/Marca'
 
 /**
  * MARCA · el entregable del bloque 4.
@@ -22,7 +25,10 @@ export default async function MarcaPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
 
-  const { respuestas, brandbook, elecciones } = await getMarca(launch.id)
+  const [{ respuestas, brandbook, elecciones }, fundamentos] = await Promise.all([
+    getMarca(launch.id),
+    getFundamentos(launch.id),
+  ])
 
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-6 sm:px-10 sm:py-10">
@@ -104,32 +110,29 @@ export default async function MarcaPage() {
       <div className="mt-9">
         {!brandbook ? (
           <>
+            {!hayFundamentos(fundamentos) && (
+              <p className="mb-6 rounded-xl border border-nivel-marca-light/40 bg-nivel-marca-faint px-5 py-4 text-[13px] leading-[1.6] text-neutral-700">
+                Tu marca se construye sobre tu cliente ideal, y todavía no lo
+                has cerrado en Fundamentos. Puedes seguir, pero saldrá más
+                genérico de lo que debería.
+              </p>
+            )}
             <p className="mb-6 max-w-xl text-[13.5px] leading-[1.7] text-neutral-600">
-              Contesta esto y te devuelvo tu Factor X, tu enemigo, tus tres
-              pilares, tu paleta, tu bio y tus posts fijados. Cuanto más
-              concreta sea tu historia, menos genérico saldrá todo.
+              Cuatro preguntas. Tu cliente ideal y tu promesa ya los tengo de
+              Fundamentos, no hace falta repetirlos. Cuanto más concreta sea tu
+              historia, menos genérico saldrá todo.
             </p>
             <FormularioMarca launchId={launch.id} inicial={respuestas} />
           </>
         ) : (
           <>
-            <Decisiones
+            <Marca
               launchId={launch.id}
               brandbook={brandbook}
               inicial={elecciones}
+              clienteIdeal={fundamentos.avatar}
+              promesa={fundamentos.promesa}
             />
-
-            <div className="mt-12">
-              <h2 className="text-[19px] font-bold tracking-[-0.015em] text-neutral-900">
-                Y ahora, cómo apareces
-              </h2>
-              <p className="mt-1.5 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
-                Esto no se elige, se ejecuta.
-              </p>
-              <div className="mt-6">
-                <Referencia b={brandbook} />
-              </div>
-            </div>
 
             <details className="mt-12 rounded-2xl border border-neutral-200 bg-cream px-8 py-6">
               <summary className="cursor-pointer text-[12.5px] font-semibold text-neutral-700">

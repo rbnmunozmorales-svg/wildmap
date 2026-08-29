@@ -83,6 +83,25 @@ export const esquemaBrandbook = z.object({
         opciones: z.array(z.object({ nombre: z.string(), hex })),
       }),
     ),
+  adn: z.object({
+    proposito: z.string(),
+    mision: z.string(),
+    vision: z.string(),
+  }),
+  tresPalabras: z.array(
+    z.object({ palabra: z.string(), significado: z.string() }),
+  ),
+  historia3Actos: z.object({
+    deDonde: z.string(),
+    queCambio: z.string(),
+    dondeEstas: z.string(),
+  }),
+  sistemaContenido: z.object({
+    formato: z.string(),
+    porQueEseFormato: z.string(),
+    cadencia: z.string(),
+    primerPaso: z.string(),
+  }),
   tipografia: z.object({
     display: z.object({ nombre: z.string(), googleFont: z.string(), razon: z.string() }),
     cuerpo: z.object({ nombre: z.string(), googleFont: z.string(), razon: z.string() }),
@@ -108,6 +127,7 @@ export function esCoherente(b: Brandbook): string | null {
   if (b.postsFijados.length !== 3) return 'los posts fijados no son 3'
   if (b.destacadas.length !== 6) return 'las destacadas no son 6'
   if (b.paleta.length !== 5) return 'los roles de la paleta no son 5'
+  if (b.tresPalabras.length !== 3) return 'las tres palabras no son 3'
   for (const rol of b.paleta) {
     if (rol.opciones.length !== 3) return `el rol "${rol.rol}" no trae 3 colores`
     for (const o of rol.opciones) {
@@ -124,19 +144,65 @@ export function esCoherente(b: Brandbook): string | null {
  * entre tener 15 colores sugeridos y tener UNA paleta.
  */
 export interface EleccionesMarca {
+  // ── Propósito ──
+  proposito: string
+  mision: string
+  vision: string
+  // ── Marca interna ──
   /** El Factor X que elige, tal cual o reescrito por él. */
   factorX: string
   /** El enemigo contra el que se posiciona. */
   enemigo: string
+  /** Las 3 palabras por las que quiere que le reconozcan. */
+  tresPalabras: string[]
   /** El mensaje que repite siempre: "Yo creo que X, por eso ayudo a Y a Z". */
   mensaje: string
+  // ── Historia ──
+  historiaDeDonde: string
+  historiaQueCambio: string
+  historiaDondeEstas: string
+  /** El baúl: anécdotas que puede contar. Materia prima del contenido. */
+  bau: string[]
+  // ── Marca externa ──
   /** Un hex elegido por cada rol de la paleta, indexado por el rol. */
   paleta: Record<string, string>
+  // ── Sistema de contenido ──
+  formato: string
+  cadencia: string
 }
 
 export const ELECCIONES_VACIAS: EleccionesMarca = {
+  proposito: '',
+  mision: '',
+  vision: '',
   factorX: '',
   enemigo: '',
+  tresPalabras: ['', '', ''],
   mensaje: '',
+  historiaDeDonde: '',
+  historiaQueCambio: '',
+  historiaDondeEstas: '',
+  bau: ['', '', '', '', ''],
   paleta: {},
+  formato: '',
+  cadencia: '',
+}
+
+/**
+ * Normaliza lo guardado antes de usarlo.
+ *
+ * Un brand book creado con la version anterior no tiene los campos
+ * nuevos, y sin esto la pantalla reventaria al leer `bau[0]` de algo
+ * que es undefined.
+ */
+export function completarElecciones(
+  e: Partial<EleccionesMarca> | null | undefined,
+): EleccionesMarca {
+  return {
+    ...ELECCIONES_VACIAS,
+    ...(e ?? {}),
+    tresPalabras: [0, 1, 2].map((i) => e?.tresPalabras?.[i] ?? ''),
+    bau: [0, 1, 2, 3, 4].map((i) => e?.bau?.[i] ?? ''),
+    paleta: e?.paleta ?? {},
+  }
 }
