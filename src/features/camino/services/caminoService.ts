@@ -103,10 +103,12 @@ export const getCamino = cache(
         : v != null && Object.keys(v as object).length > 0
 
     const señales: Record<Señal, boolean> = {
-      fecha_evento: launch?.event_date != null,
       avatar_y_oferta: lleno(avatar?.cliente_ideal) && lleno(oferta?.promesa),
       marca: lleno(marca?.tone),
-      diapositivas: deck?.status === 'ready',
+      // Planificación pide las DOS cosas: la fecha y las diapositivas.
+      // Con una sola, el bloque se cerraría a medias.
+      evento_planificado:
+        launch?.event_date != null && deck?.status === 'ready',
       pagina_registro: landing?.status === 'PUBLISHED',
     }
 

@@ -22,8 +22,10 @@ export type Acto = 'primero' | 'segundo'
 export type Señal =
   | 'avatar_y_oferta'
   | 'marca'
-  | 'fecha_evento'
-  | 'diapositivas'
+  // La fecha NO se decide en Brújula: mucha gente todavía no la sabe.
+  // Se decide en Planificación, junto con la estructura del evento, y
+  // por eso ese bloque exige las dos cosas.
+  | 'evento_planificado'
   | 'pagina_registro'
 
 export interface Bloque {
@@ -88,21 +90,18 @@ export const BLOQUES: Bloque[] = [
     numero: 1,
     contenido: 'Visión y decreto',
     nombre: 'Brújula',
-    herramientas: ['Evento'],
-    entregable: 'Tu destino y tu fecha, puestos por escrito',
-    accion: 'Elige la fecha de tu evento',
-    ruta: '/mi-lanzamiento/evento',
+    entregable: 'Tu destino escrito y tu Decreto declarado',
+    accion: 'Escribe tu visión y tu Decreto',
+    sinPantalla: 'Se escribe a mano, con el vídeo del módulo. Cuando lo tengas, márcalo aquí.',
     acto: 'primero',
-    señal: 'fecha_evento',
-    cierre: 'Se cierra solo en cuanto guardes la fecha.',
   },
   {
     numero: 2,
     contenido: 'Identidad',
     nombre: 'Mindset',
-    entregable: 'Tu Decreto escrito y la identidad de Referente instalada',
-    accion: 'Escribe tu Decreto',
-    sinPantalla: 'El Decreto se escribe a mano, con el vídeo del módulo. Cuando lo tengas, márcalo aquí.',
+    entregable: 'Tu identidad de referente instalada',
+    accion: 'Instala tu identidad de referente',
+    sinPantalla: 'Se trabaja con el vídeo del módulo. Cuando esté, márcalo aquí.',
     acto: 'primero',
   },
   {
@@ -147,12 +146,12 @@ export const BLOQUES: Bloque[] = [
     nombre: 'Planificación del Lanzamiento',
     herramientas: ['Evento'],
     corto: 'Planificación',
-    entregable: 'El guion de tu evento y tus diapositivas',
-    accion: 'Diseña tu evento',
-    ruta: '/slides',
+    entregable: 'La fecha de tu evento y tus diapositivas',
+    accion: 'Pon fecha a tu evento y diséñalo',
+    ruta: '/mi-lanzamiento/evento',
     acto: 'primero',
-    señal: 'diapositivas',
-    cierre: 'Se cierra solo en cuanto tus diapositivas estén generadas.',
+    señal: 'evento_planificado',
+    cierre: 'Se cierra solo cuando tengas fecha y tus diapositivas estén generadas.',
   },
   {
     numero: 7,

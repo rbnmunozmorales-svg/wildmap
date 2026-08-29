@@ -202,9 +202,12 @@ export default async function CaminoPage() {
                 </span>
               </Link>
             )}
-            {/* Un bloque con señal se cierra por su activo real. Dejar
-                marcarlo a mano permitiría saltárselo, así que no. */}
-            {!actual.señal && (
+            {/* Un bloque con señal se cierra por su activo real, y
+                marcarlo a mano permitiría saltárselo. Pero eso solo
+                vale si hay pantalla donde entregarlo: si no la hay, el
+                alumno no podría cerrarlo NUNCA y la tarjeta se
+                quedaría sin ninguna salida. */}
+            {(!actual.señal || !actual.ruta) && (
               <MarcarBloque launchId={launch.id} bloque={actual.numero} />
             )}
           </div>
