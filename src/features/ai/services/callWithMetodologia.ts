@@ -13,7 +13,7 @@
  * - Usuario que edita un solo bloque → prácticamente gratis
  */
 
-import { generateText, generateObject, type LanguageModel } from 'ai'
+import { generateText, generateObject, streamText, type LanguageModel } from 'ai'
 import type { ZodType } from 'zod'
 import { readMetodologiaMulti } from './readMetodologia'
 import { pickModel, type ModelTier } from './aiClient'
@@ -79,4 +79,30 @@ export async function generateObjectWithMetodologia<T>(
     schema: opts.schema,
   })
   return object as T
+}
+
+/**
+ * Igual que `generateTextWithMetodologia`, pero en flujo.
+ *
+ * POR QUE EXISTE. Una respuesta larga (un brand book entero son miles
+ * de tokens) tarda mas de un minuto en generarse. Sin flujo, la
+ * peticion se queda callada todo ese rato y la conexion se cae:
+ * "Cannot connect to API: other side closed", reproducido el 29 ago
+ * 2026 a 189 segundos y tres reintentos. Con flujo llegan tokens sin
+ * parar y no hay silencio que cortar.
+ *
+ * Devuelve el texto completo, no el flujo: quien llama no tiene que
+ * saber nada de esto.
+ */
+export async function streamTextWithMetodologia(
+  opts: BaseOptions
+): Promise<string> {
+  const messages = await buildCachedMessages(opts)
+  const model = pickModel(opts.tier) as LanguageModel
+
+  const { textStream } = streamText({ model, messages })
+
+  let texto = ''
+  for await (const trozo of textStream) texto += trozo
+  return texto.trim()
 }

@@ -1,0 +1,161 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { getActiveLaunchServer } from '@/features/launch/services/launchService'
+import { getMarca } from '@/features/marca/services/marcaService'
+import { FormularioMarca } from '@/features/marca/components/FormularioMarca'
+import { Decisiones } from '@/features/marca/components/Decisiones'
+import { Referencia } from '@/features/marca/components/Referencia'
+
+/**
+ * MARCA · el entregable del bloque 4.
+ *
+ * Tres estados, y el orden importa:
+ *   1. Sin brand book  → las 8 preguntas.
+ *   2. Con brand book  → las 4 decisiones, y debajo la ejecución.
+ *   3. Ya decidido     → tu marca en una pantalla, arriba del todo.
+ *
+ * Lo que se busca no es un documento bonito, es que el alumno salga de
+ * aquí sabiendo decir en voz alta qué solo él puede decir, contra qué
+ * va, qué repite siempre y de qué color es.
+ */
+export default async function MarcaPage() {
+  const launch = await getActiveLaunchServer()
+  if (!launch) redirect('/onboarding')
+
+  const { respuestas, brandbook, elecciones } = await getMarca(launch.id)
+
+  return (
+    <div className="mx-auto max-w-[1000px] px-5 py-6 sm:px-10 sm:py-10">
+      <header>
+        <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
+          Bloque 4 · Marca y sistema de contenido
+        </p>
+        <h1 className="mt-2.5 text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-neutral-900">
+          Tu marca
+        </h1>
+        <p className="mt-2.5 max-w-xl text-[14px] leading-[1.7] text-neutral-500">
+          No es lo que dices que eres. Es lo que sienten cuando te encuentran.
+        </p>
+      </header>
+
+      {/* ── TU MARCA EN UNA PANTALLA ── */}
+      {elecciones && elecciones.factorX && (
+        <section className="mt-9 rounded-2xl bg-salvaje-deep px-9 py-8">
+          <h2 className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-nivel-marca-light">
+            Tu marca en una pantalla
+          </h2>
+
+          <dl className="mt-7 space-y-6">
+            <div>
+              <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                Solo tú puedes decir
+              </dt>
+              <dd className="mt-1.5 text-[17px] font-bold leading-[1.4] text-white">
+                {elecciones.factorX}
+              </dd>
+            </div>
+            {elecciones.enemigo && (
+              <div>
+                <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                  Vas contra
+                </dt>
+                <dd className="mt-1.5 text-[17px] font-bold leading-[1.4] text-white">
+                  {elecciones.enemigo}
+                </dd>
+              </div>
+            )}
+            {elecciones.mensaje && (
+              <div>
+                <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                  Repites siempre
+                </dt>
+                <dd className="mt-1.5 text-[15px] leading-[1.65] text-white/85">
+                  {elecciones.mensaje}
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {Object.keys(elecciones.paleta ?? {}).length > 0 && (
+            <div className="mt-8 border-t border-white/15 pt-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                Tus colores
+              </p>
+              <div className="mt-3.5 flex flex-wrap gap-3">
+                {Object.entries(elecciones.paleta).map(([rol, hex]) => (
+                  <div key={rol} className="flex items-center gap-2.5">
+                    <span
+                      className="h-9 w-9 rounded-md border border-white/20"
+                      style={{ backgroundColor: hex }}
+                    />
+                    <span className="text-[11px] leading-tight text-white/60">
+                      {rol}
+                      <span className="block uppercase text-white/40">{hex}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ── LO QUE TOCA HACER AHORA ── */}
+      <div className="mt-9">
+        {!brandbook ? (
+          <>
+            <p className="mb-6 max-w-xl text-[13.5px] leading-[1.7] text-neutral-600">
+              Contesta esto y te devuelvo tu Factor X, tu enemigo, tus tres
+              pilares, tu paleta, tu bio y tus posts fijados. Cuanto más
+              concreta sea tu historia, menos genérico saldrá todo.
+            </p>
+            <FormularioMarca launchId={launch.id} inicial={respuestas} />
+          </>
+        ) : (
+          <>
+            <Decisiones
+              launchId={launch.id}
+              brandbook={brandbook}
+              inicial={elecciones}
+            />
+
+            <div className="mt-12">
+              <h2 className="text-[19px] font-bold tracking-[-0.015em] text-neutral-900">
+                Y ahora, cómo apareces
+              </h2>
+              <p className="mt-1.5 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
+                Esto no se elige, se ejecuta.
+              </p>
+              <div className="mt-6">
+                <Referencia b={brandbook} />
+              </div>
+            </div>
+
+            <details className="mt-12 rounded-2xl border border-neutral-200 bg-cream px-8 py-6">
+              <summary className="cursor-pointer text-[12.5px] font-semibold text-neutral-700">
+                Cambiar mis respuestas y volver a generar
+              </summary>
+              <div className="mt-7">
+                <FormularioMarca
+                  launchId={launch.id}
+                  inicial={respuestas}
+                  rehacer
+                />
+              </div>
+            </details>
+          </>
+        )}
+      </div>
+
+      <div className="mt-10">
+        <Link
+          href="/camino"
+          prefetch
+          className="text-[12.5px] font-semibold text-salvaje transition-colors hover:text-salvaje-deep"
+        >
+          ← Volver a tu camino
+        </Link>
+      </div>
+    </div>
+  )
+}

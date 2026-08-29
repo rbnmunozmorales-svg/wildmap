@@ -96,7 +96,7 @@ const sections: NavSectionConfig[] = [
     label: 'Marca',
     nivel: 'monetiza',
     items: [
-      { href: '/marca/identidad', label: 'Identidad', icon: '✦', proximamente: true },
+      { href: '/marca', label: 'Tu marca', icon: '✦' },
       { href: '/marca/contenido', label: 'Ideas de contenido', icon: '✎', proximamente: true },
     ],
   },

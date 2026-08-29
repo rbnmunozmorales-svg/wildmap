@@ -73,7 +73,7 @@ export const getCamino = cache(
           .then((r) => leer('oferta', r)),
         supabase
           .from('brand_identity')
-          .select('tone')
+          .select('elecciones')
           .eq('launch_id', launchId)
           .maybeSingle()
           .then((r) => leer('marca', r)),
@@ -104,7 +104,20 @@ export const getCamino = cache(
 
     const señales: Record<Señal, boolean> = {
       avatar_y_oferta: lleno(avatar?.cliente_ideal) && lleno(oferta?.promesa),
-      marca: lleno(marca?.tone),
+      // La marca se cierra por las DECISIONES, no por tener el brand
+      // book generado. Generar es de la IA; decidir es del alumno, y
+      // es lo único que le da claridad.
+      marca: (() => {
+        const e = marca?.elecciones as
+          | { factorX?: string; enemigo?: string; paleta?: Record<string, string> }
+          | null
+          | undefined
+        return (
+          lleno(e?.factorX) &&
+          lleno(e?.enemigo) &&
+          Object.keys(e?.paleta ?? {}).length > 0
+        )
+      })(),
       // Planificación pide las DOS cosas: la fecha y las diapositivas.
       // Con una sola, el bloque se cerraría a medias.
       evento_planificado:
