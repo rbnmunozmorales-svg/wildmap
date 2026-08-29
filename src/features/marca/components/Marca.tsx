@@ -3,15 +3,21 @@
 import { useState, useTransition } from 'react'
 import { guardarElecciones } from '../actions'
 import { completarElecciones, type Brandbook, type EleccionesMarca } from '../esquema'
-import { PESTANAS, type IdPestana } from '../pestanas'
+import { SECCIONES, type IdSeccion } from '../pestanas'
 import { Caja, Campo, Propuesta, Sugerido } from './piezas'
 
 /** Lo que aparecera aqui cuando el alumno genere su marca. */
 function PorGenerar({ que }: { que: string }) {
   return (
     <p className="text-[13px] leading-[1.6] text-neutral-500">
-      {que} sale de la IA. Contesta las cuatro preguntas de arriba y
-      genera tu marca, y aparecerá aquí.
+      {que} sale de la IA. Ve a{' '}
+      <a
+        href="/marca/proposito"
+        className="font-semibold text-salvaje underline underline-offset-2"
+      >
+        Propósito
+      </a>
+      , contesta las cuatro preguntas y genera tu marca.
     </p>
   )
 }
@@ -33,6 +39,7 @@ export function Marca({
   inicial,
   clienteIdeal,
   promesa,
+  seccion,
 }: {
   /**
    * Puede no haberlo todavia. Las pestañas se ven IGUAL sin el: la
@@ -45,9 +52,12 @@ export function Marca({
   inicial: EleccionesMarca | null
   clienteIdeal: Record<string, unknown> | null
   promesa: string | null
+  /** Cual de las seis. Viene de la URL, no de un estado interno: asi
+   *  el menu de la izquierda sabe donde estas y el boton de atras
+   *  funciona. */
+  seccion: IdSeccion
 }) {
   const [e, setE] = useState(() => completarElecciones(inicial))
-  const [pestana, setPestana] = useState<IdPestana>('proposito')
   const [pendiente, empezar] = useTransition()
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
 
@@ -73,32 +83,11 @@ export function Marca({
       )
     })
 
-  const actual = PESTANAS.find((p) => p.id === pestana)!
+  const actual = SECCIONES.find((x) => x.id === seccion)!
 
   return (
     <div>
-      {/* ── LAS PESTAÑAS ── */}
-      <nav className="flex flex-wrap gap-1.5 border-b border-neutral-200 pb-4">
-        {PESTANAS.map((p) => {
-          const viva = p.id === pestana
-          return (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPestana(p.id)}
-              className={`rounded-lg px-3.5 py-2 text-[12.5px] transition-all ${
-                viva
-                  ? 'bg-salvaje-deep font-bold text-white'
-                  : 'text-neutral-600 hover:bg-neutral-100'
-              }`}
-            >
-              {p.nombre}
-            </button>
-          )
-        })}
-      </nav>
-
-      <header className="mt-7">
+      <header>
         <h2 className="text-[21px] font-bold tracking-[-0.015em] text-neutral-900">
           {actual.titulo}
         </h2>
@@ -107,7 +96,7 @@ export function Marca({
 
       <div className="mt-6 space-y-5">
         {/* ═══ 1 · PROPÓSITO ═══ */}
-        {pestana === 'proposito' && (
+        {seccion === 'proposito' && (
           <Caja
             titulo="Tu ADN"
             apoyo="Una frase cada uno, sin pulir. Si no pudieras cobrar por esto, ¿lo harías igual?"
@@ -157,7 +146,7 @@ export function Marca({
         )}
 
         {/* ═══ 2 · MARCA INTERNA ═══ */}
-        {pestana === 'interna' && (
+        {seccion === 'interna' && (
           <>
             <Caja
               titulo="Tu cliente ideal"
@@ -327,7 +316,7 @@ export function Marca({
         )}
 
         {/* ═══ 3 · HISTORIA ═══ */}
-        {pestana === 'historia' && (
+        {seccion === 'historia' && (
           <>
             <Caja
               titulo="Tu historia en tres actos"
@@ -378,12 +367,12 @@ export function Marca({
         )}
 
         {/* ═══ 4 · MARCA EXTERNA ═══ */}
-        {pestana === 'externa' && !b && (
+        {seccion === 'externa' && !b && (
           <Caja titulo="Tus colores" apoyo="Un color por papel. Cinco decisiones.">
             <PorGenerar que="Tu paleta, tu tipografía y tu foto de perfil" />
           </Caja>
         )}
-        {pestana === 'externa' && b && (
+        {seccion === 'externa' && b && (
           <>
             <Caja
               titulo="Tus colores"
@@ -481,12 +470,12 @@ export function Marca({
         )}
 
         {/* ═══ 5 · SISTEMA DE CONTENIDO ═══ */}
-        {pestana === 'contenido' && !b && (
+        {seccion === 'contenido' && !b && (
           <Caja titulo="Tus tres pilares" apoyo="Tus tres conversaciones.">
             <PorGenerar que="Tus pilares, tu formato y tu cadencia" />
           </Caja>
         )}
-        {pestana === 'contenido' && b && (
+        {seccion === 'contenido' && b && (
           <>
             <Caja titulo="Tus tres pilares" apoyo={b.pilaresMarca.principio}>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -550,12 +539,12 @@ export function Marca({
         )}
 
         {/* ═══ 6 · PERFIL ═══ */}
-        {pestana === 'perfil' && !b && (
+        {seccion === 'perfil' && !b && (
           <Caja titulo="Tu perfil" apoyo="Donde todo se vuelve visible.">
             <PorGenerar que="Tu bio, tus posts fijados y tus destacadas" />
           </Caja>
         )}
-        {pestana === 'perfil' && b && (
+        {seccion === 'perfil' && b && (
           <>
             <Caja titulo="Tu bio" apoyo="Cuatro líneas, listas para pegar">
               <div className="rounded-xl border border-neutral-200 bg-off-white p-5">

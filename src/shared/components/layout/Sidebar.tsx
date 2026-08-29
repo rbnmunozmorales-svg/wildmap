@@ -95,9 +95,16 @@ const sections: NavSectionConfig[] = [
     // en de otro producto.
     label: 'Marca',
     nivel: 'monetiza',
+    // Las seis secciones del bloque 4, cada una con su ruta. Estaban
+    // como pestañas dentro de la pantalla y ahi no las veia nadie: el
+    // menu es donde el alumno busca por donde va.
     items: [
-      { href: '/marca', label: 'Tu marca', icon: '✦' },
-      { href: '/marca/contenido', label: 'Ideas de contenido', icon: '✎', proximamente: true },
+      { href: '/marca/proposito', label: 'Propósito', icon: '◎' },
+      { href: '/marca/interna', label: 'Marca interna', icon: '◈' },
+      { href: '/marca/historia', label: 'Historia', icon: '❦' },
+      { href: '/marca/externa', label: 'Marca externa', icon: '✦' },
+      { href: '/marca/contenido', label: 'Sistema de contenido', icon: '✎' },
+      { href: '/marca/perfil', label: 'Perfil', icon: '◉' },
     ],
   },
   {

@@ -124,7 +124,7 @@ export const BLOQUES: Bloque[] = [
     corto: 'Marca',
     entregable: 'Tu perfil profesional y tus primeros contenidos publicados',
     accion: 'Decide tu Factor X, tu enemigo y tus colores',
-    ruta: '/marca',
+    ruta: '/marca/proposito',
     acto: 'primero',
     señal: 'marca',
     cierre: 'Se cierra solo cuando hayas elegido tu Factor X, tu enemigo y tu paleta.',
