@@ -53,12 +53,24 @@ export interface Bloque {
    * al alumno para que no busque un botón que no existe.
    */
   cierre?: string
+  /**
+   * Qué secciones del menú de la izquierda se trabajan en este bloque.
+   *
+   * El mapa enseña el CAMINO (qué toca aprender ahora) y el menú
+   * enseña el TALLER (dónde vive cada activo). No son la misma lista y
+   * nunca lo van a ser: hay bloques sin herramienta (Mindset) y
+   * bloques que usan dos (Llenar Tu Evento usa Calentamiento y
+   * Captación). Sin decirlo en voz alta, el alumno cree que el menú
+   * está desordenado.
+   */
+  herramientas?: string[]
 }
 
 export const BLOQUES: Bloque[] = [
   {
     numero: 1,
     nombre: 'Brújula',
+    herramientas: ['Evento'],
     entregable: 'Tu destino y tu fecha, puestos por escrito',
     accion: 'Elige la fecha de tu evento',
     ruta: '/mi-lanzamiento/evento',
@@ -76,6 +88,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 3,
     nombre: 'Fundamentos',
+    herramientas: ['Fundamentos'],
     entregable: 'Tu avatar profundo y tu Oferta Rompe-Mercados',
     accion: 'Cierra tu avatar y tu oferta',
     ruta: '/mi-lanzamiento/oferta',
@@ -86,6 +99,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 4,
     nombre: 'Marca y Contenido',
+    herramientas: ['Marca'],
     corto: 'Marca',
     entregable: 'Tu perfil profesional y tus primeros contenidos publicados',
     accion: 'Prepara tu perfil y publica',
@@ -96,6 +110,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 5,
     nombre: 'Comunicación y Ventas',
+    herramientas: ['Ventas'],
     corto: 'Ventas',
     entregable: 'El guion de tu llamada dominado',
     accion: 'Practica tu guion de venta',
@@ -104,6 +119,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 6,
     nombre: 'Planificación del Lanzamiento',
+    herramientas: ['Evento'],
     corto: 'Planificación',
     entregable: 'El guion de tu evento y tus diapositivas',
     accion: 'Diseña tu evento',
@@ -115,6 +131,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 7,
     nombre: 'Montaje Técnico',
+    herramientas: ['Captación', 'Calentamiento'],
     corto: 'Montaje',
     entregable: 'Tu página publicada y tu grupo de WhatsApp abierto',
     accion: 'Publica tu página de registro',
@@ -126,6 +143,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 8,
     nombre: 'Cómo Llenar Tu Evento',
+    herramientas: ['Calentamiento', 'Captación'],
     corto: 'Llenar el evento',
     entregable: 'Tu evento lleno y tu gente calentada',
     accion: 'Llena tu evento',
@@ -135,6 +153,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 9,
     nombre: 'Post Lanzamiento',
+    herramientas: ['Ventas', 'Entrega'],
     corto: 'Post lanzamiento',
     entregable: 'Tus datos, tus testimonios y tu siguiente ciclo diseñado',
     accion: 'Cierra el ciclo y recoge testimonios',
@@ -144,6 +163,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 10,
     nombre: 'Captación Avanzada',
+    herramientas: ['Captación'],
     corto: 'Captación',
     entregable: 'Tu primera campaña de publicidad en marcha',
     accion: 'Monta tu campaña',
@@ -152,6 +172,7 @@ export const BLOQUES: Bloque[] = [
   {
     numero: 11,
     nombre: 'Lanzamiento Pro',
+    herramientas: ['Evento', 'Captación'],
     entregable: 'Tu segundo lanzamiento, ya con web y publicidad',
     accion: 'Repite el ciclo, ahora con sistema',
     acto: 'segundo',
@@ -168,3 +189,16 @@ export const ACTOS: Record<Acto, { titulo: string; apoyo: string }> = {
     apoyo: 'Ya con dinero cobrado',
   },
 }
+
+
+/**
+ * LA META. No es un bloque ni un módulo: es el trofeo.
+ *
+ * Se gana al superar los 10.000€ de facturación, que es exactamente la
+ * promesa de 11.10K. Va al final del mapa para que el camino tenga
+ * línea de meta y no se acabe en un bloque más.
+ */
+export const META = {
+  nombre: 'Líder Salvaje',
+  descripcion: 'La insignia que ganas al superar los 10.000€',
+} as const
