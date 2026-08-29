@@ -166,6 +166,12 @@ export default async function CaminoPage() {
             {actual.accion}
           </h2>
 
+          {/* El nombre del módulo es de marca; esto dice qué se
+              trabaja, con las mismas palabras que el menú. */}
+          <p className="mt-2 text-[13px] font-semibold text-white/50">
+            {actual.contenido}
+          </p>
+
           <p className="mt-4 max-w-lg text-[14.5px] leading-[1.7] text-white/70">
             Sales de aquí con {minuscula(actual.entregable)}.
           </p>

@@ -73,11 +73,20 @@ export interface Bloque {
    * fallo es suyo.
    */
   sinPantalla?: string
+  /**
+   * Qué cubre el bloque, dicho con las palabras del menú.
+   *
+   * El nombre del módulo es de marca ("Brújula", "Mindset") y el
+   * alumno no siempre deduce de él qué va a trabajar. Esta línea lo
+   * traduce. Lista oficial confirmada por Rubén el 29 ago 2026.
+   */
+  contenido: string
 }
 
 export const BLOQUES: Bloque[] = [
   {
     numero: 1,
+    contenido: 'Visión y decreto',
     nombre: 'Brújula',
     herramientas: ['Evento'],
     entregable: 'Tu destino y tu fecha, puestos por escrito',
@@ -89,6 +98,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 2,
+    contenido: 'Identidad',
     nombre: 'Mindset',
     entregable: 'Tu Decreto escrito y la identidad de Referente instalada',
     accion: 'Escribe tu Decreto',
@@ -97,6 +107,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 3,
+    contenido: 'Fundamentos',
     nombre: 'Fundamentos',
     herramientas: ['Fundamentos'],
     entregable: 'Tu avatar profundo y tu Oferta Rompe-Mercados',
@@ -108,6 +119,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 4,
+    contenido: 'Marca y sistema de contenido',
     nombre: 'Marca y Contenido',
     herramientas: ['Marca'],
     corto: 'Marca',
@@ -120,6 +132,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 5,
+    contenido: 'Guion de ventas',
     nombre: 'Comunicación y Ventas',
     herramientas: ['Ventas'],
     corto: 'Ventas',
@@ -130,6 +143,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 6,
+    contenido: 'Estructura de evento y fecha',
     nombre: 'Planificación del Lanzamiento',
     herramientas: ['Evento'],
     corto: 'Planificación',
@@ -142,6 +156,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 7,
+    contenido: 'Montaje técnico del evento',
     nombre: 'Montaje Técnico',
     herramientas: ['Captación', 'Calentamiento'],
     corto: 'Montaje',
@@ -154,9 +169,10 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 8,
+    contenido: 'Calentamiento + Captación',
     nombre: 'Cómo Llenar Tu Evento',
     herramientas: ['Calentamiento', 'Captación'],
-    corto: 'Llenar el evento',
+    corto: 'Calentamiento y Captación',
     entregable: 'Tu evento lleno y tu gente calentada',
     accion: 'Llena tu evento',
     ruta: '/mi-lanzamiento/captacion',
@@ -164,8 +180,9 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 9,
+    contenido: 'Ventas y métricas',
     nombre: 'Post Lanzamiento',
-    herramientas: ['Ventas', 'Entrega'],
+    herramientas: ['Ventas'],
     corto: 'Post lanzamiento',
     entregable: 'Tus datos, tus testimonios y tu siguiente ciclo diseñado',
     accion: 'Cierra el ciclo y recoge testimonios',
@@ -174,21 +191,24 @@ export const BLOQUES: Bloque[] = [
   },
   {
     numero: 10,
+    contenido: 'Cómo entregar el servicio',
+    nombre: 'Entrega',
+    herramientas: ['Entrega'],
+    corto: 'Entrega',
+    entregable: 'Tu servicio entregado y tus clientes acompañados',
+    accion: 'Monta la entrega de tu servicio',
+    sinPantalla: 'La pantalla de Entrega está en construcción. De momento se monta con el vídeo del módulo.',
+    acto: 'segundo',
+  },
+  {
+    numero: 11,
+    contenido: 'Captación avanzada',
     nombre: 'Captación Avanzada',
     herramientas: ['Captación'],
     corto: 'Captación',
     entregable: 'Tu primera campaña de publicidad en marcha',
     accion: 'Monta tu campaña',
     ruta: '/mi-lanzamiento/captacion',
-    acto: 'segundo',
-  },
-  {
-    numero: 11,
-    nombre: 'Lanzamiento Pro',
-    herramientas: ['Evento', 'Captación'],
-    entregable: 'Tu segundo lanzamiento, ya con web y publicidad',
-    accion: 'Repite el ciclo, ahora con sistema',
-    ruta: '/mi-lanzamiento/evento',
     acto: 'segundo',
   },
 ]
