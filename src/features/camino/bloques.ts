@@ -172,7 +172,7 @@ export const BLOQUES: Bloque[] = [
     contenido: 'Calentamiento + Captación',
     nombre: 'Cómo Llenar Tu Evento',
     herramientas: ['Calentamiento', 'Captación'],
-    corto: 'Calentamiento y Captación',
+    corto: 'Llena tu evento',
     entregable: 'Tu evento lleno y tu gente calentada',
     accion: 'Llena tu evento',
     ruta: '/mi-lanzamiento/captacion',

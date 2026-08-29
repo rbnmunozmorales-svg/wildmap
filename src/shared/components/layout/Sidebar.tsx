@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Logo } from './Logo'
@@ -148,6 +148,62 @@ const sections: NavSectionConfig[] = [
   },
 ]
 
+/**
+ * Uno de los tres enlaces fijos de arriba.
+ *
+ * Abierto se marca EXACTAMENTE igual que una seccion desplegable del
+ * menu: filete de oro a la izquierda y texto en oro metalizado. Antes
+ * se distinguia solo por un borde palido y un fondo un poco mas claro,
+ * asi que el ojo tenia que buscar cual estaba abierto en vez de verlo.
+ */
+function EnlaceFijo({
+  href,
+  icono,
+  activo,
+  children,
+}: {
+  href: string
+  icono: string
+  activo: boolean
+  children: ReactNode
+}) {
+  return (
+    <Link
+      href={href}
+      prefetch
+      aria-current={activo ? 'page' : undefined}
+      className={`relative mb-[5px] flex items-center gap-2.5 overflow-hidden rounded-md border py-[10px] pl-3 pr-2.5 text-[13px] transition-all ${
+        activo
+          ? 'border-nivel-marca-light/35 bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
+          : 'border-white/[0.07] bg-white/[0.025] text-white/75 hover:border-white/20 hover:bg-white/[0.06] hover:text-white'
+      }`}
+    >
+      {/* El filete de oro, el mismo ancla visual que en las secciones */}
+      <span
+        aria-hidden
+        className={`absolute inset-y-0 left-0 w-[3px] transition-all ${
+          activo ? 'bg-metal-oro' : 'bg-white/[0.06]'
+        }`}
+      />
+      <span
+        className={`w-[16px] text-center text-[13px] ${
+          activo ? 'text-nivel-marca-light' : 'opacity-85'
+        }`}
+      >
+        {icono}
+      </span>
+      <span
+        className={`flex-1 transition-colors ${
+          activo ? 'bg-oro-texto bg-clip-text font-bold text-transparent' : ''
+        }`}
+      >
+        {children}
+      </span>
+      <PuntoCarga />
+    </Link>
+  )
+}
+
 interface SidebarProps {
   launches: Launch[]
   activeLaunchId: string | null
@@ -239,51 +295,15 @@ export function Sidebar({
           donde se VUELVE (como voy), resultados es de donde se VIENE.
           Ninguna de las tres se construye, por eso no son una fase. */}
       <div className="relative z-10 px-2 pt-2">
-        <Link
-          href="/camino"
-          prefetch
-          className={`flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
-            pathname.startsWith('/camino')
-              ? 'border-nivel-marca-light/40 bg-white/[0.12] font-semibold text-white'
-              : 'border-white/[0.09] bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
-          }`}
-        >
-          <span className="w-[16px] text-center text-[13px] opacity-85">◈</span>
-          <span className="flex-1">Tu camino</span>
-          <PuntoCarga />
-        </Link>
-
-        <Link
-          href="/dashboard"
-          prefetch
-          className={`mt-1 flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
-            pathname === '/dashboard'
-              ? 'border-nivel-marca-light/40 bg-white/[0.12] font-semibold text-white'
-              : 'border-white/[0.09] bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
-          }`}
-        >
-          <span className="w-[16px] text-center text-[13px] opacity-85">⌂</span>
-          <span className="flex-1">Panel principal</span>
-          <PuntoCarga />
-        </Link>
-
-        {/* Resultados va aqui, no dentro de las fases. Panel y
-            Resultados son pantallas de CONSULTA: donde estoy hoy y de
-            donde vengo. Las fases de abajo son de CONSTRUCCION. Nunca
-            "haces" Resultados, lo miras. */}
-        <Link
-          href="/resultados"
-          prefetch
-          className={`mt-1 flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
-            pathname.startsWith('/resultados')
-              ? 'border-nivel-marca-light/40 bg-white/[0.12] font-semibold text-white'
-              : 'border-white/[0.09] bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
-          }`}
-        >
-          <span className="w-[16px] text-center text-[13px] opacity-85">◫</span>
-          <span className="flex-1">Resultados</span>
-          <PuntoCarga />
-        </Link>
+        <EnlaceFijo href="/camino" icono="◈" activo={pathname.startsWith('/camino')}>
+          Tu camino
+        </EnlaceFijo>
+        <EnlaceFijo href="/dashboard" icono="⌂" activo={pathname === '/dashboard'}>
+          Panel principal
+        </EnlaceFijo>
+        <EnlaceFijo href="/resultados" icono="◫" activo={pathname.startsWith('/resultados')}>
+          Resultados
+        </EnlaceFijo>
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col px-2 pt-1">
