@@ -64,6 +64,15 @@ export interface Bloque {
    * está desordenado.
    */
   herramientas?: string[]
+  /**
+   * Para los bloques que TODAVIA no tienen pantalla propia: donde se
+   * hace mientras tanto.
+   *
+   * Se escribe en voz alta en vez de mandar al alumno a una ruta que
+   * no existe. Un boton que no lleva a ningun sitio hace creer que el
+   * fallo es suyo.
+   */
+  sinPantalla?: string
 }
 
 export const BLOQUES: Bloque[] = [
@@ -83,6 +92,7 @@ export const BLOQUES: Bloque[] = [
     nombre: 'Mindset',
     entregable: 'Tu Decreto escrito y la identidad de Referente instalada',
     accion: 'Escribe tu Decreto',
+    sinPantalla: 'El Decreto se escribe a mano, con el vídeo del módulo. Cuando lo tengas, márcalo aquí.',
     acto: 'primero',
   },
   {
@@ -103,6 +113,7 @@ export const BLOQUES: Bloque[] = [
     corto: 'Marca',
     entregable: 'Tu perfil profesional y tus primeros contenidos publicados',
     accion: 'Prepara tu perfil y publica',
+    sinPantalla: 'Se trabaja en tu propio perfil de Instagram, con el vídeo del módulo.',
     acto: 'primero',
     señal: 'marca',
     cierre: 'Se cierra solo en cuanto definas el tono de tu marca.',
@@ -114,6 +125,7 @@ export const BLOQUES: Bloque[] = [
     corto: 'Ventas',
     entregable: 'El guion de tu llamada dominado',
     accion: 'Practica tu guion de venta',
+    sinPantalla: 'El guion OFRENDA se practica en voz alta, con el vídeo del módulo.',
     acto: 'primero',
   },
   {
@@ -167,6 +179,7 @@ export const BLOQUES: Bloque[] = [
     corto: 'Captación',
     entregable: 'Tu primera campaña de publicidad en marcha',
     accion: 'Monta tu campaña',
+    ruta: '/mi-lanzamiento/captacion',
     acto: 'segundo',
   },
   {
@@ -175,6 +188,7 @@ export const BLOQUES: Bloque[] = [
     herramientas: ['Evento', 'Captación'],
     entregable: 'Tu segundo lanzamiento, ya con web y publicidad',
     accion: 'Repite el ciclo, ahora con sistema',
+    ruta: '/mi-lanzamiento/evento',
     acto: 'segundo',
   },
 ]

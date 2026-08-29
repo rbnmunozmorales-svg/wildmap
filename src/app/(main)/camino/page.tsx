@@ -203,8 +203,16 @@ export default async function CaminoPage() {
             )}
           </div>
 
+          {/* Cuando el bloque todavía no tiene pantalla, se dice dónde
+              se hace. Antes esta esquina quedaba muda y el alumno se
+              quedaba con un "ya lo he hecho" sin saber el qué. */}
           {actual.cierre && (
             <p className="mt-6 text-[11.5px] text-white/45">{actual.cierre}</p>
+          )}
+          {!actual.ruta && actual.sinPantalla && (
+            <p className="mt-6 text-[11.5px] text-white/45">
+              {actual.sinPantalla}
+            </p>
           )}
         </section>
       ) : (
