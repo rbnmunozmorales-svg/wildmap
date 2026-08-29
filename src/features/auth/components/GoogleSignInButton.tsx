@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { createClient } from '@/lib/supabase/client'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 /**
  * Google Sign-In con flujo "ID Token" (Google Identity Services + Supabase
@@ -32,7 +33,7 @@ interface GoogleSignInButtonProps {
 }
 
 export function GoogleSignInButton({
-  redirectTo = '/dashboard',
+  redirectTo = TRAS_ENTRAR,
 }: GoogleSignInButtonProps) {
   const router = useRouter()
   const buttonRef = useRef<HTMLDivElement>(null)

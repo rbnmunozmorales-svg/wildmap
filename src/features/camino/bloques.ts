@@ -1,0 +1,170 @@
+/**
+ * LOS 11 BLOQUES DE 11.10K
+ *
+ * El camino del alumno, de no tener sistema a sus primeros 10.000€.
+ * Fuente oficial, confirmada por Rubén el 27 ago 2026.
+ *
+ * Un bloque NO se cierra por ver el vídeo. Se cierra por ENTREGAR su
+ * activo. Por eso cada uno declara qué hay que entregar y, cuando se
+ * puede, cómo detectarlo solo desde los datos reales.
+ *
+ * Este fichero NO lleva 'use server': ahí solo pueden exportarse
+ * funciones asíncronas.
+ */
+
+export type Acto = 'primero' | 'segundo'
+
+/**
+ * Las señales comprobables en la base de datos. Cada una la lee
+ * caminoService de una tabla real; si añades una aquí, tienes que
+ * darle su lectura allí o TypeScript se queja.
+ */
+export type Señal =
+  | 'avatar_y_oferta'
+  | 'marca'
+  | 'fecha_evento'
+  | 'diapositivas'
+  | 'pagina_registro'
+
+export interface Bloque {
+  numero: number
+  nombre: string
+  /**
+   * Nombre para el mapa, donde cada punto tiene 90px de ancho. Sin
+   * esto, "Planificación del Lanzamiento" se parte en tres líneas y
+   * desalinea toda la fila. El nombre largo se sigue usando en la
+   * tarjeta de acción, que sí tiene sitio.
+   */
+  corto?: string
+  /** Qué se lleva el alumno al cerrarlo. En primera persona del logro. */
+  entregable: string
+  /** La acción concreta que toca hacer. Una sola. */
+  accion: string
+  /** A dónde va a hacerla, si ya existe esa pantalla. */
+  ruta?: string
+  acto: Acto
+  /**
+   * Si se puede comprobar solo desde los datos, aquí va la clave de la
+   * señal. Si no, el alumno lo marca a mano.
+   */
+  señal?: Señal
+  /**
+   * Para los bloques con señal: qué gesto exacto lo cierra. Se le dice
+   * al alumno para que no busque un botón que no existe.
+   */
+  cierre?: string
+}
+
+export const BLOQUES: Bloque[] = [
+  {
+    numero: 1,
+    nombre: 'Brújula',
+    entregable: 'Tu destino y tu fecha, puestos por escrito',
+    accion: 'Elige la fecha de tu evento',
+    ruta: '/mi-lanzamiento/evento',
+    acto: 'primero',
+    señal: 'fecha_evento',
+    cierre: 'Se cierra solo en cuanto guardes la fecha.',
+  },
+  {
+    numero: 2,
+    nombre: 'Mindset',
+    entregable: 'Tu Decreto escrito y la identidad de Referente instalada',
+    accion: 'Escribe tu Decreto',
+    acto: 'primero',
+  },
+  {
+    numero: 3,
+    nombre: 'Fundamentos',
+    entregable: 'Tu avatar profundo y tu Oferta Rompe-Mercados',
+    accion: 'Cierra tu avatar y tu oferta',
+    ruta: '/mi-lanzamiento/oferta',
+    acto: 'primero',
+    señal: 'avatar_y_oferta',
+    cierre: 'Se cierra solo en cuanto tu avatar y tu promesa estén escritos.',
+  },
+  {
+    numero: 4,
+    nombre: 'Marca y Contenido',
+    corto: 'Marca',
+    entregable: 'Tu perfil profesional y tus primeros contenidos publicados',
+    accion: 'Prepara tu perfil y publica',
+    acto: 'primero',
+    señal: 'marca',
+    cierre: 'Se cierra solo en cuanto definas el tono de tu marca.',
+  },
+  {
+    numero: 5,
+    nombre: 'Comunicación y Ventas',
+    corto: 'Ventas',
+    entregable: 'El guion de tu llamada dominado',
+    accion: 'Practica tu guion de venta',
+    acto: 'primero',
+  },
+  {
+    numero: 6,
+    nombre: 'Planificación del Lanzamiento',
+    corto: 'Planificación',
+    entregable: 'El guion de tu evento y tus diapositivas',
+    accion: 'Diseña tu evento',
+    ruta: '/slides',
+    acto: 'primero',
+    señal: 'diapositivas',
+    cierre: 'Se cierra solo en cuanto tus diapositivas estén generadas.',
+  },
+  {
+    numero: 7,
+    nombre: 'Montaje Técnico',
+    corto: 'Montaje',
+    entregable: 'Tu página publicada y tu grupo de WhatsApp abierto',
+    accion: 'Publica tu página de registro',
+    ruta: '/landing/captacion',
+    acto: 'primero',
+    señal: 'pagina_registro',
+    cierre: 'Se cierra solo en cuanto publiques tu página.',
+  },
+  {
+    numero: 8,
+    nombre: 'Cómo Llenar Tu Evento',
+    corto: 'Llenar el evento',
+    entregable: 'Tu evento lleno y tu gente calentada',
+    accion: 'Llena tu evento',
+    ruta: '/mi-lanzamiento/captacion',
+    acto: 'primero',
+  },
+  {
+    numero: 9,
+    nombre: 'Post Lanzamiento',
+    corto: 'Post lanzamiento',
+    entregable: 'Tus datos, tus testimonios y tu siguiente ciclo diseñado',
+    accion: 'Cierra el ciclo y recoge testimonios',
+    ruta: '/resultados',
+    acto: 'primero',
+  },
+  {
+    numero: 10,
+    nombre: 'Captación Avanzada',
+    corto: 'Captación',
+    entregable: 'Tu primera campaña de publicidad en marcha',
+    accion: 'Monta tu campaña',
+    acto: 'segundo',
+  },
+  {
+    numero: 11,
+    nombre: 'Lanzamiento Pro',
+    entregable: 'Tu segundo lanzamiento, ya con web y publicidad',
+    accion: 'Repite el ciclo, ahora con sistema',
+    acto: 'segundo',
+  },
+]
+
+export const ACTOS: Record<Acto, { titulo: string; apoyo: string }> = {
+  primero: {
+    titulo: 'Tu primer lanzamiento',
+    apoyo: 'Sin web propia y sin publicidad',
+  },
+  segundo: {
+    titulo: 'Tu segundo lanzamiento',
+    apoyo: 'Ya con dinero cobrado',
+  },
+}

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { PropuestasClient } from '@/features/onboarding/components/PropuestasClient'
 import { loadPropuestasForLaunch } from '@/features/onboarding/services/propuestasService'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,7 @@ export default async function PropuestasPage({ params }: PageProps) {
     state = await loadPropuestasForLaunch(launchId)
   } catch (e) {
     console.error('[propuestas page]', e)
-    redirect('/dashboard')
+    redirect(TRAS_ENTRAR)
   }
 
   return (

@@ -72,9 +72,12 @@ const NIVEL_META: Record<
   },
 }
 
-/** Orden de las fases en pantalla. 11.10K es el grueso: Aura Dorada
- *  abre y 11.100K cierra, las dos son una franja pequena. */
-const ORDEN_FASES: Nivel[] = ['marca', 'monetiza', 'sistematiza']
+/** Orden de las fases en pantalla.
+ *
+ *  Aura Dorada ('marca') esta FUERA a proposito, hasta que decidamos
+ *  como se integra. Su ficha sigue viva en NIVEL_META, asi que
+ *  devolverla es anadir 'marca' aqui delante y nada mas. */
+const ORDEN_FASES: Nivel[] = ['monetiza', 'sistematiza']
 
 const sections: NavSectionConfig[] = [
   {
@@ -231,13 +234,29 @@ export function Sidebar({
         />
       </div>
 
-      {/* El panel es la casa. Siempre visible, nunca dentro de un
-          desplegable, porque es a donde se vuelve. */}
+      {/* Tres pantallas fijas, fuera de los desplegables.
+          El camino es a donde se ENTRA (que toca ahora), el panel es a
+          donde se VUELVE (como voy), resultados es de donde se VIENE.
+          Ninguna de las tres se construye, por eso no son una fase. */}
       <div className="relative z-10 px-2 pt-2">
+        <Link
+          href="/camino"
+          prefetch
+          className={`flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
+            pathname.startsWith('/camino')
+              ? 'border-nivel-marca-light/40 bg-white/[0.12] font-semibold text-white'
+              : 'border-white/[0.09] bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
+          }`}
+        >
+          <span className="w-[16px] text-center text-[13px] opacity-85">◈</span>
+          <span className="flex-1">Tu camino</span>
+          <PuntoCarga />
+        </Link>
+
         <Link
           href="/dashboard"
           prefetch
-          className={`flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
+          className={`mt-1 flex items-center gap-2.5 rounded-md border px-3 py-[10px] text-[13px] transition-all ${
             pathname === '/dashboard'
               ? 'border-nivel-marca-light/40 bg-white/[0.12] font-semibold text-white'
               : 'border-white/[0.09] bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'

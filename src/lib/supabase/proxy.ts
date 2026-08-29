@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSupabaseUrl, getSupabaseAnonKey } from './env'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions }
 
@@ -69,6 +70,8 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname
 
   const isProtectedRoute =
+    path.startsWith('/camino') ||
+    path.startsWith('/resultados') ||
     path.startsWith('/dashboard') ||
     path.startsWith('/onboarding') ||
     path.startsWith('/mi-lanzamiento') ||
@@ -93,7 +96,7 @@ export async function updateSession(request: NextRequest) {
 
     if (sesion === true) {
       if (isAuthRoute) {
-        return NextResponse.redirect(new URL('/dashboard', request.url))
+        return NextResponse.redirect(new URL(TRAS_ENTRAR, request.url))
       }
       return NextResponse.next({ request })
     }
@@ -134,7 +137,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (isAuthRoute && user && !path.startsWith('/callback')) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+    return NextResponse.redirect(new URL(TRAS_ENTRAR, request.url))
   }
 
   return supabaseResponse

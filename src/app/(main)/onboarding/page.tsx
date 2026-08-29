@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { ProfileSelector } from '@/features/onboarding/components'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 export default async function OnboardingPage() {
   const supabase = await createClient()
@@ -14,7 +15,7 @@ export default async function OnboardingPage() {
     .single()
 
   if (profile?.onboarded_at) {
-    redirect('/dashboard')
+    redirect(TRAS_ENTRAR)
   }
 
   return <ProfileSelector />

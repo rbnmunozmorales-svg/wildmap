@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 /**
  * Botón alternativo de Google Sign-In con flujo OAuth tradicional
@@ -27,7 +28,7 @@ interface Props {
   redirectTo?: string
 }
 
-export function GoogleRedirectButton({ redirectTo = '/dashboard' }: Props) {
+export function GoogleRedirectButton({ redirectTo = TRAS_ENTRAR }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

@@ -1,6 +1,12 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Permite compilar de verdad sin pisar el .next del servidor de
+  // desarrollo:  NEXT_DIST_DIR=.next-check npx next build
+  // Hace falta porque `tsc` no ve las reglas de Next (directivas de
+  // fichero, frontera servidor/cliente) y muchas pantallas estan
+  // detras del login, asi que no basta con pedirlas por curl.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // Activa el MCP server en /_next/mcp (Next.js 16+)
   experimental: {
     mcpServer: true,
@@ -126,7 +132,19 @@ const nextConfig: NextConfig = {
               ],
             },
           ]
-        : []),
+        : [
+            {
+              // En desarrollo, PROHIBIDO cachear. Next avisa por consola
+              // de que hay headers propios aqui, pero el aviso es menos
+              // dañino que Safari sirviendo CSS de hace dos horas, que
+              // ya paso el 28 ago 2026: el codigo era correcto, Tailwind
+              // generaba las clases, y la pantalla se veia sin estilos.
+              source: '/_next/:path*',
+              headers: [
+                { key: 'Cache-Control', value: 'no-store, must-revalidate' },
+              ],
+            },
+          ]),
       // Security headers — aplicar a TODO
       {
         source: '/:path*',

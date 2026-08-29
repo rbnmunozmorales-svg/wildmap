@@ -8,6 +8,7 @@ import {
   runFullGeneration,
   type GenerationCategory,
 } from '../services/runFullGeneration'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 interface Props {
   launchId: string
@@ -70,7 +71,7 @@ export function GenerandoClient({ launchId, launchName }: Props) {
         setStatuses(next)
         setDetails(dts)
         setStage('done')
-        setTimeout(() => router.push('/dashboard'), 2200)
+        setTimeout(() => router.push(TRAS_ENTRAR), 2200)
       })
       .catch((e) => {
         clearInterval(tick)
@@ -197,7 +198,7 @@ export function GenerandoClient({ launchId, launchName }: Props) {
                   Reintentar
                 </button>
                 <button
-                  onClick={() => router.push('/dashboard')}
+                  onClick={() => router.push(TRAS_ENTRAR)}
                   className="btn-ghost btn-sm"
                 >
                   Ir al Dashboard

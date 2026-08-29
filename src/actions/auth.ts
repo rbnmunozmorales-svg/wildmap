@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
@@ -17,7 +18,7 @@ export async function login(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  redirect('/dashboard')
+  redirect(TRAS_ENTRAR)
 }
 
 export async function signup(formData: FormData) {
@@ -81,7 +82,7 @@ export async function updatePassword(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  redirect('/dashboard')
+  redirect(TRAS_ENTRAR)
 }
 
 export async function updateProfile(formData: FormData) {

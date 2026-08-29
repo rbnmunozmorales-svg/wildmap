@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { LanzadorForm, OnboardingShell } from '@/features/onboarding/components'
+import { TRAS_ENTRAR } from '@/lib/rutas'
 
 export default async function OnboardingLanzadorPage() {
   const supabase = await createClient()
@@ -13,7 +14,7 @@ export default async function OnboardingLanzadorPage() {
     .eq('id', user.id)
     .single()
 
-  if (profile?.onboarded_at) redirect('/dashboard')
+  if (profile?.onboarded_at) redirect(TRAS_ENTRAR)
   if (!profile?.profile_type) redirect('/onboarding')
 
   return (
