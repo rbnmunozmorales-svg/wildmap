@@ -10,7 +10,13 @@ import { usePathname } from 'next/navigation'
  * cada clic. Ahora el marco vive en el layout y el titulo se deduce
  * aqui, en el navegador, sin coste de red.
  */
+/**
+ * OJO CON EL ORDEN: gana el PRIMER prefijo que encaja. Una ruta hija
+ * tiene que ir SIEMPRE por encima de su padre, o el padre se la come.
+ * Paso con /ventas/ofrenda, que salia titulada "Cobros".
+ */
 const TITULOS: Array<[string, string]> = [
+  ['/camino', 'Tu camino'],
   ['/dashboard', 'Panel'],
   ['/resultados', 'Resultados'],
   ['/mi-lanzamiento/avatar', 'Avatar'],
@@ -28,6 +34,7 @@ const TITULOS: Array<[string, string]> = [
   ['/crm', 'Personas'],
   ['/email', 'Correos'],
   ['/whatsapp', 'WhatsApp'],
+  ['/ventas/ofrenda', 'Guion OFRENDA'],
   ['/ventas', 'Cobros'],
   ['/calendario', 'Calendario'],
   ['/cuenta', 'Cuenta'],

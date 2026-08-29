@@ -138,7 +138,7 @@ export const BLOQUES: Bloque[] = [
     corto: 'Ventas',
     entregable: 'El guion de tu llamada dominado',
     accion: 'Practica tu guion de venta',
-    sinPantalla: 'El guion OFRENDA se practica en voz alta, con el vídeo del módulo.',
+    ruta: '/ventas/ofrenda',
     acto: 'primero',
   },
   {

@@ -79,7 +79,7 @@ export default async function CaminoPage() {
   const centro = (i: number) => ((i + 0.5) / total) * 100
 
   return (
-    <div className="mx-auto max-w-[1440px] px-2 py-4 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
       {/* ═══════════════ EL MAPA ═══════════════ */}
       <section className="rounded-2xl border border-neutral-200 bg-cream px-9 py-8 shadow-[0_1px_2px_rgba(42,26,30,0.03),0_16px_44px_-20px_rgba(36,75,75,0.14)]">
         <div className="flex flex-wrap items-end justify-between gap-4">

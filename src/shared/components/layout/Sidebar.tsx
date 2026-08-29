@@ -104,7 +104,7 @@ const sections: NavSectionConfig[] = [
     label: 'Ventas',
     nivel: 'monetiza',
     items: [
-      { href: '/ventas/ofrenda', label: 'Guion OFRENDA', icon: '☎', proximamente: true },
+      { href: '/ventas/ofrenda', label: 'Guion OFRENDA', icon: '☎' },
       { href: '/landing/venta', label: 'Página de venta', icon: '⬚', proximamente: true },
       { href: '/ventas', label: 'Cobros', icon: '$' },
     ],
