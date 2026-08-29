@@ -6,6 +6,16 @@ import { completarElecciones, type Brandbook, type EleccionesMarca } from '../es
 import { PESTANAS, type IdPestana } from '../pestanas'
 import { Caja, Campo, Propuesta, Sugerido } from './piezas'
 
+/** Lo que aparecera aqui cuando el alumno genere su marca. */
+function PorGenerar({ que }: { que: string }) {
+  return (
+    <p className="text-[13px] leading-[1.6] text-neutral-500">
+      {que} sale de la IA. Contesta las cuatro preguntas de arriba y
+      genera tu marca, y aparecerá aquí.
+    </p>
+  )
+}
+
 /**
  * EL BLOQUE DE MARCA, en seis pestañas.
  *
@@ -24,8 +34,14 @@ export function Marca({
   clienteIdeal,
   promesa,
 }: {
+  /**
+   * Puede no haberlo todavia. Las pestañas se ven IGUAL sin el: la
+   * estructura de la marca es la misma la haya generado o no, y
+   * esconderla hasta despues de generar dejaba al alumno delante de un
+   * formulario sin saber a donde llevaba.
+   */
   launchId: string
-  brandbook: Brandbook
+  brandbook: Brandbook | null
   inicial: EleccionesMarca | null
   clienteIdeal: Record<string, unknown> | null
   promesa: string | null
@@ -105,7 +121,12 @@ export function Marca({
                   alCambiar={(v) => set('proposito', v)}
                   filas={2}
                 />
-                <Sugerido texto={b.adn.proposito} alUsar={() => set('proposito', b.adn.proposito)} />
+                {b && (
+                  <Sugerido
+                    texto={b.adn.proposito}
+                    alUsar={() => set('proposito', b.adn.proposito)}
+                  />
+                )}
               </div>
               <div>
                 <Campo
@@ -115,7 +136,9 @@ export function Marca({
                   alCambiar={(v) => set('mision', v)}
                   filas={2}
                 />
-                <Sugerido texto={b.adn.mision} alUsar={() => set('mision', b.adn.mision)} />
+                {b && (
+                  <Sugerido texto={b.adn.mision} alUsar={() => set('mision', b.adn.mision)} />
+                )}
               </div>
               <div>
                 <Campo
@@ -125,7 +148,9 @@ export function Marca({
                   alCambiar={(v) => set('vision', v)}
                   filas={2}
                 />
-                <Sugerido texto={b.adn.vision} alUsar={() => set('vision', b.adn.vision)} />
+                {b && (
+                  <Sugerido texto={b.adn.vision} alUsar={() => set('vision', b.adn.vision)} />
+                )}
               </div>
             </div>
           </Caja>
@@ -196,19 +221,25 @@ export function Marca({
 
             <Caja
               titulo="Tu Factor X"
-              apoyo={`${b.factorX.pregunta} Elige el que más verdad tenga, o escribe el tuyo. Solo uno.`}
+              apoyo="¿Qué es lo que solo tú puedes decir? Elige el que más verdad tenga, o escribe el tuyo. Solo uno."
             >
-              <div className="space-y-2">
-                {b.factorX.ejemplos.map((x) => (
-                  <Propuesta
-                    key={x}
-                    texto={x}
-                    activa={e.factorX === x}
-                    alElegir={() => set('factorX', x)}
-                  />
-                ))}
-              </div>
-              <div className="mt-4">
+              {b ? (
+                <div className="mb-4 space-y-2">
+                  {b.factorX.ejemplos.map((x) => (
+                    <Propuesta
+                      key={x}
+                      texto={x}
+                      activa={e.factorX === x}
+                      alElegir={() => set('factorX', x)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="mb-4">
+                  <PorGenerar que="La lista de ejemplos" />
+                </div>
+              )}
+              <div>
                 <Campo
                   etiqueta="El tuyo"
                   valor={e.factorX}
@@ -220,19 +251,25 @@ export function Marca({
 
             <Caja
               titulo="Tu enemigo común"
-              apoyo={`${b.enemigoComun.pregunta} Contra algo con nombre y apellidos. Agradar a todos te hace invisible.`}
+              apoyo="¿Contra qué se posiciona tu marca? Contra algo con nombre y apellidos. Agradar a todos te hace invisible."
             >
-              <div className="space-y-2">
-                {b.enemigoComun.ejemplos.map((x) => (
-                  <Propuesta
-                    key={x}
-                    texto={x}
-                    activa={e.enemigo === x}
-                    alElegir={() => set('enemigo', x)}
-                  />
-                ))}
-              </div>
-              <div className="mt-4">
+              {b ? (
+                <div className="mb-4 space-y-2">
+                  {b.enemigoComun.ejemplos.map((x) => (
+                    <Propuesta
+                      key={x}
+                      texto={x}
+                      activa={e.enemigo === x}
+                      alElegir={() => set('enemigo', x)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="mb-4">
+                  <PorGenerar que="La lista de ejemplos" />
+                </div>
+              )}
+              <div>
                 <Campo
                   etiqueta="El tuyo"
                   valor={e.enemigo}
@@ -251,25 +288,27 @@ export function Marca({
                   <Campo
                     key={i}
                     etiqueta={`Palabra ${i + 1}`}
-                    ayuda={b.tresPalabras[i]?.significado}
+                    ayuda={b?.tresPalabras[i]?.significado}
                     valor={e.tresPalabras[i]}
                     alCambiar={(v) => enLista('tresPalabras', i, v)}
-                    marcador={b.tresPalabras[i]?.palabra}
+                    marcador={b?.tresPalabras[i]?.palabra}
                   />
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  set(
-                    'tresPalabras',
-                    [0, 1, 2].map((i) => b.tresPalabras[i]?.palabra ?? ''),
-                  )
-                }
-                className="mt-4 text-[12px] font-semibold text-nivel-marca-deep underline underline-offset-2"
-              >
-                Usar las tres que propone la IA
-              </button>
+              {b && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    set(
+                      'tresPalabras',
+                      [0, 1, 2].map((i) => b.tresPalabras[i]?.palabra ?? ''),
+                    )
+                  }
+                  className="mt-4 text-[12px] font-semibold text-nivel-marca-deep underline underline-offset-2"
+                >
+                  Usar las tres que propone la IA
+                </button>
+              )}
             </Caja>
 
             <Caja
@@ -297,9 +336,9 @@ export function Marca({
               <div className="space-y-7">
                 {(
                   [
-                    ['historiaDeDonde', 'De dónde', 'El punto de partida', b.historia3Actos.deDonde],
-                    ['historiaQueCambio', 'Qué cambió', 'La decisión, el giro', b.historia3Actos.queCambio],
-                    ['historiaDondeEstas', 'Dónde estás', 'Lo que ahora puedes dar', b.historia3Actos.dondeEstas],
+                    ['historiaDeDonde', 'De dónde', 'El punto de partida', b?.historia3Actos.deDonde],
+                    ['historiaQueCambio', 'Qué cambió', 'La decisión, el giro', b?.historia3Actos.queCambio],
+                    ['historiaDondeEstas', 'Dónde estás', 'Lo que ahora puedes dar', b?.historia3Actos.dondeEstas],
                   ] as const
                 ).map(([clave, etiqueta, ayuda, sugerencia]) => (
                   <div key={clave}>
@@ -310,7 +349,9 @@ export function Marca({
                       alCambiar={(v) => set(clave, v)}
                       filas={3}
                     />
-                    <Sugerido texto={sugerencia} alUsar={() => set(clave, sugerencia)} />
+                    {sugerencia && (
+                      <Sugerido texto={sugerencia} alUsar={() => set(clave, sugerencia)} />
+                    )}
                   </div>
                 ))}
               </div>
@@ -337,7 +378,12 @@ export function Marca({
         )}
 
         {/* ═══ 4 · MARCA EXTERNA ═══ */}
-        {pestana === 'externa' && (
+        {pestana === 'externa' && !b && (
+          <Caja titulo="Tus colores" apoyo="Un color por papel. Cinco decisiones.">
+            <PorGenerar que="Tu paleta, tu tipografía y tu foto de perfil" />
+          </Caja>
+        )}
+        {pestana === 'externa' && b && (
           <>
             <Caja
               titulo="Tus colores"
@@ -435,7 +481,12 @@ export function Marca({
         )}
 
         {/* ═══ 5 · SISTEMA DE CONTENIDO ═══ */}
-        {pestana === 'contenido' && (
+        {pestana === 'contenido' && !b && (
+          <Caja titulo="Tus tres pilares" apoyo="Tus tres conversaciones.">
+            <PorGenerar que="Tus pilares, tu formato y tu cadencia" />
+          </Caja>
+        )}
+        {pestana === 'contenido' && b && (
           <>
             <Caja titulo="Tus tres pilares" apoyo={b.pilaresMarca.principio}>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -499,7 +550,12 @@ export function Marca({
         )}
 
         {/* ═══ 6 · PERFIL ═══ */}
-        {pestana === 'perfil' && (
+        {pestana === 'perfil' && !b && (
+          <Caja titulo="Tu perfil" apoyo="Donde todo se vuelve visible.">
+            <PorGenerar que="Tu bio, tus posts fijados y tus destacadas" />
+          </Caja>
+        )}
+        {pestana === 'perfil' && b && (
           <>
             <Caja titulo="Tu bio" apoyo="Cuatro líneas, listas para pegar">
               <div className="rounded-xl border border-neutral-200 bg-off-white p-5">

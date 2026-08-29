@@ -107,47 +107,55 @@ export default async function MarcaPage() {
       )}
 
       {/* ── LO QUE TOCA HACER AHORA ── */}
+      {/* ── EL PASO PREVIO ──
+          Las cuatro preguntas de las que sale todo. Van ARRIBA y a la
+          vista mientras no haya marca generada; despues se pliegan,
+          porque ya han hecho su trabajo. */}
       <div className="mt-9">
         {!brandbook ? (
-          <>
-            {!hayFundamentos(fundamentos) && (
-              <p className="mb-6 rounded-xl border border-nivel-marca-light/40 bg-nivel-marca-faint px-5 py-4 text-[13px] leading-[1.6] text-neutral-700">
-                Tu marca se construye sobre tu cliente ideal, y todavía no lo
-                has cerrado en Fundamentos. Puedes seguir, pero saldrá más
-                genérico de lo que debería.
-              </p>
-            )}
-            <p className="mb-6 max-w-xl text-[13.5px] leading-[1.7] text-neutral-600">
+          <section className="rounded-2xl border border-nivel-marca-light/40 bg-nivel-marca-faint px-8 py-7">
+            <h2 className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-nivel-marca-deep">
+              Empieza por aquí
+            </h2>
+            <p className="mt-3 max-w-xl text-[13.5px] leading-[1.7] text-neutral-700">
               Cuatro preguntas. Tu cliente ideal y tu promesa ya los tengo de
               Fundamentos, no hace falta repetirlos. Cuanto más concreta sea tu
               historia, menos genérico saldrá todo.
             </p>
-            <FormularioMarca launchId={launch.id} inicial={respuestas} />
-          </>
+            {!hayFundamentos(fundamentos) && (
+              <p className="mt-4 text-[12.5px] leading-[1.6] text-neutral-600">
+                Todavía no has cerrado tu avatar en Fundamentos. Puedes seguir,
+                pero saldrá más genérico de lo que debería.
+              </p>
+            )}
+            <div className="mt-7">
+              <FormularioMarca launchId={launch.id} inicial={respuestas} />
+            </div>
+          </section>
         ) : (
-          <>
-            <Marca
-              launchId={launch.id}
-              brandbook={brandbook}
-              inicial={elecciones}
-              clienteIdeal={fundamentos.avatar}
-              promesa={fundamentos.promesa}
-            />
-
-            <details className="mt-12 rounded-2xl border border-neutral-200 bg-cream px-8 py-6">
-              <summary className="cursor-pointer text-[12.5px] font-semibold text-neutral-700">
-                Cambiar mis respuestas y volver a generar
-              </summary>
-              <div className="mt-7">
-                <FormularioMarca
-                  launchId={launch.id}
-                  inicial={respuestas}
-                  rehacer
-                />
-              </div>
-            </details>
-          </>
+          <details className="rounded-2xl border border-neutral-200 bg-cream px-8 py-6">
+            <summary className="cursor-pointer text-[12.5px] font-semibold text-neutral-700">
+              Cambiar mis respuestas y volver a generar
+            </summary>
+            <div className="mt-7">
+              <FormularioMarca launchId={launch.id} inicial={respuestas} rehacer />
+            </div>
+          </details>
         )}
+      </div>
+
+      {/* ── LAS SEIS PESTAÑAS ──
+          Se ven SIEMPRE, haya marca generada o no. La estructura de una
+          marca es la misma antes y despues, y esconderla dejaba al
+          alumno delante de un formulario sin saber a donde llevaba. */}
+      <div className="mt-9">
+        <Marca
+          launchId={launch.id}
+          brandbook={brandbook}
+          inicial={elecciones}
+          clienteIdeal={fundamentos.avatar}
+          promesa={fundamentos.promesa}
+        />
       </div>
 
       <div className="mt-10">
