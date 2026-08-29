@@ -136,6 +136,18 @@ const sections: NavSectionConfig[] = [
     ],
   },
   {
+    // Bloque 9. Aqui el alumno mete los numeros de su lanzamiento, y
+    // de aqui salen el Panel y Resultados. Antes esos datos solo se
+    // podian meter a mano en la base de datos, asi que el panel de un
+    // cliente nuevo estaba condenado a quedarse vacio.
+    label: 'Post lanzamiento',
+    nivel: 'monetiza',
+    items: [
+      { href: '/post-lanzamiento', label: 'Datos del lanzamiento', icon: '⊞' },
+      { href: '/resultados', label: 'Tus resultados', icon: '◫' },
+    ],
+  },
+  {
     // La entrega basica vive en 11.10K para que el alumno no se quede
     // colgado justo despues de vender. La version avanzada (academia
     // propia, automatizaciones) es 11.100K, y desde aqui se ofrecera
@@ -144,6 +156,16 @@ const sections: NavSectionConfig[] = [
     nivel: 'monetiza',
     items: [
       { href: '/entrega', label: 'Entrega tu formación', icon: '◨', proximamente: true },
+    ],
+  },
+  {
+    // Bloque 11, el ultimo. El segundo lanzamiento, ya con dinero
+    // cobrado: publicidad de verdad y pagina de venta propia.
+    label: 'Lanzamiento Pro',
+    nivel: 'monetiza',
+    items: [
+      { href: '/mi-lanzamiento/captacion', label: 'Captación avanzada', icon: '⌁' },
+      { href: '/landing/venta', label: 'Página de venta', icon: '⬚', proximamente: true },
     ],
   },
 ]

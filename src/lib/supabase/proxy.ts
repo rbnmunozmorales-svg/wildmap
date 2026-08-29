@@ -71,6 +71,7 @@ export async function updateSession(request: NextRequest) {
 
   const isProtectedRoute =
     path.startsWith('/camino') ||
+    path.startsWith('/post-lanzamiento') ||
     path.startsWith('/resultados') ||
     path.startsWith('/dashboard') ||
     path.startsWith('/onboarding') ||

@@ -18,6 +18,7 @@ import { usePathname } from 'next/navigation'
 const TITULOS: Array<[string, string]> = [
   ['/camino', 'Tu camino'],
   ['/dashboard', 'Panel'],
+  ['/post-lanzamiento', 'Post lanzamiento'],
   ['/resultados', 'Resultados'],
   ['/mi-lanzamiento/avatar', 'Avatar'],
   ['/mi-lanzamiento/oferta', 'Oferta'],
