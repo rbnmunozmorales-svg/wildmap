@@ -143,14 +143,6 @@ const sections: NavSectionConfig[] = [
       { href: '/entrega', label: 'Entrega tu formación', icon: '◨', proximamente: true },
     ],
   },
-  {
-    label: 'Tu negocio en marcha',
-    nivel: 'sistematiza',
-    items: [
-      { href: '/clientes', label: 'Tus clientes', icon: '☰', proximamente: true },
-      { href: '/automatizacion', label: 'Automatización', icon: '⟳', proximamente: true },
-    ],
-  },
 ]
 
 interface SidebarProps {
@@ -279,7 +271,9 @@ export function Sidebar({
         {ORDEN_FASES.map((nivel) => {
           const meta = NIVEL_META[nivel]
           const deLaFase = sections.filter((sec) => sec.nivel === nivel)
-          if (deLaFase.length === 0) return null
+          // Una fase sin secciones NO desaparece: sigue mostrando su
+          // cabecera y su promesa. Ver lo que todavia no tienes es
+          // parte de lo que compras.
 
           return (
             <div
