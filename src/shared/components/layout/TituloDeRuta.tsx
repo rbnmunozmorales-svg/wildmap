@@ -26,6 +26,7 @@ const TITULOS: Array<[string, string]> = [
   ['/resultados', 'Resultados'],
   ['/mi-lanzamiento/avatar', 'Avatar'],
   ['/mi-lanzamiento/oferta', 'Oferta'],
+  ['/mi-lanzamiento/checklist', 'Checklist'],
   ['/mi-lanzamiento/evento', 'Evento'],
   ['/mi-lanzamiento/captacion', 'Captación'],
   ['/mi-lanzamiento/calentamiento', 'Calentamiento'],

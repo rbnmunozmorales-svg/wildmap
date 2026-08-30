@@ -115,7 +115,8 @@ const sections: NavSectionConfig[] = [
     label: 'Evento',
     nivel: 'monetiza',
     items: [
-      { href: '/mi-lanzamiento/evento', label: 'Fecha y checklist', icon: '◈' },
+      { href: '/mi-lanzamiento/evento', label: 'Tu evento', icon: '◈' },
+      { href: '/mi-lanzamiento/checklist', label: 'Checklist', icon: '☑' },
       { href: '/slides', label: 'Diapositivas', icon: '▭' },
     ],
   },
