@@ -27,26 +27,6 @@ export function generateStaticParams() {
   return SECCIONES.map((s) => ({ seccion: s.id }))
 }
 
-/**
- * El cliente ideal en una linea.
- *
- * En la tarjeta de las cuatro frases no cabe la ficha entera, y
- * tampoco hace falta: lo que tiene que poder recitar es a quien le
- * habla, no el listado de sus miedos.
- */
-function resumenCliente(
-  avatar: Record<string, unknown> | null,
-  promesa: string | null,
-): string | null {
-  const nombre = avatar?.nombre_ficticio
-  const contexto = avatar?.contexto
-  const trozos = [nombre, contexto].filter(
-    (x): x is string => typeof x === 'string' && x.trim() !== '',
-  )
-  if (trozos.length) return trozos.join(', ')
-  return promesa && promesa.trim() ? promesa : null
-}
-
 export default async function SeccionMarcaPage({
   params,
 }: {
@@ -80,57 +60,6 @@ export default async function SeccionMarcaPage({
           No es lo que dices que eres. Es lo que sienten cuando te encuentran.
         </p>
       </header>
-
-      {/* ── LAS CUATRO FRASES ──
-          Si sabe recitar estas cuatro, tiene marca. Si no, no la tiene
-          por muchos colores que haya elegido. Por eso van arriba del
-          todo y en las tres secciones. */}
-      {elecciones?.factorX && (
-        <section className="mt-9 rounded-2xl bg-salvaje-deep px-9 py-8">
-          <h2 className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-nivel-marca-light">
-            Tu marca en cuatro frases
-          </h2>
-
-          <dl className="mt-7 space-y-6">
-            {(
-              [
-                [
-                  'Soy',
-                  elecciones.tresPalabras?.filter(Boolean).join(' · ') ||
-                    elecciones.mision,
-                ],
-                ['Hablo a', resumenCliente(fundamentos.avatar, fundamentos.promesa)],
-                ['Solo yo puedo decir', elecciones.factorX],
-                ['Voy contra', elecciones.enemigo],
-              ] as const
-            ).map(([etiqueta, valor]) =>
-              valor ? (
-                <div key={etiqueta}>
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
-                    {etiqueta}
-                  </dt>
-                  <dd className="mt-1.5 text-[17px] font-bold leading-[1.4] text-white">
-                    {valor}
-                  </dd>
-                </div>
-              ) : null,
-            )}
-          </dl>
-
-          {Object.keys(elecciones.paleta ?? {}).length > 0 && (
-            <div className="mt-8 flex flex-wrap gap-2.5 border-t border-white/15 pt-6">
-              {Object.entries(elecciones.paleta).map(([rol, hex]) => (
-                <span
-                  key={rol}
-                  title={`${rol} · ${hex}`}
-                  className="h-7 w-7 rounded-md border border-white/20"
-                  style={{ backgroundColor: hex }}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
 
       {/* ── EL PASO PREVIO ──
           Las cuatro preguntas de las que sale todo. Van ARRIBA y a la

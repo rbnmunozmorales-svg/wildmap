@@ -32,12 +32,12 @@ export const SECCIONES = [
       'La sección que más pesa. Si sales de aquí con esto claro, el resto se escribe solo.',
   },
   {
-    id: 'apareces',
-    nombre: 'Cómo apareces',
+    id: 'brandbook',
+    nombre: 'Tu brand book',
     icono: '✦',
-    titulo: 'Todo listo para copiar y pegar',
+    titulo: 'Tu marca en una hoja',
     apoyo:
-      'Esto no se decide, es consecuencia de lo anterior. Colores, pilares, bio, posts y destacadas.',
+      'Esto no se decide, es consecuencia de lo anterior. Se consulta cada vez que vas a publicar, así que va suelto de las pantallas donde se trabaja.',
   },
 ] as const
 

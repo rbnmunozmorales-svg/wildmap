@@ -21,7 +21,7 @@ const TITULOS: Array<[string, string]> = [
   ['/post-lanzamiento', 'Post lanzamiento'],
   ['/marca/quien', 'Quién eres'],
   ['/marca/defiendes', 'Qué defiendes'],
-  ['/marca/apareces', 'Cómo apareces'],
+  ['/marca/brandbook', 'Tu brand book'],
   ['/marca', 'Tu marca'],
   ['/resultados', 'Resultados'],
   ['/mi-lanzamiento/avatar', 'Avatar'],

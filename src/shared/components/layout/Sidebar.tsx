@@ -99,7 +99,7 @@ const sections: NavSectionConfig[] = [
     items: [
       { href: '/marca/quien', label: 'Quién eres', icon: '❦' },
       { href: '/marca/defiendes', label: 'Qué defiendes', icon: '◈' },
-      { href: '/marca/apareces', label: 'Cómo apareces', icon: '✦' },
+      { href: '/marca/brandbook', label: 'Tu brand book', icon: '✦' },
     ],
   },
   {

@@ -6,6 +6,7 @@ import { completarElecciones, type Brandbook, type EleccionesMarca } from '../es
 import { SECCIONES, type IdSeccion } from '../pestanas'
 import { Caja, Campo, Propuesta, Sugerido } from './piezas'
 import { Historia20 } from './Historia20'
+import { HojaDeMarca } from './HojaDeMarca'
 
 /** Lo que aparecerá aquí cuando el alumno genere su marca. */
 function PorGenerar({ que }: { que: string }) {
@@ -80,6 +81,14 @@ export function Marca({
 
   const actual = SECCIONES.find((x) => x.id === seccion)!
 
+  // A quién le habla, en una línea. En la hoja no cabe la ficha entera
+  // y tampoco hace falta: lo que tiene que poder recitar es a quién,
+  // no el listado de sus miedos.
+  const resumenCliente =
+    [clienteIdeal?.nombre_ficticio, clienteIdeal?.contexto]
+      .filter((x): x is string => typeof x === 'string' && x.trim() !== '')
+      .join(', ') || promesa
+
   return (
     <div>
       <header>
@@ -98,32 +107,26 @@ export function Marca({
             se extrae de ella. */}
         {seccion === 'quien' && (
           <>
+            {/* Solo la mision. Proposito, mision y vision se solapaban
+                tanto que el alumno rellenaba tres veces lo mismo con
+                otras palabras, y eso no da claridad, la quita. */}
             <Caja
-              titulo="Tu ADN"
-              apoyo="Una frase cada uno, sin pulir. Si no pudieras cobrar por esto, ¿lo harías igual?"
+              titulo="Tu misión de marca"
+              apoyo="Una frase. Lo que haces, cada día, por quién. Sin pulir."
             >
-              <div className="space-y-7">
-                {(
-                  [
-                    ['proposito', 'Propósito', 'Tu razón profunda', b?.adn.proposito],
-                    ['mision', 'Misión', 'Lo que haces cada día', b?.adn.mision],
-                    ['vision', 'Visión', 'El mundo que dejas detrás', b?.adn.vision],
-                  ] as const
-                ).map(([clave, etiqueta, ayuda, sugerencia]) => (
-                  <div key={clave}>
-                    <Campo
-                      etiqueta={etiqueta}
-                      ayuda={ayuda}
-                      valor={e[clave]}
-                      alCambiar={(v) => set(clave, v)}
-                      filas={2}
-                    />
-                    {sugerencia && (
-                      <Sugerido texto={sugerencia} alUsar={() => set(clave, sugerencia)} />
-                    )}
-                  </div>
-                ))}
-              </div>
+              <Campo
+                etiqueta="Tu misión"
+                ayuda="Si no pudieras cobrar por esto, ¿lo harías igual?"
+                valor={e.mision}
+                alCambiar={(v) => set('mision', v)}
+                filas={2}
+              />
+              {b?.adn.mision && (
+                <Sugerido
+                  texto={b.adn.mision}
+                  alUsar={() => set('mision', b.adn.mision)}
+                />
+              )}
             </Caja>
 
             <Historia20
@@ -310,12 +313,29 @@ export function Marca({
         {/* ═══════════ ③ CÓMO APARECES ═══════════
             Consecuencia, no decisión. Lo único que se elige aquí es un
             color por papel; el resto se copia y se pega. */}
-        {seccion === 'apareces' && !b && (
-          <Caja titulo="Cómo apareces" apoyo="Consecuencia de lo anterior.">
+        {seccion === 'brandbook' && (
+          <>
+            <HojaDeMarca e={e} cliente={resumenCliente} />
+
+            {b && (
+              <div className="flex justify-end print:hidden">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="rounded-lg border border-neutral-300 bg-cream px-4 py-2.5 text-[12.5px] font-semibold text-neutral-700 transition-colors hover:border-salvaje hover:text-salvaje-deep"
+                >
+                  Imprimir mi brand book
+                </button>
+              </div>
+            )}
+          </>
+        )}
+        {seccion === 'brandbook' && !b && (
+          <Caja titulo="El resto de tu brand book" apoyo="Consecuencia de lo anterior.">
             <PorGenerar que="Tus colores, tus pilares, tu bio, tus posts y tus destacadas" />
           </Caja>
         )}
-        {seccion === 'apareces' && b && (
+        {seccion === 'brandbook' && b && (
           <>
             <Caja
               titulo="Tus colores"

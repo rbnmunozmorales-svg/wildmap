@@ -544,3 +544,34 @@
   }
 }
 
+/**
+ * IMPRESIÓN.
+ *
+ * El brand book se imprime para tenerlo al lado mientras se publica.
+ * En papel no pinta nada el menú, ni la barra de arriba, ni los
+ * botones: solo el contenido.
+ */
+@media print {
+  /* `print:hidden` ya lo genera Tailwind, aqui solo el marco. */
+  nav,
+  header.h-topbar {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  /* El marco recorta con overflow para que el menu no scrollee. En
+     papel eso cortaria la hoja por la primera pagina. */
+  main,
+  main > div {
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  /* Que no se parta una tarjeta entre dos paginas. */
+  section {
+    break-inside: avoid;
+  }
+}
