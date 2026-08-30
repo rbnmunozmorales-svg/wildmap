@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Método — Dashboard Agosto 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#FAF8F5;--card:#fff;--text:#1a1a1a;--muted:#6b6b6b;--border:#e8e4df;--granate:#993C1D;--granate-light:#FAECE7;--gold:#C9A84C;--gold-light:#FDF6E3;--teal:#1D9E75;--teal-light:#E1F5EE;--red:#A32D2D;--red-light:#FCEBEB;--purple:#534AB7;--purple-light:#EEEDFE;--amber:#BA7517;--amber-light:#FAEEDA;--blue:#378ADD;--blue-light:#E6F1FB}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.header{background:linear-gradient(135deg,#993C1D 0%,#712B13 100%);color:#fff;padding:2.5rem 2rem 0;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-50%;right:-20%;width:400px;height:400px;border-radius:50%;background:rgba(201,168,76,0.08)}
+.header h1{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:0.2rem}
+.header p{opacity:0.8;font-size:0.9rem;margin-bottom:1.2rem}
+.tabs{display:flex;gap:0;justify-content:center;position:relative;bottom:-1px}
+.tab{padding:10px 24px;font-size:0.85rem;font-weight:500;cursor:pointer;border-radius:10px 10px 0 0;color:rgba(255,255,255,0.6);transition:all 0.2s;border:none;background:transparent}
+.tab:hover{color:rgba(255,255,255,0.9);background:rgba(255,255,255,0.08)}
+.tab.active{color:var(--text);background:var(--bg);font-weight:700}
+.tab-content{display:none;padding:2rem;max-width:1200px;margin:0 auto}
+.tab-content.active{display:block}
+.container{max-width:1200px;margin:0 auto}
+.section-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:600;margin:2rem 0 1rem;color:var(--granate);display:flex;align-items:center;gap:10px}
+.section-title::before{content:'';width:4px;height:26px;background:var(--granate);border-radius:2px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:1.5rem}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center;transition:transform 0.2s}
+.kpi:hover{transform:translateY(-2px)}
+.kpi-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:2px}
+.kpi-value{font-size:1.8rem;font-weight:700}
+.kpi-sub{font-size:0.75rem;color:var(--muted);margin-top:2px}
+.kpi-granate .kpi-value{color:var(--granate)}
+.kpi-teal .kpi-value{color:var(--teal)}
+.kpi-purple .kpi-value{color:var(--purple)}
+.kpi-gold .kpi-value{color:var(--gold)}
+.kpi-amber .kpi-value{color:var(--amber)}
+.kpi-red .kpi-value{color:var(--red)}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:1.5rem}
+@media(max-width:768px){.chart-row{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
+.chart-card h3{font-size:0.9rem;font-weight:600;margin-bottom:0.8rem}
+.chart-wrap{position:relative;height:280px}
+.chart-card.full{grid-column:1/-1}
+.tbl-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.25rem;overflow-x:auto;margin-bottom:1.5rem}
+table.dtable{width:100%;border-collapse:collapse;font-size:0.8rem}
+table.dtable th{text-align:left;padding:8px 10px;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);border-bottom:2px solid var(--border);font-weight:500}
+table.dtable td{padding:7px 10px;border-bottom:1px solid var(--border)}
+table.dtable tr:last-child td{border-bottom:none}
+table.dtable tr:hover{background:var(--granate-light)}
+.tag{display:inline-block;font-size:0.62rem;padding:2px 8px;border-radius:20px;font-weight:500}
+.tag-pm{background:var(--purple-light);color:var(--purple)}
+.tag-am{background:var(--teal-light);color:#085041}
+.tag-live{background:var(--granate-light);color:var(--granate);animation:pulse 2s infinite}
+.tag-new{background:var(--purple-light);color:var(--purple)}
+.tag-left{background:var(--red-light);color:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.72rem;font-weight:500}
+.badge-on{background:var(--teal-light);color:var(--teal)}
+.badge-off{background:var(--bg);color:var(--muted)}
+.badge-good{background:var(--teal-light);color:var(--teal)}
+.badge-warn{background:var(--amber-light);color:var(--amber)}
+.badge-bad{background:var(--red-light);color:var(--red)}
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:1.5rem}
+.insight{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.1rem;border-left:4px solid var(--granate)}
+.insight h4{font-size:0.85rem;font-weight:600;margin-bottom:4px}
+.insight p{font-size:0.8rem;color:var(--muted);line-height:1.5}
+.live-border{border:2px solid var(--granate);position:relative}
+.live-badge{position:absolute;top:-10px;left:20px;background:var(--granate);color:#fff;font-size:0.62rem;padding:2px 12px;border-radius:20px;font-weight:700;letter-spacing:0.1em}
+.progress-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin:4px 0}
+.progress-fill{height:100%;border-radius:4px}
+.footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:0.75rem;border-top:1px solid var(--border);margin-top:2rem}
+.funnel{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:1rem 0}
+.funnel-step{text-align:center;padding:10px 16px;border-radius:12px;min-width:100px}
+.funnel-step .num{font-size:1.6rem;font-weight:700;display:block}
+.funnel-step .lbl{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.06em;opacity:0.8}
+.funnel-arrow{font-size:1.2rem;color:var(--muted)}
+.scenario-card{border-radius:12px;padding:1rem;text-align:center}
+.scenario-card .sc-label{font-size:0.62rem;text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:2px}
+.scenario-card .sc-detail{font-size:0.68rem;color:var(--muted)}
+.scenario-card .sc-main{font-size:0.9rem;font-weight:500;margin:4px 0}
+.scenario-card .sc-big{font-size:1.6rem;font-weight:700;margin-top:4px}
+.scenario-card .sc-unit{font-size:0.68rem}
+.search-box{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:0.85rem;width:100%;max-width:300px;margin-bottom:1rem;font-family:inherit;background:var(--card)}
+.search-box:focus{outline:none;border-color:var(--granate)}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>El Método — Agosto 2026</h1>
+<p>Dashboard · ✅ D1 cerrado (31, 76%) · ✅ D2 cerrado (29, 94% D1→D2, pico 100% récord) · 🔴 D3 EN VIVO · Domingo 30 agosto · D3 Ahora: 26 (19:24h, 90% D2→D3, pico 30) · 📞 enlace de llamada compartido en chat, enlace de venta a punto de enviarse · 9 reservas confirmadas · sin ventas aún (se confirman esta semana)</p>
+<div class="tabs">
+<div class="tab active" onclick="switchTab('overview')">Resumen</div>
+<div class="tab" onclick="switchTab('attendees2')">Asistentes</div>
+<div class="tab" onclick="switchTab('retention')">Retención</div>
+<div class="tab" onclick="switchTab('forecast')">Previsión ventas</div>
+<div class="tab" onclick="switchTab('history')">Histórico</div>
+</div>
+</div>
+
+<!-- ==================== TAB 1: OVERVIEW ==================== -->
+<div class="tab-content active" id="tab-overview">
+<div class="section-title">D3 EN VIVO — Agosto 2026</div>
+<div class="kpi-grid">
+<div class="kpi kpi-granate"><div class="kpi-label">D3 Ahora</div><div class="kpi-value">26</div><div class="kpi-sub">19:24h — 90% D2→D3 (pico 30, 17:44h)</div></div>
+<div class="kpi kpi-teal"><div class="kpi-label">Cámara on</div><div class="kpi-value">10</div><div class="kpi-sub">38%</div></div>
+<div class="kpi kpi-purple"><div class="kpi-label">Momento clave</div><div class="kpi-value">📞 Enlace de llamada compartido</div><div class="kpi-sub">19:24h · el enlace de venta está a punto de enviarse</div></div>
+<div class="kpi kpi-amber"><div class="kpi-label">Captados</div><div class="kpi-value">168</div><div class="kpi-sub">Grupo de difusión (D1)</div></div>
+<div class="kpi kpi-gold"><div class="kpi-label">€/captado</div><div class="kpi-value">6,5€</div><div class="kpi-sub">1.100€ invertidos</div></div>
+</div>
+
+<div class="chart-row">
+<div class="chart-card">
+<h3>Curva D3 Agosto — en directo</h3>
+<div class="chart-wrap"><canvas id="chartD1Live"></canvas></div>
+</div>
+<div class="chart-card">
+<h3>Pico D1 por evento</h3>
+<div class="chart-wrap"><canvas id="chartPicoComp"></canvas></div>
+</div>
+</div>
+
+<div class="section-title">Tracking por captura — Agosto 2026</div>
+<div class="tbl-card">
+<table class="dtable">
+<thead><tr><th>Hora</th><th>Total</th><th>Cam. on</th><th>Cam. off</th><th>Nuevos</th><th>Salieron</th><th>Nota</th></tr></thead>
+<tbody>
+<tr style="background:var(--gold-light)"><td colspan="7" style="font-weight:700;text-align:center;color:var(--gold)">— DÍA 1 · VIERNES 28 AGOSTO —</td></tr>
+<tr><td style="font-weight:500">17:03h</td><td style="font-weight:700;color:var(--granate)">32</td><td>12 (38%)</td><td>20 (62%)</td><td>—</td><td>—</td><td>Arranque D1. 1.100€ invertidos, 168 captados en el grupo. Lina: "en cuanto pueda activo cámara". Juan Yunquera: "me faltaban 20 años para nacer" 😂</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:500">17:14h</td><td style="font-weight:700;color:var(--granate)">37</td><td>13 (35%)</td><td>24 (65%)</td><td style="color:var(--purple)">+7</td><td style="color:var(--red)">-2</td><td>Rubén comparte pantalla. Rodrigo enciende cámara. Entran Gerardo Sanchez Londoño, raul ramos, Montse Taboada, Miriam, Irina, Laura y Vir Dotto. Salen Tere Dyogui y Mi Coach En Madrid (cuenta compartida).</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:700">17:30h</td><td style="font-weight:700;color:var(--granate)">40</td><td>13 (33%)</td><td>27 (67%)</td><td style="color:var(--purple)">+4</td><td style="color:var(--red)">-1</td><td style="font-weight:700;color:var(--granate)">🔥 Chat muy positivo: Manuel Asensio "Gracias Salvaje!!! Brutal ese regalo", Irina "Sois un gran equipo de dos🥷", anais "Me encanta que sea tan de tu a tu". Sale Laura. Entran OPPO CPH2631, moto g15, Carlos Almela Lopez y Maria López.</td></tr>
+<tr><td style="font-weight:500">17:42h</td><td style="font-weight:700;color:var(--granate)">41</td><td>14 (34%)</td><td>27 (66%)</td><td style="color:var(--purple)">+3</td><td style="color:var(--red)">-2</td><td>Carlos Almela Lopez enciende cámara. Rubén lanza pregunta con opciones numéricas — buena participación (anais "2 y 3", moto g15 "2", varios responden Sí/No). Salen Sagrario Camacho y Maria López. Entran Cristina F, Alejandro y Aritz Carrera Barrio.</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:500">18:07h</td><td style="font-weight:700;color:var(--granate)">37</td><td>15 (41%)</td><td>22 (59%)</td><td style="color:var(--purple)">+1</td><td style="color:var(--red)">-5</td><td>Baja desde el pico de 41. Rubén cuenta una metáfora sobre diamantes (amor duradero, resistencia). Chat entusiasta: raul ramos "Que grande Ruben👏", Pilar Vila "EL BENEFICIO ES LA COSECHA DE SATISFACCION". Vuelve Sagrario Camacho. Salen Carlos Almela Lopez, OPPO CPH2631, iPhone de Maria Yolanda, Marta y Alejandro.</td></tr>
+<tr><td style="font-weight:500">18:17h</td><td style="font-weight:700;color:var(--granate)">37</td><td>14 (38%)</td><td>23 (62%)</td><td>—</td><td>—</td><td>Sala estable: sin entradas ni salidas en 10 min — mismos 37 asistentes que a las 18:07h. Cristina F apaga cámara.</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:500">18:30h</td><td style="font-weight:700;color:var(--granate)">35</td><td>12 (34%)</td><td>23 (66%)</td><td>—</td><td style="color:var(--red)">-2</td><td>Salen Montse Taboada ("Muy interesante pero me tengo que marchar", 18:24) y moto g15. Vir Dotto se reconecta desde el móvil (18:26) y apaga cámara; también apaga Pilar Vila. Chat activo: Tíscar Romera ❤️ (18:20), Pilar Vila "Invertiste nuevamente en aprendizaje hacia el futuro" (18:22), Mila "Me ha encantado, 'No vengo de una familia RICA, pero una familia RICA va venir de mí'" (18:27).</td></tr>
+<tr><td style="font-weight:500">18:45h</td><td style="font-weight:700;color:var(--granate)">35</td><td>15 (43%)</td><td>20 (57%)</td><td style="color:var(--purple)">+2</td><td style="color:var(--red)">-2</td><td>Total estable (35) pero con movimiento: salen Glòria Sacasas e Irina, vuelve moto g15 y entra Miriam Bedoya (nueva). Encienden cámara Paqui Ruiz Heras y Pilar Vila; Cristina F (ahora "Cristina Lopez") también enciende cámara. Apaga Tíscar Romera. Momento emotivo en el chat: Juan Yunquera comparte que "soy adicto en recuperación y llevo 30 años sin consumir, tratando con adictos en recuperación en ayuda mutua" y que "ahora quiero profesionalizarlo para ganar dinero y vivir de mi pasión" — raul ramos responde "La conoxco, es amiga mía, que fuerte".</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:500">18:59h</td><td style="font-weight:700;color:var(--granate)">36</td><td>12 (33%)</td><td>24 (67%)</td><td style="color:var(--purple)">+2</td><td style="color:var(--red)">-1</td><td>Sale Rodrigo con despedida en el chat: "Me tengo que ir!!! Mañana nos vemos. Lo siento!" (18:53) — apunta a que volverá para D2. Entra jose cesar (nuevo). Tíscar Romera reactiva cámara; Sagrario Camacho y Pilar Vila la apagan (Pilar Vila aparece ahora con el nombre "Roberto" en su recuadro). Tíscar Romera deja una reflexión sobre la historia de Juan Yunquera: "Lo que cuentas es importante, muchas veces no nos hemos parado a reconocer el verdadero valor que tenemos..." (18:52).</td></tr>
+<tr><td style="font-weight:500">19:21h</td><td style="font-weight:700;color:var(--granate)">33</td><td>12 (36%)</td><td>21 (64%)</td><td>—</td><td style="color:var(--red)">-2</td><td>Salen raul ramos y Paqui Ruiz Heras — esta última se despide: "Tengo que salir, veré el resto grabado y por supuesto mañana cuenta conmigo" (19:18), confirmando que vuelve en D2. Encienden cámara Sagrario Camacho, Gerardo Sanchez Londoño y jose cesar; apaga Tíscar Romera (tras un "GRACIASSS!" muy efusivo, 19:17). Pilar Vila vuelve a aparecer con su nombre real. Chat animado sobre la duración del evento (Manuel Asensio bromeando "son masterclass de maratón") y Vir Dotto tomando apuntes: "Hook - contexto - valor - CTA 🙌".</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:500">19:36h</td><td style="font-weight:700;color:var(--granate)">32</td><td>11 (34%)</td><td>21 (66%)</td><td>—</td><td style="color:var(--red)">-1</td><td>Sale Sagrario Camacho. Tíscar Romera enciende cámara; jose cesar la apaga. Ana comparte en el chat el enlace y contraseña del entregable del Día 1 ("el-metodo-salvaje.vercel.app", con pregunta sobre el nombre) para que la gente empiece a rellenarlo. Pilar Vila pide que repitan lo que están explicando; moto g15 confirma que sigue viendo la sesión.</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">19:41h · CIERRE D1</td><td style="font-weight:700;color:var(--granate)">31</td><td>11 (35%)</td><td>20 (65%)</td><td>—</td><td style="color:var(--red)">-1</td><td>🏁 Cierre de D1: 31 presentes (76% del pico de 41), tras 2h38min de sesión. Sale Jorge lopez. jose cesar reenciende cámara, Tíscar Romera la apaga. La gente va completando el entregable del Día 1: Mila confirma "Hecho" (19:37), jose cesar agradece la ayuda de la IA (19:38). Cierre con chat muy activo (19:37-19:53h): oleada de agradecimientos y despedidas — Cristina Lopez, Rosaana Cañadas, Sonia Martorell, Maitane, Mila, Anaïs C.L., Deborah Postigo, Pilar Vila, Vir Dotto, Manuel Asensio, Marian Sabanés, Adriana, olalla, Miriam Bedoya, Charo Parra Puyadas, CRIS y Gerardo Sanchez Londoño se despiden agradeciendo el valor de la sesión. El host confirma D2: mañana 11:00h ("GRACIAS A TOD@S!! NOS VEMOS MAÑANA A LAS 11:00H"). Sin reservas ni llamadas todavía — D2 arranca mañana 11:00h, D3 pendiente.</td></tr>
+<tr style="background:var(--gold-light)"><td colspan="7" style="font-weight:700;text-align:center;color:var(--gold)">— DÍA 2 · SÁBADO 29 AGOSTO —</td></tr>
+<tr><td style="font-weight:500">17:02h · ARRANQUE D2</td><td style="font-weight:700;color:var(--granate)">20</td><td>10 (50%)</td><td>10 (50%)</td><td>—</td><td>—</td><td>Arranque D2: 20 presentes — 65% de retención D1→D2 (2ª mejor de la historia tras Abril, 69%), aunque es normal que suba en los primeros 30-40 min como pasó en D1 (32→41). Solo 13 de los 31 que cerraron D1 están ya conectados a esta hora; vuelven Paqui Ruiz Heras, Rodrigo, Carlos Almela Lopez y Jorge lopez (habían salido antes del cierre D1). Entran Suge Sanher y Thelma (nuevos) y Anabel (<span class="tag tag-new">Posible repetición</span> asistente recurrente de Mayo y Julio D3).</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:500">17:06h</td><td style="font-weight:700;color:var(--granate)">24</td><td>11 (46%)</td><td>13 (54%)</td><td style="color:var(--purple)">+4</td><td>—</td><td>Sube a 24 — ya 77% de retención D1→D2 (superaría el récord de Abril, 69%). Vuelven Gerardo Sanchez Londoño y Adriana (estaban en el cierre de D1). Entran Mariano y María José Santamaría (nuevos). Anaïs C.L. y Rodrigo apagan cámara; encienden CRIS y Paqui Ruiz Heras. Chat activo: Anaïs C.L. 💃💃💃💃, Suge Sanher "Crear", Deborah Postigo 🙌✨. Ana comenta en el chat sobre "ese éxito maravilloso" de Mariano (17:04).</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:700">17:15h</td><td style="font-weight:700;color:var(--granate)">29</td><td>10 (34%)</td><td>19 (66%)</td><td style="color:var(--purple)">+5</td><td>—</td><td style="font-weight:700;color:var(--granate)">🔥 Sube a 29 — 94% de retención D1→D2, prácticamente todo el cierre de D1 ha vuelto (récord histórico, muy por encima del anterior mejor, Abril 69%). Vuelven Lina, Rosaana Cañadas, Cristina F, Maitane y Carmel Vilanova. Apagan cámara Ana, Adriana y Mariano; encienden Anaïs C.L. y Rodrigo. Chat con testimonio muy positivo de CRIS (17:13): "Me sirvió mucho para retomar mi marca y para sentarme a decidir y a focalizar antes de empezar con la estructura".</td></tr>
+<tr><td style="font-weight:500">17:29h</td><td style="font-weight:700;color:var(--granate)">30</td><td>9 (30%)</td><td>21 (70%)</td><td>—</td><td>—</td><td>Sube a 30 — 97% de retención D1→D2, otro récord. Vuelve "Mi Coach En Madrid Raúl Ramos" (dispositivo/cuenta compartida que había salido de D1 muy pronto, 17:14h). Anaïs C.L. apaga cámara. Chat animado sobre visualización: CRIS "te refieres a sentirlo lo más posible en el cuerpo? como si ya lo tuvieras?" (17:16), Suge Sanher "Justo me estaba imaginando jjj" (17:15), Charo Parra Puyadas "Me veo mas cerca, ayer me ayudo a aclararme 🥰" (17:15).</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">17:50h</td><td style="font-weight:700;color:var(--granate)">31</td><td>11 (35%)</td><td>20 (65%)</td><td style="color:var(--purple)">+3</td><td style="color:var(--red)">-2</td><td style="font-weight:700;color:var(--granate)">🎯 Llega a 31 — 100% de retención D1→D2, iguala exactamente el número de cierre de D1. Salen Carlos Almela Lopez y Cristina F. Entran ISRAEL CASERO (<span class="tag tag-new">Posible repetición</span> mismo nombre que asistente de Julio D3, comodín muy activo entonces), y vuelven de D1 moto g15 y Aritz Carrera Barrio. Encienden cámara Ana, "Mi Coach En Madrid" y Mila; apaga Paqui Ruiz Heras. Chat con debate personal muy activo: Vir D "Vivo en Tenerife. Siempre de vacaciones 😌" (17:42), María José Santamaría "Llevo meses atascada con esto" (17:47), Charo Parra Puyadas "Me acabas de abrir el cielo: bajar lo que hago a tierra, mediumnidad y guía espiritual, gracias" (17:48).</td></tr>
+<tr><td style="font-weight:500">17:57h</td><td style="font-weight:700;color:var(--granate)">31</td><td>10 (32%)</td><td>21 (68%)</td><td>—</td><td>—</td><td>Se mantiene en 31 (100%) pero con movimiento: sale "Mi Coach En Madrid" y entra raul ramos (la persona, no el dispositivo — vuelve de D1, había salido a las 19:21h). Rodrigo apaga cámara.</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:500">~17:57h</td><td style="font-weight:700;color:var(--granate)">31</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Corrección importante: Mariano, ISRAEL CASERO, Anaïs C.L. y Paqui Ruiz Heras son todos <strong>clientes antiguos</strong> (ya habían comprado en eventos anteriores) — ninguno es venta nueva de este evento. Todavía no se ha cerrado ninguna venta en Agosto; reservas y compras se sabrán la semana que viene, durante las llamadas de venta. D3 aún pendiente.</td></tr>
+<tr><td style="font-weight:500">18:14h</td><td style="font-weight:700;color:var(--granate)">31</td><td>10 (32%)</td><td>21 (68%)</td><td>—</td><td>—</td><td>Se mantiene en 31 (100%): sale Mariano (cliente antiguo) y entra Pilar Vila (vuelve de D1). Ana apaga cámara; Rodrigo la enciende. Chat con momento fuerte: Juan Yunquera repite su historia de recuperación de adicciones y las ganas de dedicarse a ayudar a otros (18:07) — Suge Sanher "Me siento identificada 😢😢" (18:09), Rodrigo "Eso es exactamente lo que me pasa..." (18:09). Charo Parra Puyadas lanza una pregunta de negocio: "Pero como vendes algo que no tienes?" (18:08).</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:500">18:29h</td><td style="font-weight:700;color:var(--granate)">31</td><td>11 (35%)</td><td>20 (65%)</td><td>—</td><td>—</td><td>Se mantiene en 31 (100%), mismo grupo — Rosaana Cañadas enciende cámara. Chat con contenido estructurado: María José Santamaría resume "ALKIMIA del ser: 4 fases — Liberar, Enfocar, Integrar, Encarnar" (18:21); Suge Sanher pregunta "Como dices la regla del negocio" (18:23), señal de interés en la parte comercial.</td></tr>
+<tr><td style="font-weight:500">18:45h</td><td style="font-weight:700;color:var(--granate)">30</td><td>13 (43%)</td><td>17 (57%)</td><td>—</td><td style="color:var(--red)">-1</td><td>Baja a 30 — 97% de retención D1→D2 (el pico sigue siendo 31, 100%). Sale Carmel Vilanova. Encienden cámara Ana, Lina, Vir Dotto y Pilar Vila; apagan Paqui Ruiz Heras y Mila. Chat: Rodrigo agradece a Rubén "me estás dando un montón de ideas... en ese punto también venía bloqueado" (18:36), señal de conexión fuerte con el contenido.</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:500">19:00h</td><td style="font-weight:700;color:var(--granate)">30</td><td>12 (40%)</td><td>18 (60%)</td><td style="color:var(--purple)">+1</td><td style="color:var(--red)">-1</td><td>Se mantiene en 30 (97%): sale Aritz Carrera Barrio y entra Miriam Belin (nueva, no confundir con "Miriam" ni "Miriam Bedoya" de D1). Mila enciende cámara; raul ramos y Rosaana Cañadas la apagan. Chat con contenido de negocio: María José Santamaría cuenta "Yo vendí 3 po 1200 en 1a1" y pregunta cómo pasarlo a formato grupal, "¿Cuánto lo pondrías?" (18:54) — venta de su propio negocio, no de El Método. Lina activa en el chat (18:51: "yo", "todos los días me lo pregunto").</td></tr>
+<tr><td style="font-weight:500">19:15h</td><td style="font-weight:700;color:var(--granate)">29</td><td>14 (48%)</td><td>15 (52%)</td><td>—</td><td style="color:var(--red)">-1</td><td>Baja a 29 — 94% de retención D1→D2 (pico sigue en 31, 100%). Sale Miriam Belin (paso breve, ~15 min). Encienden cámara raul ramos y Yuby Leina Bocarejo Toro. Chat: María José Santamaría "Me refleja jajaja" (19:13).</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:500">19:30h</td><td style="font-weight:700;color:var(--granate)">29</td><td>14 (48%)</td><td>15 (52%)</td><td style="color:var(--purple)">+1</td><td style="color:var(--red)">-1</td><td>Se mantiene en 29 (94%): sale ISRAEL CASERO (cliente antiguo) y entra Gina Carmona (nueva). Gerardo Sanchez Londoño apaga cámara; Rosaana Cañadas la enciende (mismo total, 14). Chat con conversación de negocio muy activa en torno a la inversión: Mila "Dolor porque mi yo no tenía dinero" (19:21), María José Santamaría pregunta "Cuánto tiempo serían esos programas?" (19:26), Vir Dotto "placer, inversión, no es un gasto" (19:27), Rodrigo "Inversion" (19:27), Suge Sanher "Inversión y preparación" (19:27) — señales claras de interés comercial creciente.</td></tr>
+<tr><td style="font-weight:500">19:39h</td><td style="font-weight:700;color:var(--granate)">29</td><td>12 (41%)</td><td>17 (59%)</td><td>—</td><td>—</td><td>Se mantiene en 29 (94%), mismo grupo. Adriana enciende cámara; Mila, Yuby y Rosaana Cañadas la apagan. Rubén comparte el enlace de recursos de D2 (el-metodo-salvaje.vercel.app/dia2.html, contraseña MIOBRADEARTE) y un link de música a petición de raul ramos, quien reconoce al host en el chat: "Eres Ruben Muñoz, ya te vi WOW" (19:32).</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">~19:39h · CIERRE D2</td><td style="font-weight:700;color:var(--granate)">29</td><td>12 (41%)</td><td>17 (59%)</td><td>—</td><td>—</td><td>🏁 Cierre de D2: 29 presentes (94% del cierre de D1, pico 100% récord histórico), tras 2h37min de sesión. D3 queda pendiente. Primeras 6 reservas confirmadas vía Calendly ("Entrevista de Acceso"): Gerardo Sanchez Londoño (lun 31, 10:45h), Virginia Dotto/Vir Dotto (vie 4 sep, 11:30h), jorgelina (lun 31, 14:30h — no vista en las capturas de Zoom, posible del grupo de difusión), Suge Sánchez Hernández/Suge Sanher (mar 1 sep, 13:00h), raul ramos oval/raul ramos (lun 31, 09:15h), Deborah Postigo (lun 31, 13:00h). Compras aún sin confirmar — se sabrán tras las llamadas.</td></tr>
+<tr><td style="font-weight:500">~20:18h · Reserva</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>📞 7ª reserva confirmada vía Calendly: Cristina María García Gutiérrez (dom 30 ago, 15:00h) — posible coincidencia con CRIS o Cristina F/Lopez de D2 (nombre completo no confirmado del todo). Las reservas siguen entrando tras el cierre del evento.</td></tr>
+<tr style="background:var(--gold-light)"><td colspan="7" style="font-weight:700;text-align:center;color:var(--gold)">— DÍA 3 · DOMINGO 30 AGOSTO —</td></tr>
+<tr><td style="font-weight:500">17:01h · ARRANQUE D3</td><td style="font-weight:700;color:var(--granate)">18</td><td>11 (61%)</td><td>7 (39%)</td><td>—</td><td>—</td><td>Arranque D3: 18 presentes — 62% de retención D2→D3 (18/29 del cierre de D2). Vuelven de D2: Ana, Deborah Postigo, Sonia Martorell, Mila, Rodrigo, Paqui Ruiz Heras, Jorge lopez, olalla, Adriana, CRIS, Thelma, Carolina Rivera y Vir Dotto. Vuelven tras haber salido pronto en D2: Cristina Lopez y Carlos Almela Lopez (ambos salieron ~17:50h D2), Carmel Vilanova (salió ~18:45h D2). Entra monic (nueva en Agosto).</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:700">17:14h</td><td style="font-weight:700;color:var(--granate)">24</td><td>15 (63%)</td><td>9 (37%)</td><td style="color:var(--purple)">+6</td><td>—</td><td>🔥 Sube a 24 — 83% de retención D2→D3. Entran (vuelven de D2) Suge Sanher, Lina, Pilar Vila, María José Santamaría y Rosaana Cañadas, y entra Yurahi Gutiérrez (nueva en Agosto). monic enciende cámara. El host da la bienvenida en el chat: "Buenos dias!!! Bienvenidos al dia 3 del Método!!!" — CRIS responde con cariño (16:51, 16:55) y el host la saluda por su nombre.</td></tr>
+<tr><td style="font-weight:500">17:30h</td><td style="font-weight:700;color:var(--granate)">28</td><td>15 (54%)</td><td>13 (46%)</td><td style="color:var(--purple)">+5</td><td style="color:var(--red)">-1</td><td>Sube a 28 — 97% de retención D2→D3, prácticamente iguala el cierre de D2 (29). Sale Carlos Almela Lopez. Entran (vuelven de D2) Gerardo Sanchez Londoño y Maitane. Nuevas en Agosto: Yolanda Botero y Maria. Entra también Cristina F, como tile aparte de Cristina Lopez (ya presente) — no confirmado si es cuenta duplicada de la misma persona o una asistente distinta. Chat: Paqui Ruiz Heras menciona a @paquiruizheras (17:07).</td></tr>
+<tr style="background:var(--gold-light)"><td style="font-weight:700">17:44h</td><td style="font-weight:700;color:var(--granate)">30</td><td>15 (50%)</td><td>15 (50%)</td><td style="color:var(--purple)">+2</td><td>—</td><td style="font-weight:700;color:var(--granate)">🎯 Sube a 30 — 103% de retención D2→D3, supera ya el cierre de D2 (29). Sin salidas. Vuelve de D2 Anabel (<span class="tag tag-new">Posible repetición</span> asistente recurrente de Mayo D1+D2+D3 y Julio D3). Entra Alexander, nuevo en Agosto (posible variante de "Alejandro", que estuvo brevemente en D1 — no confirmado). María José Santamaría enciende cámara.</td></tr>
+<tr><td style="font-weight:500">18:00h</td><td style="font-weight:700;color:var(--granate)">28</td><td>14 (50%)</td><td>14 (50%)</td><td style="color:var(--purple)">+1</td><td style="color:var(--red)">-3</td><td>Baja a 28 (97% D2→D3, pico se mantiene en 30). Salen Cristina Lopez (se despide en el chat: "Ruben muy agradecida, se me ha complicado la mañana y me tengo que ir...", 17:49), Cristina F y Alexander. Vuelve de D2 Charo Parra Puyadas. María José Santamaría pregunta en el chat "puedes repetir la estructura?" (17:56).</td></tr>
+<tr><td style="font-weight:500">18:15h</td><td style="font-weight:700;color:var(--granate)">28</td><td>14 (50%)</td><td>14 (50%)</td><td style="color:var(--purple)">+1</td><td style="color:var(--red)">-1</td><td>Se mantiene en 28 (97% D2→D3): sale Yurahi Gutiérrez y entra Irina, vuelve de D1 (<span class="tag tag-new">Posible repetición</span> mismo nombre que clienta de Julio, Irina Llorens). Chat con dudas de contenido muy activas: monic "volver a ser la persona que eran" (18:06), CRIS "organización de espacios" (18:07) y pide a Rubén repetir "la P del medio" (dos nombres apuntados distintos), monic "promesa" / "problema /promesa/prueba" (18:09), CRIS "GRACIAS Monic!" (18:09). Momento emotivo: Pilar Vila "Se me caen las lágrimas de la EMOCIÓN" (18:14).</td></tr>
+<tr style="background:var(--purple-light)"><td style="font-weight:700">18:34h</td><td style="font-weight:700;color:var(--granate)">27</td><td>13 (48%)</td><td>14 (52%)</td><td style="color:var(--purple)">+1</td><td style="color:var(--red)">-2</td><td style="font-weight:700;color:var(--purple)">🛒 Empieza la venta. Baja a 27 (93% D2→D3, pico se mantiene en 30). Salen Rosaana Cañadas y Carolina Rivera. Vuelve moto g15 (dispositivo, vuelve de D2). Deborah Postigo apaga cámara.</td></tr>
+<tr><td style="font-weight:500">19:00h</td><td style="font-weight:700;color:var(--granate)">27</td><td>11 (41%)</td><td>16 (59%)</td><td style="color:var(--purple)">+2</td><td style="color:var(--red)">-2</td><td>Se mantiene en 27 (93% D2→D3) durante la venta. Salen Irina y moto g15; vuelven a entrar Rosaana Cañadas y Carolina Rivera (habían salido a las 18:34h). Apagan cámara María José Santamaría y Paqui Ruiz Heras. Chat animado con juego/dinámica: María José Santamaría "yo soy nutria y Golden" (18:54), Lina "leon" (19:00), monic "leon o golden" (19:00), Suge Sanher "Captor" (19:00).</td></tr>
+<tr style="background:var(--purple-light)"><td style="font-weight:700">19:24h</td><td style="font-weight:700;color:var(--granate)">26</td><td>10 (38%)</td><td>16 (62%)</td><td>—</td><td style="color:var(--red)">-1</td><td style="font-weight:700;color:var(--purple)">📞 Se comparte en el chat el enlace para reservar llamada: "Reserva tu llamada aquí: calendly.com/emprendimientosalvaje/1110k". Baja a 26 (90% D2→D3): sale Maria. Deborah Postigo sigue el juego del chat: "Leona" (19:00). Según nos avisa Anha, el enlace de venta está a punto de enviarse.</td></tr>
+<tr><td style="font-weight:500">~19:30h · Reserva</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>📞 8ª reserva confirmada vía Calendly: Rodrigo Cassaniti (lun 31 ago, 07:45h) — probable coincidencia con "Rodrigo", presente en D1/D2/D3. Además llega un nuevo email de Gerardo Sanchez Londoño (mar 1 sep, 14:30h) — parece una reprogramación de su reserva original (lun 31, 10:45h) más que una reserva adicional; no se suma como reserva nueva, se actualiza su horario.</td></tr>
+<tr><td style="font-weight:500">~19:35h · Reserva</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>📞 9ª reserva confirmada vía Calendly: Carmel Vilanova (mié 2 sep, 13:00h) — coincide con "Carmel Vilanova", presente en D2/D3.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ==================== TAB: ATTENDEES ==================== -->
+<div class="tab-content" id="tab-attendees2">
+<div class="section-title">Agosto 2026 — Asistentes D3 (en vivo)</div>
+<div class="kpi-grid">
+<div class="kpi kpi-granate"><div class="kpi-label">D3 Ahora</div><div class="kpi-value">26</div><div class="kpi-sub">19:24h — 90% retención D2→D3 (pico 30)</div></div>
+<div class="kpi kpi-teal"><div class="kpi-label">Cámara on</div><div class="kpi-value">10</div><div class="kpi-sub">38%</div></div>
+<div class="kpi kpi-purple"><div class="kpi-label">Compras</div><div class="kpi-value">0</div><div class="kpi-sub">Sin ventas aún — 📞 9 reservas ya confirmadas</div></div>
+<div class="kpi kpi-amber"><div class="kpi-label">Captados</div><div class="kpi-value">168</div><div class="kpi-sub">1.100€ invertidos (6,5€/captado)</div></div>
+</div>
+
+<div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px">🟢 = cámara on · ⚫ = cámara off · 💬 = activo en chat</div>
+
+<div class="tbl-card" style="overflow-x:auto;border:2px solid var(--granate);margin-bottom:1.5rem">
+<h4 style="font-size:0.85rem;font-weight:600;margin-bottom:8px">D3 · EN VIVO — 19:24h, 26 presentes (90% de retención D2→D3, pico 30) · 📞 enlace de llamada compartido, enlace de venta a punto de enviarse</h4>
+<table class="dtable">
+<thead><tr><th>#</th><th>Nombre</th><th style="text-align:center">Cámara</th><th>Chat / Notas</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="font-weight:500">Rubén SALVAJE</td><td style="text-align:center">🟢</td><td>Anfitrión</td></tr>
+<tr><td>2</td><td style="font-weight:500">Ana | Unique Investment</td><td style="text-align:center">🟢</td><td>Coanfitrión <span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr><td>3</td><td style="font-weight:500">Deborah Postigo</td><td style="text-align:center">⚫</td><td>📞 <strong>Reserva confirmada</strong> (lun 31 ago, 13:00h) <span class="tag tag-new">Vuelve de D2</span> Apaga cámara 18:34</td></tr>
+<tr><td>4</td><td style="font-weight:500">Sonia Martorell</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D2</span> <span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Mayo</td></tr>
+<tr><td>5</td><td style="font-weight:500">Mila</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr><td>6</td><td style="font-weight:500">Rodrigo</td><td style="text-align:center">🟢</td><td>📞 <strong>Reserva confirmada</strong> (Rodrigo Cassaniti, lun 31 ago, 07:45h) <span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr style="background:var(--teal-light);opacity:0.6"><td>7</td><td style="font-weight:500">Cristina Lopez</td><td style="text-align:center;color:var(--red)">✗ 17:49h</td><td><span class="tag tag-new">Vuelve de D2</span> Había salido pronto en D2 (~17:50h, como "Cristina F") — vuelve para D3 · 💬 "Ruben muy agradecida, se me ha complicado la mañana y me tengo que ir..." (17:49) — se despide y sale</td></tr>
+<tr><td>8</td><td style="font-weight:500">Paqui Ruiz Heras</td><td style="text-align:center">⚫</td><td>👤 <strong>Clienta antigua</strong> (ya había comprado antes) <span class="tag tag-new">Vuelve de D2</span> Apaga cámara 19:00</td></tr>
+<tr><td>9</td><td style="font-weight:500">Jorge lopez</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr><td>10</td><td style="font-weight:500">olalla</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr><td>11</td><td style="font-weight:500">Adriana</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr><td>12</td><td style="font-weight:500">CRIS</td><td style="text-align:center">🟢</td><td>📞 <strong>Posible reserva</strong> (Cristina María García Gutiérrez — no confirmado del todo) <span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr style="background:var(--purple-light)"><td>13</td><td style="font-weight:500">monic</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nueva en Agosto</span> Entró 17:01, enciende cámara 17:14, la apaga 19:24 · 💬 "leon o golden" (19:00)</td></tr>
+<tr><td>14</td><td style="font-weight:500">Thelma</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr style="background:var(--teal-light);opacity:0.6"><td>15</td><td style="font-weight:500">Carlos Almela Lopez</td><td style="text-align:center;color:var(--red)">✗ ~17:30h</td><td><span class="tag tag-new">Vuelve de D2</span> Había salido pronto en D2 (~17:50h) — vuelve para D3, entra 17:01, sale de nuevo ~17:30h</td></tr>
+<tr><td>16</td><td style="font-weight:500">Carolina Rivera</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> <span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Julio D3 · Salió ~18:34h, volvió a entrar 19:00h</td></tr>
+<tr><td>17</td><td style="font-weight:500">Vir Dotto</td><td style="text-align:center">⚫</td><td>📞 <strong>Reserva confirmada</strong> (Virginia Dotto, vie 4 sep 11:30h) <span class="tag tag-new">Vuelve de D2</span></td></tr>
+<tr style="background:var(--teal-light)"><td>18</td><td style="font-weight:500">Carmel Vilanova</td><td style="text-align:center">⚫</td><td>📞 <strong>Reserva confirmada</strong> (mié 2 sep, 13:00h) <span class="tag tag-new">Vuelve de D2</span> Había salido antes del cierre D2 (~18:45h) — vuelve para D3</td></tr>
+<tr style="background:var(--gold-light)"><td>19</td><td style="font-weight:500">Suge Sanher</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 17:14</td></tr>
+<tr style="background:var(--gold-light)"><td>20</td><td style="font-weight:500">Lina</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 17:14</td></tr>
+<tr style="background:var(--gold-light)"><td>21</td><td style="font-weight:500">Pilar Vila</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 17:14, apagó cámara 17:30</td></tr>
+<tr style="background:var(--gold-light)"><td>22</td><td style="font-weight:500">María José Santamaría</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 17:14, enciende cámara 17:44, la apaga 19:00 · 💬 "sii", "yo soy nutria y Golden", "mas nutria", "jaajjaja" (18:54)</td></tr>
+<tr style="background:var(--gold-light)"><td>23</td><td style="font-weight:500">Rosaana Cañadas</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 17:14 · Salió ~18:34h, volvió a entrar 19:00h</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>24</td><td style="font-weight:500">Yurahi Gutiérrez</td><td style="text-align:center;color:var(--red)">✗ ~18:15h</td><td><span class="tag tag-new">Nueva en Agosto</span> Entró 17:14 · Salió</td></tr>
+<tr style="background:var(--teal-light)"><td>25</td><td style="font-weight:500">Gerardo Sanchez Londoño</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 17:30, apaga cámara 19:24</td></tr>
+<tr style="background:var(--teal-light)"><td>26</td><td style="font-weight:500">Yolanda Botero</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nueva en Agosto</span> Entró 17:30</td></tr>
+<tr style="background:var(--teal-light);opacity:0.6"><td>27</td><td style="font-weight:500">Maria</td><td style="text-align:center;color:var(--red)">✗ ~19:24h</td><td><span class="tag tag-new">Nueva en Agosto</span> Entró 17:30 (posible relación con "Maria López", que entró y salió en D1 el mismo día — no confirmado) · Salió</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>28</td><td style="font-weight:500">Cristina F</td><td style="text-align:center;color:var(--red)">✗ ~18:00h</td><td><span class="tag tag-new">Entró 17:30</span> Tile aparte de Cristina Lopez (fila 7) — no confirmado si era cuenta duplicada o una asistente distinta · Salió</td></tr>
+<tr style="background:var(--purple-light)"><td>29</td><td style="font-weight:500">Maitane</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 17:30</td></tr>
+<tr style="background:var(--teal-light)"><td>30</td><td style="font-weight:500">Anabel</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> <span class="tag tag-new">Posible repetición</span> Asistente recurrente de Mayo (D1+D2+D3) y Julio D3 · Entró 17:44</td></tr>
+<tr style="background:var(--teal-light);opacity:0.6"><td>31</td><td style="font-weight:500">Alexander</td><td style="text-align:center;color:var(--red)">✗ ~18:00h</td><td><span class="tag tag-new">Nueva en Agosto</span> Entró 17:44 (posible variante de "Alejandro", que estuvo brevemente en D1 — no confirmado) · Salió</td></tr>
+<tr style="background:var(--gold-light)"><td>32</td><td style="font-weight:500">Charo Parra Puyadas</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D2</span> Entró 18:00</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>33</td><td style="font-weight:500">Irina</td><td style="text-align:center;color:var(--red)">✗ ~19:00h</td><td><span class="tag tag-new">Vuelve de D1</span> <span class="tag tag-new">Posible repetición</span> Mismo nombre que clienta de Julio (Irina Llorens) · Entró 18:15, salió ~19:00h</td></tr>
+<tr style="background:var(--red-light);opacity:0.6"><td>34</td><td style="font-weight:500">moto g15</td><td style="text-align:center;color:var(--red)">✗ ~19:00h</td><td><span class="tag tag-new">Vuelve de D2</span> Dispositivo · Entró 18:34, salió ~19:00h</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="section-title" style="font-size:1.1rem;opacity:0.7">Histórico — Asistentes D2 Agosto (cerrado, 37 únicos)</div>
+<details style="margin-bottom:1.5rem">
+<summary style="cursor:pointer;font-size:0.85rem;color:var(--muted);padding:8px 0">Ver cierre D2 completo (29 presentes, 94% D1→D2, pico 100% récord, 37 nombres únicos pasaron por D2) ▼</summary>
+<div style="font-size:0.75rem;color:var(--muted);margin:8px 0">🟢 = cámara on · ⚫ = cámara off · 💬 = activo en chat</div>
+<div class="tbl-card" style="overflow-x:auto;border:2px solid var(--granate);margin-bottom:1.5rem">
+<h4 style="font-size:0.85rem;font-weight:600;margin-bottom:8px">D2 · CERRADO ~19:39h — 29 presentes (94% de retención D1→D2, pico 100% récord histórico) · 📞 9 reservas · sin ventas confirmadas aún</h4>
+<table class="dtable">
+<thead><tr><th>#</th><th>Nombre</th><th style="text-align:center">Cámara</th><th>Chat / Notas</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="font-weight:500">Rubén SALVAJE</td><td style="text-align:center">🟢</td><td>Anfitrión</td></tr>
+<tr><td>2</td><td style="font-weight:500">Ana | Unique Investment</td><td style="text-align:center">🟢</td><td>Coanfitrión · Apagó cámara 17:15, la volvió a encender 17:50, la apagó de nuevo 18:14, la volvió a encender 18:45</td></tr>
+<tr><td>3</td><td style="font-weight:500">Juan Yunquera</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D1</span></td></tr>
+<tr><td>4</td><td style="font-weight:500">Suge Sanher</td><td style="text-align:center">🟢</td><td>📞 <strong>Reserva confirmada</strong> (Suge Sánchez Hernández, mar 1 sep 13:00h) <span class="tag tag-new">Nuevo en D2</span> 💬 "Yo oo" (17:00)</td></tr>
+<tr><td>5</td><td style="font-weight:500">Sonia Martorell</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D1</span> <span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Mayo</td></tr>
+<tr style="background:var(--purple-light)"><td>6</td><td style="font-weight:500">Anaïs C. L.</td><td style="text-align:center">⚫</td><td>👤 <strong>Clienta antigua</strong> (ya había comprado antes — no es venta de este evento) <span class="tag tag-new">Vuelve de D1</span> <span class="tag tag-new">Posible repetición</span> Mismo nombre que candidata fuerte de Julio D3 · Apagó cámara 17:06, la volvió a encender 17:15, la apagó de nuevo 17:29 · 💬 💃💃💃💃 (17:04)</td></tr>
+<tr><td>7</td><td style="font-weight:500">olalla</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D1</span></td></tr>
+<tr><td>8</td><td style="font-weight:500">Paqui Ruiz Heras</td><td style="text-align:center">⚫</td><td>👤 <strong>Clienta antigua</strong> (ya había comprado antes — no es venta de este evento) <span class="tag tag-new">Vuelve de D1</span> Había salido de D1 a las 19:21h despidiéndose ("cuenta conmigo mañana") — cumple lo que dijo, enciende cámara 17:06, la apaga 17:50, la vuelve a encender 18:14, la apaga de nuevo 18:45 <span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Julio D3</td></tr>
+<tr><td>9</td><td style="font-weight:500">Rodrigo</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D1</span> Había salido de D1 a las 18:59h despidiéndose ("mañana nos vemos") — cumple lo que dijo. Apagó cámara 17:06, la volvió a encender 17:15, la apagó de nuevo 17:57, la volvió a encender 18:14 · 💬 "Rubén. Me estás dando un montón de ideas.... En ese punto también venía bloqueado" (18:36)</td></tr>
+<tr><td>10</td><td style="font-weight:500">CRIS</td><td style="text-align:center">🟢</td><td>📞 <strong>Posible reserva</strong> (Cristina María García Gutiérrez, dom 30 ago 15:00h — no confirmado del todo, también podría ser Cristina F/Lopez) <span class="tag tag-new">Vuelve de D1</span> Enciende cámara 17:06 · 💬 "Me sirvió mucho para retomar mi marca y para sentarme a decidir y a focalizar antes de empezar con la estructura" (17:13)</td></tr>
+<tr><td>11</td><td style="font-weight:500">Mila</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span> Enciende cámara 17:50, la apaga 18:45, la vuelve a encender 19:00, la apaga de nuevo 19:39</td></tr>
+<tr><td>12</td><td style="font-weight:500">Deborah Postigo</td><td style="text-align:center">⚫</td><td>📞 <strong>Reserva confirmada</strong> (lun 31 ago, 13:00h) <span class="tag tag-new">Vuelve de D1</span> (tenía cámara on en D1, ahora off)</td></tr>
+<tr style="opacity:0.6"><td>13</td><td style="font-weight:500">Carlos Almela Lopez</td><td style="text-align:center;color:var(--red)">✗ ~17:50h</td><td><span class="tag tag-new">Vuelve de D1</span> Había salido de D1 a las 18:07h, volvió para D2 y salió de nuevo antes de las 17:50h</td></tr>
+<tr><td>14</td><td style="font-weight:500">Thelma</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nuevo en D2</span></td></tr>
+<tr><td>15</td><td style="font-weight:500">Anabel</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nueva en Agosto</span> <span class="tag tag-new">Posible repetición</span> Asistente recurrente de Mayo (D1+D2+D3) y Julio D3</td></tr>
+<tr><td>16</td><td style="font-weight:500">Charo Parra Puyadas</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span></td></tr>
+<tr><td>17</td><td style="font-weight:500">Yuby Leina Bocarejo Toro</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span> (nombre completo visible ahora, antes "Yuby") · Enciende cámara 19:15, la apaga 19:39</td></tr>
+<tr><td>18</td><td style="font-weight:500">Carolina Rivera</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span> <span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Julio D3</td></tr>
+<tr><td>19</td><td style="font-weight:500">Jorge lopez</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span> Había salido justo al cierre de D1 (19:41h)</td></tr>
+<tr><td>20</td><td style="font-weight:500">Vir D 🌺</td><td style="text-align:center">🟢</td><td>📞 <strong>Reserva confirmada</strong> (Virginia Dotto, vie 4 sep 11:30h) <span class="tag tag-new">Vuelve de D1</span> (antes "Vir Dotto") · Enciende cámara 18:45</td></tr>
+<tr style="background:var(--purple-light)"><td>21</td><td style="font-weight:500">María José Santamaría</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nueva en Agosto</span> Entró 17:06</td></tr>
+<tr style="background:var(--purple-light)"><td>22</td><td style="font-weight:500">Gerardo Sanchez Londoño</td><td style="text-align:center">⚫</td><td>📞 <strong>Reserva confirmada</strong> (mar 1 sep, 14:30h — posible reprogramación de su reserva original del lun 31, 10:45h, no confirmado del todo) <span class="tag tag-new">Vuelve de D1</span> Entró 17:06 · Apaga cámara 19:30</td></tr>
+<tr style="background:var(--purple-light)"><td>23</td><td style="font-weight:500">Adriana</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:06 con cámara on, la apagó 17:15, la vuelve a encender 19:39</td></tr>
+<tr style="background:var(--teal-light);opacity:0.6"><td>24</td><td style="font-weight:500">Mariano</td><td style="text-align:center;color:var(--red)">✗ ~18:14h</td><td>👤 <strong>Cliente antiguo</strong> (ya había comprado antes — no es venta de este evento) <span class="tag tag-new">Nuevo en Agosto</span> Entró 17:06 con cámara on, la apagó 17:15 · Ana comenta en el chat: "Justo esta mañana hemos hablado de ese éxito maravilloso Mariano ❤️" (17:04)</td></tr>
+<tr style="background:var(--teal-light)"><td>25</td><td style="font-weight:500">Lina</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:15, enciende cámara 18:45</td></tr>
+<tr style="background:var(--teal-light)"><td>26</td><td style="font-weight:500">Rosaana Cañadas</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:15, enciende cámara 18:29, la apaga 19:00, la vuelve a encender 19:30, la apaga de nuevo 19:39</td></tr>
+<tr style="background:var(--teal-light);opacity:0.6"><td>27</td><td style="font-weight:500">Cristina F</td><td style="text-align:center;color:var(--red)">✗ ~17:50h</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:15 (antes "Cristina Lopez") — salió de nuevo antes de las 17:50h</td></tr>
+<tr style="background:var(--teal-light)"><td>28</td><td style="font-weight:500">Maitane</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:15</td></tr>
+<tr style="background:var(--teal-light);opacity:0.6"><td>29</td><td style="font-weight:500">Carmel Vilanova</td><td style="text-align:center;color:var(--red)">✗ ~18:45h</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:15 — salió antes de las 18:45h</td></tr>
+<tr style="background:var(--gold-light);opacity:0.6"><td>30</td><td style="font-weight:500">Mi Coach En Madrid Raúl Ramos</td><td style="text-align:center;color:var(--red)">✗ ~17:57h</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:29 con cámara off, la encendió 17:50, salió de nuevo antes de las 17:57h · Cuenta/dispositivo compartido</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>31</td><td style="font-weight:500">ISRAEL CASERO</td><td style="text-align:center;color:var(--red)">✗ ~19:30h</td><td>👤 <strong>Cliente antiguo</strong> (ya había comprado antes — no es venta de este evento) <span class="tag tag-new">Nuevo en Agosto</span> Entró 17:50, salió ~19:30h <span class="tag tag-new">Posible repetición</span> Mismo nombre que comodín D1 muy activo de Julio D3 ("YO" "Gracias")</td></tr>
+<tr style="background:var(--red-light)"><td>32</td><td style="font-weight:500">moto g15</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:50 · Dispositivo</td></tr>
+<tr style="background:var(--red-light);opacity:0.6"><td>33</td><td style="font-weight:500">Aritz Carrera Barrio</td><td style="text-align:center;color:var(--red)">✗ ~19:00h</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 17:50 — salió antes de las 19:00h</td></tr>
+<tr style="background:var(--purple-light)"><td>34</td><td style="font-weight:500">raul ramos</td><td style="text-align:center">🟢</td><td>📞 <strong>Reserva confirmada</strong> (raul ramos oval, lun 31 ago 09:15h) <span class="tag tag-new">Vuelve de D1</span> Entró 17:57 — la persona (no el dispositivo "Mi Coach En Madrid"), había salido de D1 a las 19:21h ("Que grande Ruben👏") · Apaga cámara 19:00, la vuelve a encender 19:15 · 💬 Reconoce al host: "Eres Ruben Muñoz, ya te vi WOW" (19:32)</td></tr>
+<tr style="background:var(--gold-light)"><td>35</td><td style="font-weight:500">Pilar Vila</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Vuelve de D1</span> Entró 18:14, enciende cámara 18:45 · En D1 fue muy activa en el chat ("EL BENEFICIO ES LA COSECHA DE SATISFACCION", "Podéis repetir lo que estáis haciendo, porfa?")</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>36</td><td style="font-weight:500">Miriam Belin</td><td style="text-align:center;color:var(--red)">✗ ~19:15h</td><td><span class="tag tag-new">Nueva en D2</span> Entró 19:00, salió ~19:15h (paso breve) — no confundir con "Miriam" (#36 de D1) ni "Miriam Bedoya" (D1), nombres distintos</td></tr>
+<tr style="background:var(--gold-light)"><td>37</td><td style="font-weight:500">Gina Carmona</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nueva en D2</span> Entró 19:30</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<div class="section-title" style="font-size:1.1rem;opacity:0.7">Histórico — Asistentes D1 Agosto (cerrado, 48 únicos)</div>
+<details style="margin-bottom:1.5rem">
+<summary style="cursor:pointer;font-size:0.85rem;color:var(--muted);padding:8px 0">Ver cierre D1 completo (31 presentes, 76% del pico, 48 nombres únicos pasaron por D1) ▼</summary>
+<div style="font-size:0.75rem;color:var(--muted);margin:8px 0">🟢 = cámara on · ⚫ = cámara off · 💬 = activo en chat</div>
+<div class="tbl-card" style="overflow-x:auto;border:2px solid var(--granate);margin-bottom:1.5rem">
+<h4 style="font-size:0.85rem;font-weight:600;margin-bottom:8px">D1 · CERRADO 19:41h — 31 presentes, 76% del pico (✅ arrancó con 32 a las 17:03h, pico de 41 a las 17:42h, cierre 31 a las 19:41h)</h4>
+<table class="dtable">
+<thead><tr><th>#</th><th>Nombre</th><th style="text-align:center">Cámara</th><th>Chat / Notas</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="font-weight:500">Rubén SALVAJE</td><td style="text-align:center">🟢</td><td>Anfitrión</td></tr>
+<tr><td>2</td><td style="font-weight:500">Ana | Unique Investment</td><td style="text-align:center">🟢</td><td>Coanfitrión</td></tr>
+<tr><td>3</td><td style="font-weight:500">Sonia Martorell</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Mayo (llamada reservada entonces) · 💬 🔥 (17:26)</td></tr>
+<tr><td>4</td><td style="font-weight:500">Deborah Postigo</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>5</td><td style="font-weight:500">Anaïs C. L.</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Posible repetición</span> Mismo nombre que candidata fuerte de Julio D3 (salió sin reservar) · 💬 "Me encanta que sea tan de tu a tu" (17:27), "Me encanta esta música!!" (18:00) · Apagó cámara 18:07</td></tr>
+<tr><td>6</td><td style="font-weight:500">olalla</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr style="opacity:0.6"><td>7</td><td style="font-weight:500">Tere Dyogui</td><td style="text-align:center;color:var(--red)">✗ 17:14h</td><td>Salió</td></tr>
+<tr><td>8</td><td style="font-weight:500">Tíscar Romera</td><td style="text-align:center">⚫</td><td>Apagó cámara 18:45, volvió a encenderla 18:59, apagó 19:21, volvió a encenderla 19:36, apagó de nuevo 19:41 (cierre D1) · 💬 "Lo que cuentas es importante, muchas veces no nos hemos parado a reconocer el verdadero valor que tenemos y que tiene lo que hacemos y nos dejamos llevar por la seguridad de otros" (18:52, en respuesta a Juan Yunquera), "GRACIASSS!" (19:17)</td></tr>
+<tr style="background:var(--gold-light)"><td>9</td><td style="font-weight:500">Juan Yunquera</td><td style="text-align:center">🟢</td><td>💬 "me faltaban 20 años para nacer" (17:02) · "tengo una buena idea y estoy empezando a ponerla en marcha" (17:36) · momento emotivo (18:33): "soy adicto en recuperación y llevo 30 años sin consumir y tratando con adictos en recuperación en ayuda mutua", "ahora quiero profesionalizarlo para ganar dinero y vivir de mi pasión" (18:34) — raul ramos responde "La conoxco, es amiga mía, que fuerte" (18:37)</td></tr>
+<tr><td>10</td><td style="font-weight:500">Adriana</td><td style="text-align:center">⚫</td><td>Cámara off 17:30</td></tr>
+<tr><td>11</td><td style="font-weight:500">Pilar Vila</td><td style="text-align:center">⚫</td><td>💬 "EL BENEFICIO ES LA COSECHA DE SATISFACCION" (18:02), "Invertiste nuevamente en aprendizaje hacia el futuro" (18:22), "Podéis repetir lo que estáis haciendo, porfa?" (19:35) · Apagó cámara 18:30, volvió a encenderla 18:45, apagó de nuevo 18:59 (su recuadro aparece como "Roberto" ese tramo), vuelve a mostrar su nombre real 19:21</td></tr>
+<tr style="opacity:0.6"><td>12</td><td style="font-weight:500">iPhone de Maria Yolanda Bo...</td><td style="text-align:center;color:var(--red)">✗ 18:07h</td><td>Dispositivo — salió</td></tr>
+<tr><td>13</td><td style="font-weight:500">Mila</td><td style="text-align:center">⚫</td><td>💬 "Perfecto gracias!!!" (17:25), "Me ha encantado, 'No vengo de una familia RICA, pero una familia RICA va venir de mí'" (18:27), "Hecho" (19:37, confirma el entregable del Día 1)</td></tr>
+<tr style="opacity:0.6"><td>14</td><td style="font-weight:500">Rodrigo</td><td style="text-align:center;color:var(--red)">✗ 18:59h</td><td><span class="tag tag-new">Cámara on 17:14</span> 💬 "Me tengo que ir!!! Mañana nos vemos. Lo siento!" (18:53) — se despide apuntando a volver en D2</td></tr>
+<tr style="background:var(--purple-light)"><td>15</td><td style="font-weight:500">Manuel Asensio</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Posible repetición</span> Mismo nombre que comprador de Julio D3 — 💰 señal fuerte si es él · 💬 "Gracias Salvaje!!! Brutal ese regalo" (17:25)</td></tr>
+<tr style="opacity:0.6"><td>16</td><td style="font-weight:500">Sagrario Camacho</td><td style="text-align:center;color:var(--red)">✗ 19:36h</td><td>Salió 17:42h, volvió 18:07 con cámara on, la apagó 18:59, volvió a encenderla 19:21 · Salió</td></tr>
+<tr><td>17</td><td style="font-weight:500">1</td><td style="text-align:center">⚫</td><td>Nombre sin configurar</td></tr>
+<tr style="opacity:0.6"><td>18</td><td style="font-weight:500">Paqui Ruiz Heras</td><td style="text-align:center;color:var(--red)">✗ 19:21h</td><td><span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Julio D3 · Cámara on 18:45 · 💬 "Tengo que salir, veré el resto grabado y por supuesto mañana cuenta conmigo" (19:18) — confirma que vuelve en D2</td></tr>
+<tr style="opacity:0.6"><td>19</td><td style="font-weight:500">Marta</td><td style="text-align:center;color:var(--red)">✗ 18:07h</td><td>Salió</td></tr>
+<tr><td>20</td><td style="font-weight:500">Maitane</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>21</td><td style="font-weight:500">CRIS</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Cámara on 17:30</span></td></tr>
+<tr><td>22</td><td style="font-weight:500">Carmel Vilanova</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr style="opacity:0.6"><td>23</td><td style="font-weight:500">Jorge lopez</td><td style="text-align:center;color:var(--red)">✗ 19:41h</td><td>Salió antes del cierre de D1</td></tr>
+<tr><td>24</td><td style="font-weight:500">Carolina Rivera</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Julio D3 (salió sin reservar)</td></tr>
+<tr><td>25</td><td style="font-weight:500">Gianella Legnani</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr style="background:var(--gold-light)"><td>26</td><td style="font-weight:500">Lina</td><td style="text-align:center">⚫</td><td>💬 "en cuanto pueda activo cámara" (17:02)</td></tr>
+<tr style="opacity:0.6"><td>27</td><td style="font-weight:500">Glòria Sacasas</td><td style="text-align:center;color:var(--red)">✗ 18:45h</td><td>Salió</td></tr>
+<tr><td>28</td><td style="font-weight:500">Charo Parra Puyadas</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr style="opacity:0.6"><td>29</td><td style="font-weight:500">Mi Coach En Madrid Raúl R...</td><td style="text-align:center;color:var(--red)">✗ 17:14h</td><td>Cuenta/dispositivo compartido — salió</td></tr>
+<tr><td>30</td><td style="font-weight:500">Yuby</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>31</td><td style="font-weight:500">Marian Sabanés</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Cámara on 17:30</span> 💬 "Buenísimo! / siii" (18:00)</td></tr>
+<tr><td>32</td><td style="font-weight:500">Rosaana Cañadas</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr style="background:var(--purple-light)"><td>33</td><td style="font-weight:500">Gerardo Sanchez Londoño</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 17:14</span> Apagó cámara 17:30, la volvió a encender 19:21</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>34</td><td style="font-weight:500">raul ramos</td><td style="text-align:center;color:var(--red)">✗ 19:21h</td><td><span class="tag tag-new">Entró 17:14</span> 💬 "Que grande Ruben👏" (18:00), "La conoxco, es amiga mía, que fuerte" (18:37) · Salió</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>35</td><td style="font-weight:500">Montse Taboada</td><td style="text-align:center;color:var(--red)">✗ 18:30h</td><td><span class="tag tag-new">Entró 17:14</span> 💬 "Muy interesante pero me tengo que marchar" (18:24) — salió</td></tr>
+<tr style="background:var(--purple-light)"><td>36</td><td style="font-weight:500">Miriam</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 17:14</span></td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>37</td><td style="font-weight:500">Irina</td><td style="text-align:center;color:var(--red)">✗ 18:45h</td><td><span class="tag tag-new">Entró 17:14</span> <span class="tag tag-new">Posible repetición</span> Mismo nombre que clienta de Julio (Irina Llorens) · 💬 "Sois un gran equipo de dos🥷" (17:28) · Salió</td></tr>
+<tr style="opacity:0.6"><td>38</td><td style="font-weight:500">Laura</td><td style="text-align:center;color:var(--red)">✗ 17:30h</td><td><span class="tag tag-new">Posible repetición</span> Mismo nombre que asistente de Mayo · Entró 17:14, salió 17:30</td></tr>
+<tr style="background:var(--purple-light)"><td>39</td><td style="font-weight:500">Vir Dotto</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 17:14</span> 💬 "muy bueno!!" (17:25), "me conecto desde el móvil" (18:26), "Hook - contexto - valor - CTA 🙌" (19:19, tomando apuntes) · Cámara on 18:07, apagó cámara 18:30 (reconexión móvil)</td></tr>
+<tr style="background:var(--gold-light);opacity:0.6"><td>40</td><td style="font-weight:500">OPPO CPH2631</td><td style="text-align:center;color:var(--red)">✗ 18:07h</td><td><span class="tag tag-new">Entró 17:30</span> Dispositivo — salió</td></tr>
+<tr style="background:var(--gold-light)"><td>41</td><td style="font-weight:500">moto g15</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 17:30</span> Dispositivo — salió 18:30, volvió a entrar 18:45 · 💬 "Si la se voy viendo" (19:34)</td></tr>
+<tr style="background:var(--gold-light);opacity:0.6"><td>42</td><td style="font-weight:500">Carlos Almela Lopez</td><td style="text-align:center;color:var(--red)">✗ 18:07h</td><td><span class="tag tag-new">Entró 17:30</span> Cámara on 17:42, salió 18:07</td></tr>
+<tr style="background:var(--gold-light);opacity:0.6"><td>43</td><td style="font-weight:500">Maria López</td><td style="text-align:center;color:var(--red)">✗ 17:42h</td><td><span class="tag tag-new">Entró 17:30</span> Salió</td></tr>
+<tr style="background:var(--purple-light)"><td>44</td><td style="font-weight:500">Cristina F (Cristina Lopez)</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 17:42</span> Cámara on 18:07, apagó 18:17, volvió a encenderla 18:45 — nombre completo visible ahora: Cristina Lopez</td></tr>
+<tr style="background:var(--purple-light);opacity:0.6"><td>45</td><td style="font-weight:500">Alejandro</td><td style="text-align:center;color:var(--red)">✗ 18:07h</td><td><span class="tag tag-new">Entró 17:42</span> Salió</td></tr>
+<tr style="background:var(--purple-light)"><td>46</td><td style="font-weight:500">Aritz Carrera Barrio</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 17:42</span></td></tr>
+<tr style="background:var(--teal-light)"><td>47</td><td style="font-weight:500">Miriam Bedoya</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 18:45</span> Nueva — distinta de "Miriam" (fila 36)</td></tr>
+<tr style="background:var(--teal-light)"><td>48</td><td style="font-weight:500">jose cesar</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 18:59</span> Cámara on 19:21, apagó cámara 19:36, la volvió a encender 19:41 · 💬 "Brutal la ayuda de la.iA, gracias" (19:38)</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<div class="section-title" style="font-size:1.1rem;opacity:0.7">Histórico — Julio 2026 (D3 cerrado)</div>
+<details style="margin-bottom:1.5rem">
+<summary style="cursor:pointer;font-size:0.85rem;color:var(--muted);padding:8px 0">Ver cierre D3 Julio y pool de conversión (18 presentes, 9 reservas, 1 venta) ▼</summary>
+<div style="font-size:0.75rem;color:var(--muted);margin:8px 0">🟢 = cámara on · ⚫ = cámara off · 💬 = activo en chat</div>
+<div class="tbl-card" style="overflow-x:auto;border:2px solid var(--granate);margin-bottom:1.5rem">
+<h4 style="font-size:0.85rem;font-weight:600;margin-bottom:8px">D3 · CIERRE 13:23h — 18 presentes (🏁 evento cerrado)</h4>
+<table class="dtable">
+<thead><tr><th>#</th><th>Nombre</th><th style="text-align:center">Cámara</th><th>Chat / Notas</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="font-weight:500">Rubén SALVAJE</td><td style="text-align:center">🟢</td><td>Anfitrión</td></tr>
+<tr><td>2</td><td style="font-weight:500">Ana | Unique Investment</td><td style="text-align:center">🟢</td><td>Coanfitrión</td></tr>
+<tr><td>3</td><td style="font-weight:500">naiad</td><td style="text-align:center">🟢</td><td>Pendiente de reservar — constante en chat</td></tr>
+<tr style="opacity:0.6"><td>4</td><td style="font-weight:500">Irina Llorens</td><td style="text-align:center;color:var(--red)">✗ 13:15h</td><td>Ya clienta (no compradora) · Se despidió: "gracias por tanto de nuevo!! 🙏❤️"</td></tr>
+<tr style="opacity:0.6"><td>5</td><td style="font-weight:500">Alteuritme.Terapias</td><td style="text-align:center;color:var(--red)">✗ 13:15h</td><td>Confirmó D3 ("hasta mañana" en D2) · Salió sin reservar</td></tr>
+<tr><td>6</td><td style="font-weight:500">Paqui Ruiz Heras</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr style="background:var(--gold-light)"><td>7</td><td style="font-weight:500">Marta10</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 11:07</span> 💰 Ya reservó (jue 23, 13:00)</td></tr>
+<tr><td>8</td><td style="font-weight:500">Susi</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 11:07</span> Ya cliente (no compradora)</td></tr>
+<tr style="background:var(--teal-light)"><td>9</td><td style="font-weight:500">Elena Ramos</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:07</span> 💰 Ya reservó (jue 23, 10:00) · Preguntó "¿Cómo puedo reservar llamada?" (11:27h) — ¡confirmado!</td></tr>
+<tr style="background:var(--gold-light)"><td>10</td><td style="font-weight:500">Aral Aisha</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 11:07</span> 💰 Reprogramó → mié 22 jul, 11:30</td></tr>
+<tr style="opacity:0.6"><td>11</td><td style="font-weight:500">Maribel</td><td style="text-align:center;color:var(--red)">✗ 13:23h</td><td><span class="tag tag-new">Entró 11:07</span> 💰 Ya reservó (lun 20, 16:00) — D1+D2+D3 completo, fiel y silenciosa. Salió tras confirmar reserva</td></tr>
+<tr><td>12</td><td style="font-weight:500">Sonia</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:07</span></td></tr>
+<tr style="background:var(--gold-light)"><td>13</td><td style="font-weight:500">Manuel Asensio</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:07</span> 💰 Ya reservó (lun 20, 17:30) · 💬 "Brutal!" muy activo. Apaga cámara 13:23h</td></tr>
+<tr style="background:var(--purple-light)"><td>14</td><td style="font-weight:500">Larry Forsgren</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nuevo D3</span></td></tr>
+<tr><td>15</td><td style="font-weight:500">Polya Petkova</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Entró 11:07</span></td></tr>
+<tr><td>16</td><td style="font-weight:500">ILONA</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>17</td><td style="font-weight:500">Andrea</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr style="opacity:0.6"><td>18</td><td style="font-weight:500">Yo Misma (- Pau)</td><td style="text-align:center;color:var(--red)">✗ 12:00h</td><td>💰 Ya reservó (jue 23, 15:15). Salió: "vine ayer a un cumpleaños, dormí 4h... veré la grabación mañana"</td></tr>
+<tr><td>19</td><td style="font-weight:500">Ana</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr style="opacity:0.6"><td>20</td><td style="font-weight:500">motorola moto g84 5G</td><td style="text-align:center;color:var(--red)">✗ 13:15h</td><td>Dispositivo</td></tr>
+<tr style="opacity:0.6"><td>21</td><td style="font-weight:500">Miriam</td><td style="text-align:center;color:var(--red)">✗ 13:00h</td><td><span class="tag tag-new">Entró 11:07</span> Comodín D1 — la más activa ("Yo soy millonaria") · 💬 "Que grande!" (12:23h) · Salió sin reservar</td></tr>
+<tr><td>22</td><td style="font-weight:500">Tania Marmolejo</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:07</span> Pendiente de reservar — "A tope!"</td></tr>
+<tr style="opacity:0.6"><td>23</td><td style="font-weight:500">Israel Casero</td><td style="text-align:center;color:var(--red)">✗ 13:15h</td><td><span class="tag tag-new">Entró 11:30</span> Ya cliente (no comprador) — comodín D1, segundo más activo ("YO" "Gracias")</td></tr>
+<tr style="opacity:0.6"><td>24</td><td style="font-weight:500">Carolina Rivera</td><td style="text-align:center;color:var(--red)">✗ 12:30h</td><td><span class="tag tag-new">Nueva D3 · 11:30</span> Salió antes de la venta, sin reservar</td></tr>
+<tr style="opacity:0.6"><td>25</td><td style="font-weight:500">Mon Roura</td><td style="text-align:center;color:var(--red)">✗ 13:23h</td><td><span class="tag tag-new">Entró 11:45</span> Volvió — nueva en D2 ("vibró!") · Salió sin reservar</td></tr>
+<tr style="background:var(--purple-light)"><td>26</td><td style="font-weight:500">S25 Ultra de Anabel</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:45</span> Dispositivo — Anabel (D1+D2+D3 histórico)</td></tr>
+<tr style="opacity:0.6"><td>27</td><td style="font-weight:500">Anaïs C. L.</td><td style="text-align:center;color:var(--red)">✗ 12:30h</td><td><span class="tag tag-new">Entró 12:00</span> 🔥 Candidata fuerte — salió justo antes de la venta, sin reservar aún</td></tr>
+<tr><td>28</td><td style="font-weight:500">Nadia</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nueva D3 · 12:15</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tbl-card" style="border-left:4px solid var(--gold);margin-bottom:1.5rem">
+<h4 style="font-size:0.9rem;font-weight:600;margin-bottom:4px">Pool de conversión D3 — CIERRE 13:23h (18 presentes, evento cerrado)</h4>
+<p style="font-size:0.8rem;color:var(--muted);line-height:1.6;margin-bottom:12px">De los 18 en sala: 4 ya tienen llamada reservada (Marta10, Aral, Manuel, Elena Ramos — Maribel confirmó y salió), 1 está fuera del pool por ser ya clienta (Susi, presente pero no compradora), 2 son anfitriones → quedan <strong style="color:var(--granate)">11 personas</strong> en sala como pool potencial. ⚠️ Salieron sin reservar (sí eran pool potencial): Anaïs C.L., Carolina Rivera, Miriam, Alteuritme.Terapias, Mon Roura.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div>
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--teal);font-weight:700;margin-bottom:6px">✅ Ya reservaron (4 en sala + 3 fuera)</div>
+<p style="font-size:0.8rem;line-height:1.9">
+Marta10 — jue 23, 13:00<br>
+Aral Aisha — mié 22, 11:30 (reprog.)<br>
+Manuel Asensio — lun 20, 17:30<br>
+Elena Ramos — jue 23, 10:00 <span style="color:var(--teal)">(¡nueva!)</span><br>
+<span style="color:var(--muted)">Maribel — lun 20, 16:00 <em>(confirmó y salió a las 13:23h)</em><br>
+Yo Misma (Pau) — jue 23, 15:15 <em>(salió del D3 a las 12:00h)</em><br>
+Naila Estornell — mié 22 jul, 10:00 (reprog.) <em>(no está en D3 ahora)</em></span>
+</p>
+</div>
+<div>
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--granate);font-weight:700;margin-bottom:6px">🎯 Pool potencial en sala — sin reservar (11)</div>
+<p style="font-size:0.8rem;line-height:1.9">
+naiad · Paqui Ruiz Heras · Sonia · Larry Forsgren · Polya Petkova · ILONA · Andrea · Ana · Tania Marmolejo · S25 Ultra (Anabel) · Nadia
+</p>
+<p style="font-size:0.72rem;color:var(--red);margin-top:6px">⚠️ Fuera de sala (salieron sin reservar): Anaïs C.L., Carolina Rivera, Miriam, Alteuritme.Terapias, Mon Roura</p>
+<p style="font-size:0.72rem;color:var(--muted);margin-top:4px">Irina e Israel Casero también salieron, pero ya son clientes (no compradores) — no cuentan como pool.</p>
+<p style="font-size:0.72rem;color:var(--muted);margin-top:6px">Excluidos del pool: Rubén y Ana (anfitriones), Irina, Susi (ya clientas), motorola moto g84 5G (dispositivo)</p>
+</div>
+</div>
+</div>
+</details>
+
+<div class="section-title" style="font-size:1.1rem;opacity:0.7">Histórico — Asistentes D1 Julio completo (41 únicos)</div>
+<details style="margin-bottom:1.5rem">
+<summary style="cursor:pointer;font-size:0.85rem;color:var(--muted);padding:8px 0">Ver lista completa D1 Julio (viernes 17) ▼</summary>
+<div class="tbl-card" style="overflow-x:auto;border:2px solid var(--granate)">
+<table class="dtable">
+<thead><tr><th>#</th><th>Nombre</th><th style="text-align:center">Cámara</th><th>Chat / Notas</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="font-weight:500">Rubén SALVAJE</td><td style="text-align:center">🟢</td><td>Anfitrión</td></tr>
+<tr><td>2</td><td style="font-weight:500">Ana | Unique Investment</td><td style="text-align:center">🟢</td><td>Coanfitrión</td></tr>
+<tr><td>3</td><td style="font-weight:500">Ana María Sanz Badía</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>4</td><td style="font-weight:500">Luciana Locuratolo</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>5</td><td style="font-weight:500">naiad</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>6</td><td style="font-weight:500">Xiaomi 220333QNY</td><td style="text-align:center">🟢</td><td>Dispositivo</td></tr>
+<tr><td>7</td><td style="font-weight:500">ISRAEL CASERO</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>8</td><td style="font-weight:500">Susi</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>9</td><td style="font-weight:500">Paqui Ruiz Heras</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>10</td><td style="font-weight:500">Polya Petkova</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>11</td><td style="font-weight:500">3ō Aral Aisha</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>12</td><td style="font-weight:500">maribel</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>13</td><td style="font-weight:500">Manuel Asensio</td><td style="text-align:center">🟢</td><td>💬 "Vamooooos!"</td></tr>
+<tr><td>14</td><td style="font-weight:500">Elena Ramos</td><td style="text-align:center">🟢</td><td>💬 "Olé vamos ahí"</td></tr>
+<tr><td>15</td><td style="font-weight:500">HONOR ABR-NX1</td><td style="text-align:center">⚫</td><td>Dispositivo</td></tr>
+<tr><td>16</td><td style="font-weight:500">Anaïs C. L.</td><td style="text-align:center">⚫</td><td>💬 "Vamos!!"</td></tr>
+<tr><td>17</td><td style="font-weight:500">Tonia</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>18</td><td style="font-weight:500">Marta AS</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>19</td><td style="font-weight:500">Rosalía Madrigal Moreno</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>20</td><td style="font-weight:500">Tina ✨ Noemi</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>21</td><td style="font-weight:500">SARA</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>22</td><td style="font-weight:500">Miriam Bedoya</td><td style="text-align:center">⚫</td><td>💬🔥 "Yo quiero" "Voy contigo" "Yo soy millonaria"</td></tr>
+<tr><td>23</td><td style="font-weight:500">almudena</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>24</td><td style="font-weight:500">Ana</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>25</td><td style="font-weight:500">Mihaela Aurelia Fercalo</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>26</td><td style="font-weight:500">Daniela Dodis</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>27</td><td style="font-weight:500">ILONA</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>28</td><td style="font-weight:500">José Luis Acevedo</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>29</td><td style="font-weight:500">Ma Isabel Eguez</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>30</td><td style="font-weight:500">Ana (2)</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>31</td><td style="font-weight:500">Luisa Pulgarin</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>32</td><td style="font-weight:500">Eugenia O</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>33</td><td style="font-weight:500">Carolina Rivera</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>34</td><td style="font-weight:500">Laura Genís Martín</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>35</td><td style="font-weight:500">eva wodnik</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>36</td><td style="font-weight:500">iPhone de Saioa</td><td style="text-align:center">⚫</td><td>Dispositivo</td></tr>
+<tr><td>37</td><td style="font-weight:500">ana solano</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr style="background:var(--purple-light)"><td>38</td><td style="font-weight:500">Raquel Cabra</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:16</span></td></tr>
+<tr style="background:var(--purple-light)"><td>39</td><td style="font-weight:500">Utilisateur de Zoom</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:16</span> Dispositivo</td></tr>
+<tr style="background:var(--purple-light)"><td>40</td><td style="font-weight:500">Andrea</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:31</span></td></tr>
+<tr style="background:var(--purple-light)"><td>41</td><td style="font-weight:500">Tania Marmolejo</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:31</span></td></tr>
+<tr style="background:var(--purple-light)"><td>42</td><td style="font-weight:500">Anabel</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Entró 11:31</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<div class="section-title" style="font-size:1.1rem;opacity:0.7">Histórico — Mayo 2026 (evento cerrado)</div>
+<details style="margin-bottom:1.5rem">
+<summary style="cursor:pointer;font-size:0.85rem;color:var(--muted);padding:8px 0">Ver asistentes Mayo 2026 (64 únicos · 13 reservas · D1+D2+D3) ▼</summary>
+<div class="tbl-card" style="overflow-x:auto">
+<table class="dtable">
+<thead><tr><th>#</th><th>Nombre</th><th style="text-align:center">D1</th><th style="text-align:center">Cám.</th><th style="text-align:center">D2</th><th style="text-align:center">Cám.</th><th style="text-align:center">D3</th><th style="text-align:center">Cám.</th><th>Notas</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="font-weight:500">Rubén SALVAJE</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>Anfitrión</td></tr>
+<tr><td>2</td><td style="font-weight:500">Anha Zuñiga</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>Coanfitrión</td></tr>
+<tr><td>3</td><td style="font-weight:500">Mario Rodríguez</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--muted)">—</td><td><span class="badge badge-good">📞 lun 25 · 01:45</span></td></tr>
+<tr><td>4</td><td style="font-weight:500">Fernández Montserrat</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>💬 D1 + D2</td></tr>
+<tr><td>5</td><td style="font-weight:500">Ana</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>💬 D3 "puerta abierta"</td></tr>
+<tr><td>6</td><td style="font-weight:500">Agurtzane</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td>💬 D1 <span class="badge badge-good">📞 dom 24 · 17:00</span></td></tr>
+<tr><td>7</td><td style="font-weight:500">Sonia Martorell</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td>💬 D1 <span class="badge badge-good">📞 lun 25 · 08:30</span></td></tr>
+<tr><td>8</td><td style="font-weight:500">PC Toñi Fernández</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>💬 D1+D2 <span class="badge badge-good">📞 CANCELÓ · reprogramar?</span></td></tr>
+<tr><td>9</td><td style="font-weight:500">Laura</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>💬 D1</td></tr>
+<tr><td>10</td><td style="font-weight:500">Jordi</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>💬 D1 "BRUTAL!!"</td></tr>
+<tr><td>11</td><td style="font-weight:500">María</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>💬 D1 <span class="badge badge-good">📞 lun 25 · 16:00</span></td></tr>
+<tr><td>12</td><td style="font-weight:500">Flor Gastaldi</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>13</td><td style="font-weight:500">A40 de Desislava</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--muted)">—</td><td>Entró tarde D1 y D2</td></tr>
+<tr><td>14</td><td style="font-weight:500">Rocío</td><td style="text-align:center">✅</td><td style="text-align:center">🟢→⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td></td></tr>
+<tr><td>15</td><td style="font-weight:500">Mar</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td>💬 D1 "que chasco irme"</td></tr>
+<tr><td>16</td><td style="font-weight:500">Nacho</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>17</td><td style="font-weight:500">Susi González</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td><span class="badge badge-good">📞 mié 27 · 11:00</span></td></tr>
+<tr><td>18</td><td style="font-weight:500">Brayan Leyva González</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--muted)">—</td><td></td></tr>
+<tr><td>19</td><td style="font-weight:500">Daniela</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td></td></tr>
+<tr><td>20</td><td style="font-weight:500">Victor Callejo</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--muted)">—</td><td><span class="badge badge-good">📞 jue 28 · 17:00</span></td></tr>
+<tr style="background:var(--purple-light)"><td>21</td><td style="font-weight:500">Juan</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td><span class="tag tag-new">Nuevo D2</span></td></tr>
+<tr style="background:var(--purple-light)"><td>22</td><td style="font-weight:500">TCL TAB 10s 4G 2022</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td><span class="tag tag-new">Nuevo D2</span></td></tr>
+<tr style="background:var(--purple-light)"><td>23</td><td style="font-weight:500">María Carballo</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td><span class="tag tag-new">Nuevo D2</span></td></tr>
+<tr style="background:var(--purple-light)"><td>24</td><td style="font-weight:500">Mary Toledo</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nuevo D2</span></td></tr>
+<tr style="background:var(--purple-light)"><td>25</td><td style="font-weight:500">Usuario de Zoom</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td><span class="tag tag-new">Nuevo D2</span></td></tr>
+<tr><td>26</td><td style="font-weight:500">Desi Zlatanova</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>💬 D1 <span class="badge badge-good">📞 sáb 30 · 14:00</span></td></tr>
+<tr><td>27</td><td style="font-weight:500">Tere</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td><span class="badge badge-good">📞 dom 24 · 18:30</span></td></tr>
+<tr><td>28</td><td style="font-weight:500">Heloísa Nunes</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>💬 D1 Volvió D2</td></tr>
+<tr><td>29</td><td style="font-weight:500">Anabel</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td>D1+D2+D3</td></tr>
+<tr><td>30</td><td style="font-weight:500">Rosa María</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td>Volvió D3. 💬 D1</td></tr>
+<tr><td>31</td><td style="font-weight:500">Adri</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td>Volvió D3</td></tr>
+<tr style="background:var(--purple-light)"><td>32</td><td style="font-weight:500">Sara</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td><span class="tag tag-new">Nueva D3</span></td></tr>
+<tr style="background:var(--red-light)"><td colspan="9" style="font-weight:600;color:var(--red);font-size:0.75rem;text-align:center;padding:10px">— NO ESTÁN EN D3 —</td></tr>
+<tr style="opacity:0.6"><td>33</td><td>Charo</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td>💬 D1 "estoy bloqueada"</td></tr>
+<tr style="opacity:0.6"><td>34</td><td>Corina Cerra</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Estuvo hasta 14:01h</td></tr>
+<tr style="opacity:0.6"><td>33</td><td>Isabela Elena Moraru</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>💬 D1 "Plena y maravillosa"</td></tr>
+<tr style="opacity:0.6"><td>36</td><td>Luna María Shelley</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>💬 "tengo mucho k contar"</td></tr>
+<tr style="opacity:0.6"><td>37</td><td>Cristina</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>38</td><td>Lilian Díaz</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>39</td><td>iPhone de Santos</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Dispositivo</td></tr>
+<tr style="opacity:0.6"><td>40</td><td>User</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Dispositivo</td></tr>
+<tr style="opacity:0.6"><td>41</td><td>Anka</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>42</td><td>Firea</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>43</td><td>Amarilis</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>44</td><td>Rita Paz Molina</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Salió a los 15 min D1</td></tr>
+<tr style="opacity:0.6"><td>45</td><td>Fatima Martín</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>46</td><td>Natatxa</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>47</td><td>Samsung SM-A217F</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Dispositivo</td></tr>
+<tr style="opacity:0.6"><td>48</td><td>MIRIAM Vílchez</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>49</td><td>A</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Dispositivo</td></tr>
+<tr style="opacity:0.6"><td>50</td><td>Alina</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>51</td><td>Nicole</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Estuvo 15 min D1</td></tr>
+<tr style="opacity:0.6"><td>52</td><td>Magda Yadira Olmedo</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Estuvo 15 min D1</td></tr>
+<tr style="opacity:0.6"><td>53</td><td>Adriana Mihaly</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Estuvo 15 min D1</td></tr>
+<tr style="opacity:0.6"><td>54</td><td>HONOR CRT-NX1</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Dispositivo. 5 min D1</td></tr>
+<tr style="opacity:0.6"><td>55</td><td>Vivi Castaño Ruiz</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Entró al final D1</td></tr>
+<tr style="opacity:0.6"><td>56</td><td>Elen Arevalo</td><td style="text-align:center">✅</td><td style="text-align:center">🟢</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td></td></tr>
+<tr style="opacity:0.6"><td>57</td><td>iPhone de Maria Gabriela</td><td style="text-align:center">✅</td><td style="text-align:center">⚫</td><td style="text-align:center;color:var(--red)">✗</td><td style="text-align:center">—</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center">—</td><td>Dispositivo</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tbl-card" style="border-left:4px solid var(--granate)">
+<h4 style="font-size:0.85rem;font-weight:600;margin-bottom:4px">Patrón: ¿quién llega al D3?</h4>
+<p style="font-size:0.8rem;color:var(--muted);line-height:1.6">De las 10 que reservaron llamada, 6 están en D3 (Toñi, Agurtzane, Sonia Martorell, María, Susi González, Fernández Montserrat). Rosa María y Adri no vinieron al D2 pero sí al D3. Sara es nueva — solo D3. El 100% de las que participaron activamente en el chat de los 3 días están aquí.</p>
+</div>
+</details>
+</div>
+
+<!-- ==================== TAB 3: RETENTION ==================== -->
+<div class="tab-content" id="tab-retention">
+<div class="section-title">Curvas de retención — Todos los eventos</div>
+<div class="chart-row">
+<div class="chart-card"><h3>Día 1 — Asistencia cada 15 min</h3><div class="chart-wrap"><canvas id="chartD1"></canvas></div></div>
+<div class="chart-card"><h3>Día 2 — Asistencia cada 15 min</h3><div class="chart-wrap"><canvas id="chartD2"></canvas></div></div>
+</div>
+<div class="chart-row">
+<div class="chart-card"><h3>Día 3 — Asistencia cada 15 min</h3><div class="chart-wrap"><canvas id="chartD3"></canvas></div></div>
+<div class="chart-card"><h3>Retención entre días (inicio)</h3><div class="chart-wrap"><canvas id="chartDays"></canvas></div></div>
+</div>
+
+<div class="section-title">Tabla comparativa</div>
+<div class="tbl-card">
+<table class="dtable">
+<thead><tr><th>Evento</th><th>Horario</th><th>Captación</th><th>Pico D1</th><th>Cierre D1</th><th>Ret. D1</th><th>Inicio D2</th><th>Inicio D3</th><th>Reservas</th><th>Compras</th></tr></thead>
+<tbody>
+<tr><td><strong>Oct 25</strong> <span class="tag tag-pm">19h</span></td><td>19:00-21:30</td><td>Giulia (200)</td><td>46</td><td>29</td><td><span class="badge badge-warn">63%</span></td><td>25</td><td>19</td><td>13</td><td>1</td></tr>
+<tr><td><strong>Nov 25</strong> <span class="tag tag-pm">19h</span></td><td>19:00-21:30</td><td>Giulia (100)</td><td>47</td><td>28</td><td><span class="badge badge-warn">60%</span></td><td>30</td><td>21</td><td>10</td><td>1</td></tr>
+<tr><td><strong>Ene 26</strong> <span class="tag tag-am">11h</span></td><td>11:00-13:45</td><td>500€ (100)</td><td>46</td><td>29</td><td><span class="badge badge-warn">63%</span></td><td>30</td><td>21</td><td>8</td><td>3</td></tr>
+<tr><td><strong>Abr 26</strong> <span class="tag tag-am">11h</span></td><td>11:00-13:45</td><td>700€, recomend.</td><td>39</td><td>32</td><td><span class="badge badge-good">82%</span></td><td>28</td><td>23</td><td>10</td><td>4</td></tr>
+<tr><td><strong>May 26</strong></td><td>11:00-14:14</td><td>2.500€ (250)</td><td>46</td><td>24</td><td><span class="badge badge-warn">52%</span></td><td>28</td><td>24</td><td>13</td><td style="font-weight:700">6</td></tr>
+<tr><td><strong>Jul 26</strong> 🏆</td><td>11:00-14:01</td><td>1.200€ (230)</td><td>38</td><td>19</td><td><span class="badge badge-warn">50%</span></td><td>20</td><td>12</td><td>9</td><td style="font-weight:700">5</td></tr>
+<tr style="background:var(--teal-light)"><td><strong>Ago 26</strong> <span class="tag tag-live">LIVE</span></td><td>17:03-19:41</td><td>1.100€ (168)</td><td style="font-weight:700">41</td><td>31</td><td><span class="badge badge-good">76%</span></td><td>20</td><td>18</td><td>9</td><td style="font-weight:700">0</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ==================== TAB 4: FORECAST ==================== -->
+<div class="tab-content" id="tab-forecast">
+<div class="section-title">Previsión de ventas — Agosto 2026</div>
+
+<div class="tbl-card live-border" style="margin-bottom:1.5rem;border:2px solid var(--granate)">
+<div class="live-badge">🔴 D3 EN VIVO — 📞 9 RESERVAS</div>
+<h3 style="font-size:1rem;font-weight:600;margin-top:0.5rem;margin-bottom:0.5rem">D3 en directo: 26 presentes (19:24h, 90% D2→D3, pico 30) — 🛒 en venta, ya 9 reservas confirmadas, compras se sabrán la semana que viene</h3>
+<p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1rem">D1: Inversión 1.100€ para 168 captados en el grupo de difusión (6,5€/captado). Arrancó a las 17:03h con 32, tocó pico de 41 (17:42h) y cerró en 31 (19:41h, 76%) — 2h38min de sesión, 11 cámaras encendidas (35%). D2: arrancó con 20 (17:02h, 65% D1→D2) y llegó a 31 (17:57h, 100%) — récord histórico de retención. Cerró ~19:39h con 29 (94% D1→D2), tras 2h37min de sesión — la mejor cifra de cierre D2 de la historia junto a Abril. Mariano, ISRAEL CASERO, Anaïs C.L. y Paqui Ruiz Heras estuvieron presentes en D2 pero son todos clientes antiguos que ya habían comprado antes — ninguno cuenta como venta nueva de este evento. D3: arrancó con 18 (17:01h, 62% D2→D3) y subió hasta un pico de 30 (17:44h, 103% D2→D3) — superando el cierre de D2. 🛒 A las 18:34h empieza la venta; ahora en 26 (19:24h, 90% D2→D3), con el host compartiendo el enlace de reserva de llamada en el chat y el enlace de venta a punto de enviarse. Ya han llegado 9 reservas vía Calendly (Gerardo Sanchez Londoño, Virginia Dotto, jorgelina, Suge Sánchez Hernández, raul ramos oval, Deborah Postigo, Cristina María García Gutiérrez, Rodrigo Cassaniti y Carmel Vilanova) para llamadas entre el 30 ago y el 4 sep — las compras se confirmarán la semana que viene, durante esas llamadas. Pico y cierre de D3 aún por ver.</p>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:1.5rem">
+<div class="kpi kpi-granate"><div class="kpi-label">Reservas</div><div class="kpi-value">9</div><div class="kpi-sub">Confirmadas vía Calendly</div></div>
+<div class="kpi kpi-teal"><div class="kpi-label">Inversión</div><div class="kpi-value">1.100€</div><div class="kpi-sub">6,5€/captado</div></div>
+<div class="kpi kpi-purple"><div class="kpi-label">ROI ahora</div><div class="kpi-value">pendiente</div><div class="kpi-sub">Se calcula cuando haya ventas</div></div>
+<div class="kpi kpi-gold"><div class="kpi-label">Prev. compras totales</div><div class="kpi-value">5-6</div><div class="kpi-sub">Escenario probable · ver detalle abajo</div></div>
+</div>
+
+<div class="tbl-card" style="border-left:4px solid var(--gold);margin-bottom:1.5rem">
+<h3 style="font-size:0.95rem;font-weight:600;margin-bottom:4px">🔮 Previsión de ventas — con D1 cerrado y Julio como referencia</h3>
+<p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px">D1 cerró con el <strong style="color:var(--text)">76% de retención</strong> (31/41), la 2ª mejor de la historia tras Abril (82%). Pero lo más interesante es la tasa de conversión compras/reservas, que lleva 4 eventos seguidos subiendo: Enero 37,5% → Abril 40% → Mayo 46% → <strong style="color:var(--granate)">Julio 56%</strong> (5 de 9 reservas). Si esa tendencia se sostiene, Agosto podría ser el mejor ROI de la historia.</p>
+<div style="overflow-x:auto;margin-bottom:10px">
+<table class="dtable" style="font-size:0.78rem">
+<thead><tr><th>Evento</th><th>Cierre D1</th><th>Reservas</th><th>Reservas/Cierre D1</th><th>Compras</th><th>Conversión</th></tr></thead>
+<tbody>
+<tr><td>Octubre</td><td>29</td><td>13</td><td>45%</td><td>1</td><td>7,7%</td></tr>
+<tr><td>Noviembre</td><td>28</td><td>10</td><td>36%</td><td>1</td><td>10%</td></tr>
+<tr><td>Enero</td><td>29</td><td>8</td><td>28%</td><td>3</td><td>37,5%</td></tr>
+<tr><td>Abril</td><td>32</td><td>10</td><td>31%</td><td>4</td><td>40%</td></tr>
+<tr><td>Mayo</td><td>24</td><td>13</td><td>54%</td><td>6</td><td>46%</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">Julio</td><td style="font-weight:700">19</td><td style="font-weight:700">9</td><td style="font-weight:700">47%</td><td style="font-weight:700">5</td><td style="font-weight:700;color:var(--granate)">56%</td></tr>
+<tr style="background:var(--teal-light)"><td style="font-weight:700">Agosto</td><td style="font-weight:700">31</td><td style="font-weight:700">9</td><td style="font-weight:700">29%</td><td>0</td><td style="font-weight:700;color:var(--granate)">en curso</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:0.72rem;color:var(--muted)">Media histórica de "reservas sobre cierre D1": ~40% → con 31 en cierre, apunta a <strong style="color:var(--text)">11-13 reservas</strong>, en el rango alto (cerca del récord de 13 de Oct/Mayo). Nombres con posible repetición detectados en D1 (Sonia Martorell, Manuel Asensio, Anaïs C.L., Carolina Rivera, Irina) podrían reforzar la conversión, como ya pasó en Julio.</p>
+</div>
+
+<div class="section-title" style="font-size:1.1rem">Escenarios para Agosto (con D1 cerrado)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:1rem">
+<div style="background:var(--red-light);border-radius:14px;padding:1.25rem;text-align:center">
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--red);font-weight:700;margin-bottom:8px">Conservador</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Reservas: 9 confirmadas hasta ahora (como Ene/Jul)</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">Conv. 40% (como Abril)</div>
+<div style="font-size:2.5rem;font-weight:700;color:var(--red)">3-4</div>
+<div style="font-size:0.85rem;color:var(--red);font-weight:500">compras · 7.500-10.000€</div>
+<div style="font-size:0.72rem;color:var(--red);margin-top:4px">ROI +582-809%</div>
+</div>
+<div style="background:var(--amber-light);border:2px solid var(--amber);border-radius:14px;padding:1.25rem;text-align:center">
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);font-weight:700;margin-bottom:8px">Probable</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Reservas: ~11 (media hist.)</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">Conv. 50% (entre May y Jul)</div>
+<div style="font-size:2.5rem;font-weight:700;color:var(--amber)">5-6</div>
+<div style="font-size:0.85rem;color:var(--amber);font-weight:500">compras · 12.500-15.000€</div>
+<div style="font-size:0.72rem;color:var(--amber);margin-top:4px">ROI +1.036-1.264%</div>
+</div>
+<div style="background:var(--teal-light);border-radius:14px;padding:1.25rem;text-align:center">
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--teal);font-weight:700;margin-bottom:8px">Mejor caso</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Reservas: ~13 (récord Oct/May)</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">Conv. 56% (tendencia Julio se mantiene)</div>
+<div style="font-size:2.5rem;font-weight:700;color:var(--teal)">7</div>
+<div style="font-size:0.85rem;color:var(--teal);font-weight:500">compras · 17.500€</div>
+<div style="font-size:0.72rem;color:var(--teal);margin-top:4px">🏆 ROI +1.491% — récord histórico</div>
+</div>
+</div>
+<p style="font-size:0.75rem;color:var(--muted);margin:-0.5rem 0 1.5rem;text-align:center">📍 Lectura: con 1.100€ invertidos (la inversión más baja de los últimos 3 eventos) y una tendencia de conversión que lleva 4 eventos subiendo, incluso el escenario conservador (+582% ROI) supera a Julio (+942%) en términos relativos. El escenario probable ya empataría o superaría el récord de facturación de Mayo (15.000€). Esto se irá confirmando según avancen las llamadas en D2/D3.</p>
+
+<div class="section-title" style="font-size:1.2rem">Comparativa DÍA 1</div>
+<div class="tbl-card">
+<table class="dtable">
+<thead><tr><th>Evento</th><th>Arranque</th><th>Pico D1</th><th>Cierre D1</th><th>Ret. D1</th><th>% vs pico</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:500">Octubre</td><td>42</td><td>46</td><td>29</td><td><span class="badge badge-warn">63%</span></td><td>63%</td></tr>
+<tr><td style="font-weight:500">Noviembre</td><td>41</td><td>47</td><td>28</td><td><span class="badge badge-warn">60%</span></td><td>60%</td></tr>
+<tr><td style="font-weight:500">Enero</td><td>42</td><td>46</td><td>29</td><td><span class="badge badge-warn">63%</span></td><td>63%</td></tr>
+<tr><td style="font-weight:500">Abril</td><td>35</td><td>39</td><td>32</td><td><span class="badge badge-good">82%</span></td><td>82%</td></tr>
+<tr><td style="font-weight:500">Mayo</td><td>35</td><td>46</td><td>24</td><td><span class="badge badge-warn">52%</span></td><td>52%</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">Julio</td><td style="font-weight:700">36</td><td style="font-weight:700">38</td><td style="font-weight:700">19</td><td><span class="badge badge-warn">50%</span></td><td style="font-weight:700">50%</td></tr>
+<tr style="background:var(--teal-light)"><td style="font-weight:700">Agosto <span class="tag tag-live">LIVE</span></td><td style="font-weight:700">32</td><td style="font-weight:700">41</td><td style="font-weight:700">31</td><td><span class="badge badge-good">76%</span></td><td style="font-weight:700">76%</td></tr>
+</tbody>
+</table>
+<p style="font-size:0.75rem;color:var(--muted);margin-top:6px">Mayo tuvo el mayor pico D1 junto a Oct/Ene (46) pero el evento duró 3h+ y la caída fue mayor al final. 53 personas únicas pasaron por D1. Agosto arrancó con 32 (17:03h), tocó pico de 41 (17:42h) y cerró con 31 (19:41h, 76% del pico) — la segunda mejor retención D1 de la historia, solo por detrás de Abril (82%) — 6,5€/captado, un ratio sólido aunque por detrás de Enero/Octubre (5€) y Julio (5,2€).</p>
+</div>
+
+<div class="section-title" style="font-size:1.2rem">Comparativa DÍA 2</div>
+<div class="tbl-card">
+<table class="dtable">
+<thead><tr><th>Evento</th><th>Arranque</th><th>Pico D2</th><th>Cierre D2</th><th>Ret. D2</th><th>% D1→D2</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:500">Octubre</td><td>22</td><td>25</td><td>18</td><td><span class="badge badge-warn">72%</span></td><td>48%</td></tr>
+<tr><td style="font-weight:500">Noviembre</td><td>24</td><td>30</td><td>3</td><td><span class="badge badge-bad">10%</span></td><td>51%</td></tr>
+<tr><td style="font-weight:500">Enero</td><td>24</td><td>30</td><td>21</td><td><span class="badge badge-warn">70%</span></td><td>52%</td></tr>
+<tr><td style="font-weight:500">Abril</td><td>27</td><td>28</td><td>27</td><td><span class="badge badge-good">96%</span></td><td>69%</td></tr>
+<tr><td style="font-weight:500">Mayo</td><td>19</td><td>28</td><td>24</td><td><span class="badge badge-good">86%</span></td><td>52%</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">Julio</td><td style="font-weight:700">20</td><td style="font-weight:700">27</td><td style="font-weight:700">19</td><td><span class="badge badge-warn">70%</span></td><td style="font-weight:700">50%</td></tr>
+<tr style="background:var(--teal-light)"><td style="font-weight:700">Agosto ✅</td><td style="font-weight:700">20</td><td style="font-weight:700">31</td><td style="font-weight:700">29</td><td><span class="badge badge-good">94%</span></td><td style="font-weight:700">65%</td></tr>
+</tbody>
+</table>
+<p style="font-size:0.75rem;color:var(--muted);margin-top:6px">Agosto arrancó D2 con el 65% de retención D1→D2 (2ª mejor cifra de arranque tras Abril, 69%), llegó a tocar el 100% (31, igualando el cierre de D1) — récord histórico de pico D2 — y cerró en 29 (94% de retención sobre D1), la mejor cifra de cierre D2 de la historia junto a Abril (96%).</p>
+</div>
+
+<div class="section-title" style="font-size:1.2rem">Comparativa DÍA 3 — CERRADO</div>
+<div class="tbl-card" style="border:2px solid var(--granate)">
+<table class="dtable">
+<thead><tr><th>Evento</th><th>Arranque</th><th>Pico D3</th><th>Cierre D3</th><th>Ret. D3</th><th>% D1→D3</th><th>Reservas</th><th>Compras</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:500">Octubre</td><td>17</td><td>19</td><td>15</td><td><span class="badge badge-warn">79%</span></td><td>33%</td><td>13</td><td style="font-weight:700">1</td></tr>
+<tr><td style="font-weight:500">Noviembre</td><td>12</td><td>21</td><td>16</td><td><span class="badge badge-warn">76%</span></td><td>34%</td><td>10</td><td style="font-weight:700">1</td></tr>
+<tr><td style="font-weight:500">Enero</td><td>12</td><td>21</td><td>16</td><td><span class="badge badge-warn">76%</span></td><td>35%</td><td>8</td><td style="font-weight:700">3</td></tr>
+<tr><td style="font-weight:500">Abril</td><td>13</td><td>23</td><td>21</td><td><span class="badge badge-good">91%</span></td><td>54%</td><td>10</td><td style="font-weight:700">4</td></tr>
+<tr><td style="font-weight:500">Mayo</td><td>18</td><td>24</td><td>19</td><td><span class="badge badge-good">79%</span></td><td>52%</td><td>13</td><td style="font-weight:700">6</td></tr>
+<tr style="background:var(--teal-light)"><td style="font-weight:700">Julio 🏆</td><td style="font-weight:700">12</td><td style="font-weight:700">27</td><td style="font-weight:700">18</td><td><span class="badge badge-warn">67%</span></td><td>47%</td><td style="font-weight:700">9</td><td style="font-weight:700">5</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">Agosto <span class="tag tag-live">LIVE</span></td><td style="font-weight:700">18</td><td>30</td><td>—</td><td>—</td><td>—</td><td style="font-weight:700">9</td><td>0</td></tr>
+</tbody>
+</table>
+<p style="font-size:0.75rem;color:var(--muted);margin-top:6px">Mayo D3 cerrado. Pico 24 (récord previo), cierre 19, retención 79%. 13 reservas (récord igualado). Supera Abril en D3 pico (23) y reservas (10). <strong>🏆 Julio D3 arrancó con 12 y llegó a 27 a las 12:15h — NUEVO RÉCORD histórico de D3, superando a Mayo (24). Cerró en 18 (67% del pico) con 9 reservas totales — por debajo del récord de 13 (Octubre/Mayo). CERRADO: 5 compras confirmadas, 12.500€ facturados, ROI +942% — el tercer mejor ROI de la historia, tras Enero (+1.400%) y Abril (+1.329%).</strong> 🔴 <strong>Agosto D3 arrancó con 18 (17:01h, 62% D2→D3) y subió rápido a 24 (17:14h), 28 (17:30h) y su pico hasta ahora, 30 (17:44h, 103% D2→D3) — superando el cierre de D2 (29). Baja algo a 28 (18:00h, 97%) tras las salidas de Cristina Lopez, Cristina F y Alexander, se mantiene estable en 28 a las 18:15h (sale Yurahi Gutiérrez, entra Irina) y baja a 27 a las 18:34h (93%, salen Rosaana Cañadas y Carolina Rivera) — justo cuando 🛒 empieza la venta. Se mantiene en 27 a las 19:00h (Rosaana y Carolina vuelven a entrar; salen Irina y moto g15) y baja a 26 a las 19:24h (90%, sale Maria) — el host comparte en el chat el enlace de reserva de llamada, y el enlace de venta está a punto de enviarse. Pico y cierre aún por ver.</strong></p>
+</div>
+
+<div class="section-title" style="font-size:1.2rem;opacity:0.75">Histórico — ¿Qué dejó el ROI récord de Julio?</div>
+<div class="insight-grid" style="margin-bottom:1.5rem">
+<div class="insight" style="border-left-color:var(--teal)"><h4>Menor inversión, mejor €/captado</h4><p>1.200€ para 230 captados (5,2€/captado) — el segundo mejor ratio de la historia después de Enero (5€). Base amplia con coste bajo.</p></div>
+<div class="insight" style="border-left-color:var(--gold)"><h4>D2 resistió una caída de luz y cerró en 70%</h4><p>Pese a la caída ~12:00h, la sala se recuperó y cerró con 19 (70% ret.), en línea con Enero. El chat mantuvo el pulso: Manuel "voy a comprar el 90FIT!", Marta10, Tania "A tope!".</p></div>
+<div class="insight" style="border-left-color:var(--granate)"><h4>6 reservas antes de que empiece D3</h4><p>Aral, Manuel, Marta10, Pau, Naila y Maribel ya reservaron llamada al cierre de D2 — sin contar lo que entre hoy en el D3 con venta en directo.</p></div>
+</div>
+
+<div class="section-title" style="font-size:1.2rem;opacity:0.75">Histórico — Previsión que se hizo tras el D2 de Julio (referencia)</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:1.5rem">
+<div style="background:var(--red-light);border-radius:14px;padding:1.25rem;text-align:center">
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--red);font-weight:700;margin-bottom:8px">Conservador</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">D3: ~18 personas</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Reservan llamada: ~8</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">Conv. 38% (como Enero)</div>
+<div style="font-size:2.5rem;font-weight:700;color:var(--red)">3</div>
+<div style="font-size:0.85rem;color:var(--red);font-weight:500">compras · 7.500€</div>
+</div>
+<div style="background:var(--amber-light);border:2px solid var(--amber);border-radius:14px;padding:1.25rem;text-align:center">
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber);font-weight:700;margin-bottom:8px">Probable</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">D3: ~20 personas</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Reservan llamada: ~10</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">Conv. 40% (como Abril)</div>
+<div style="font-size:2.5rem;font-weight:700;color:var(--amber)">4-5</div>
+<div style="font-size:0.85rem;color:var(--amber);font-weight:500">compras · 10-12.500€</div>
+</div>
+<div style="background:var(--teal-light);border-radius:14px;padding:1.25rem;text-align:center">
+<div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--teal);font-weight:700;margin-bottom:8px">Mejor caso</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">D3: ~22 personas</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Reservan llamada: ~12</div>
+<div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">Conv. 50% (tendencia al alza)</div>
+<div style="font-size:2.5rem;font-weight:700;color:var(--teal)">6</div>
+<div style="font-size:0.85rem;color:var(--teal);font-weight:500">compras · 15.000€</div>
+</div>
+</div>
+
+<p style="font-size:0.75rem;color:var(--muted);margin:-0.5rem 0 1.5rem;text-align:center">📍 D3 superó los tres escenarios de pico previstos (18/20/22) llegando a 27 — la venta se lanzó a las 12:30h con 25 en sala y cerró con 18. Las reservas subieron a <strong>9</strong> tras el cierre, en línea con el escenario conservador (~8). ✅ RESULTADO FINAL: <strong>5 compras · 12.500€ → ROI +942%</strong> — superó el escenario "Probable" (4-5) y quedó a 1 compra del "Mejor caso" (6), con una conversión final del 56% sobre las 9 reservas.</p>
+
+<div class="section-title" style="font-size:1.2rem">Impacto en facturación</div>
+<div class="tbl-card">
+<div style="display:flex;align-items:flex-end;gap:20px;height:160px;padding:0 5%">
+<div style="flex:1;text-align:center">
+<div style="background:var(--red);border-radius:6px 6px 0 0;height:17%;min-height:8px;margin:0 20%"></div>
+<div style="font-size:1.2rem;font-weight:700;margin-top:6px;color:var(--red)">2.500€</div>
+<div style="font-size:0.7rem;color:var(--muted)">Oct · 1 compra</div>
+<div style="font-size:0.65rem;color:var(--muted)">inv. 1.000€</div>
+</div>
+<div style="flex:1;text-align:center">
+<div style="background:var(--red);border-radius:6px 6px 0 0;height:17%;min-height:8px;margin:0 20%"></div>
+<div style="font-size:1.2rem;font-weight:700;margin-top:6px;color:var(--red)">2.500€</div>
+<div style="font-size:0.7rem;color:var(--muted)">Nov · 1 compra</div>
+<div style="font-size:0.65rem;color:var(--muted)">inv. 2.000€</div>
+</div>
+<div style="flex:1;text-align:center">
+<div style="background:var(--amber);border-radius:6px 6px 0 0;height:50%;margin:0 20%"></div>
+<div style="font-size:1.2rem;font-weight:700;margin-top:6px;color:var(--amber)">7.500€</div>
+<div style="font-size:0.7rem;color:var(--muted)">Ene · 3 compras</div>
+<div style="font-size:0.65rem;color:var(--muted)">inv. —</div>
+</div>
+<div style="flex:1;text-align:center">
+<div style="background:var(--teal);border-radius:6px 6px 0 0;height:67%;margin:0 20%"></div>
+<div style="font-size:1.2rem;font-weight:700;margin-top:6px;color:var(--teal)">10.000€</div>
+<div style="font-size:0.7rem;color:var(--muted)">Abr · 4 compras</div>
+<div style="font-size:0.65rem;color:var(--muted)">inv. 700€</div>
+</div>
+<div style="flex:1;text-align:center">
+<div style="background:var(--gold);border-radius:6px 6px 0 0;height:100%;margin:0 20%"></div>
+<div style="font-size:1.2rem;font-weight:700;margin-top:6px;color:var(--gold)">15.000€</div>
+<div style="font-size:0.7rem;color:var(--muted)">May · 6 compras</div>
+<div style="font-size:0.65rem;color:var(--muted)">inv. 2.500€</div>
+</div>
+<div style="flex:1;text-align:center">
+<div style="background:var(--granate);border-radius:6px 6px 0 0;height:83%;margin:0 20%"></div>
+<div style="font-size:1.2rem;font-weight:700;margin-top:6px;color:var(--granate)">12.500€</div>
+<div style="font-size:0.7rem;color:var(--muted)">Jul · 5 compras</div>
+<div style="font-size:0.65rem;color:var(--muted)">inv. 1.200€</div>
+</div>
+<div style="flex:1;text-align:center">
+<div style="background:var(--teal);border-radius:6px 6px 0 0;height:83%;margin:0 15%;opacity:0.5;border:2px dashed var(--teal)"></div>
+<div style="font-size:1.2rem;font-weight:700;margin-top:6px;color:var(--teal)">12.500-15.000€</div>
+<div style="font-size:0.7rem;font-weight:500;color:var(--teal)">Ago · previsión (D1 cerrado)</div>
+<div style="font-size:0.65rem;color:var(--muted)">inv. 1.100€</div>
+</div>
+</div>
+<p style="font-size:0.8rem;color:var(--muted);margin-top:1rem;text-align:center">Julio CERRADO: 9 reservas, 5 compras, 12.500€ facturados, ROI +942%. Agosto: D1 cerrado (pico 41, cierre 31/76%), D2 cerrado (29, 94% D1→D2, pico 100% récord). 🔴 D3 EN VIVO — 🛒 en venta desde 18:34h, 26 presentes (19:24h, 90% D2→D3, pico 30), 9 reservas confirmadas, compras aún sin cerrar.</p>
+</div>
+
+<div class="tbl-card" style="margin-top:1.5rem;border-left:4px solid var(--granate)">
+<h3 style="font-size:0.95rem;font-weight:600;margin-bottom:0.5rem">Balance D1 — Agosto ✅ CERRADO</h3>
+<p style="font-size:0.85rem;color:var(--muted);line-height:1.8">
+✅ Arranque con 32 personas (17:03h), pico de 41 a los 39 min (17:42h), cierre con 31 (19:41h) — dentro/por encima del rango habitual de arranque D1 (35-42 en eventos anteriores)<br>
+🏆 Retención D1 del 76% — la segunda mejor de la historia (solo por detrás de Abril, 82%), muy por encima de Julio (50%) y Mayo (52%): 37 (18:07h-18:17h) → 35 (18:30h-18:45h) → 36 (18:59h) → 33 (19:21h) → 32 (19:36h) → 31 (19:41h, cierre) — bajada muy suave y controlada durante 2h38min, con salidas que se despiden confirmando que vuelven en D2 (Rodrigo, Paqui Ruiz Heras, Sagrario Camacho)<br>
+✅ 6,5€/captado — coste razonable, aunque por detrás de Enero/Octubre (5€) y Julio (5,2€)<br>
+✅ Chat muy activo durante toda la sesión: desde Lina y Juan Yunquera al inicio hasta la historia personal de Juan Yunquera, la reflexión de Tíscar Romera y la entrega del ejercicio del Día 1<br>
+🏆 Cierre con chat especialmente activo (19:37h-19:53h): oleada de agradecimientos y despedidas emotivas — Cristina Lopez, Rosaana Cañadas, Sonia Martorell, Maitane, Mila, Anaïs C.L., Deborah Postigo, Pilar Vila, Vir Dotto, Manuel Asensio, Marian Sabanés, Adriana, olalla, Miriam Bedoya, Charo Parra Puyadas, CRIS y Gerardo Sanchez Londoño se despiden valorando la sesión ("Gracias por haber ido al grano sin florituras", "esa energía tan bonita que contagias", "me quedo escuchando la canción...") — señal cualitativa muy positiva de cara a D2<br>
+✅ Varios nombres coinciden con asistentes fieles de ediciones anteriores (Sonia Martorell, Manuel Asensio, Anaïs C.L.) — posible señal de recurrencia<br>
+📅 D2 confirmado por el host en el chat: mañana sábado 29 agosto, 11:00h ("NOS VEMOS MAÑANA A LAS 11:00H") — D3 aún sin fecha. Sin datos de retención entre días, reservas ni compras todavía
+</p>
+</div>
+
+<div class="tbl-card" style="margin-top:1.5rem;border-left:4px solid var(--granate)">
+<h3 style="font-size:0.95rem;font-weight:600;margin-bottom:0.5rem">Balance D2 — Agosto ✅ CERRADO</h3>
+<p style="font-size:0.85rem;color:var(--muted);line-height:1.8">
+✅ Arranque con 20 (17:02h, 65% D1→D2), pico de 31 a las 17:57h (100%, récord histórico) y cierre con 29 (~19:39h, 94% de D1→D2) — mejor cifra de cierre D2 de la historia junto a Abril (96%)<br>
+🏆 2h37min de sesión con una retención muy estable, sin apenas caídas fuertes — el grupo se mantuvo prácticamente completo toda la tarde<br>
+📞 9 reservas confirmadas vía Calendly: Gerardo Sanchez Londoño, Virginia Dotto, jorgelina, Suge Sánchez Hernández, raul ramos oval y Deborah Postigo (durante D2), Cristina María García Gutiérrez (~20:18h, tras el cierre de D2 — posible CRIS), Rodrigo Cassaniti (durante D3, ~19:30h — probable coincidencia con "Rodrigo") y Carmel Vilanova (durante D3, ~19:35h) — llamadas entre el 30 ago y el 4 sep<br>
+👤 Mariano, ISRAEL CASERO, Anaïs C.L. y Paqui Ruiz Heras estuvieron presentes pero son clientes antiguos — no cuentan como venta nueva<br>
+🔴 D3 EN VIVO el domingo 30: arrancó 17:01h con 18 (62% D2→D3), tocó pico de 30 (17:44h, 103% D2→D3) y a las 18:34h 🛒 empezó la venta. Compras se sabrán la semana que viene, tras las llamadas de las reservas
+</p>
+</div>
+</div>
+
+<!-- ==================== TAB 5: HISTORY ==================== -->
+<div class="tab-content" id="tab-history">
+<div class="section-title">Inversión y rentabilidad</div>
+
+<div class="tbl-card" style="overflow-x:auto;margin-bottom:1.5rem">
+<p style="font-size:0.8rem;color:var(--muted);margin-bottom:0.8rem">Precio de venta: <strong style="color:var(--text)">2.500€</strong> · Reserva = llamada de evaluación gratuita · La venta se cierra en la llamada</p>
+<table class="dtable">
+<thead><tr><th>Evento</th><th>Inversión</th><th>Captados</th><th>€/captado</th><th>Pico D1</th><th>Reservas (llamadas)</th><th>Compras</th><th>Facturación</th><th>ROI</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:500">Octubre</td><td>1.000€</td><td>200</td><td>5€</td><td>46</td><td>13</td><td style="font-weight:700">1</td><td>2.500€</td><td style="font-weight:700;color:var(--teal)">+150%</td></tr>
+<tr><td style="font-weight:500">Noviembre</td><td>2.000€</td><td>100</td><td style="color:var(--red);font-weight:500">20€</td><td>47</td><td>10</td><td style="font-weight:700">1</td><td>2.500€</td><td style="font-weight:700;color:var(--amber)">+25%</td></tr>
+<tr><td style="font-weight:500">Enero</td><td>500€</td><td>100</td><td style="color:var(--teal);font-weight:500">5€</td><td>46</td><td>8</td><td style="font-weight:700">3</td><td>7.500€</td><td style="font-weight:700;color:var(--teal)">+1.400%</td></tr>
+<tr><td style="font-weight:500">Abril</td><td>700€</td><td>100</td><td style="color:var(--teal);font-weight:500">7€</td><td>39</td><td>10</td><td style="font-weight:700">4</td><td>10.000€</td><td style="font-weight:700;color:var(--teal)">+1.329%</td></tr>
+<tr><td style="font-weight:500">Mayo</td><td>2.500€</td><td>250</td><td>10€</td><td>46</td><td>13</td><td style="font-weight:700">6</td><td>15.000€</td><td style="font-weight:700;color:var(--teal)">+500%</td></tr>
+<tr><td style="font-weight:700">Julio 🏆</td><td>1.200€</td><td>230</td><td style="color:var(--teal);font-weight:500">5,2€</td><td>38</td><td>9</td><td style="font-weight:700">5</td><td>12.500€</td><td style="font-weight:700;color:var(--teal)">+942%</td></tr>
+<tr style="background:var(--teal-light)"><td style="font-weight:700">Agosto 🟢</td><td>1.100€</td><td>168</td><td style="color:var(--teal);font-weight:500">6,5€</td><td style="font-weight:700">41</td><td style="font-weight:700">9</td><td style="font-weight:700">0</td><td style="font-weight:700">0€</td><td style="font-weight:700;color:var(--muted)">pendiente</td></tr>
+</tbody>
+</table>
+<p style="font-size:0.72rem;color:var(--muted);margin-top:6px">🏆 Julio CERRADO: 9 reservas, 5 compras, 12.500€, ROI +942% — tercer mejor ROI histórico. ✅ Agosto: D1 cerrado con 31 (19:41h, pico 41), D2 cerrado con 29 (~19:39h, 94% D1→D2, pico 100% récord histórico). Mariano, ISRAEL CASERO, Anaïs C.L. y Paqui Ruiz Heras estuvieron en D2 pero son clientes antiguos — sin ventas nuevas. Ya hay 9 reservas confirmadas vía Calendly (incluidas Rodrigo Cassaniti y Carmel Vilanova, llegadas durante D3); compras se sabrán la semana que viene. 🔴 D3 EN VIVO: sube hasta un pico de 30 (17:44h, 103% D2→D3) y ahora en 26 (19:24h, 90%), con el enlace de venta a punto de enviarse.</p>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:1.5rem">
+<div class="kpi kpi-gold"><div class="kpi-label">Facturación total</div><div class="kpi-value">50.000€</div><div class="kpi-sub">6 eventos cerrados (20 compras)</div></div>
+<div class="kpi kpi-granate"><div class="kpi-label">Inversión total ads</div><div class="kpi-value">7.900€</div><div class="kpi-sub">Oct-Nov-Ene-Abr-May-Jul</div></div>
+<div class="kpi kpi-teal"><div class="kpi-label">ROI acumulado</div><div class="kpi-value">+533%</div><div class="kpi-sub">6 eventos cerrados · Agosto aún no cuenta</div></div>
+<div class="kpi kpi-purple"><div class="kpi-label">Ticket medio</div><div class="kpi-value">2.500€</div><div class="kpi-sub">Precio El Método HERA</div></div>
+</div>
+
+<div class="chart-row">
+<div class="chart-card">
+<h3>Inversión vs Facturación por evento</h3>
+<div class="chart-wrap" style="height:220px"><canvas id="chartCPC"></canvas></div>
+</div>
+<div class="chart-card">
+<h3>ROI por evento</h3>
+<div class="chart-wrap" style="height:220px"><canvas id="chartCPA"></canvas></div>
+</div>
+</div>
+
+<div class="insight-grid" style="margin-bottom:2rem">
+<div class="insight" style="border-left-color:var(--teal)">
+<h4>Abril: 700€ → 10.000€ (ROI +1.329%)</h4>
+<p>El mejor evento en rentabilidad con diferencia. 700€ de inversión, 4 compras a 2.500€ = 10.000€ facturados. Público 100% recomendado = máxima conversión con mínima inversión.</p>
+</div>
+<div class="insight" style="border-left-color:var(--amber)">
+<h4>Mayo: si cierra 4-5 compras → 10.000-12.500€</h4>
+<p>Con 2.500€ de inversión y 4-5 compras, el ROI sería +300-400%. No tan brutal como Abril pero muy rentable. Cada compra a 2.500€ cubre toda la inversión en ads.</p>
+</div>
+<div class="insight" style="border-left-color:var(--granate)">
+<h4>1 sola compra ya es rentable</h4>
+<p>A 2.500€ por venta, cualquier evento con al menos 1 compra ya cubre la inversión en ads. El modelo es muy seguro: el punto de equilibrio es bajísimo.</p>
+</div>
+</div>
+
+<div class="section-title">Horario — Inicio y fin de cada día</div>
+<div class="tbl-card">
+<table class="dtable">
+<thead><tr><th>Evento</th><th>D1</th><th>D2</th><th>D3</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:500">Octubre 2025 <span class="tag tag-pm">19h</span></td><td>19:00-21:30</td><td style="color:var(--muted)">~19:00h (hora no registrada con precisión)</td><td style="color:var(--muted)">~19:00h (hora no registrada con precisión)</td></tr>
+<tr><td style="font-weight:500">Noviembre 2025 <span class="tag tag-pm">19h</span></td><td>19:00-21:30</td><td style="color:var(--muted)">~19:00h (hora no registrada con precisión)</td><td style="color:var(--muted)">~19:00h (hora no registrada con precisión)</td></tr>
+<tr><td style="font-weight:500">Enero 2026 <span class="tag tag-am">11h</span></td><td>11:00-13:45</td><td style="color:var(--muted)">~11:00h (hora no registrada con precisión)</td><td style="color:var(--muted)">~11:00h (hora no registrada con precisión)</td></tr>
+<tr><td style="font-weight:500">Abril 2026 <span class="tag tag-am">11h</span></td><td>11:00-13:45</td><td style="color:var(--muted)">~11:00h (hora no registrada con precisión)</td><td style="color:var(--muted)">~11:00h (hora no registrada con precisión)</td></tr>
+<tr><td style="font-weight:500">Mayo 2026</td><td>11:00-14:14</td><td style="color:var(--muted)">~11:00h (hora no registrada con precisión)</td><td style="color:var(--muted)">~11:00h (hora no registrada con precisión)</td></tr>
+<tr style="background:var(--granate-light)"><td style="font-weight:700">Julio 2026 🏆</td><td style="font-weight:700">11:00-14:01</td><td style="color:var(--muted)">~11:00h (inicio no registrado)</td><td style="font-weight:700">~11:00-13:23h (cierre confirmado 13:23h)</td></tr>
+<tr style="background:var(--teal-light)"><td style="font-weight:700">Agosto 2026 <span class="tag tag-live">LIVE</span></td><td style="font-weight:700">17:03-19:41h</td><td style="font-weight:700">17:02h-~19:39h</td><td style="font-weight:700">17:01h-en curso</td></tr>
+</tbody>
+</table>
+<p style="font-size:0.72rem;color:var(--muted);margin-top:8px">⚠️ Solo el horario de D1 se registró con precisión en todos los eventos (además del cierre D3 de Julio, 13:23h, y D1/D2 de Agosto). Para D2/D3 de eventos anteriores solo quedaron guardados el número de asistentes y la curva relativa (no la hora de reloj exacta) — se archivaron al pasar al día siguiente, siguiendo la plantilla habitual.</p>
+</div>
+
+<div class="section-title">Reservas y compras por evento</div>
+<div class="chart-row">
+<div class="chart-card full"><div class="chart-wrap" style="height:250px"><canvas id="chartSales"></canvas></div></div>
+</div>
+
+<div class="section-title">Conclusiones estratégicas</div>
+<div class="insight-grid">
+<div class="insight"><h4>La captación importa más que el horario</h4><p>Enero (11h) y Oct/Nov (19h) tuvieron la misma retención D1 (~63%). Abril con público recomendado saltó al 82%. El canal determina la calidad.</p></div>
+<div class="insight"><h4>Abril = modelo óptimo</h4><p>Menor volumen (39 vs 46-47) pero mejor retención y más compras (4). Calidad > cantidad.</p></div>
+<div class="insight"><h4>Cuello de botella: D1→D2</h4><p>Se pierde 23-48% entre días. Abril lo redujo al 28%. Los que llegan a D2, suelen quedarse al D3.</p></div>
+<div class="insight"><h4>Conversión en ascenso</h4><p>De 1 compra (Oct/Nov) a 3 (Ene) a 4 (Abr). El ratio compras/reservas pasó del 8% al 40%.</p></div>
+<div class="insight"><h4>D3 = momento de la venta</h4><p>La venta ocurre en D3 hacia el minuto 12:30h. Los que se quedan hasta ese punto son los más comprometidos.</p></div>
+<div class="insight"><h4>Nombres de dispositivo = fantasmas</h4><p>"iPhone de...", "Samsung SM-...", "User", "A" — suelen ser personas sin perfil configurado que no compran. Descontar ~4-5 del total real.</p></div>
+</div>
+</div>
+
+<div class="footer">El Método — Dashboard generado agosto 2026 · D1 arrancó 17:03h</div>
+
+<script>
+function switchTab(id){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');event.target.classList.add('active')}
+function filterTable(){const q=document.getElementById('searchInput').value.toLowerCase();document.querySelectorAll('#attendeeTable tbody tr').forEach(r=>{r.style.display=r.children[1].textContent.toLowerCase().includes(q)?'':'none'})}
+function filterTableD2(){const q=document.getElementById('searchInputD2').value.toLowerCase();document.querySelectorAll('#attendeeTableD2 tbody tr').forEach(r=>{r.style.display=r.children[1].textContent.toLowerCase().includes(q)?'':'none'})}
+
+const labels15=[':00',':15',':30',':45','+1:00','+1:15','+1:30','+1:45','+2:00','+2:15','+2:30','+2:45'];
+const commonOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:14,font:{size:11,family:'DM Sans'}}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}};
+function mkDs(label,data,color,dash){return{label,data,borderColor:color,backgroundColor:color+'18',tension:0.3,borderWidth:dash?2:2.5,borderDash:dash||[],pointRadius:2,pointHoverRadius:5,fill:false}}
+
+new Chart(document.getElementById('chartD1Live'),{type:'line',data:{labels:['Arranque','+4m','+13m','+27m','+48m','+1h','+1h15','+1h30','+1h45','+2h','+2h15','+2h30','Cierre'],datasets:[mkDs('Agosto D3',[18,24,28,30,28,28,27,27,26,null,null,null,null],'#993C1D'),{label:'Julio D3 (ref)',data:[12,22,22,24,26,26,27,25,25,24,20,18,18],borderColor:'#1D9E75',borderDash:[5,5],borderWidth:2,pointRadius:2,fill:false,tension:0.3}]},options:commonOpts});
+new Chart(document.getElementById('chartPicoComp'),{type:'bar',data:{labels:['Oct','Nov','Ene','Abr','May','Jul','Ago'],datasets:[{label:'Pico D1',data:[46,47,46,39,46,38,41],backgroundColor:'#993C1D88'},{label:'Pico D2',data:[25,30,30,28,28,27,31],backgroundColor:'#534AB7'},{label:'Cierre D2',data:[18,3,21,27,24,19,29],backgroundColor:'#1D9E75'}]},options:{...commonOpts,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'rect',padding:14,font:{size:11,family:'DM Sans'}}}}}});
+
+new Chart(document.getElementById('chartD1'),{type:'line',data:{labels:labels15,datasets:[mkDs('Oct',[42,45,46,44,43,41,37,36,35,29],'#534AB7'),mkDs('Nov',[41,47,44,44,42,42,36,32,33,29,28],'#7F77DD',[5,5]),mkDs('Ene',[42,45,46,44,43,41,37,36,35,29],'#378ADD'),mkDs('Abr',[35,36,36,35,39,37,36,36,36,35,34,32],'#1D9E75'),mkDs('May',[35,46,44,41,39,38,36,32,30,29,30,24],'#C9A84C'),mkDs('Jul',[36,38,37,33,35,33,31,30,30,28,22,22,20,19],'#993C1D'),mkDs('Ago',[32,37,40,41,37,37,35,35,36,33,32,31],'#712B13')]},options:commonOpts});
+new Chart(document.getElementById('chartD2'),{type:'line',data:{labels:labels15,datasets:[mkDs('Oct',[22,24,25,23,24,22,23,23,20,18],'#534AB7'),mkDs('Nov',[24,29,30,30,28,30,27,25,21,3],'#7F77DD',[5,5]),mkDs('Ene',[24,29,30,30,28,30,27,25,21],'#378ADD'),mkDs('Abr',[27,27,28,26,28,28,28,29,29,29,29,27],'#1D9E75'),mkDs('May',[19,22,25,28,27,27,26,26,26,27,27,26,24,24],'#C9A84C'),mkDs('Jul',[20,25,26,27,null,26,25,25,24,25,23,23,19],'#993C1D'),mkDs('Ago',[20,24,29,30,31,30,30,29,29,29],'#712B13')]},options:commonOpts});
+new Chart(document.getElementById('chartD3'),{type:'line',data:{labels:labels15,datasets:[mkDs('Oct',[17,18,19,null,15,16,15,null,15],'#534AB7'),mkDs('Nov',[12,21,21,19,18,15,15,18,16],'#7F77DD',[5,5]),mkDs('Ene',[12,21,21,19,18,15,15,18,16],'#378ADD'),mkDs('Abr',[13,19,20,23,22,22,22,22,22,22,20,21],'#1D9E75'),mkDs('May',[18,22,24,23,23,24,23,23,24,23,23,22,22,19],'#C9A84C'),mkDs('Jul',[12,22,22,24,26,26,27,25,25,24,20,18],'#993C1D'),mkDs('Ago',[18,24,28,30,28,28,27,27,26],'#712B13')]},options:commonOpts});
+new Chart(document.getElementById('chartDays'),{type:'bar',data:{labels:['Oct','Nov','Ene','Abr','May','Jul','Ago'],datasets:[{label:'Pico D1',data:[46,47,46,39,46,38,41],backgroundColor:'#993C1D'},{label:'Pico D2',data:[25,30,30,28,28,27,31],backgroundColor:'#534AB7'},{label:'Cierre D2',data:[18,3,21,27,24,19,29],backgroundColor:'#C9A84C'},{label:'Inicio D3',data:[17,12,12,13,24,12,18],backgroundColor:'#1D9E75'}]},options:{...commonOpts,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'rect',padding:14,font:{size:11,family:'DM Sans'}}}}}});
+new Chart(document.getElementById('chartSales'),{type:'bar',data:{labels:['Octubre','Noviembre','Enero','Abril','Mayo','Julio','Agosto'],datasets:[{label:'Reservas',data:[13,10,8,10,13,9,9],backgroundColor:'#C9A84C'},{label:'Compras',data:[1,1,3,4,6,5,0],backgroundColor:'#993C1D'}]},options:{...commonOpts,scales:{...commonOpts.scales,y:{...commonOpts.scales.y,max:15}},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'rect',padding:14,font:{size:11,family:'DM Sans'}}}}}});
+new Chart(document.getElementById('chartCPC'),{type:'bar',data:{labels:['Oct','Nov','Ene','Abr','May','Jul','Ago'],datasets:[{label:'Inversión ads',data:[1000,2000,500,700,2500,1200,1100],backgroundColor:'#A32D2D'},{label:'Facturación',data:[2500,2500,7500,10000,15000,12500,0],backgroundColor:'#1D9E75'}]},options:{...commonOpts,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'rect',padding:14,font:{size:11,family:'DM Sans'}}}}}});
+new Chart(document.getElementById('chartCPA'),{type:'bar',data:{labels:['Oct','Nov','Ene','Abr','May','Jul','Ago 🔴'],datasets:[{label:'ROI %',data:[150,25,1400,1329,500,942,null],backgroundColor:['#BA7517','#A32D2D','#ccc','#1D9E75','#993C1D','#712B13','#1D9E75']}]},options:{...commonOpts,plugins:{legend:{display:false}}}});
+</script>
+</body>
+</html>
