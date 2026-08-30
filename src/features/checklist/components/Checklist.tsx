@@ -86,6 +86,11 @@ export function Checklist({ launchId, datos }: { launchId: string; datos: Datos 
                         fecha del método
                       </span>
                     )}
+                    {t.opcional && (
+                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                        opcional
+                      </span>
+                    )}
                   </div>
 
                   {t.porQue && (

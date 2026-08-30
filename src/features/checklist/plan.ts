@@ -1,21 +1,19 @@
 /**
  * EL PLAN DEL LANZAMIENTO · todo contado hacia atrás desde el evento.
  *
- * El alumno pone UNA fecha, la de su evento, y le sale el calendario
- * entero. No decide cuándo hacer cada cosa: eso ya lo decidió el
- * método.
+ * FUENTE: "CheckLIST Lanzamiento MÍNIMO VIABLE 11.10K", el documento
+ * real de Rubén. Las tareas y las fases son suyas, copiadas del PDF.
+ * Lo único que pongo yo son los días exactos dentro de cada semana,
+ * porque el documento trabaja por semanas y aquí hacen falta fechas.
  *
- * EL ANCLA ES DE RUBÉN: la captación arranca 10 días antes. Para
- * entonces tienen que estar listos el sistema técnico, la web de
- * captación, la campaña con sus creativos y el grupo de WhatsApp.
+ * DOS ANCLAS SUYAS, y no se mueven:
+ *   · La captación arranca 10 días antes del evento.
+ *   · Los creativos y el copy de publicidad tienen que estar listos
+ *     ese mismo día, 10 antes. Lo dice el documento con esas palabras.
  *
- * Y la cadena de dependencias también es suya:
- *   la oferta      →  de ahí sale el evento
- *   el evento      →  de ahí salen la web, los copys y los creativos
- *
- * EL RESTO DE LOS DÍAS SON PROPUESTA MÍA, no doctrina. Van marcados
- * con `propuesto` y el alumno puede mover cualquiera. Se ordenan
- * respetando la cadena de arriba, que es lo que no se puede romper.
+ * Y su visión global del mes:
+ *   Semana 1  ·  Semana 2 (comienza captación)  ·  Semana del evento
+ *   (comienza calentamiento)  ·  Semana post evento (cierre carrito)
  *
  * Este fichero NO lleva 'use server': ahí solo pueden exportarse
  * funciones asíncronas.
@@ -29,39 +27,46 @@ export interface Fase {
 
 export const FASES: Fase[] = [
   {
-    id: 'oferta',
-    nombre: 'Tu oferta',
-    proposito: 'De aquí sale todo lo demás. Sin esto cerrado, nada de abajo se puede escribir.',
+    id: 'requisitos',
+    nombre: 'Antes de planificar',
+    proposito:
+      'Sin esto cerrado no se puede planificar nada. De aquí sale todo lo demás.',
   },
   {
-    id: 'evento',
-    nombre: 'Tu evento',
-    proposito: 'De la oferta sale el evento. De él saldrán la web, los copys y los creativos.',
+    id: 'planificacion',
+    nombre: 'Planificación estratégica',
+    proposito: 'Las decisiones que fijan el lanzamiento entero.',
   },
   {
-    id: 'montaje',
-    nombre: 'Montaje',
-    proposito: 'Todo esto tiene que estar terminado el día que arranca la captación.',
+    id: 'semana1',
+    nombre: 'Semana 1',
+    proposito: 'Montaje. Todo lo que tiene que existir antes de empezar a llenar.',
   },
   {
-    id: 'captacion',
-    nombre: 'Captación',
-    proposito: 'Arranca 10 días antes del evento. A partir de aquí solo se llena.',
+    id: 'semana2',
+    nombre: 'Semana 2 · comienza la captación',
+    proposito: 'Aquí se abre el grifo. A partir de ahora solo se llena.',
   },
   {
-    id: 'calentamiento',
-    nombre: 'Calentamiento',
-    proposito: 'La gente ya está dentro. Ahora se le prepara para que venga y se quede.',
+    id: 'semana_evento',
+    nombre: 'Semana del evento · comienza el calentamiento',
+    proposito: 'La gente ya está dentro. Ahora se le prepara para que venga.',
   },
   {
-    id: 'evento_dias',
-    nombre: 'El evento',
-    proposito: 'Los días que llevas preparando.',
+    id: 'dia_evento',
+    nombre: 'Día del evento',
+    proposito:
+      'Eres un profesional, ya has puesto el trabajo. Créetelo y disfruta dando tu mejor versión.',
   },
   {
-    id: 'cierre',
-    nombre: 'Cierre',
-    proposito: 'Donde se cobra. Sin esto, lo anterior no sirve de nada.',
+    id: 'post',
+    nombre: 'Semana post evento · cierre de carrito',
+    proposito: 'Donde se cobra. Sin esto, todo lo anterior no sirve de nada.',
+  },
+  {
+    id: 'despues',
+    nombre: 'Después de cerrar el carrito',
+    proposito: 'Lo que convierte este lanzamiento en el siguiente.',
   },
 ]
 
@@ -69,174 +74,320 @@ export interface Tarea {
   id: string
   fase: string
   titulo: string
-  /** Por qué existe esta tarea. Una frase, no un manual. */
+  /** Por qué existe. Una frase, no un manual. */
   porQue?: string
-  /**
-   * Días respecto al evento. Negativo es antes, 0 es el día 1.
-   * Los `propuesto: true` los puede mover el alumno.
-   */
+  /** Días respecto al evento. Negativo es antes, 0 es el día 1. */
   dias: number
+  /** true si el día lo propongo yo y el alumno puede moverlo. */
   propuesto?: boolean
-  /** A dónde va a hacerla, si esa pantalla existe. */
+  /** Opcional según su documento. */
+  opcional?: boolean
   ruta?: string
 }
 
 export const TAREAS: Tarea[] = [
-  // ── TU OFERTA ─────────────────────────────────────────────
+  // ── ANTES DE PLANIFICAR ───────────────────────────────────
   {
-    id: 'oferta_cerrada',
-    fase: 'oferta',
-    titulo: 'Cierra tu oferta',
-    porQue: 'Del evento no sale nada si no sabes qué vas a vender después.',
-    dias: -25,
+    id: 'avatar',
+    fase: 'requisitos',
+    titulo: 'Ten claro tu avatar, sus dolores y sus deseos',
+    dias: -30,
+    propuesto: true,
+    ruta: '/mi-lanzamiento/avatar',
+  },
+  {
+    id: 'objeciones',
+    fase: 'requisitos',
+    titulo: 'Conoce las objeciones que suele poner',
+    porQue: 'Las que no contestes en el evento te las encontrarás en la llamada.',
+    dias: -30,
+    propuesto: true,
+    ruta: '/mi-lanzamiento/avatar',
+  },
+  {
+    id: 'oferta',
+    fase: 'requisitos',
+    titulo: 'Diseña tu oferta irresistible',
+    porQue: 'Con promesa clara, entregables y precio. Del evento no sale nada sin esto.',
+    dias: -29,
     propuesto: true,
     ruta: '/mi-lanzamiento/oferta',
   },
-
-  // ── TU EVENTO ─────────────────────────────────────────────
   {
-    id: 'evento_fecha',
-    fase: 'evento',
-    titulo: 'Pon fecha y nombre a tu evento',
-    porQue: 'La fecha es la que manda sobre todo lo demás de esta lista.',
-    dias: -25,
+    id: 'testimonios',
+    fase: 'requisitos',
+    titulo: 'Recopila todos los testimonios que puedas',
+    dias: -29,
     propuesto: true,
-    ruta: '/mi-lanzamiento/evento',
+    opcional: true,
   },
   {
-    id: 'evento_guion',
-    fase: 'evento',
-    titulo: 'Escribe el guion de tus días',
-    porQue: 'De aquí salen los copys, los creativos y la web.',
-    dias: -20,
+    id: 'regalazo',
+    fase: 'requisitos',
+    titulo: 'Prepara un regalazo para quien asista',
+    dias: -28,
     propuesto: true,
-    ruta: '/mi-lanzamiento/evento',
+    opcional: true,
   },
   {
-    id: 'evento_slides',
-    fase: 'evento',
-    titulo: 'Genera tus diapositivas',
-    dias: -16,
+    id: 'estructura_evento',
+    fase: 'requisitos',
+    titulo: 'Diseña la estructura de tu evento con las 3 claves y crea las diapositivas',
+    dias: -28,
     propuesto: true,
     ruta: '/slides',
   },
 
-  // ── MONTAJE · todo listo el día -10 ───────────────────────
+  // ── PLANIFICACIÓN ESTRATÉGICA ─────────────────────────────
   {
-    id: 'web_captacion',
-    fase: 'montaje',
-    titulo: 'Publica tu página de registro',
-    porQue: 'Sin ella no hay dónde mandar a la gente.',
-    dias: -13,
+    id: 'objetivo',
+    fase: 'planificacion',
+    titulo: 'Define tu objetivo de facturación',
+    porQue: 'Tres cifras: la pésima, la óptima y la ideal.',
+    dias: -26,
     propuesto: true,
-    ruta: '/landing/captacion',
+    ruta: '/post-lanzamiento',
   },
   {
-    id: 'grupo_whatsapp',
-    fase: 'montaje',
-    titulo: 'Abre tu grupo de WhatsApp',
-    dias: -13,
+    id: 'fecha_hora',
+    fase: 'planificacion',
+    titulo: 'Elige fecha y hora de tu evento',
+    porQue: 'Es la fecha que manda sobre todas las de esta lista.',
+    dias: -26,
+    propuesto: true,
+    ruta: '/mi-lanzamiento/evento',
+  },
+  {
+    id: 'estrategia_organica',
+    fase: 'planificacion',
+    titulo: 'Diseña tu contenido orgánico de captación de 10 días',
+    porQue: 'En redes, grupos y comunidades.',
+    dias: -25,
+    propuesto: true,
+    ruta: '/mi-lanzamiento/captacion',
+  },
+  {
+    id: 'presupuesto',
+    fase: 'planificacion',
+    titulo: 'Define tu presupuesto de publicidad',
+    dias: -25,
+    propuesto: true,
+    opcional: true,
+  },
+
+  // ── SEMANA 1 ──────────────────────────────────────────────
+  {
+    id: 'zoom',
+    fase: 'semana1',
+    titulo: 'Contrata y configura tu sala de Zoom',
+    porQue: 'Configúrala y guarda el enlace: lo vas a necesitar en todo lo demás.',
+    dias: -21,
+    propuesto: true,
+  },
+  {
+    id: 'comunidad_whatsapp',
+    fase: 'semana1',
+    titulo: 'Crea tu comunidad de WhatsApp',
+    porQue: 'Con foto, descripción y configuración.',
+    dias: -20,
     propuesto: true,
     ruta: '/whatsapp',
   },
   {
-    id: 'sistema_tecnico',
-    fase: 'montaje',
-    titulo: 'Conecta el sistema técnico',
-    porQue: 'Que quien se registre entre solo en el grupo y en tu lista.',
-    dias: -12,
+    id: 'perfil_instagram',
+    fase: 'semana1',
+    titulo: 'Prepara tu perfil de Instagram con el enlace al grupo',
+    dias: -19,
     propuesto: true,
+    ruta: '/marca/brandbook',
+  },
+  {
+    id: 'post_fijado',
+    fase: 'semana1',
+    titulo: 'Prepara tu post fijado invitando al evento',
+    dias: -18,
+    propuesto: true,
+    opcional: true,
+    ruta: '/marca/brandbook',
+  },
+  {
+    id: 'campana_definida',
+    fase: 'semana1',
+    titulo: 'Define y monta tu campaña de publicidad',
+    porQue: 'Si vas a delegarla, este es el momento de contratar al traficker.',
+    dias: -17,
+    propuesto: true,
+    ruta: '/mi-lanzamiento/captacion',
   },
   {
     id: 'creativos',
-    fase: 'montaje',
-    titulo: 'Prepara los creativos de tus anuncios',
+    fase: 'semana1',
+    titulo: 'Ten listos tus creativos y tu copy de publicidad',
+    porQue: 'Listos 10 días antes del evento. No es una sugerencia, es la fecha.',
+    dias: -10,
+    ruta: '/mi-lanzamiento/captacion',
+  },
+
+  // ── SEMANA 2 · arranca la captación ───────────────────────
+  {
+    id: 'arranca_captacion',
+    fase: 'semana2',
+    titulo: 'Arranca tu captación',
+    porQue: 'Diez días antes. Todo lo de arriba tiene que estar hecho.',
+    dias: -10,
+    ruta: '/mi-lanzamiento/captacion',
+  },
+  {
+    id: 'foto_video',
+    fase: 'semana2',
+    titulo: 'Crea la foto o el vídeo de presentación de tu evento',
+    dias: -13,
+    propuesto: true,
+  },
+  {
+    id: 'copy_calentamiento',
+    fase: 'semana2',
+    titulo: 'Crea los creativos, las encuestas y el copy del calentamiento',
     dias: -12,
-    propuesto: true,
-    ruta: '/mi-lanzamiento/captacion',
-  },
-  {
-    id: 'campana_montada',
-    fase: 'montaje',
-    titulo: 'Deja la campaña montada y lista para darle a publicar',
-    dias: -11,
-    propuesto: true,
-    ruta: '/mi-lanzamiento/captacion',
-  },
-
-  // ── CAPTACIÓN · el ancla, dia -10 ────────────────────────
-  {
-    id: 'campana_en_marcha',
-    fase: 'captacion',
-    titulo: 'Arranca la campaña',
-    porQue: 'Aquí empieza la captación. Todo lo de arriba tiene que estar hecho.',
-    dias: -10,
-    ruta: '/mi-lanzamiento/captacion',
-  },
-  {
-    id: 'contenido_diario',
-    fase: 'captacion',
-    titulo: 'Publica cada día hablando de tu evento',
-    dias: -10,
-    propuesto: true,
-  },
-  {
-    id: 'emails_captacion',
-    fase: 'captacion',
-    titulo: 'Manda tus correos de captación',
-    dias: -8,
-    propuesto: true,
-    ruta: '/email',
-  },
-
-  // ── CALENTAMIENTO ────────────────────────────────────────
-  {
-    id: 'grupo_activo',
-    fase: 'calentamiento',
-    titulo: 'Calienta el grupo cada día',
-    porQue: 'Quien no habla antes del evento, no aparece.',
-    dias: -5,
     propuesto: true,
     ruta: '/mi-lanzamiento/calentamiento',
   },
   {
-    id: 'recordatorios',
-    fase: 'calentamiento',
-    titulo: 'Manda los recordatorios',
-    dias: -1,
+    id: 'formulario_llamada',
+    fase: 'semana2',
+    titulo: 'Crea tu formulario de reserva de llamada',
+    porQue: 'Es lo que compartes al final del evento. Sin esto no hay llamadas.',
+    dias: -11,
+    propuesto: true,
+    ruta: '/crm',
+  },
+  {
+    id: 'onboarding',
+    fase: 'semana2',
+    titulo: 'Prepara la entrada de quien te compre',
+    porQue: 'Grupo privado, documento de bienvenida, primer vídeo. Que no se quede colgado.',
+    dias: -9,
+    propuesto: true,
+  },
+  {
+    id: 'invitar_1',
+    fase: 'semana2',
+    titulo: 'Invita a mano a toda persona que pueda ser tu cliente',
+    porQue: 'Una a una. Es lo que más llena y lo que menos se hace.',
+    dias: -8,
     propuesto: true,
   },
 
-  // ── EL EVENTO ────────────────────────────────────────────
-  { id: 'dia_1', fase: 'evento_dias', titulo: 'Día 1', dias: 0 },
-  { id: 'dia_2', fase: 'evento_dias', titulo: 'Día 2', dias: 1 },
-  { id: 'dia_3', fase: 'evento_dias', titulo: 'Día 3', dias: 2 },
+  // ── SEMANA DEL EVENTO · calentamiento ─────────────────────
+  {
+    id: 'repasar',
+    fase: 'semana_evento',
+    titulo: 'Repasa la estructura de tu evento y tu oferta',
+    dias: -4,
+    propuesto: true,
+    ruta: '/slides',
+  },
+  {
+    id: 'pruebas_zoom',
+    fase: 'semana_evento',
+    titulo: 'Haz pruebas en la sala de Zoom',
+    porQue: 'Para familiarizarte y comprobar que todo funciona.',
+    dias: -3,
+    propuesto: true,
+  },
+  {
+    id: 'invitar_2',
+    fase: 'semana_evento',
+    titulo: 'Vuelve a invitar a mano a quien pueda ser tu cliente',
+    dias: -2,
+    propuesto: true,
+  },
 
-  // ── CIERRE ───────────────────────────────────────────────
+  // ── DÍA DEL EVENTO ────────────────────────────────────────
+  {
+    id: 'grabar',
+    fase: 'dia_evento',
+    titulo: 'Dale a grabar',
+    porQue: 'Lo más fácil de olvidar y lo más caro de perder.',
+    dias: 0,
+  },
+  { id: 'dia_1', fase: 'dia_evento', titulo: 'Día 1', dias: 0 },
+  { id: 'dia_2', fase: 'dia_evento', titulo: 'Día 2', dias: 1 },
+  { id: 'dia_3', fase: 'dia_evento', titulo: 'Día 3', dias: 2 },
+
+  // ── SEMANA POST EVENTO ────────────────────────────────────
+  {
+    id: 'celebra',
+    fase: 'post',
+    titulo: 'Celebra lo que acabas de hacer',
+    porQue: 'Sin importar el resultado.',
+    dias: 3,
+    propuesto: true,
+  },
+  {
+    id: 'replay',
+    fase: 'post',
+    titulo: 'Descarga la grabación y mándala a quien no asistió',
+    dias: 3,
+    propuesto: true,
+  },
+  {
+    id: 'contactar',
+    fase: 'post',
+    titulo: 'Contacta con todos los inscritos, uno a uno',
+    porQue: 'Para pedir su opinión, invitarles al replay o agendar la llamada.',
+    dias: 4,
+    propuesto: true,
+    ruta: '/crm',
+  },
   {
     id: 'llamadas',
-    fase: 'cierre',
+    fase: 'post',
     titulo: 'Haz tus llamadas de venta',
-    porQue: 'Es donde se cobra de verdad.',
-    dias: 3,
+    dias: 5,
     propuesto: true,
     ruta: '/ventas/ofrenda',
   },
   {
     id: 'cierre_carrito',
-    fase: 'cierre',
+    fase: 'post',
     titulo: 'Cierra el carrito',
-    dias: 7,
+    dias: 9,
+    propuesto: true,
+  },
+
+  // ── DESPUÉS DE CERRAR EL CARRITO ──────────────────────────
+  {
+    id: 'numeros',
+    fase: 'despues',
+    titulo: 'Mira los números de tu evento',
+    dias: 10,
+    propuesto: true,
+    ruta: '/post-lanzamiento',
+  },
+  {
+    id: 'analizar',
+    fase: 'despues',
+    titulo: 'Analiza qué mejorar en el siguiente',
+    dias: 10,
+    propuesto: true,
+    ruta: '/resultados',
+  },
+  {
+    id: 'entregar',
+    fase: 'despues',
+    titulo: 'Dalo todo por los clientes que han entrado',
+    dias: 11,
     propuesto: true,
   },
   {
-    id: 'datos',
-    fase: 'cierre',
-    titulo: 'Mete tus números',
-    porQue: 'Sin ellos no sabrás qué repetir en el siguiente.',
-    dias: 8,
+    id: 'proxima_fecha',
+    fase: 'despues',
+    titulo: 'Define la fecha del próximo',
+    porQue: 'El mejor momento para decidirlo es justo ahora, con los números delante.',
+    dias: 12,
     propuesto: true,
-    ruta: '/post-lanzamiento',
+    ruta: '/mi-lanzamiento/evento',
   },
 ]
 
