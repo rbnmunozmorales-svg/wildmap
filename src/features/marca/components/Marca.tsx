@@ -61,7 +61,7 @@ export function Marca({
     setAviso(null)
   }
 
-  const enLista = (k: 'tresPalabras' | 'bau' | 'veinte', i: number, v: string) =>
+  const enLista = (k: 'tresPalabras' | 'veinte', i: number, v: string) =>
     setE((p) => {
       const copia = [...p[k]]
       copia[i] = v
@@ -136,23 +136,6 @@ export function Marca({
               alConectar={(v) => set('historiaConectada', v)}
             />
 
-            <Caja
-              titulo="Tu baúl"
-              apoyo="Cinco anécdotas sueltas que te marcaron. No son tu historia: son la materia prima de tu contenido del día a día."
-            >
-              <div className="space-y-4">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Campo
-                    key={i}
-                    etiqueta={`Anécdota ${i + 1}`}
-                    valor={e.bau[i]}
-                    alCambiar={(v) => enLista('bau', i, v)}
-                    filas={2}
-                    marcador="Un momento concreto, con lugar y fecha si la recuerdas"
-                  />
-                ))}
-              </div>
-            </Caja>
           </>
         )}
 

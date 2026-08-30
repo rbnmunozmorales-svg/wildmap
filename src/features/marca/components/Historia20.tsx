@@ -73,6 +73,14 @@ export function Historia20({
                   filas={3}
                 />
               </div>
+              <details className="mt-2.5 rounded-lg border border-neutral-200 bg-off-white px-4 py-2.5">
+                <summary className="cursor-pointer text-[11.5px] font-semibold text-salvaje">
+                  Ver un ejemplo
+                </summary>
+                <p className="mt-2.5 text-[12.5px] leading-[1.7] text-neutral-600">
+                  {p.ejemplo}
+                </p>
+              </details>
               <p className="mt-2 text-[11px] italic leading-[1.5] text-neutral-400">
                 {p.funcion}
               </p>
@@ -91,6 +99,14 @@ export function Historia20({
                 alCambiar={alCambiarPuente}
                 filas={3}
               />
+              <details className="mt-2.5 rounded-lg border border-neutral-200 bg-off-white px-4 py-2.5">
+                <summary className="cursor-pointer text-[11.5px] font-semibold text-salvaje">
+                  Ver un ejemplo
+                </summary>
+                <p className="mt-2.5 text-[12.5px] leading-[1.7] text-neutral-600">
+                  {PUENTE.ejemplo}
+                </p>
+              </details>
             </div>
           </div>
         </div>
