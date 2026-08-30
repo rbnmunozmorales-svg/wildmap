@@ -311,9 +311,6 @@ export const TAREAS: Tarea[] = [
     porQue: 'Lo más fácil de olvidar y lo más caro de perder.',
     dias: 0,
   },
-  { id: 'dia_1', fase: 'dia_evento', titulo: 'Día 1', dias: 0 },
-  { id: 'dia_2', fase: 'dia_evento', titulo: 'Día 2', dias: 1 },
-  { id: 'dia_3', fase: 'dia_evento', titulo: 'Día 3', dias: 2 },
 
   // ── SEMANA POST EVENTO ────────────────────────────────────
   {
@@ -360,18 +357,11 @@ export const TAREAS: Tarea[] = [
   {
     id: 'numeros',
     fase: 'despues',
-    titulo: 'Mira los números de tu evento',
+    titulo: 'Mete tus números y mira qué mejorar',
+    porQue: 'Es la misma sentada. Separarlo en dos tareas solo hacía la lista más larga.',
     dias: 10,
     propuesto: true,
     ruta: '/post-lanzamiento',
-  },
-  {
-    id: 'analizar',
-    fase: 'despues',
-    titulo: 'Analiza qué mejorar en el siguiente',
-    dias: 10,
-    propuesto: true,
-    ruta: '/resultados',
   },
   {
     id: 'entregar',
@@ -393,3 +383,18 @@ export const TAREAS: Tarea[] = [
 
 /** El día que arranca la captación. Ancla del método, no se mueve. */
 export const DIA_CAPTACION = -10
+
+/**
+ * Los días del evento, según lo que dure el suyo.
+ *
+ * Estaban escritos a mano como tres. Un evento de un día mostraba tres
+ * casillas y dos de ellas no existían.
+ */
+export function diasDelEvento(duracion: number): Tarea[] {
+  return Array.from({ length: Math.max(1, duracion) }, (_, i) => ({
+    id: `dia_${i + 1}`,
+    fase: 'dia_evento',
+    titulo: `Da tu día ${i + 1}`,
+    dias: i,
+  }))
+}

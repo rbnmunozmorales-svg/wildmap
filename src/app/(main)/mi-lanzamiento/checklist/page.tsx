@@ -21,7 +21,11 @@ export default async function ChecklistPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
 
-  const datos = await getChecklist(launch.id, launch.event_date)
+  const datos = await getChecklist(
+    launch.id,
+    launch.event_date,
+    launch.event_duration_days ?? 1,
+  )
 
   return (
     <div className="mx-auto max-w-[980px] px-5 py-6 sm:px-10 sm:py-10">
@@ -55,23 +59,57 @@ export default async function ChecklistPage() {
           </Link>
         </section>
       ) : (
-        <section className="mt-9 rounded-2xl bg-salvaje-deep px-9 py-7">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
+        <section className="mt-9 rounded-2xl bg-salvaje-deep px-9 py-8">
+          {/* Una sola cosa a la vista: lo siguiente. El calendario
+              entero está debajo, plegado, para quien lo quiera ver. */}
+          {datos.siguiente ? (
+            <>
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-nivel-marca-light">
-                Arranca tu captación
+                Lo siguiente
               </p>
-              <p className="mt-1.5 text-[21px] font-bold leading-tight text-white">
-                {datos.arranqueCaptacion
-                  ? LARGA.format(datos.arranqueCaptacion)
-                  : '—'}
+              <h2 className="mt-4 text-[24px] font-bold leading-[1.25] tracking-[-0.015em] text-white">
+                {datos.siguiente.titulo}
+              </h2>
+              {datos.siguiente.fecha && (
+                <p className="mt-2.5 text-[13px] text-white/55">
+                  {LARGA.format(datos.siguiente.fecha)}
+                  {datos.siguiente.faltan != null &&
+                    (datos.siguiente.faltan === 0
+                      ? ' · hoy'
+                      : datos.siguiente.faltan > 0
+                        ? ` · en ${datos.siguiente.faltan} días`
+                        : ` · hace ${-datos.siguiente.faltan} días`)}
+                </p>
+              )}
+              {datos.siguiente.ruta && (
+                <Link
+                  href={datos.siguiente.ruta}
+                  prefetch
+                  className="mt-6 inline-block rounded-lg bg-cream px-5 py-2.5 text-[13px] font-bold text-salvaje-deep transition-colors hover:bg-white"
+                >
+                  Hacerlo ahora →
+                </Link>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-nivel-marca-light">
+                Lanzamiento completo
               </p>
-              <p className="mt-1.5 max-w-md text-[12px] leading-[1.6] text-white/55">
-                Diez días antes de tu evento. Para ese día tienen que estar
-                listos tu página, tu grupo, la técnica y los anuncios.
-              </p>
-            </div>
-            <p className="text-[13px] font-semibold text-white/70">
+              <h2 className="mt-4 text-[24px] font-bold text-white">
+                No te queda nada por hacer
+              </h2>
+            </>
+          )}
+
+          <div className="mt-8 flex flex-wrap items-baseline justify-between gap-4 border-t border-white/15 pt-6">
+            <p className="text-[12px] text-white/55">
+              Tu captación arranca el{' '}
+              <span className="font-semibold text-white/80">
+                {datos.arranqueCaptacion ? LARGA.format(datos.arranqueCaptacion) : '—'}
+              </span>
+            </p>
+            <p className="text-[12px] font-semibold text-white/70">
               {datos.hechas} de {datos.total} hechas
             </p>
           </div>

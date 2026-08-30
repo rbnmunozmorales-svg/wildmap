@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { TAREAS, FASES, DIA_CAPTACION, type Tarea } from '../plan'
+import { TAREAS, FASES, DIA_CAPTACION, diasDelEvento, type Tarea } from '../plan'
 
 export interface TareaConFecha extends Tarea {
   /** El día que toca, ya calculado. Null si aún no hay fecha de evento. */
@@ -14,6 +14,10 @@ export interface TareaConFecha extends Tarea {
 }
 
 export interface Checklist {
+  /** La fase por la que va, que es la única que se abre sola. */
+  faseActual: string | null
+  /** La primera tarea sin hacer. La que toca ahora. */
+  siguiente: TareaConFecha | null
   fases: Array<{
     id: string
     nombre: string
@@ -35,7 +39,11 @@ export interface Checklist {
  * que el plan se queda mintiendo en cuanto cambia una fecha.
  */
 export const getChecklist = cache(
-  async (launchId: string, eventDate: string | null): Promise<Checklist> => {
+  async (
+    launchId: string,
+    eventDate: string | null,
+    duracion: number,
+  ): Promise<Checklist> => {
     const supabase = await createClient()
     const { data, error } = await supabase
       .from('tareas_lanzamiento')
@@ -68,7 +76,10 @@ export const getChecklist = cache(
       }
     }
 
-    const tareas: TareaConFecha[] = TAREAS.map((t) => {
+    // Los días del evento se calculan con su duración real.
+    const todas = [...TAREAS, ...diasDelEvento(duracion)]
+
+    const tareas: TareaConFecha[] = todas.map((t) => {
       const g = guardadas.get(t.id)
       const diasReales = g?.dias ?? t.dias
       return {
@@ -80,7 +91,26 @@ export const getChecklist = cache(
       }
     })
 
+    // La fase que se abre sola es la de LO SIGUIENTE, no la que toca
+    // por calendario. Si el titular dice "ten claro tu avatar" y lo
+    // abierto es la semana post evento, el alumno tiene que buscar.
+    const conTareas = FASES.map((f) => ({
+      ...f,
+      tareas: tareas
+        .filter((t) => t.fase === f.id)
+        .sort((a, b) => a.diasReales - b.diasReales),
+    })).filter((f) => f.tareas.length > 0)
+
+    const siguiente =
+      tareas
+        .filter((t) => !t.hecha)
+        .sort((a, b) => a.diasReales - b.diasReales)[0] ?? null
+
+    const actual = siguiente?.fase ?? conTareas[conTareas.length - 1]?.id ?? null
+
     return {
+      faseActual: actual,
+      siguiente,
       fases: FASES.map((f) => ({
         ...f,
         tareas: tareas

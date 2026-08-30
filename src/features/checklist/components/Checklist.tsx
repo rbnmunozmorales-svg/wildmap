@@ -20,6 +20,9 @@ const DIA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
 export function Checklist({ launchId, datos }: { launchId: string; datos: Datos }) {
   const [pendiente, empezar] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  // Solo se abre la fase por la que va. Treinta y ocho tareas de golpe
+  // son un muro, y ninguna de las de dentro de tres semanas ayuda hoy.
+  const [abierta, setAbierta] = useState<string | null>(datos.faseActual)
 
   const alternar = (t: TareaConFecha) =>
     empezar(async () => {
@@ -43,19 +46,51 @@ export function Checklist({ launchId, datos }: { launchId: string; datos: Datos 
         </p>
       )}
 
-      {datos.fases.map((fase) => (
+      {datos.fases.map((fase) => {
+        const viva = abierta === fase.id
+        const hechas = fase.tareas.filter((t) => t.hecha).length
+        const cerrada = hechas === fase.tareas.length
+
+        return (
         <section
           key={fase.id}
-          className="rounded-2xl border border-neutral-200 bg-cream px-8 py-7"
+          className="overflow-hidden rounded-2xl border border-neutral-200 bg-cream"
         >
-          <h2 className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
-            {fase.nombre}
-          </h2>
-          <p className="mt-2 max-w-2xl text-[12.5px] leading-[1.6] text-neutral-500">
-            {fase.proposito}
-          </p>
+          <button
+            type="button"
+            onClick={() => setAbierta(viva ? null : fase.id)}
+            aria-expanded={viva}
+            className="flex w-full items-start gap-4 px-8 py-6 text-left transition-colors hover:bg-neutral-50"
+          >
+            <span
+              className={`mt-px text-[11px] leading-none transition-transform ${
+                viva ? 'rotate-90' : ''
+              } ${cerrada ? 'text-salvaje' : 'text-neutral-400'}`}
+              aria-hidden
+            >
+              ▶
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
+                {fase.nombre}
+              </span>
+              {viva && (
+                <span className="mt-2 block max-w-2xl text-[12.5px] leading-[1.6] text-neutral-500">
+                  {fase.proposito}
+                </span>
+              )}
+            </span>
+            <span
+              className={`flex-shrink-0 text-[12px] font-semibold ${
+                cerrada ? 'text-salvaje' : 'text-neutral-400'
+              }`}
+            >
+              {cerrada ? '✓ hecha' : `${hechas} de ${fase.tareas.length}`}
+            </span>
+          </button>
 
-          <ul className="mt-6 divide-y divide-neutral-200">
+          {viva && (
+          <ul className="divide-y divide-neutral-200 px-8 pb-7">
             {fase.tareas.map((t) => (
               <li key={t.id} className="flex items-start gap-4 py-4 first:pt-0">
                 <button
@@ -138,8 +173,10 @@ export function Checklist({ launchId, datos }: { launchId: string; datos: Datos 
               </li>
             ))}
           </ul>
+          )}
         </section>
-      ))}
+        )
+      })}
     </div>
   )
 }
