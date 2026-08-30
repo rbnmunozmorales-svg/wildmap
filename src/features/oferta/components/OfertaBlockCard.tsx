@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import {
   regenerateOfertaBlock,
   saveOfertaBlock,
+  sugerirVentaBlock,
   type OfertaBlock,
 } from '../services/ofertaService'
 import { BlockMarkdown } from './BlockMarkdown'
@@ -63,6 +64,8 @@ interface Props {
   number?: number
   /** true si el paso todavia no tiene generador de IA propio. */
   sinIA?: boolean
+  /** true en los pasos que no llevan boton de bajar a tierra. */
+  sinSugerencia?: boolean
 }
 
 /**
@@ -78,6 +81,7 @@ export function OfertaBlockCard({
   initialValue,
   number,
   sinIA,
+  sinSugerencia,
 }: Props) {
   const [value, setValue] = useState(initialValue)
   const [editing, setEditing] = useState(false)
@@ -98,6 +102,25 @@ export function OfertaBlockCard({
       } else {
         setError(res.error ?? 'Error al guardar')
       }
+    })
+  }
+
+  /**
+   * Coge lo escrito y lo baja a tierra.
+   *
+   * Distinto de `regenerate`, que escribe de cero: aqui la IA parte de
+   * SU texto y lo traduce de caracteristica a deseo.
+   */
+  function bajarATierra() {
+    setError(null)
+    setSugerencia(null)
+    startTransition(async () => {
+      const res = await sugerirVentaBlock(launchId, block, draft || value)
+      if (!res.success || !res.texto) {
+        setError(res.error ?? 'Error al generar')
+        return
+      }
+      setSugerencia(res.texto)
     })
   }
 
@@ -251,14 +274,25 @@ export function OfertaBlockCard({
           >
             Editar manual
           </button>
-          {!sinIA && (
+          {!sinSugerencia && (
+            <button
+              type="button"
+              onClick={bajarATierra}
+              disabled={isPending}
+              className="act-btn act-btn-ai min-w-[11rem]"
+              title="Coge lo que has escrito y lo traduce a lo que tu cliente de verdad quiere"
+            >
+              {isPending ? '✦ Pensando…' : '✦ Sugerencia con IA'}
+            </button>
+          )}
+          {!sinIA && sinSugerencia && (
             <button
               type="button"
               onClick={regenerate}
               disabled={isPending}
               className="act-btn act-btn-ai min-w-[9.5rem]"
             >
-              {isPending ? '✦ Pensando…' : '✦ Sugerir con IA'}
+              {isPending ? '✦ Pensando…' : '✦ Generar con IA'}
             </button>
           )}
         </footer>

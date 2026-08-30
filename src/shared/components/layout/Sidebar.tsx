@@ -86,7 +86,6 @@ const sections: NavSectionConfig[] = [
     items: [
       { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉' },
       { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇' },
-      { href: '/fundamentos/negocio', label: 'Tu negocio', icon: '⬡', proximamente: true },
     ],
   },
   {

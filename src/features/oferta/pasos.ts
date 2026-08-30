@@ -14,14 +14,24 @@ export interface PasoOferta {
   campo: OfertaBlock
   titulo: string
   ayuda: string
-  /** true mientras no tenga generador de IA propio. */
+  /** true mientras no tenga generador de IA propio (escribir desde cero). */
   sinIA?: boolean
+  /**
+   * true en los pasos que NO llevan el boton de bajar a tierra.
+   *
+   * Son cuatro y por el mismo motivo: no hay nada que persuadir en
+   * ellos. El nombre y los entregables son datos, el valor es una
+   * cifra, y la llamada a la accion son instrucciones. Meter deseo ahi
+   * solo lo emborrona.
+   */
+  sinSugerencia?: boolean
 }
 
 export const PASOS_OFERTA: PasoOferta[] = [
   {
     numero: 1,
     campo: 'nombres_alternativos',
+    sinSugerencia: true,
     titulo: 'Alternativas de nombre',
     ayuda: 'Tres opciones para tu método o formación. Una por línea.',
     sinIA: true,
@@ -56,6 +66,7 @@ export const PASOS_OFERTA: PasoOferta[] = [
   {
     numero: 5,
     campo: 'entregables',
+    sinSugerencia: true,
     titulo: 'Entregables · qué incluye el programa',
     ayuda:
       'Los formatos con los que lo entregas, no los módulos. Sesiones en directo, academia online, acompañamiento, talleres. Uno por línea.',
@@ -71,6 +82,7 @@ export const PASOS_OFERTA: PasoOferta[] = [
   {
     numero: 7,
     campo: 'valor_real',
+    sinSugerencia: true,
     titulo: 'Valor real de lo que entregas',
     ayuda:
       'El precio al que podrías venderlo. Aquí solo sirve de anclaje, para que se vea lo que entregas de verdad.',
@@ -102,6 +114,7 @@ export const PASOS_OFERTA: PasoOferta[] = [
   {
     numero: 11,
     campo: 'cta',
+    sinSugerencia: true,
     titulo: 'Tu llamada a la acción',
     ayuda: 'Dónde agendan contigo, y qué tienen que hacer exactamente.',
   },

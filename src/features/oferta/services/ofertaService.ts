@@ -13,6 +13,10 @@ import {
   generateNombreEvento,
   generateCta,
 } from '@/features/oferta/prompts'
+import { streamTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
+import { BAJAR_A_TIERRA, INTENCION_POR_CAMPO } from '../prompts/bajarATierra'
+import { LOS_4_INGREDIENTES } from '../prompts/ingredientes'
+import { LOS_4_MOTORES_PERSUASION } from '../prompts/persuasion'
 
 /**
  * LOS 11 PASOS DE LA OFERTA ROMPE-MERCADOS
@@ -356,6 +360,74 @@ export async function regenerateOfertaBlock(
     }
 
     return { success: true, texto }
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : 'Error desconocido',
+    }
+  }
+}
+
+/**
+ * Coge lo que la persona HA ESCRITO y lo baja a tierra.
+ *
+ * No es lo mismo que `regenerateOfertaBlock`, que escribe desde cero.
+ * Aquí se parte de su texto y se traduce de característica a deseo,
+ * respetando su voz. Es lo que hace que un bonus deje de ser "un
+ * taller de ventas" y pase a ser "haz que todos quieran comprarte sin
+ * perseguir clientes".
+ *
+ * Devuelve el texto y NO lo guarda: la IA propone, la persona acepta.
+ */
+export async function sugerirVentaBlock(
+  launchId: string,
+  block: OfertaBlock,
+  escrito: string
+): Promise<{ success: boolean; texto?: string; error?: string }> {
+  try {
+    const ctx = await loadContextForLaunch(launchId)
+    const intencion =
+      INTENCION_POR_CAMPO[block] ?? 'Baja a tierra este texto de la oferta.'
+
+    const userPrompt = `SU OFERTA, para que no te salgas de lo que de verdad vende:
+${JSON.stringify(
+  {
+    promesa: ctx.resultado_prometido ?? ctx.event_promise,
+    clienteIdeal: ctx.avatar_breve ?? ctx.para_quien ?? ctx.nicho,
+    transformacion: ctx.event_transformation,
+    factorX: ctx.factor_x,
+    enemigoComun: ctx.enemigo_comun,
+  },
+  null,
+  2
+)}
+
+QUÉ CAMPO ESTÁS BAJANDO A TIERRA:
+${intencion}
+
+LO QUE HA ESCRITO ESTA PERSONA:
+${escrito.trim() ? escrito : '(está vacío, escribe una primera versión)'}
+
+Devuelve solo el texto sugerido.`
+
+    const texto = await streamTextWithMetodologia({
+      pdfs: [],
+      systemRole: `${BAJAR_A_TIERRA}\n\n${LOS_4_INGREDIENTES}\n\n${LOS_4_MOTORES_PERSUASION}`,
+      userPrompt,
+      tier: 'sonnet',
+    })
+
+    const limpio = texto
+      .trim()
+      .replace(/^```[a-z]*\s*/i, '')
+      .replace(/```\s*$/i, '')
+      .replace(/^["'«»]+|["'«»]+$/g, '')
+      .trim()
+
+    if (!limpio) {
+      return { success: false, error: 'La IA no devolvió nada. Vuelve a intentarlo.' }
+    }
+    return { success: true, texto: limpio }
   } catch (e) {
     return {
       success: false,

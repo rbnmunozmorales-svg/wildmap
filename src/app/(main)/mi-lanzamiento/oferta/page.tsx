@@ -140,6 +140,7 @@ export default async function OfertaPage() {
               typeof o[paso.campo] === 'string' ? (o[paso.campo] as string) : ''
             }
             sinIA={paso.sinIA}
+            sinSugerencia={paso.sinSugerencia}
           />
         ))}
       </div>
