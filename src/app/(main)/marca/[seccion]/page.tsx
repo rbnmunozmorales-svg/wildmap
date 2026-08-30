@@ -27,6 +27,26 @@ export function generateStaticParams() {
   return SECCIONES.map((s) => ({ seccion: s.id }))
 }
 
+/**
+ * El cliente ideal en una linea.
+ *
+ * En la tarjeta de las cuatro frases no cabe la ficha entera, y
+ * tampoco hace falta: lo que tiene que poder recitar es a quien le
+ * habla, no el listado de sus miedos.
+ */
+function resumenCliente(
+  avatar: Record<string, unknown> | null,
+  promesa: string | null,
+): string | null {
+  const nombre = avatar?.nombre_ficticio
+  const contexto = avatar?.contexto
+  const trozos = [nombre, contexto].filter(
+    (x): x is string => typeof x === 'string' && x.trim() !== '',
+  )
+  if (trozos.length) return trozos.join(', ')
+  return promesa && promesa.trim() ? promesa : null
+}
+
 export default async function SeccionMarcaPage({
   params,
 }: {
@@ -61,69 +81,57 @@ export default async function SeccionMarcaPage({
         </p>
       </header>
 
-      {/* ── TU MARCA EN UNA PANTALLA ── */}
-      {elecciones && elecciones.factorX && (
+      {/* ── LAS CUATRO FRASES ──
+          Si sabe recitar estas cuatro, tiene marca. Si no, no la tiene
+          por muchos colores que haya elegido. Por eso van arriba del
+          todo y en las tres secciones. */}
+      {elecciones?.factorX && (
         <section className="mt-9 rounded-2xl bg-salvaje-deep px-9 py-8">
           <h2 className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-nivel-marca-light">
-            Tu marca en una pantalla
+            Tu marca en cuatro frases
           </h2>
 
           <dl className="mt-7 space-y-6">
-            <div>
-              <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
-                Solo tú puedes decir
-              </dt>
-              <dd className="mt-1.5 text-[17px] font-bold leading-[1.4] text-white">
-                {elecciones.factorX}
-              </dd>
-            </div>
-            {elecciones.enemigo && (
-              <div>
-                <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
-                  Vas contra
-                </dt>
-                <dd className="mt-1.5 text-[17px] font-bold leading-[1.4] text-white">
-                  {elecciones.enemigo}
-                </dd>
-              </div>
-            )}
-            {elecciones.mensaje && (
-              <div>
-                <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
-                  Repites siempre
-                </dt>
-                <dd className="mt-1.5 text-[15px] leading-[1.65] text-white/85">
-                  {elecciones.mensaje}
-                </dd>
-              </div>
+            {(
+              [
+                [
+                  'Soy',
+                  elecciones.tresPalabras?.filter(Boolean).join(' · ') ||
+                    elecciones.mision,
+                ],
+                ['Hablo a', resumenCliente(fundamentos.avatar, fundamentos.promesa)],
+                ['Solo yo puedo decir', elecciones.factorX],
+                ['Voy contra', elecciones.enemigo],
+              ] as const
+            ).map(([etiqueta, valor]) =>
+              valor ? (
+                <div key={etiqueta}>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
+                    {etiqueta}
+                  </dt>
+                  <dd className="mt-1.5 text-[17px] font-bold leading-[1.4] text-white">
+                    {valor}
+                  </dd>
+                </div>
+              ) : null,
             )}
           </dl>
 
           {Object.keys(elecciones.paleta ?? {}).length > 0 && (
-            <div className="mt-8 border-t border-white/15 pt-6">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
-                Tus colores
-              </p>
-              <div className="mt-3.5 flex flex-wrap gap-3">
-                {Object.entries(elecciones.paleta).map(([rol, hex]) => (
-                  <div key={rol} className="flex items-center gap-2.5">
-                    <span
-                      className="h-9 w-9 rounded-md border border-white/20"
-                      style={{ backgroundColor: hex }}
-                    />
-                    <span className="text-[11px] leading-tight text-white/60">
-                      {rol}
-                      <span className="block uppercase text-white/40">{hex}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div className="mt-8 flex flex-wrap gap-2.5 border-t border-white/15 pt-6">
+              {Object.entries(elecciones.paleta).map(([rol, hex]) => (
+                <span
+                  key={rol}
+                  title={`${rol} · ${hex}`}
+                  className="h-7 w-7 rounded-md border border-white/20"
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
             </div>
           )}
         </section>
       )}
 
-      {/* ── LO QUE TOCA HACER AHORA ── */}
       {/* ── EL PASO PREVIO ──
           Las cuatro preguntas de las que sale todo. Van ARRIBA y a la
           vista mientras no haya marca generada; despues se pliegan,

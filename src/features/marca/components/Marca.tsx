@@ -6,16 +6,16 @@ import { completarElecciones, type Brandbook, type EleccionesMarca } from '../es
 import { SECCIONES, type IdSeccion } from '../pestanas'
 import { Caja, Campo, Propuesta, Sugerido } from './piezas'
 
-/** Lo que aparecera aqui cuando el alumno genere su marca. */
+/** Lo que aparecerá aquí cuando el alumno genere su marca. */
 function PorGenerar({ que }: { que: string }) {
   return (
     <p className="text-[13px] leading-[1.6] text-neutral-500">
       {que} sale de la IA. Ve a{' '}
       <a
-        href="/marca/proposito"
+        href="/marca/quien"
         className="font-semibold text-salvaje underline underline-offset-2"
       >
-        Propósito
+        Quién eres
       </a>
       , contesta las cuatro preguntas y genera tu marca.
     </p>
@@ -23,15 +23,17 @@ function PorGenerar({ que }: { que: string }) {
 }
 
 /**
- * EL BLOQUE DE MARCA, en seis pestañas.
+ * EL BLOQUE DE MARCA, en tres decisiones.
  *
- * La IA propone; aquí se decide. Esa frontera es el punto entero: sin
- * ella el alumno se queda con quince colores y cinco Factores X, que
- * es justo la falta de claridad que veníamos a resolver.
+ * Eran seis apartados y cuatro de ellos no se decidían, se leían. Una
+ * marca personal se sostiene sobre tres cosas: a quién le hablas (eso
+ * ya está en Fundamentos), qué solo tú puedes decir, y contra qué vas.
+ * Los pilares, la paleta y la bio son CONSECUENCIA de esas tres, no
+ * decisiones a su mismo nivel, y tenerlas juntas era lo que quitaba
+ * claridad.
  *
- * Se guarda todo junto, no pestaña a pestaña, porque las decisiones se
- * sostienen entre sí: el enemigo depende del propósito y las tres
- * palabras dependen de los dos.
+ * La IA propone; aquí se decide. Se guarda todo junto, no sección a
+ * sección, porque las decisiones se sostienen entre sí.
  */
 export function Marca({
   launchId,
@@ -41,20 +43,12 @@ export function Marca({
   promesa,
   seccion,
 }: {
-  /**
-   * Puede no haberlo todavia. Las pestañas se ven IGUAL sin el: la
-   * estructura de la marca es la misma la haya generado o no, y
-   * esconderla hasta despues de generar dejaba al alumno delante de un
-   * formulario sin saber a donde llevaba.
-   */
   launchId: string
+  /** Puede no haberlo todavía. Las secciones se ven igual sin él. */
   brandbook: Brandbook | null
   inicial: EleccionesMarca | null
   clienteIdeal: Record<string, unknown> | null
   promesa: string | null
-  /** Cual de las seis. Viene de la URL, no de un estado interno: asi
-   *  el menu de la izquierda sabe donde estas y el boton de atras
-   *  funciona. */
   seccion: IdSeccion
 }) {
   const [e, setE] = useState(() => completarElecciones(inicial))
@@ -91,65 +85,101 @@ export function Marca({
         <h2 className="text-[21px] font-bold tracking-[-0.015em] text-neutral-900">
           {actual.titulo}
         </h2>
-        <p className="mt-1.5 text-[13px] text-neutral-500">{actual.apoyo}</p>
+        <p className="mt-1.5 max-w-xl text-[13px] leading-[1.6] text-neutral-500">
+          {actual.apoyo}
+        </p>
       </header>
 
       <div className="mt-6 space-y-5">
-        {/* ═══ 1 · PROPÓSITO ═══ */}
-        {seccion === 'proposito' && (
-          <Caja
-            titulo="Tu ADN"
-            apoyo="Una frase cada uno, sin pulir. Si no pudieras cobrar por esto, ¿lo harías igual?"
-          >
-            <div className="space-y-7">
-              <div>
-                <Campo
-                  etiqueta="Propósito"
-                  ayuda="Tu razón profunda"
-                  valor={e.proposito}
-                  alCambiar={(v) => set('proposito', v)}
-                  filas={2}
-                />
-                {b && (
-                  <Sugerido
-                    texto={b.adn.proposito}
-                    alUsar={() => set('proposito', b.adn.proposito)}
-                  />
-                )}
-              </div>
-              <div>
-                <Campo
-                  etiqueta="Misión"
-                  ayuda="Lo que haces cada día"
-                  valor={e.mision}
-                  alCambiar={(v) => set('mision', v)}
-                  filas={2}
-                />
-                {b && (
-                  <Sugerido texto={b.adn.mision} alUsar={() => set('mision', b.adn.mision)} />
-                )}
-              </div>
-              <div>
-                <Campo
-                  etiqueta="Visión"
-                  ayuda="El mundo que dejas detrás"
-                  valor={e.vision}
-                  alCambiar={(v) => set('vision', v)}
-                  filas={2}
-                />
-                {b && (
-                  <Sugerido texto={b.adn.vision} alUsar={() => set('vision', b.adn.vision)} />
-                )}
-              </div>
-            </div>
-          </Caja>
-        )}
-
-        {/* ═══ 2 · MARCA INTERNA ═══ */}
-        {seccion === 'interna' && (
+        {/* ═══════════ ① QUIÉN ERES ═══════════
+            Todo lo que solo puede escribir él, y de donde sale lo
+            demás. La historia va aquí y no después porque el Factor X
+            se extrae de ella. */}
+        {seccion === 'quien' && (
           <>
             <Caja
-              titulo="Tu cliente ideal"
+              titulo="Tu ADN"
+              apoyo="Una frase cada uno, sin pulir. Si no pudieras cobrar por esto, ¿lo harías igual?"
+            >
+              <div className="space-y-7">
+                {(
+                  [
+                    ['proposito', 'Propósito', 'Tu razón profunda', b?.adn.proposito],
+                    ['mision', 'Misión', 'Lo que haces cada día', b?.adn.mision],
+                    ['vision', 'Visión', 'El mundo que dejas detrás', b?.adn.vision],
+                  ] as const
+                ).map(([clave, etiqueta, ayuda, sugerencia]) => (
+                  <div key={clave}>
+                    <Campo
+                      etiqueta={etiqueta}
+                      ayuda={ayuda}
+                      valor={e[clave]}
+                      alCambiar={(v) => set(clave, v)}
+                      filas={2}
+                    />
+                    {sugerencia && (
+                      <Sugerido texto={sugerencia} alUsar={() => set(clave, sugerencia)} />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Caja>
+
+            <Caja
+              titulo="Tu historia en tres actos"
+              apoyo="En primera persona, para leerla en voz alta. Escenas, no resúmenes."
+            >
+              <div className="space-y-7">
+                {(
+                  [
+                    ['historiaDeDonde', 'De dónde', 'El punto de partida', b?.historia3Actos.deDonde],
+                    ['historiaQueCambio', 'Qué cambió', 'La decisión, el giro', b?.historia3Actos.queCambio],
+                    ['historiaDondeEstas', 'Dónde estás', 'Lo que ahora puedes dar', b?.historia3Actos.dondeEstas],
+                  ] as const
+                ).map(([clave, etiqueta, ayuda, sugerencia]) => (
+                  <div key={clave}>
+                    <Campo
+                      etiqueta={etiqueta}
+                      ayuda={ayuda}
+                      valor={e[clave]}
+                      alCambiar={(v) => set(clave, v)}
+                      filas={3}
+                    />
+                    {sugerencia && (
+                      <Sugerido texto={sugerencia} alUsar={() => set(clave, sugerencia)} />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Caja>
+
+            <Caja
+              titulo="Tu baúl"
+              apoyo="Cinco anécdotas que te marcaron. Son la materia prima de todo tu contenido, y solo las tienes tú."
+            >
+              <div className="space-y-4">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Campo
+                    key={i}
+                    etiqueta={`Anécdota ${i + 1}`}
+                    valor={e.bau[i]}
+                    alCambiar={(v) => enLista('bau', i, v)}
+                    filas={2}
+                    marcador="Un momento concreto, con lugar y fecha si la recuerdas"
+                  />
+                ))}
+              </div>
+            </Caja>
+          </>
+        )}
+
+        {/* ═══════════ ② QUÉ DEFIENDES ═══════════
+            La sección que más pesa. Si sale de aquí con esto claro, el
+            resto se escribe solo. */}
+        {seccion === 'defiendes' && (
+          <>
+            <Caja
+              titulo="A quién le hablas"
               apoyo="Viene de Fundamentos. No se toca aquí: si cambia, cambia allí."
             >
               {clienteIdeal && Object.keys(clienteIdeal).length > 0 ? (
@@ -228,14 +258,12 @@ export function Marca({
                   <PorGenerar que="La lista de ejemplos" />
                 </div>
               )}
-              <div>
-                <Campo
-                  etiqueta="El tuyo"
-                  valor={e.factorX}
-                  alCambiar={(v) => set('factorX', v)}
-                  marcador="O escríbelo con tus palabras"
-                />
-              </div>
+              <Campo
+                etiqueta="El tuyo"
+                valor={e.factorX}
+                alCambiar={(v) => set('factorX', v)}
+                marcador="O escríbelo con tus palabras"
+              />
             </Caja>
 
             <Caja
@@ -258,14 +286,12 @@ export function Marca({
                   <PorGenerar que="La lista de ejemplos" />
                 </div>
               )}
-              <div>
-                <Campo
-                  etiqueta="El tuyo"
-                  valor={e.enemigo}
-                  alCambiar={(v) => set('enemigo', v)}
-                  marcador="O escríbelo con tus palabras"
-                />
-              </div>
+              <Campo
+                etiqueta="El tuyo"
+                valor={e.enemigo}
+                alCambiar={(v) => set('enemigo', v)}
+                marcador="O escríbelo con tus palabras"
+              />
             </Caja>
 
             <Caja
@@ -315,64 +341,15 @@ export function Marca({
           </>
         )}
 
-        {/* ═══ 3 · HISTORIA ═══ */}
-        {seccion === 'historia' && (
-          <>
-            <Caja
-              titulo="Tu historia en tres actos"
-              apoyo="En primera persona, para leerla en voz alta. Escenas, no resúmenes."
-            >
-              <div className="space-y-7">
-                {(
-                  [
-                    ['historiaDeDonde', 'De dónde', 'El punto de partida', b?.historia3Actos.deDonde],
-                    ['historiaQueCambio', 'Qué cambió', 'La decisión, el giro', b?.historia3Actos.queCambio],
-                    ['historiaDondeEstas', 'Dónde estás', 'Lo que ahora puedes dar', b?.historia3Actos.dondeEstas],
-                  ] as const
-                ).map(([clave, etiqueta, ayuda, sugerencia]) => (
-                  <div key={clave}>
-                    <Campo
-                      etiqueta={etiqueta}
-                      ayuda={ayuda}
-                      valor={e[clave]}
-                      alCambiar={(v) => set(clave, v)}
-                      filas={3}
-                    />
-                    {sugerencia && (
-                      <Sugerido texto={sugerencia} alUsar={() => set(clave, sugerencia)} />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </Caja>
-
-            <Caja
-              titulo="Tu baúl"
-              apoyo="Cinco anécdotas que te marcaron. Son la materia prima de todo tu contenido, y solo las tienes tú."
-            >
-              <div className="space-y-4">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Campo
-                    key={i}
-                    etiqueta={`Anécdota ${i + 1}`}
-                    valor={e.bau[i]}
-                    alCambiar={(v) => enLista('bau', i, v)}
-                    filas={2}
-                    marcador="Un momento concreto, con lugar y fecha si la recuerdas"
-                  />
-                ))}
-              </div>
-            </Caja>
-          </>
-        )}
-
-        {/* ═══ 4 · MARCA EXTERNA ═══ */}
-        {seccion === 'externa' && !b && (
-          <Caja titulo="Tus colores" apoyo="Un color por papel. Cinco decisiones.">
-            <PorGenerar que="Tu paleta, tu tipografía y tu foto de perfil" />
+        {/* ═══════════ ③ CÓMO APARECES ═══════════
+            Consecuencia, no decisión. Lo único que se elige aquí es un
+            color por papel; el resto se copia y se pega. */}
+        {seccion === 'apareces' && !b && (
+          <Caja titulo="Cómo apareces" apoyo="Consecuencia de lo anterior.">
+            <PorGenerar que="Tus colores, tus pilares, tu bio, tus posts y tus destacadas" />
           </Caja>
         )}
-        {seccion === 'externa' && b && (
+        {seccion === 'apareces' && b && (
           <>
             <Caja
               titulo="Tus colores"
@@ -446,54 +423,23 @@ export function Marca({
               </div>
             </Caja>
 
-            <Caja titulo="Tu foto de perfil" apoyo={b.fotoPerfil.tipClave}>
-              <dl className="grid gap-4 sm:grid-cols-2">
-                {(
-                  [
-                    ['Tipo', b.fotoPerfil.tipo],
-                    ['Fondo', b.fotoPerfil.fondo],
-                    ['Actitud', b.fotoPerfil.actitud],
-                    ['Luz', b.fotoPerfil.iluminacion],
-                    ['Encuadre', b.fotoPerfil.encuadre],
-                  ] as const
-                ).map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
-                      {k}
-                    </dt>
-                    <dd className="mt-1 text-[12.5px] leading-[1.6] text-neutral-700">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Caja>
-          </>
-        )}
-
-        {/* ═══ 5 · SISTEMA DE CONTENIDO ═══ */}
-        {seccion === 'contenido' && !b && (
-          <Caja titulo="Tus tres pilares" apoyo="Tus tres conversaciones.">
-            <PorGenerar que="Tus pilares, tu formato y tu cadencia" />
-          </Caja>
-        )}
-        {seccion === 'contenido' && b && (
-          <>
             <Caja titulo="Tus tres pilares" apoyo={b.pilaresMarca.principio}>
               <div className="grid gap-4 sm:grid-cols-3">
-                {b.pilaresMarca.pilares.map((p) => (
-                  <div key={p.nombre} className="rounded-xl border border-neutral-200 bg-off-white p-5">
-                    <h3 className="text-[14px] font-bold text-neutral-900">{p.nombre}</h3>
+                {b.pilaresMarca.pilares.map((pil) => (
+                  <div key={pil.nombre} className="rounded-xl border border-neutral-200 bg-off-white p-5">
+                    <h3 className="text-[14px] font-bold text-neutral-900">{pil.nombre}</h3>
                     <p className="mt-1.5 text-[12px] leading-[1.6] text-neutral-500">
-                      {p.descripcion}
+                      {pil.descripcion}
                     </p>
                     <ul className="mt-4 space-y-1.5">
-                      {p.temas.map((t) => (
+                      {pil.temas.map((t) => (
                         <li key={t} className="text-[12.5px] leading-[1.5] text-neutral-700">
                           · {t}
                         </li>
                       ))}
                     </ul>
                     <p className="mt-4 border-t border-neutral-200 pt-3 text-[11.5px] leading-[1.5] text-neutral-500">
-                      {p.porQueTeReconocen}
+                      {pil.porQueTeReconocen}
                     </p>
                   </div>
                 ))}
@@ -535,17 +481,7 @@ export function Marca({
                 {b.sistemaContenido.primerPaso}
               </p>
             </Caja>
-          </>
-        )}
 
-        {/* ═══ 6 · PERFIL ═══ */}
-        {seccion === 'perfil' && !b && (
-          <Caja titulo="Tu perfil" apoyo="Donde todo se vuelve visible.">
-            <PorGenerar que="Tu bio, tus posts fijados y tus destacadas" />
-          </Caja>
-        )}
-        {seccion === 'perfil' && b && (
-          <>
             <Caja titulo="Tu bio" apoyo="Cuatro líneas, listas para pegar">
               <div className="rounded-xl border border-neutral-200 bg-off-white p-5">
                 {[b.bio.linea1, b.bio.linea2, b.bio.linea3, b.bio.linea4].map((l) => (
@@ -561,24 +497,24 @@ export function Marca({
 
             <Caja titulo="Tus tres posts fijados" apoyo="Tu portada de venta">
               <div className="space-y-4">
-                {b.postsFijados.map((p) => (
-                  <div key={p.tipo} className="rounded-xl border border-neutral-200 bg-off-white p-5">
+                {b.postsFijados.map((post) => (
+                  <div key={post.tipo} className="rounded-xl border border-neutral-200 bg-off-white p-5">
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
-                      {p.tipo}
+                      {post.tipo}
                     </p>
                     <p className="mt-2.5 text-[14px] font-bold leading-[1.4] text-neutral-900">
-                      {p.hook}
+                      {post.hook}
                     </p>
-                    <p className="mt-1.5 text-[11.5px] text-neutral-500">{p.objetivo}</p>
+                    <p className="mt-1.5 text-[11.5px] text-neutral-500">{post.objetivo}</p>
                     <ul className="mt-4 space-y-1.5">
-                      {p.estructura.map((x) => (
+                      {post.estructura.map((x) => (
                         <li key={x} className="text-[12.5px] leading-[1.5] text-neutral-700">
                           · {x}
                         </li>
                       ))}
                     </ul>
                     <p className="mt-4 border-t border-neutral-200 pt-3 text-[12.5px] leading-[1.6] text-neutral-700">
-                      {p.cierre}
+                      {post.cierre}
                     </p>
                   </div>
                 ))}
@@ -604,6 +540,27 @@ export function Marca({
                   </div>
                 ))}
               </div>
+            </Caja>
+
+            <Caja titulo="Tu foto de perfil" apoyo={b.fotoPerfil.tipClave}>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                {(
+                  [
+                    ['Tipo', b.fotoPerfil.tipo],
+                    ['Fondo', b.fotoPerfil.fondo],
+                    ['Actitud', b.fotoPerfil.actitud],
+                    ['Luz', b.fotoPerfil.iluminacion],
+                    ['Encuadre', b.fotoPerfil.encuadre],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
+                      {k}
+                    </dt>
+                    <dd className="mt-1 text-[12.5px] leading-[1.6] text-neutral-700">{v}</dd>
+                  </div>
+                ))}
+              </dl>
             </Caja>
           </>
         )}

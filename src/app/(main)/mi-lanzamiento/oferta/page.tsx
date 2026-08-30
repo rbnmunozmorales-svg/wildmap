@@ -45,8 +45,12 @@ export default async function OfertaPage() {
       <header className="mb-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-[22px] font-bold text-salvaje-deep">Tu oferta</h1>
+          {/* Aqui ponia "12 de 12 pasos" y contradecia al texto de
+              debajo, que habla de los ONCE pasos. Son doce tarjetas
+              porque el paso 4 son dos, el si y el no. Se dice el
+              porcentaje, que no se pelea con nada. */}
           <span className="text-[12px] font-semibold text-neutral-500">
-            {rellenos} de {PASOS_OFERTA.length} pasos
+            {Math.round((rellenos / PASOS_OFERTA.length) * 100)} % completado
           </span>
         </div>
 

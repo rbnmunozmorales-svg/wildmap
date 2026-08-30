@@ -94,16 +94,12 @@ const sections: NavSectionConfig[] = [
     // en de otro producto.
     label: 'Marca',
     nivel: 'monetiza',
-    // Las seis secciones del bloque 4, cada una con su ruta. Estaban
-    // como pestañas dentro de la pantalla y ahi no las veia nadie: el
-    // menu es donde el alumno busca por donde va.
+    // Tres decisiones, no seis apartados. Los pilares, la paleta y la
+    // bio son consecuencia de estas tres, no estan a su nivel.
     items: [
-      { href: '/marca/proposito', label: 'Propósito', icon: '◎' },
-      { href: '/marca/interna', label: 'Marca interna', icon: '◈' },
-      { href: '/marca/historia', label: 'Historia', icon: '❦' },
-      { href: '/marca/externa', label: 'Marca externa', icon: '✦' },
-      { href: '/marca/contenido', label: 'Sistema de contenido', icon: '✎' },
-      { href: '/marca/perfil', label: 'Perfil', icon: '◉' },
+      { href: '/marca/quien', label: 'Quién eres', icon: '❦' },
+      { href: '/marca/defiendes', label: 'Qué defiendes', icon: '◈' },
+      { href: '/marca/apareces', label: 'Cómo apareces', icon: '✦' },
     ],
   },
   {

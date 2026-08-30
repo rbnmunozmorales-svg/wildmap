@@ -1,59 +1,43 @@
 /**
- * Las seis secciones del bloque de Marca.
+ * LAS TRES SECCIONES DE MARCA.
  *
- * Cada una es una RUTA propia y vive en el menú de la izquierda, bajo
- * Marca, igual que Avatar y Oferta viven bajo Fundamentos. Estaban
- * como pestañas dentro de la pantalla y eso las escondía: el menú es
- * donde el alumno busca por dónde va.
+ * Eran seis. El problema no era la organización, era el orden de
+ * decisión: cuatro de las seis no se decidían, se leían, y una lista
+ * donde solo dos cosas se hacen no es simple, es un menú largo.
  *
- * El orden es el de la Masterclass de Marca Personal de Rubén, de
- * dentro hacia fuera: primero por qué existes, después quién eres,
- * después cómo te cuentas, y solo al final cómo te ven. Vestir la
- * marca antes de tener cimientos es la forma más rápida de acabar con
- * un logo bonito y nada que decir.
+ * Una marca personal se sostiene sobre tres decisiones. A quién le
+ * hablas (eso ya está en Fundamentos), qué solo tú puedes decir, y
+ * contra qué vas. Los pilares, la paleta, la bio y los posts son
+ * CONSECUENCIA de esas tres, no decisiones al mismo nivel. Tenerlas
+ * juntas era justo lo que quitaba claridad.
+ *
+ * El orden importa: la historia va antes que el Factor X porque el
+ * Factor X sale de ella.
  */
 export const SECCIONES = [
   {
-    id: 'proposito',
-    nombre: 'Propósito',
-    icono: '◎',
-    titulo: 'Por qué haces esto',
-    apoyo: 'Tu porqué, tu misión y hacia dónde vas.',
-  },
-  {
-    id: 'interna',
-    nombre: 'Marca interna',
-    icono: '◈',
-    titulo: 'Quién eres y contra qué vas',
-    apoyo: 'Lo invisible que sostiene todo lo que se ve.',
-  },
-  {
-    id: 'historia',
-    nombre: 'Historia',
+    id: 'quien',
+    nombre: 'Quién eres',
     icono: '❦',
-    titulo: 'Tu credibilidad',
-    apoyo: 'De dónde vienes, qué cambió y qué puedes dar hoy.',
+    titulo: 'De dónde vienes',
+    apoyo:
+      'Tu porqué y tu historia. Todo lo que solo puedes escribir tú, y de donde sale lo demás.',
   },
   {
-    id: 'externa',
-    nombre: 'Marca externa',
+    id: 'defiendes',
+    nombre: 'Qué defiendes',
+    icono: '◈',
+    titulo: 'Qué solo tú puedes decir y contra qué vas',
+    apoyo:
+      'La sección que más pesa. Si sales de aquí con esto claro, el resto se escribe solo.',
+  },
+  {
+    id: 'apareces',
+    nombre: 'Cómo apareces',
     icono: '✦',
-    titulo: 'Cómo te ven',
-    apoyo: 'Lo que el ojo ve antes de que el cerebro entienda.',
-  },
-  {
-    id: 'contenido',
-    nombre: 'Sistema de contenido',
-    icono: '✎',
-    titulo: 'Qué dirás y cada cuánto',
-    apoyo: 'Tres conversaciones, un formato, una cadencia que aguantes.',
-  },
-  {
-    id: 'perfil',
-    nombre: 'Perfil',
-    icono: '◉',
-    titulo: 'Donde todo se vuelve visible',
-    apoyo: 'Tu bio, tus posts fijados y tus destacadas.',
+    titulo: 'Todo listo para copiar y pegar',
+    apoyo:
+      'Esto no se decide, es consecuencia de lo anterior. Colores, pilares, bio, posts y destacadas.',
   },
 ] as const
 
@@ -61,5 +45,3 @@ export type IdSeccion = (typeof SECCIONES)[number]['id']
 
 export const esSeccion = (v: string | undefined): v is IdSeccion =>
   SECCIONES.some((s) => s.id === v)
-
-export const rutaDe = (id: IdSeccion) => `/marca/${id}`
