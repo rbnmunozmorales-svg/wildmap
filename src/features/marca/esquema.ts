@@ -157,7 +157,15 @@ export interface EleccionesMarca {
   tresPalabras: string[]
   /** El mensaje que repite siempre: "Yo creo que X, por eso ayudo a Y a Z". */
   mensaje: string
-  // ── Historia ──
+  // ── Historia · la teoría del 20% ──
+  /** Los 5 puntos, en el orden de PUNTOS_20. */
+  veinte: string[]
+  /** El cierre: por qué ayudas a esta gente. */
+  puente: string
+  /** La historia ya tejida por la IA a partir de los 5 puntos. */
+  historiaConectada: string
+  // Los tres actos de la version anterior. Se guardan para no perder
+  // lo que alguien ya hubiera escrito, pero ya no se piden.
   historiaDeDonde: string
   historiaQueCambio: string
   historiaDondeEstas: string
@@ -179,6 +187,9 @@ export const ELECCIONES_VACIAS: EleccionesMarca = {
   enemigo: '',
   tresPalabras: ['', '', ''],
   mensaje: '',
+  veinte: ['', '', '', '', ''],
+  puente: '',
+  historiaConectada: '',
   historiaDeDonde: '',
   historiaQueCambio: '',
   historiaDondeEstas: '',
@@ -202,6 +213,7 @@ export function completarElecciones(
     ...ELECCIONES_VACIAS,
     ...(e ?? {}),
     tresPalabras: [0, 1, 2].map((i) => e?.tresPalabras?.[i] ?? ''),
+    veinte: [0, 1, 2, 3, 4].map((i) => e?.veinte?.[i] ?? ''),
     bau: [0, 1, 2, 3, 4].map((i) => e?.bau?.[i] ?? ''),
     paleta: e?.paleta ?? {},
   }

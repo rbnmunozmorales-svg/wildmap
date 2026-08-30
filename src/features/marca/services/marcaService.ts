@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { streamTextWithMetodologia } from '@/features/ai/services/callWithMetodologia'
 import { ROL_BRANDBOOK } from '../prompts/brandbook'
 import { AMPLIACION_BRANDBOOK } from '../prompts/extension'
+import { TEJER_HISTORIA } from '../prompts/historia'
+import { PUNTOS_20, PUENTE } from '../historia'
 import { esquemaBrandbook, esCoherente, type Brandbook, type EleccionesMarca } from '../esquema'
 import type { RespuestasMarca } from '../formulario'
 
@@ -130,6 +132,8 @@ export const getMarca = cache(async (launchId: string): Promise<EstadoMarca> => 
 export async function generarBrandbook(
   respuestas: RespuestasMarca,
   fundamentos: DeFundamentos,
+  /** Los 5 puntos del 20%, si ya los ha contestado. */
+  veinte?: string[],
 ): Promise<Brandbook> {
   // El cliente ideal y la transformación llegan de Fundamentos, no del
   // formulario. La IA los recibe crudos y los usa; no se le pide a la
@@ -151,6 +155,16 @@ ${JSON.stringify(
   null,
   2,
 )}
+
+${
+  veinte?.some((v) => v?.trim())
+    ? `
+
+SU HISTORIA, contestada punto por punto con la teoría del 20%. De aquí
+sale su Factor X: usa estos hechos y no inventes ninguno.
+${PUNTOS_20.map((p, i) => `${p.titulo}: ${(veinte[i] ?? '').trim() || '(sin contestar)'}`).join('\n')}`
+    : ''
+}
 
 Genera ahora el brand book de Instagram con las 13 piezas.`
 
@@ -180,4 +194,48 @@ Genera ahora el brand book de Instagram con las 13 piezas.`
   const falla2 = esCoherente(segundo)
   if (falla2) throw new Error(`La IA devolvió un brand book incompleto: ${falla2}`)
   return segundo
+}
+
+/**
+ * Cose los cinco puntos del 20% en una sola historia.
+ *
+ * Devuelve el texto y NO lo guarda: como todo lo demás aquí, la IA
+ * propone y la persona decide.
+ */
+export async function tejerHistoria(
+  veinte: string[],
+  puente: string,
+  fundamentos: DeFundamentos,
+): Promise<string> {
+  const respuestas = PUNTOS_20.map((p, i) => ({
+    punto: p.titulo,
+    queHaceEnElLector: p.funcion,
+    pregunta: p.pregunta,
+    respuesta: (veinte[i] ?? '').trim() || '(sin contestar)',
+  }))
+
+  const userPrompt = `A QUIÉN LE HABLA ESTA HISTORIA, para que las
+primeras líneas conecten con sus síntomas:
+${JSON.stringify(
+  { clienteIdeal: fundamentos.avatar, promesa: fundamentos.promesa },
+  null,
+  2,
+)}
+
+SUS CINCO PUNTOS:
+${JSON.stringify(respuestas, null, 2)}
+
+${PUENTE.pregunta}
+${puente.trim() || '(sin contestar)'}
+
+Cose esto en una sola historia.`
+
+  // En flujo: la respuesta pasa del minuto y sin flujo la conexión se
+  // cae. Ver streamTextWithMetodologia.
+  return streamTextWithMetodologia({
+    pdfs: [],
+    systemRole: TEJER_HISTORIA,
+    userPrompt,
+    tier: 'sonnet',
+  })
 }

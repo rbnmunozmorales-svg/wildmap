@@ -147,9 +147,10 @@ export default async function SeccionMarcaPage({
               Empieza por aquí
             </h2>
             <p className="mt-3 max-w-xl text-[13.5px] leading-[1.7] text-neutral-700">
-              Cuatro preguntas. Tu cliente ideal y tu promesa ya los tengo de
-              Fundamentos, no hace falta repetirlos. Cuanto más concreta sea tu
-              historia, menos genérico saldrá todo.
+              Tres datos y ya. Tu cliente ideal y tu promesa los tengo de
+              Fundamentos, y tu historia sale de las cinco preguntas de aquí
+              abajo. Contéstalas antes de generar y tu Factor X saldrá mucho
+              más concreto.
             </p>
             {!hayFundamentos(fundamentos) && (
               <p className="mt-4 text-[12.5px] leading-[1.6] text-neutral-600">

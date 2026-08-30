@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import { generarBrandbook, getFundamentos } from './services/marcaService'
+import { generarBrandbook, getFundamentos, tejerHistoria } from './services/marcaService'
 import type { Brandbook, EleccionesMarca } from './esquema'
 import type { RespuestasMarca } from './formulario'
 
@@ -42,9 +42,22 @@ export async function crearBrandbook(
     return { ok: false, error: 'Necesito al menos tu nombre y a qué te dedicas' }
   }
 
+  // Si ya contesto los 5 puntos del 20%, el Factor X sale de ahi y no
+  // del campo suelto de historia. Es material mucho mas concreto.
+  const { data: previo } = await supabase
+    .from('brand_identity')
+    .select('elecciones')
+    .eq('launch_id', launchId)
+    .maybeSingle()
+  const veinte = (previo?.elecciones as { veinte?: string[] } | null)?.veinte
+
   let brandbook: Brandbook
   try {
-    brandbook = await generarBrandbook(respuestas, await getFundamentos(launchId))
+    brandbook = await generarBrandbook(
+      respuestas,
+      await getFundamentos(launchId),
+      veinte,
+    )
   } catch (e) {
     const detalle = e instanceof Error ? e.message : String(e)
     console.error(`[marca] la generación falló: ${detalle}`)
@@ -110,4 +123,45 @@ export async function guardarElecciones(
   revalidatePath('/marca')
   revalidatePath('/camino')
   return { ok: true }
+}
+
+/**
+ * Teje los cinco puntos del 20% en una historia.
+ *
+ * Devuelve el texto para que la persona lo lea antes de quedárselo. No
+ * escribe nada en su sitio.
+ */
+export async function conectarHistoria(
+  launchId: string,
+  veinte: string[],
+  puente: string,
+): Promise<{ ok: boolean; texto?: string; error?: string }> {
+  const { user } = await suyo(launchId)
+  if (!user) return { ok: false, error: 'Tu sesión ha caducado' }
+
+  const conAlgo = veinte.filter((v) => v?.trim()).length
+  if (conAlgo < 2) {
+    return {
+      ok: false,
+      error: 'Contesta al menos dos puntos y te la conecto.',
+    }
+  }
+
+  try {
+    const texto = await tejerHistoria(veinte, puente, await getFundamentos(launchId))
+    if (!texto.trim()) {
+      return { ok: false, error: 'La IA no devolvió nada. Inténtalo otra vez.' }
+    }
+    return { ok: true, texto: texto.trim() }
+  } catch (e) {
+    const detalle = e instanceof Error ? e.message : String(e)
+    console.error(`[marca] tejer la historia falló: ${detalle}`)
+    return {
+      ok: false,
+      error:
+        process.env.NODE_ENV === 'production'
+          ? 'No se ha podido conectar. Inténtalo otra vez en un minuto.'
+          : `Fallo real: ${detalle.slice(0, 300)}`,
+    }
+  }
 }

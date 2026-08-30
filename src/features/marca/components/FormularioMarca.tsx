@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import { crearBrandbook } from '../actions'
 import {
   CAMPOS,
-  CAMPO_HISTORIA,
   SENSACIONES_VISUALES,
+  type CampoTexto,
   SENSACIONES_TIPOGRAFICAS,
   RESPUESTAS_VACIAS,
   type RespuestasMarca,
@@ -52,7 +52,7 @@ export function FormularioMarca({
       else setError(res.error ?? 'No se ha podido generar')
     })
 
-  const texto = (c: typeof CAMPO_HISTORIA) => (
+  const texto = (c: CampoTexto) => (
     <label key={c.clave} className={c.largo ? 'block sm:col-span-2' : 'block'}>
       <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
         {c.numero}
@@ -116,7 +116,6 @@ export function FormularioMarca({
         </h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           {CAMPOS.map(texto)}
-          {texto(CAMPO_HISTORIA)}
         </div>
       </section>
 

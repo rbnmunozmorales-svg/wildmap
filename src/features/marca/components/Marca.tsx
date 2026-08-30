@@ -5,6 +5,7 @@ import { guardarElecciones } from '../actions'
 import { completarElecciones, type Brandbook, type EleccionesMarca } from '../esquema'
 import { SECCIONES, type IdSeccion } from '../pestanas'
 import { Caja, Campo, Propuesta, Sugerido } from './piezas'
+import { Historia20 } from './Historia20'
 
 /** Lo que aparecerá aquí cuando el alumno genere su marca. */
 function PorGenerar({ que }: { que: string }) {
@@ -60,7 +61,7 @@ export function Marca({
     setAviso(null)
   }
 
-  const enLista = (k: 'tresPalabras' | 'bau', i: number, v: string) =>
+  const enLista = (k: 'tresPalabras' | 'bau' | 'veinte', i: number, v: string) =>
     setE((p) => {
       const copia = [...p[k]]
       copia[i] = v
@@ -125,37 +126,19 @@ export function Marca({
               </div>
             </Caja>
 
-            <Caja
-              titulo="Tu historia en tres actos"
-              apoyo="En primera persona, para leerla en voz alta. Escenas, no resúmenes."
-            >
-              <div className="space-y-7">
-                {(
-                  [
-                    ['historiaDeDonde', 'De dónde', 'El punto de partida', b?.historia3Actos.deDonde],
-                    ['historiaQueCambio', 'Qué cambió', 'La decisión, el giro', b?.historia3Actos.queCambio],
-                    ['historiaDondeEstas', 'Dónde estás', 'Lo que ahora puedes dar', b?.historia3Actos.dondeEstas],
-                  ] as const
-                ).map(([clave, etiqueta, ayuda, sugerencia]) => (
-                  <div key={clave}>
-                    <Campo
-                      etiqueta={etiqueta}
-                      ayuda={ayuda}
-                      valor={e[clave]}
-                      alCambiar={(v) => set(clave, v)}
-                      filas={3}
-                    />
-                    {sugerencia && (
-                      <Sugerido texto={sugerencia} alUsar={() => set(clave, sugerencia)} />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </Caja>
+            <Historia20
+              launchId={launchId}
+              veinte={e.veinte}
+              puente={e.puente}
+              conectada={e.historiaConectada}
+              alCambiarPunto={(i, v) => enLista('veinte', i, v)}
+              alCambiarPuente={(v) => set('puente', v)}
+              alConectar={(v) => set('historiaConectada', v)}
+            />
 
             <Caja
               titulo="Tu baúl"
-              apoyo="Cinco anécdotas que te marcaron. Son la materia prima de todo tu contenido, y solo las tienes tú."
+              apoyo="Cinco anécdotas sueltas que te marcaron. No son tu historia: son la materia prima de tu contenido del día a día."
             >
               <div className="space-y-4">
                 {[0, 1, 2, 3, 4].map((i) => (
