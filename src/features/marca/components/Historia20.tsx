@@ -51,8 +51,29 @@ export function Historia20({
     <>
       <Caja
         titulo="Tu historia · la teoría del 20%"
-        apoyo="No es contar tu vida. Es el 20% que conecta con lo que tu cliente está viviendo hoy. Cinco momentos, y con eso basta."
+        apoyo="No es contar toda tu vida. Es el 20% de tu historia que conecta con lo que tu cliente está viviendo hoy, lo que necesita y lo que quiere. Cinco momentos que generen conexión y autoridad."
       >
+        {/* El arco entero de un vistazo, antes de empezar a escribir.
+            Ver los cinco nombres seguidos hace entender que esto es un
+            recorrido y no cinco preguntas sueltas. */}
+        <ol className="mb-9 flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-neutral-200 pb-7">
+          {PUNTOS_20.map((p, i) => (
+            <li key={p.clave} className="flex items-center gap-2.5">
+              <span className="text-[12.5px] font-bold text-neutral-900">
+                <span className="mr-1.5 text-[10px] font-bold text-neutral-400">
+                  {p.numero}
+                </span>
+                {p.titulo}
+              </span>
+              {i < PUNTOS_20.length - 1 && (
+                <span aria-hidden className="text-[11px] text-neutral-300">
+                  →
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+
         <div className="space-y-8">
           {PUNTOS_20.map((p, i) => (
             <div key={p.clave}>
