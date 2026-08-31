@@ -8,8 +8,8 @@ import { useEffect, useRef, useState } from 'react'
  * con `position: absolute`.
  *
  * Diseño 2026-05-01:
- *  - Reposo: bg #FAECE7 + icono granate #993C1D, redondo 32px
- *  - Escuchando: bg #993C1D, icono blanco, animación pulse
+ *  - Reposo: bg #FBF3E4 + icono granate #A67A2C, redondo 32px
+ *  - Escuchando: bg #A67A2C, icono blanco, animación pulse
  *  - Si el navegador no soporta SpeechRecognition: el botón NO se
  *    renderiza (silencioso, sin mensajes de error)
  *
@@ -266,8 +266,8 @@ export function MicButton({
     alignItems: 'center',
     justifyContent: 'center',
     transition: 'background-color 0.18s ease, transform 0.15s ease',
-    backgroundColor: listening ? '#993C1D' : '#FAECE7',
-    color: listening ? '#FFFFFF' : '#993C1D',
+    backgroundColor: listening ? '#A67A2C' : '#FBF3E4',
+    color: listening ? '#FFFFFF' : '#A67A2C',
     boxShadow: listening
       ? '0 0 0 6px rgba(153,60,29,0.18)'
       : '0 1px 4px rgba(0,0,0,0.06)',
@@ -320,7 +320,7 @@ function MicIcon({ active }: { active: boolean }) {
       height="16"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={active ? '#FFFFFF' : '#993C1D'}
+      stroke={active ? '#FFFFFF' : '#A67A2C'}
       strokeWidth={1.9}
       strokeLinecap="round"
       strokeLinejoin="round"

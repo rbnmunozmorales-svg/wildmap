@@ -91,7 +91,7 @@ export function GenerandoClient({ launchId, launchName }: Props) {
     <div
       data-ob-canvas
       className="flex min-h-screen flex-col items-center justify-center px-6 py-10"
-      style={{ backgroundColor: '#F0EBE1' }}
+      style={{ backgroundColor: '#F7F3ED' }}
     >
       <div className="w-full max-w-2xl">
         <header className="mb-8 text-center">

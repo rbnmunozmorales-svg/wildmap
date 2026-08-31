@@ -24,7 +24,7 @@ export default async function PropuestasPage({ params }: PageProps) {
     <main
       data-ob-canvas
       className="min-h-screen"
-      style={{ backgroundColor: '#F0EBE1' }}
+      style={{ backgroundColor: '#F7F3ED' }}
     >
       <PropuestasClient
         launchId={launchId}

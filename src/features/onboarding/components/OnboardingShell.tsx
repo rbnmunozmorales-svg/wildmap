@@ -5,10 +5,10 @@ import type { ReactNode } from 'react'
  * Lanzador, Finalizar, etc).
  *
  * Composición editorial fija:
- *   1. Fondo de página crema cálido (#F0EBE1) — siempre el mismo.
+ *   1. Fondo de página crema cálido (#F7F3ED) — siempre el mismo.
  *   2. Banner superior FULL-WIDTH con kicker + título serif Playfair
  *      con UNA palabra en Caveat (script manuscrito) + subtítulo gris.
- *   3. Tarjeta diferenciada (#E5DBC7 — sandier/más saturada) donde
+ *   3. Tarjeta diferenciada (#EDE7DE — sandier/más saturada) donde
  *      vive la pregunta + textarea + barra de progreso. La diferencia
  *      cromática entre página y tarjeta es lo que el usuario pidió
  *      explícitamente: "que se vea con claridad la diferencia entre
@@ -17,13 +17,19 @@ import type { ReactNode } from 'react'
  *   4. Pill opcional fijado top-right (plan/capacidad).
  */
 
-export const ONBOARDING_PAGE_BG = '#F0EBE1'
-// 2026-05-02: subimos saturación/calidez (#E5DBC7 → #DCCFB4) para
+export const ONBOARDING_PAGE_BG = '#F7F3ED'
+// 2026-08-31: la tarjeta llevaba #D9CFBF, que en el brandbook es el
+// color de los BORDES. Un color de borde estirado como superficie se
+// ve sucio, y por eso desentonaba con el resto del SaaS. Vuelve a ser
+// una superficie de verdad (crema) sobre el canvas (off-white), con
+// #D9CFBF donde le toca: en el borde.
 // que la tarjeta se SEPARE visualmente del fondo crema de la página
 // — antes el contraste era casi imperceptible.
-export const ONBOARDING_CARD_BG = '#DCCFB4'
+export const ONBOARDING_CARD_BG = '#FDFAF7'
+/** Oro de marca, para los acentos. */
+export const ONBOARDING_ORO = '#A67A2C'
 export const ONBOARDING_SALVAJE = '#244B4B'
-export const ONBOARDING_GRAY = '#6E6258'
+export const ONBOARDING_GRAY = '#8A7070'
 
 const FONT_SERIF = "'Playfair Display', Georgia, serif"
 const FONT_SANS = "'Inter', system-ui, sans-serif"
@@ -118,7 +124,7 @@ export function OnboardingShell({
               fontFamily: FONT_SERIF,
               fontWeight: 700,
               fontStyle: 'italic',
-              color: '#5A9A9A',
+              color: ONBOARDING_ORO,
             }}
           >
             {titleScript}
@@ -146,10 +152,9 @@ export function OnboardingShell({
             className="ob-card"
             style={{
               backgroundColor: ONBOARDING_CARD_BG,
-              border: '1px solid rgba(36, 75, 75,0.08)',
+              border: '1px solid #D9CFBF',
               borderRadius: '20px',
-              boxShadow:
-                '0 2px 0 rgba(36, 75, 75,0.05), 0 18px 40px -22px rgba(36, 75, 75,0.22)',
+              boxShadow: '0 1px 2px rgba(42,26,30,0.03), 0 18px 44px -24px rgba(36,75,75,0.18)',
             }}
           >
             {children}

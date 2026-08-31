@@ -46,8 +46,8 @@ const perfiles: Array<{
 
 const SALVAJE = '#244B4B'
 const SALVAJE_BORDER = '#2F6262'
-const CARD_SELECTED_BG = '#F5EDE6'
-const PAGE_BG = '#F0EBE1'
+const CARD_SELECTED_BG = '#FDFAF7'
+const PAGE_BG = '#F7F3ED'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontScript = "'Caveat', 'Pacifico', cursive"
@@ -59,7 +59,7 @@ const fontSans = "'Inter', system-ui, sans-serif"
  * - new-launch: nuevo lanzamiento adicional, solo redirige (no sobrescribe perfil)
  *
  * Diseño 2026-04-30: hero editorial con fuentes Playfair + Caveat, fondo
- * crema #F0EBE1, 3 tarjetas blancas con borde granate, botón pill granate.
+ * crema #F7F3ED, 3 tarjetas blancas con borde granate, botón pill granate.
  */
 export function ProfileSelector({ mode = 'initial' }: Props) {
   const [selected, setSelected] = useState<Perfil | null>(null)
@@ -258,7 +258,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                   style={{
                     fontFamily: fontSans,
                     fontWeight: 400,
-                    color: '#3D2A24',
+                    color: '#4A3038',
                     fontSize: '13.5px',
                     lineHeight: 1.6,
                   }}

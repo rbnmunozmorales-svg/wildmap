@@ -22,10 +22,10 @@ interface SelectedRef {
   index: number
 }
 
-const PAGE_BG = '#F0EBE1'
+const PAGE_BG = '#F7F3ED'
 const SALVAJE_DEEP = '#244B4B'
 const SALVAJE_BORDER = '#2F6262'
-const SUBTITLE_GRAY = '#6E6258'
+const SUBTITLE_GRAY = '#8A7070'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontScript = "'Caveat', 'Pacifico', cursive"
@@ -481,7 +481,7 @@ function Field({
           fontFamily: "'Inter', system-ui, sans-serif",
           fontSize: '13px',
           fontWeight: 400,
-          color: '#2A1F1B',
+          color: '#2A1A1E',
           lineHeight: 1.55,
         }}
       >

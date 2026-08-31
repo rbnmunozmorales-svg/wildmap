@@ -116,7 +116,7 @@ export function LaunchSelector({
                         type="button"
                         onClick={() => handleSwitch(l.id)}
                         disabled={isPending}
-                        className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 pr-10 text-left text-[13px] transition-colors ${
+                        className={`flex w-full items-center justify-between gap-3 py-2.5 pl-3 pr-9 text-left text-[13px] transition-colors ${
                           isActive
                             ? 'bg-salvaje-faint text-salvaje'
                             : 'text-neutral-700 hover:bg-neutral-50'
@@ -124,10 +124,13 @@ export function LaunchSelector({
                       >
                         <div className="min-w-0 flex-1">
                           <div className="truncate font-bold">{l.name}</div>
-                          <div className="text-[10px] text-neutral-400">
+                          {/* En una linea y recortada. El estado puede ser
+                              largo ("CALENTAMIENTO") y se montaba encima
+                              del "activo" de la derecha. */}
+                          <div className="truncate text-[10px] text-neutral-400">
                             {l.profile_type === 'sonador' ? '🌱 Soñador' : '🚀 Lanzador'}
                             {' · '}
-                            <span className="font-mono">{l.status}</span>
+                            <span className="uppercase">{l.status.replace(/_/g, ' ')}</span>
                           </div>
                         </div>
                         {isActive && (

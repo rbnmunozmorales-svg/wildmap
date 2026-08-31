@@ -2,9 +2,9 @@
 
 import { motion } from 'framer-motion'
 
-const PAGE_BG = '#F0EBE1'
+const PAGE_BG = '#F7F3ED'
 const SALVAJE_DEEP = '#244B4B'
-const SUBTITLE_GRAY = '#6E6258'
+const SUBTITLE_GRAY = '#8A7070'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontScript = "'Caveat', 'Pacifico', cursive"
@@ -91,7 +91,7 @@ export default function Loading() {
                 width: '10px',
                 height: '10px',
                 borderRadius: '50%',
-                backgroundColor: '#993C1D',
+                backgroundColor: '#A67A2C',
               }}
               animate={{
                 opacity: [0.25, 1, 0.25],

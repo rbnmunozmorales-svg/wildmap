@@ -166,7 +166,7 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   const productQueIncluye = joinQueIncluye(incluyeChips, incluyeExtra)
 
   const [colorPrimario, setColorPrimario] = useState(prefill.color_primario ?? '#2A5757')
-  const [colorSecundario, setColorSecundario] = useState(prefill.color_secundario ?? '#F1E8DC')
+  const [colorSecundario, setColorSecundario] = useState(prefill.color_secundario ?? '#EDE7DE')
 
   const [logoUrl, setLogoUrl] = useState<string | null>(prefill.logo_url ?? null)
   const [photoClose, setPhotoClose] = useState<string | null>(prefill.creator_photo_close_url ?? null)
@@ -322,8 +322,8 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
         <div
           className="ob-card"
           style={{
-            backgroundColor: '#DCCFB4',
-            border: '1px solid rgba(36, 75, 75,0.08)',
+            backgroundColor: '#FDFAF7',
+            border: '1px solid #D9CFBF',
             borderRadius: '20px',
             boxShadow:
               '0 2px 0 rgba(36, 75, 75,0.05), 0 18px 40px -22px rgba(36, 75, 75,0.22)',
@@ -596,7 +596,7 @@ function ProductoBlock({
                 onClick={() => onTipo(t.key)}
                 className="flex h-full flex-col items-start text-left transition-all"
                 style={{
-                  backgroundColor: active ? '#F5EDE6' : '#FFFFFF',
+                  backgroundColor: active ? '#FDFAF7' : '#FFFFFF',
                   border: active
                     ? '2px solid #244B4B'
                     : '1.5px solid #2F6262',
@@ -628,7 +628,7 @@ function ProductoBlock({
                     fontFamily: "'Inter', system-ui, sans-serif",
                     fontSize: '12px',
                     fontWeight: 400,
-                    color: '#3D2A24',
+                    color: '#4A3038',
                     lineHeight: 1.5,
                   }}
                 >
@@ -674,7 +674,7 @@ function ProductoBlock({
               fontSize: '14px',
               lineHeight: 1.55,
               fontFamily: "'Inter', system-ui, sans-serif",
-              color: '#2A1F1B',
+              color: '#2A1A1E',
             }}
           />
           <MicButton value={resultado} onChange={onResultado} />
@@ -702,7 +702,7 @@ function ProductoBlock({
               fontSize: '14px',
               lineHeight: 1.55,
               fontFamily: "'Inter', system-ui, sans-serif",
-              color: '#2A1F1B',
+              color: '#2A1A1E',
             }}
           />
           <MicButton value={paraQuien} onChange={onParaQuien} />
@@ -759,7 +759,7 @@ function ProductoBlock({
               fontSize: '13.5px',
               lineHeight: 1.55,
               fontFamily: "'Inter', system-ui, sans-serif",
-              color: '#2A1F1B',
+              color: '#2A1A1E',
             }}
           />
           <MicButton value={incluyeExtra} onChange={onIncluyeExtra} />
@@ -891,7 +891,7 @@ function NombreProductoField({
     nombre.trim() === '' ? 0 : nombre.trim().split(/\s+/).length
   const counterColor =
     wordCount === 0
-      ? '#9A8C82'
+      ? '#8A7070'
       : wordCount <= 4
         ? '#1F8A4E' // verde
         : wordCount <= 6
@@ -934,7 +934,7 @@ function NombreProductoField({
           fontFamily: "'Inter', system-ui, sans-serif",
           fontSize: '12.5px',
           fontWeight: 400,
-          color: '#6E6258',
+          color: '#8A7070',
           lineHeight: 1.55,
         }}
       >
@@ -959,7 +959,7 @@ function NombreProductoField({
               padding: '13px 50px 13px 16px',
               fontSize: '14px',
               fontFamily: "'Inter', system-ui, sans-serif",
-              color: '#2A1F1B',
+              color: '#2A1A1E',
             }}
           />
           <MicButton
@@ -1080,7 +1080,7 @@ function NombreProductoField({
             style={{
               fontFamily: "'Inter', system-ui, sans-serif",
               fontSize: '11px',
-              color: '#6E6258',
+              color: '#8A7070',
             }}
           >
             <span>
@@ -1266,7 +1266,7 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
           style={{
             fontFamily: "'Inter', system-ui, sans-serif",
             fontWeight: 400,
-            color: '#6E6258',
+            color: '#8A7070',
             fontSize: '15.5px',
             lineHeight: 1.6,
           }}
@@ -1281,7 +1281,7 @@ function BlockHeader({ blockKey }: { blockKey: string }) {
               fontFamily: "'Lato', system-ui, sans-serif",
               fontStyle: 'italic',
               fontWeight: 400,
-              color: '#6E6258',
+              color: '#8A7070',
               opacity: 0.85,
               fontSize: '13.5px',
               lineHeight: 1.55,

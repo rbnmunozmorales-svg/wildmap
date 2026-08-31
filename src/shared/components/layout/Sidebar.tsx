@@ -304,7 +304,13 @@ export function Sidebar({
         </div>
       </Link>
 
-      <div className="relative z-10">
+      {/* Por encima del resto del menu.
+          El selector y los enlaces estaban todos en z-10, asi que su
+          desplegable, aunque es blanco y va en z-50, quedaba DEBAJO de
+          los enlaces: se veian "Tu camino" y "Resultados" escritos
+          encima del panel. Un z-index solo compite dentro de su capa,
+          y aqui la capa la marca este contenedor, no el hijo. */}
+      <div className="relative z-30">
         <LaunchSelector
         launches={launches}
         activeLaunchId={activeLaunchId}

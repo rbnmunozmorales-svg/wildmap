@@ -9,7 +9,7 @@
  *
  * Ahora el layout es completamente transparente: cada pantalla del
  * onboarding monta su propio shell (OnboardingShell, OnboardingFinalizarForm
- * o page.tsx con `<main bg #F0EBE1>`) que cubre la pantalla con el
+ * o page.tsx con `<main bg #F7F3ED>`) que cubre la pantalla con el
  * crema canvas. Así el único fondo diferenciado posible es la
  * tarjeta interior del formulario.
  */

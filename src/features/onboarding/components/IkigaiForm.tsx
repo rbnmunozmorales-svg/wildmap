@@ -12,8 +12,8 @@ type Answers = Partial<IkigaiAnswers>
 // PAGE_BG ahora vive en OnboardingShell — el form ya no pinta fondo
 const SALVAJE_DEEP = '#244B4B'
 const SALVAJE_BORDER = '#2F6262'
-const SUBTITLE_GRAY = '#6E6258'
-const TEXT_DARK = '#2A1F1B'
+const SUBTITLE_GRAY = '#8A7070'
+const TEXT_DARK = '#2A1A1E'
 
 const fontSerif = "'Playfair Display', Georgia, serif"
 const fontSans = "'Inter', system-ui, sans-serif"
@@ -23,7 +23,7 @@ const fontSans = "'Inter', system-ui, sans-serif"
  *
  * 4 preguntas (PASIÓN / HABILIDADES / MISIÓN / MERCADO) con barra de
  * progreso lineal cuyo color cambia por sección (rojo / ámbar / verde
- * / azul). Diseño editorial sobre fondo crema #F0EBE1, pregunta serif
+ * / azul). Diseño editorial sobre fondo crema #F7F3ED, pregunta serif
  * granate centrada, textarea ancho con borde granate, dos pills:
  * "Mejorar con la IA ✦" (granate medio #5A9A9A) y "Continuar →"
  * (granate oscuro #244B4B).
@@ -216,7 +216,7 @@ export function IkigaiForm() {
               <MicButton value={value} onChange={updateCurrent} />
               <style jsx>{`
                 textarea::placeholder {
-                  color: #9a8c82;
+                  color: #8A7070;
                   font-style: italic;
                   opacity: 1;
                 }

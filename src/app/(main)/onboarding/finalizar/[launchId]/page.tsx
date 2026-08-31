@@ -47,7 +47,7 @@ export default async function FinalizarPage({ params }: PageProps) {
     <main
       data-ob-canvas
       className="min-h-screen"
-      style={{ backgroundColor: '#F0EBE1' }}
+      style={{ backgroundColor: '#F7F3ED' }}
     >
       {/* Header editorial vive ahora dentro del Form (cambia por bloque). */}
       <OnboardingFinalizarForm
