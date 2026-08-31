@@ -70,6 +70,11 @@ export function Checklist({ launchId, datos }: { launchId: string; datos: Datos 
             >
               ▶
             </span>
+            <span
+              aria-hidden
+              className="mt-[3px] h-[11px] w-[11px] flex-shrink-0 rounded-[3px]"
+              style={{ background: fase.color }}
+            />
             <span className="min-w-0 flex-1">
               <span className="block text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
                 {fase.nombre}
@@ -119,11 +124,6 @@ export function Checklist({ launchId, datos }: { launchId: string; datos: Datos 
                     {!t.propuesto && (
                       <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-nivel-marca-deep">
                         fecha del método
-                      </span>
-                    )}
-                    {t.opcional && (
-                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
-                        opcional
                       </span>
                     )}
                   </div>

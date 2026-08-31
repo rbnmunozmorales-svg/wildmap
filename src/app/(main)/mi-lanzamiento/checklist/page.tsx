@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { getChecklist } from '@/features/checklist/services/checklistService'
 import { Checklist } from '@/features/checklist/components/Checklist'
+import { Calendario } from '@/features/checklist/components/Calendario'
 
 const LARGA = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long',
@@ -21,11 +22,7 @@ export default async function ChecklistPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
 
-  const datos = await getChecklist(
-    launch.id,
-    launch.event_date,
-    launch.event_duration_days ?? 1,
-  )
+  const datos = await getChecklist(launch.id, launch.event_date)
 
   return (
     <div className="mx-auto max-w-[980px] px-5 py-6 sm:px-10 sm:py-10">
@@ -116,7 +113,13 @@ export default async function ChecklistPage() {
         </section>
       )}
 
+      {/* El calendario primero: enseña la CARGA, que es lo que una
+          lista no puede enseñar. Debajo, el detalle. */}
       <div className="mt-6">
+        <Calendario datos={datos} />
+      </div>
+
+      <div className="mt-5">
         <Checklist launchId={launch.id} datos={datos} />
       </div>
 

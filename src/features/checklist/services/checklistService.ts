@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { TAREAS, FASES, DIA_CAPTACION, diasDelEvento, type Tarea } from '../plan'
+import { TAREAS, FASES, DIA_CAPTACION, type Tarea } from '../plan'
 
 export interface TareaConFecha extends Tarea {
   /** El día que toca, ya calculado. Null si aún no hay fecha de evento. */
@@ -21,6 +21,7 @@ export interface Checklist {
   fases: Array<{
     id: string
     nombre: string
+    color: string
     proposito: string
     tareas: TareaConFecha[]
   }>
@@ -39,11 +40,7 @@ export interface Checklist {
  * que el plan se queda mintiendo en cuanto cambia una fecha.
  */
 export const getChecklist = cache(
-  async (
-    launchId: string,
-    eventDate: string | null,
-    duracion: number,
-  ): Promise<Checklist> => {
+  async (launchId: string, eventDate: string | null): Promise<Checklist> => {
     const supabase = await createClient()
     const { data, error } = await supabase
       .from('tareas_lanzamiento')
@@ -76,10 +73,7 @@ export const getChecklist = cache(
       }
     }
 
-    // Los días del evento se calculan con su duración real.
-    const todas = [...TAREAS, ...diasDelEvento(duracion)]
-
-    const tareas: TareaConFecha[] = todas.map((t) => {
+    const tareas: TareaConFecha[] = TAREAS.map((t) => {
       const g = guardadas.get(t.id)
       const diasReales = g?.dias ?? t.dias
       return {
