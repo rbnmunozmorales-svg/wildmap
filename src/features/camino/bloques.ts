@@ -51,11 +51,6 @@ export interface Bloque {
    */
   señal?: Señal
   /**
-   * Para los bloques con señal: qué gesto exacto lo cierra. Se le dice
-   * al alumno para que no busque un botón que no existe.
-   */
-  cierre?: string
-  /**
    * Qué secciones del menú de la izquierda se trabajan en este bloque.
    *
    * El mapa enseña el CAMINO (qué toca aprender ahora) y el menú
@@ -122,7 +117,6 @@ export const BLOQUES: Bloque[] = [
     ruta: '/mi-lanzamiento/oferta',
     acto: 'primero',
     señal: 'avatar_y_oferta',
-    cierre: 'Se cierra solo en cuanto tu avatar y tu promesa estén escritos.',
   },
   {
     numero: 4,
@@ -130,12 +124,11 @@ export const BLOQUES: Bloque[] = [
     nombre: 'Marca personal',
     herramientas: ['Marca'],
     corto: 'Marca',
-    entregable: 'Tu Factor X, tu enemigo y tus colores decididos',
-    accion: 'Decide tu Factor X, tu enemigo y tus colores',
+    entregable: 'Tu Brand Book y tu sistema de contenido',
+    accion: 'Crea tu Brand Book y Diseña tu Sistema de Contenido',
     ruta: '/marca/quien',
     acto: 'primero',
     señal: 'marca',
-    cierre: 'Se cierra solo cuando hayas elegido tu Factor X, tu enemigo y tu paleta.',
   },
   {
     numero: 5,
@@ -148,7 +141,6 @@ export const BLOQUES: Bloque[] = [
     bisagra: true,
     acto: 'primero',
     señal: 'evento_planificado',
-    cierre: 'Se cierra solo cuando tengas fecha y tus diapositivas estén generadas.',
   },
   {
     numero: 6,
@@ -171,7 +163,6 @@ export const BLOQUES: Bloque[] = [
     ruta: '/mi-lanzamiento/captacion',
     acto: 'segundo',
     señal: 'pagina_registro',
-    cierre: 'Se cierra solo en cuanto publiques tu página.',
   },
   {
     numero: 8,

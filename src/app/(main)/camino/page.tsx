@@ -96,32 +96,13 @@ export default async function CaminoPage() {
             Bloque {actual.numero} · {actual.nombre}
           </p>
 
-          <h2 className="mt-5 text-[27px] font-bold leading-[1.2] tracking-[-0.02em] text-white">
+          {/* Tres cosas y ya: donde estas, que toca, y el boton.
+              Debajo del titular vivian el contenido, el entregable y
+              la seccion del menu, y las tres decian lo mismo que ya
+              dice la accion con otras palabras. */}
+          <h2 className="mt-5 max-w-2xl text-[27px] font-bold leading-[1.2] tracking-[-0.02em] text-white">
             {actual.accion}
           </h2>
-
-          {/* El nombre del módulo es de marca; esto dice qué se
-              trabaja, con las mismas palabras que el menú. */}
-          <p className="mt-2 text-[13px] font-semibold text-white/50">
-            {actual.contenido}
-          </p>
-
-          <p className="mt-4 max-w-lg text-[14.5px] leading-[1.7] text-white/70">
-            Sales de aquí con {minuscula(actual.entregable)}.
-          </p>
-
-          {/* El puente entre el mapa y el menú. Sin esto, el alumno no
-              sabe que "Llenar Tu Evento" se trabaja en DOS secciones y
-              cree que el menú está desordenado. */}
-          {actual.herramientas && actual.herramientas.length > 0 && (
-            <p className="mt-5 text-[12px] text-white/55">
-              Lo trabajas en{' '}
-              <span className="font-semibold text-white/80">
-                {actual.herramientas.join(' y ')}
-              </span>
-              , en el menú de la izquierda.
-            </p>
-          )}
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {actual.ruta && (
@@ -149,9 +130,6 @@ export default async function CaminoPage() {
           {/* Cuando el bloque todavía no tiene pantalla, se dice dónde
               se hace. Antes esta esquina quedaba muda y el alumno se
               quedaba con un "ya lo he hecho" sin saber el qué. */}
-          {actual.cierre && (
-            <p className="mt-6 text-[11.5px] text-white/45">{actual.cierre}</p>
-          )}
           {!actual.ruta && actual.sinPantalla && (
             <p className="mt-6 text-[11.5px] text-white/45">
               {actual.sinPantalla}
