@@ -16,6 +16,7 @@ import { usePathname } from 'next/navigation'
  * Paso con /ventas/ofrenda, que salia titulada "Cobros".
  */
 const TITULOS: Array<[string, string]> = [
+  ['/formacion', 'Formación'],
   ['/camino', 'Tu camino'],
   ['/dashboard', 'Panel'],
   ['/post-lanzamiento', 'Post lanzamiento'],

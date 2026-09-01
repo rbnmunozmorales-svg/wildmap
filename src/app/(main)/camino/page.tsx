@@ -100,7 +100,10 @@ export default async function CaminoPage() {
               Debajo del titular vivian el contenido, el entregable y
               la seccion del menu, y las tres decian lo mismo que ya
               dice la accion con otras palabras. */}
-          <h2 className="mt-5 max-w-2xl text-[27px] font-bold leading-[1.2] tracking-[-0.02em] text-white">
+          {/* En UNA linea. El titular es corto por definicion, y
+              partirlo en dos le quita fuerza justo donde mas hace
+              falta. Si no cabe, encoge la letra, no rompe la frase. */}
+          <h2 className="mt-5 whitespace-nowrap text-[clamp(19px,2.1vw,27px)] font-bold leading-[1.2] tracking-[-0.02em] text-white">
             {actual.accion}
           </h2>
 

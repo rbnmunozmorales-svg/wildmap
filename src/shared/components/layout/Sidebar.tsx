@@ -15,6 +15,8 @@ interface NavItemConfig {
   label: string
   icon: string
   badge?: { value: string; color?: 'salvaje' | 'green' }
+  /** El icono en oro. Lo llevan las entradas de formación. */
+  oro?: boolean
   /** Sin construir todavia. Se ve, no se pulsa. */
   proximamente?: boolean
 }
@@ -81,9 +83,21 @@ const ORDEN_FASES: Nivel[] = ['monetiza', 'sistematiza']
 
 const sections: NavSectionConfig[] = [
   {
+    // Los dos primeros modulos no tenian sitio en el menu: no producen
+    // un activo que guardar, asi que no tenian herramienta. Pero SI
+    // tienen formacion, y es por donde entra todo el mundo.
+    label: 'Empieza aquí',
+    nivel: 'monetiza',
+    items: [
+      { href: '/formacion/brujula', label: 'Brújula', icon: '▶', oro: true },
+      { href: '/formacion/mindset', label: 'Mindset', icon: '▶', oro: true },
+    ],
+  },
+  {
     label: 'Fundamentos',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/fundamentos', label: 'Formación', icon: '▶', oro: true },
       { href: '/mi-lanzamiento/avatar', label: 'Avatar', icon: '◉' },
       { href: '/mi-lanzamiento/oferta', label: 'Oferta', icon: '◇' },
     ],
@@ -97,6 +111,7 @@ const sections: NavSectionConfig[] = [
     // Tres decisiones, no seis apartados. Los pilares, la paleta y la
     // bio son consecuencia de estas tres, no estan a su nivel.
     items: [
+      { href: '/formacion/marca', label: 'Formación', icon: '▶', oro: true },
       { href: '/marca/quien', label: 'Quién eres', icon: '❦' },
       { href: '/marca/defiendes', label: 'Qué defiendes', icon: '◈' },
       { href: '/marca/brandbook', label: 'Tu brand book', icon: '✦' },
@@ -106,6 +121,7 @@ const sections: NavSectionConfig[] = [
     label: 'Ventas',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/ventas', label: 'Formación', icon: '▶', oro: true },
       { href: '/ventas/ofrenda', label: 'Guion OFRENDA', icon: '☎' },
       { href: '/landing/venta', label: 'Página de venta', icon: '⬚', proximamente: true },
       { href: '/ventas', label: 'Cobros', icon: '$' },
@@ -115,6 +131,7 @@ const sections: NavSectionConfig[] = [
     label: 'Evento',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/evento', label: 'Formación', icon: '▶', oro: true },
       { href: '/mi-lanzamiento/evento', label: 'Tu evento', icon: '◈' },
       { href: '/mi-lanzamiento/checklist', label: 'Checklist', icon: '☑' },
       { href: '/slides', label: 'Diapositivas', icon: '▭' },
@@ -124,6 +141,7 @@ const sections: NavSectionConfig[] = [
     label: 'Calentamiento',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/calentamiento', label: 'Formación', icon: '▶', oro: true },
       { href: '/mi-lanzamiento/calentamiento', label: 'Plan', icon: '◍' },
       { href: '/email', label: 'Correos', icon: '✉' },
       { href: '/whatsapp', label: 'WhatsApp', icon: '◍' },
@@ -133,6 +151,7 @@ const sections: NavSectionConfig[] = [
     label: 'Captación',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/captacion', label: 'Formación', icon: '▶', oro: true },
       { href: '/mi-lanzamiento/captacion', label: 'Contenido y anuncios', icon: '⬚' },
       { href: '/landing/captacion', label: 'Página de registro', icon: '⌗' },
       { href: '/crm', label: 'Personas', icon: '◉' },
@@ -146,6 +165,7 @@ const sections: NavSectionConfig[] = [
     label: 'Post lanzamiento',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/post-evento', label: 'Formación', icon: '▶', oro: true },
       { href: '/post-lanzamiento', label: 'Datos del lanzamiento', icon: '⊞' },
       { href: '/resultados', label: 'Tus resultados', icon: '◫' },
     ],
@@ -158,6 +178,7 @@ const sections: NavSectionConfig[] = [
     label: 'Entrega',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/entrega', label: 'Formación', icon: '▶', oro: true },
       { href: '/entrega', label: 'Entrega tu formación', icon: '◨', proximamente: true },
     ],
   },
@@ -167,6 +188,7 @@ const sections: NavSectionConfig[] = [
     label: 'Lanzamiento Pro',
     nivel: 'monetiza',
     items: [
+      { href: '/formacion/lanzamiento', label: 'Formación', icon: '▶', oro: true },
       { href: '/mi-lanzamiento/captacion', label: 'Captación avanzada', icon: '⌁' },
       { href: '/landing/venta', label: 'Página de venta', icon: '⬚', proximamente: true },
     ],
@@ -460,6 +482,7 @@ function NavItem({
   icon,
   badge,
   proximamente,
+  oro,
   isActive,
 }: NavItemConfig & { isActive: boolean }) {
   if (proximamente) {
@@ -497,7 +520,11 @@ function NavItem({
       )}
       <span
         className={`w-[14px] text-center text-[11px] ${
-          isActive ? 'text-nivel-marca-light' : 'opacity-50'
+          oro
+            ? 'text-nivel-marca-light'
+            : isActive
+              ? 'text-nivel-marca-light'
+              : 'opacity-50'
         }`}
       >
         {icon}

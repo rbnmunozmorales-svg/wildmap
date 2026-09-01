@@ -1,0 +1,121 @@
+/**
+ * LA FORMACIÓN · los vídeos de cada módulo.
+ *
+ * Los vídeos viven en YouTube y aquí solo se incrustan. Cada módulo
+ * del camino tiene su lección o lecciones, y se llega desde el menú,
+ * dentro del bloque al que pertenecen.
+ *
+ * IMPORTANTE: las lecciones se declaran vacías a propósito. Los
+ * títulos y los enlaces son de Rubén y no me los invento: en cuanto
+ * pase los enlaces, se rellenan aquí y la pantalla los pinta sola.
+ *
+ * Para añadir una lección basta con esto:
+ *   { titulo: 'Cómo se escribe tu Decreto', youtube: 'ABC123xyz' }
+ * donde `youtube` es el identificador del vídeo, lo que va detrás de
+ * `watch?v=` en la URL.
+ *
+ * Este fichero NO lleva 'use server': ahí solo pueden exportarse
+ * funciones asíncronas.
+ */
+
+export interface Leccion {
+  titulo: string
+  /** El id del vídeo de YouTube, no la URL entera. */
+  youtube?: string
+  /** Una línea de qué se lleva quien la vea. */
+  resumen?: string
+}
+
+export interface ModuloFormacion {
+  /** Coincide con el número del módulo en el camino. */
+  numero: number
+  id: string
+  nombre: string
+  /** Qué se aprende aquí, en una línea. */
+  proposito: string
+  lecciones: Leccion[]
+}
+
+export const MODULOS: ModuloFormacion[] = [
+  {
+    numero: 1,
+    id: 'brujula',
+    nombre: 'Brújula',
+    proposito: 'Tu visión y tu Decreto. Adónde vas antes de andar.',
+    lecciones: [],
+  },
+  {
+    numero: 2,
+    id: 'mindset',
+    nombre: 'Mindset',
+    proposito: 'La identidad desde la que vas a hacer todo lo demás.',
+    lecciones: [],
+  },
+  {
+    numero: 3,
+    id: 'fundamentos',
+    nombre: 'Fundamentos',
+    proposito: 'Tu avatar y tu Oferta Rompe-Mercados.',
+    lecciones: [],
+  },
+  {
+    numero: 4,
+    id: 'marca',
+    nombre: 'Marca personal',
+    proposito: 'Tu Brand Book y tu sistema de contenido.',
+    lecciones: [],
+  },
+  {
+    numero: 5,
+    id: 'evento',
+    nombre: 'Estrategia del evento',
+    proposito: 'La estructura de tu evento y la visión global del lanzamiento.',
+    lecciones: [],
+  },
+  {
+    numero: 6,
+    id: 'ventas',
+    nombre: 'Comunicación y venta',
+    proposito: 'El guion de tu llamada, el Método OFRENDA.',
+    lecciones: [],
+  },
+  {
+    numero: 7,
+    id: 'captacion',
+    nombre: 'Captación',
+    proposito: 'Cómo llenar tu evento, con y sin publicidad.',
+    lecciones: [],
+  },
+  {
+    numero: 8,
+    id: 'calentamiento',
+    nombre: 'Calentamiento',
+    proposito: 'Preparar a tu gente para que venga y se quede.',
+    lecciones: [],
+  },
+  {
+    numero: 9,
+    id: 'entrega',
+    nombre: 'Entrega',
+    proposito: 'Cómo entregar tu servicio sin morir en el intento.',
+    lecciones: [],
+  },
+  {
+    numero: 10,
+    id: 'post-evento',
+    nombre: 'Post evento',
+    proposito: 'Tus ventas, tus números y el siguiente ciclo.',
+    lecciones: [],
+  },
+  {
+    numero: 11,
+    id: 'lanzamiento',
+    nombre: 'Lanzamiento',
+    proposito: 'Captación avanzada y el lanzamiento con sistema.',
+    lecciones: [],
+  },
+]
+
+export const buscarModulo = (id: string) => MODULOS.find((m) => m.id === id)
+
+export const rutaFormacion = (id: string) => `/formacion/${id}`
