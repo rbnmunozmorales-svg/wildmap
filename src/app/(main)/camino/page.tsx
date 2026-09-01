@@ -155,8 +155,3 @@ export default async function CaminoPage() {
     </div>
   )
 }
-
-/** "Tu destino y tu fecha" → "tu destino y tu fecha". */
-function minuscula(t: string) {
-  return t.charAt(0).toLowerCase() + t.slice(1)
-}

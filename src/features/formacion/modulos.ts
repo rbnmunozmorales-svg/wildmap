@@ -67,7 +67,20 @@ export const MODULOS: ModuloFormacion[] = [
     // Los enlaces todavía no: en cuanto los pase, se añade `youtube`
     // a cada una y el reproductor las coge solo.
     lecciones: [
-      { titulo: 'Visión' },
+      {
+        titulo: 'Visión',
+        youtube: '0V6Uefy329k',
+        texto:
+          '¿Qué podría PASAR?, ¿Qué podrías CREAR si no te rindes?\n\n' +
+          'Antes de aventurarte de lleno en este viaje de expansión personal y ' +
+          'profesional para llevar tu mensaje al mundo y vivir de ello, grábate ' +
+          'a fuego esta frase: "Tu éxito es INSTANTÁNEO e INEVITABLE"\n\n' +
+          'La primera parte de la ecuación (instantáneo) ya la has experimentado ' +
+          'permitiéndote creer en ti accediendo a 11.10k, ahora trabajemos juntos ' +
+          'en hacer tu éxito INEVITABLE gracias a aplicar la metodología sin ' +
+          'cuestionar, sin dudar y sin rendirnos.\n\n' +
+          'El 100% de nuestra parte está sobre la mesa, ¿está el tuyo?',
+      },
       { titulo: 'Cómo aprovechar al máximo la formación' },
       { titulo: 'Domina las herramientas de 11.10K' },
       { titulo: 'El Rito del Fuego' },

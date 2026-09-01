@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { MODULOS, buscarModulo } from '@/features/formacion/modulos'
 import { Aula } from '@/features/formacion/components/Aula'
 import { BLOQUES } from '@/features/camino/bloques'
+import { Sello } from '@/features/formacion/components/Sello'
 
 export function generateStaticParams() {
   return MODULOS.map((m) => ({ modulo: m.id }))
@@ -101,6 +102,8 @@ export default async function FormacionPage({
           ← Volver a tu camino
         </Link>
       </div>
+
+      <Sello />
     </div>
   )
 }
