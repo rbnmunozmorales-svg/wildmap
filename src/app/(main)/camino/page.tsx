@@ -73,6 +73,9 @@ export default async function CaminoPage() {
   // El raíl recorrido llega hasta donde ESTÁS, no hasta el último
   // bloque con ✓. Se puede tener el 4 hecho y el 2 pendiente, y pintar
   // hasta el 4 diría que has recorrido un tramo que no has recorrido.
+  const bisagra = bloques.find((b) => b.bisagra)
+  const bisagraPasada = launch.event_date != null
+
   const iAqui = bloques.findIndex((b) => b.estado === 'aqui')
   const total = bloques.length + 1 // los once bloques + la meta
   const recorrido = iAqui >= 0 ? iAqui : bloques.length
@@ -152,6 +155,26 @@ export default async function CaminoPage() {
         <p className="mt-10 border-t border-neutral-200 pt-5 text-[11.5px] leading-relaxed text-neutral-500">
           {superados} de {bloques.length} bloques superados. Un bloque se cierra
           cuando entregas su activo, no cuando ves el vídeo. {META.descripcion}.
+        </p>
+
+        {/* La bisagra, dicha en voz alta. Es lo que parte el programa
+            en dos y hasta ahora no se decía en ninguna parte. */}
+        <p className="mt-2 text-[11.5px] leading-relaxed text-neutral-500">
+          {bisagra && !bisagraPasada ? (
+            <>
+              En{' '}
+              <span className="font-semibold text-neutral-900">
+                {bisagra.nombre}
+              </span>{' '}
+              pones la fecha de tu evento, y ahí se abre tu checklist. Hasta
+              entonces solo toca aprender.
+            </>
+          ) : (
+            <>
+              Tu checklist ya está abierto. A partir de aquí sigues aprendiendo
+              y ejecutando a la vez.
+            </>
+          )}
         </p>
       </section>
 
@@ -274,6 +297,13 @@ function Punto({ bloque: b }: { bloque: BloqueConEstado }) {
       {b.estado === 'aqui' && (
         <span className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-nivel-marca">
           estás aquí
+        </span>
+      )}
+      {/* LA BISAGRA. Hasta aquí solo se aprende; a partir de aquí el
+          aprendizaje sigue y la ejecución corre en paralelo. */}
+      {b.bisagra && b.estado !== 'aqui' && (
+        <span className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-salvaje">
+          aquí pones la fecha
         </span>
       )}
     </li>

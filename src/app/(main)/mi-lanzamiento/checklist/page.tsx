@@ -39,20 +39,33 @@ export default async function ChecklistPage() {
         </p>
       </header>
 
-      {!datos.hayFecha ? (
-        <section className="mt-9 rounded-2xl border border-nivel-marca-light/40 bg-nivel-marca-faint px-8 py-7">
-          <h2 className="text-[15px] font-bold text-neutral-900">
-            Te falta la fecha del evento
+      {/* CERRADO hasta que ponga la fecha.
+          El checklist no existe antes de esa decisión: enseñarle 34
+          tareas con las fechas en blanco es ruido, y además miente
+          sobre dónde está. Se abre en el módulo 5, que es la bisagra
+          del programa. */
+      !datos.hayFecha ? (
+        <section className="mt-9 rounded-2xl bg-salvaje-deep px-10 py-12 text-center">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-nivel-marca-light">
+            Todavía no
+          </p>
+          <h2 className="mx-auto mt-5 max-w-lg text-[26px] font-bold leading-[1.25] tracking-[-0.02em] text-white">
+            Tu checklist se abre cuando pongas la fecha de tu evento
           </h2>
-          <p className="mt-2.5 max-w-lg text-[13.5px] leading-[1.7] text-neutral-700">
-            Es la única que tienes que decidir. De ella salen las demás.
+          <p className="mx-auto mt-4 max-w-md text-[14px] leading-[1.7] text-white/65">
+            Es la única fecha que decides tú. De ella salen las {datos.total}{' '}
+            tareas de tu lanzamiento, contadas hacia atrás.
+          </p>
+          <p className="mx-auto mt-6 max-w-md text-[12.5px] leading-[1.6] text-white/45">
+            Antes de eso toca aprender: Brújula, Mindset, Fundamentos, Marca y
+            la Estrategia de tu evento. La fecha se pone ahí.
           </p>
           <Link
             href="/mi-lanzamiento/evento"
             prefetch
-            className="mt-5 inline-block rounded-lg bg-salvaje-deep px-5 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-salvaje"
+            className="mt-8 inline-block rounded-lg bg-cream px-6 py-3 text-[13.5px] font-bold text-salvaje-deep transition-colors hover:bg-white"
           >
-            Poner la fecha
+            Ir a la Estrategia del evento →
           </Link>
         </section>
       ) : (
@@ -113,15 +126,19 @@ export default async function ChecklistPage() {
         </section>
       )}
 
-      {/* El calendario primero: enseña la CARGA, que es lo que una
-          lista no puede enseñar. Debajo, el detalle. */}
-      <div className="mt-6">
-        <Calendario datos={datos} />
-      </div>
+      {datos.hayFecha && (
+        <>
+          {/* El calendario primero: enseña la CARGA, que es lo que una
+              lista no puede enseñar. Debajo, el detalle. */}
+          <div className="mt-6">
+            <Calendario datos={datos} />
+          </div>
 
-      <div className="mt-5">
-        <Checklist launchId={launch.id} datos={datos} />
-      </div>
+          <div className="mt-5">
+            <Checklist launchId={launch.id} datos={datos} />
+          </div>
+        </>
+      )}
 
       <div className="mt-8">
         <Link
