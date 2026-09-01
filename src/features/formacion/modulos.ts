@@ -42,7 +42,17 @@ export const MODULOS: ModuloFormacion[] = [
     id: 'brujula',
     nombre: 'Brújula',
     proposito: 'Tu visión y tu Decreto. Adónde vas antes de andar.',
-    lecciones: [],
+    // Las seis clases son de Rubén, tal y como están en la academia.
+    // Los enlaces todavía no: en cuanto los pase, se añade `youtube`
+    // a cada una y el reproductor las coge solo.
+    lecciones: [
+      { titulo: 'Visión' },
+      { titulo: 'Cómo aprovechar al máximo la formación' },
+      { titulo: 'Domina las herramientas de 11.10K' },
+      { titulo: 'El Rito del Fuego' },
+      { titulo: 'Tu mapa de ruta' },
+      { titulo: 'Recupera tu inversión' },
+    ],
   },
   {
     numero: 2,
