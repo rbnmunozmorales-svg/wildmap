@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { BLOQUES, type Bloque, type Señal } from '../bloques'
 
-export type EstadoBloque = 'superado' | 'aqui' | 'porDelante'
+export type EstadoBloque = 'superado' | 'aqui' | 'bloqueado'
 
 export interface BloqueConEstado extends Bloque {
   estado: EstadoBloque
@@ -138,11 +138,16 @@ export const getCamino = cache(
 
     const bloques: BloqueConEstado[] = BLOQUES.map((b) => ({
       ...b,
+      // Lo que viene DESPUÉS de donde estás va bloqueado.
+      //
+      // Se abre entregando, no esperando: el alumno avanza en cuanto
+      // cierra su bloque. Un candado por calendario castigaría al que
+      // va rápido, que es justo el que mejor cliente es.
       estado: superados.has(b.numero)
         ? 'superado'
         : b.numero === primeroPendiente
           ? 'aqui'
-          : 'porDelante',
+          : 'bloqueado',
       automatico: b.señal ? señales[b.señal] : false,
     }))
 

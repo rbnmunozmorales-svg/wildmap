@@ -1,10 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import {
-  getCamino,
-  type BloqueConEstado,
-} from '@/features/camino/services/caminoService'
+import { getCamino } from '@/features/camino/services/caminoService'
+import { MapaCamino } from '@/features/camino/components/MapaCamino'
 import { META } from '@/features/camino/bloques'
 import { MarcarBloque } from '@/features/camino/components/MarcarBloque'
 
@@ -26,7 +24,6 @@ export default async function CaminoPage() {
 
   const { bloques, actual } = await getCamino(launch.id)
   const superados = bloques.filter((b) => b.estado === 'superado').length
-  const esLider = superados === bloques.length
 
   // Días completos que faltan.
   //
@@ -73,110 +70,24 @@ export default async function CaminoPage() {
   // El raíl recorrido llega hasta donde ESTÁS, no hasta el último
   // bloque con ✓. Se puede tener el 4 hecho y el 2 pendiente, y pintar
   // hasta el 4 diría que has recorrido un tramo que no has recorrido.
-  const bisagra = bloques.find((b) => b.bisagra)
-  const bisagraPasada = launch.event_date != null
-
-  const iAqui = bloques.findIndex((b) => b.estado === 'aqui')
-  const total = bloques.length + 1 // los once bloques + la meta
-  const recorrido = iAqui >= 0 ? iAqui : bloques.length
-  const centro = (i: number) => ((i + 0.5) / total) * 100
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
       {/* ═══════════════ EL MAPA ═══════════════ */}
-      <section className="rounded-2xl border border-neutral-200 bg-cream px-9 py-8 shadow-[0_1px_2px_rgba(42,26,30,0.03),0_16px_44px_-20px_rgba(36,75,75,0.14)]">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
-            Tu expedición
-          </h1>
-          <div className="text-right">
-            <p className="text-[19px] font-bold leading-none tracking-[-0.01em] text-neutral-900">
-              {cuentaAtras}
-            </p>
-            <p className="mt-1.5 text-[11px] text-neutral-500">{bajoElTitular}</p>
-          </div>
-        </div>
+      <MapaCamino bloques={bloques} hayFecha={launch.event_date != null} />
 
-        <div className="relative mt-10">
-          {/* raíl completo */}
-          <div
-            aria-hidden
-            className="absolute top-4 h-px bg-neutral-200"
-            style={{ left: `${centro(0)}%`, right: `${100 - centro(total - 1)}%` }}
-          />
-          {/* tramo ya recorrido */}
-          {recorrido > 0 && (
-            <div
-              aria-hidden
-              className="absolute top-4 h-px bg-salvaje"
-              style={{
-                left: `${centro(0)}%`,
-                width: `${centro(recorrido) - centro(0)}%`,
-              }}
-            />
-          )}
-
-          {/* Las posiciones se escriben en `style`, no con clases: una
-              clase de rejilla construida al vuelo (`grid-cols-${n}`) no
-              la genera Tailwind, porque lee el código como texto y ahí
-              nunca aparecería escrita. */}
-          <ol
-            className="relative grid"
-            style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
-          >
-            {bloques.map((b) => (
-              <Punto key={b.numero} bloque={b} />
-            ))}
-
-            {/* LA META. Ni bloque ni módulo: el trofeo. */}
-            <li className="flex flex-col items-center px-1 text-center">
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] ${
-                  esLider
-                    ? 'bg-nivel-marca text-white'
-                    : 'border border-dashed border-neutral-300 bg-cream text-neutral-400'
-                }`}
-              >
-                ★
-              </span>
-              <span
-                className={`mt-3.5 text-[10.5px] leading-[1.35] ${
-                  esLider
-                    ? 'font-bold text-nivel-marca-deep'
-                    : 'font-semibold text-neutral-500'
-                }`}
-              >
-                {META.nombre}
-              </span>
-            </li>
-          </ol>
-        </div>
-
-        <p className="mt-10 border-t border-neutral-200 pt-5 text-[11.5px] leading-relaxed text-neutral-500">
-          {superados} de {bloques.length} bloques superados. Un bloque se cierra
-          cuando entregas su activo, no cuando ves el vídeo. {META.descripcion}.
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 px-1">
+        <p className="text-[11.5px] text-neutral-500">
+          {superados} de {bloques.length} módulos superados. Un módulo se abre
+          entregando el anterior, no esperando.
         </p>
-
-        {/* La bisagra, dicha en voz alta. Es lo que parte el programa
-            en dos y hasta ahora no se decía en ninguna parte. */}
-        <p className="mt-2 text-[11.5px] leading-relaxed text-neutral-500">
-          {bisagra && !bisagraPasada ? (
-            <>
-              En{' '}
-              <span className="font-semibold text-neutral-900">
-                {bisagra.nombre}
-              </span>{' '}
-              pones la fecha de tu evento, y ahí se abre tu checklist. Hasta
-              entonces solo toca aprender.
-            </>
-          ) : (
-            <>
-              Tu checklist ya está abierto. A partir de aquí sigues aprendiendo
-              y ejecutando a la vez.
-            </>
-          )}
+        <p className="text-[11.5px] font-semibold text-neutral-700">
+          {cuentaAtras}
+          <span className="ml-1.5 font-normal text-neutral-500">
+            {bajoElTitular}
+          </span>
         </p>
-      </section>
+      </div>
 
       {/* ═══════════════ LA ÚNICA ACCIÓN ═══════════════ */}
       {actual ? (
@@ -253,7 +164,7 @@ export default async function CaminoPage() {
             {META.nombre}
           </p>
           <h2 className="mt-5 text-[27px] font-bold tracking-[-0.02em] text-white">
-            Has superado los once bloques
+            Has superado los once módulos
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-[1.7] text-white/70">
             Ahora toca repetir el ciclo. Cada vuelta cuesta menos y vale más.
@@ -267,45 +178,4 @@ export default async function CaminoPage() {
 /** "Tu destino y tu fecha" → "tu destino y tu fecha". */
 function minuscula(t: string) {
   return t.charAt(0).toLowerCase() + t.slice(1)
-}
-
-function Punto({ bloque: b }: { bloque: BloqueConEstado }) {
-  return (
-    <li className="flex flex-col items-center px-1 text-center">
-      <span
-        className={`flex h-8 w-8 items-center justify-center rounded-full text-[11.5px] font-bold ${
-          b.estado === 'superado'
-            ? 'bg-salvaje text-white'
-            : b.estado === 'aqui'
-              ? 'bg-salvaje-deep text-white ring-2 ring-nivel-marca ring-offset-4 ring-offset-cream'
-              : 'border border-neutral-200 bg-cream text-neutral-400'
-        }`}
-      >
-        {b.estado === 'superado' ? '✓' : b.numero}
-      </span>
-
-      <span
-        className={`mt-3.5 text-[10.5px] leading-[1.35] ${
-          b.estado === 'porDelante'
-            ? 'text-neutral-400'
-            : 'font-semibold text-neutral-900'
-        }`}
-      >
-        {b.corto ?? b.nombre}
-      </span>
-
-      {b.estado === 'aqui' && (
-        <span className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-nivel-marca">
-          estás aquí
-        </span>
-      )}
-      {/* LA BISAGRA. Hasta aquí solo se aprende; a partir de aquí el
-          aprendizaje sigue y la ejecución corre en paralelo. */}
-      {b.bisagra && b.estado !== 'aqui' && (
-        <span className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-salvaje">
-          aquí pones la fecha
-        </span>
-      )}
-    </li>
-  )
 }
