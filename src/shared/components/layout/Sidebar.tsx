@@ -83,14 +83,20 @@ const ORDEN_FASES: Nivel[] = ['monetiza', 'sistematiza']
 
 const sections: NavSectionConfig[] = [
   {
-    // Los dos primeros modulos no tenian sitio en el menu: no producen
-    // un activo que guardar, asi que no tenian herramienta. Pero SI
-    // tienen formacion, y es por donde entra todo el mundo.
-    label: 'Empieza aquí',
+    // Los dos primeros modulos tienen bloque propio, como los demas.
+    // Agrupados bajo un "Empieza aqui" se perdian: el menu tiene que
+    // enseñar los ONCE pasos, no nueve y un cajon.
+    label: 'Brújula',
     nivel: 'monetiza',
     items: [
-      { href: '/formacion/brujula', label: 'Brújula', icon: '▶', oro: true },
-      { href: '/formacion/mindset', label: 'Mindset', icon: '▶', oro: true },
+      { href: '/formacion/brujula', label: 'Formación', icon: '▶', oro: true },
+    ],
+  },
+  {
+    label: 'Mindset',
+    nivel: 'monetiza',
+    items: [
+      { href: '/formacion/mindset', label: 'Formación', icon: '▶', oro: true },
     ],
   },
   {
@@ -518,17 +524,26 @@ function NavItem({
           className="absolute -left-[13px] top-1/2 h-[15px] w-[2px] -translate-y-1/2 rounded-full bg-metal-oro"
         />
       )}
-      <span
-        className={`w-[14px] text-center text-[11px] ${
-          oro
-            ? 'text-nivel-marca-light'
-            : isActive
-              ? 'text-nivel-marca-light'
-              : 'opacity-50'
-        }`}
-      >
-        {icon}
-      </span>
+      {/* La formacion lleva su play DENTRO de un circulo de oro fino.
+          Suelto se confundia con la flecha que pliega la seccion, que
+          es el mismo glifo. El circulo lo convierte en un boton de
+          reproducir y deja de competir. */}
+      {oro ? (
+        <span
+          aria-hidden
+          className="flex h-[15px] w-[15px] flex-shrink-0 items-center justify-center rounded-full border border-nivel-marca-light/45 pl-[1px] text-[6px] text-nivel-marca-light transition-colors group-hover:border-nivel-marca-light group-hover:bg-nivel-marca-light/10"
+        >
+          ▶
+        </span>
+      ) : (
+        <span
+          className={`w-[14px] text-center text-[11px] ${
+            isActive ? 'text-nivel-marca-light' : 'opacity-50'
+          }`}
+        >
+          {icon}
+        </span>
+      )}
       <span className="flex-1">{label}</span>
       {/* Gira en el instante del clic, sin esperar a la red. */}
       <PuntoCarga />
