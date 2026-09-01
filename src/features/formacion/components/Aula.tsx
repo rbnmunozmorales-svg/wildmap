@@ -127,10 +127,36 @@ export function Aula({
         <h2 className="mt-1.5 text-[21px] font-bold tracking-[-0.015em] text-neutral-900">
           {l.titulo}
         </h2>
-        {l.resumen && (
-          <p className="mt-2 max-w-2xl text-[13.5px] leading-[1.7] text-neutral-600">
-            {l.resumen}
-          </p>
+        {/* Lo que va debajo del vídeo. Varios párrafos si hacen falta:
+            se separan con saltos de línea y se pintan con su aire. */}
+        {l.texto && (
+          <div className="mt-4 max-w-2xl space-y-3">
+            {l.texto
+              .split(/\n{2,}|\n/)
+              .map((p) => p.trim())
+              .filter(Boolean)
+              .map((p) => (
+                <p key={p} className="text-[14px] leading-[1.75] text-neutral-700">
+                  {p}
+                </p>
+              ))}
+          </div>
+        )}
+
+        {/* Cuando la clase entrega algo: una plantilla, un documento,
+            un enlace. Va debajo del texto, que es donde se explica. */}
+        {l.recurso && (
+          <a
+            href={l.recurso.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-2.5 rounded-lg border border-nivel-marca-light bg-nivel-marca-faint px-5 py-3 text-[13px] font-bold text-nivel-marca-deep transition-colors hover:bg-nivel-marca-light/25"
+          >
+            {l.recurso.texto}
+            <span aria-hidden className="text-[11px] opacity-60">
+              ↗
+            </span>
+          </a>
         )}
       </div>
 

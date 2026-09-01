@@ -10,9 +10,16 @@
  * pase los enlaces, se rellenan aquí y la pantalla los pinta sola.
  *
  * Para añadir una lección basta con esto:
- *   { titulo: 'Cómo se escribe tu Decreto', youtube: 'ABC123xyz' }
+ *
+ *   {
+ *     titulo: 'Cómo se escribe tu Decreto',
+ *     youtube: 'ABC123xyz',
+ *     texto: 'Lo que va debajo del vídeo.\n\nAdmite varios párrafos.',
+ *     recurso: { texto: 'Descargar la plantilla', url: 'https://…' },
+ *   }
+ *
  * donde `youtube` es el identificador del vídeo, lo que va detrás de
- * `watch?v=` en la URL.
+ * `watch?v=` en la URL. `texto` y `recurso` son opcionales.
  *
  * Este fichero NO lleva 'use server': ahí solo pueden exportarse
  * funciones asíncronas.
@@ -22,8 +29,22 @@ export interface Leccion {
   titulo: string
   /** El id del vídeo de YouTube, no la URL entera. */
   youtube?: string
-  /** Una línea de qué se lleva quien la vea. */
-  resumen?: string
+  /**
+   * El texto que va debajo del vídeo.
+   *
+   * Admite varios párrafos: se separan con un salto de línea y se
+   * pintan con su aire. Es la explicación de la clase, no un resumen
+   * de una línea.
+   */
+  texto?: string
+  /**
+   * El botón de debajo, cuando la clase entrega algo: una plantilla
+   * para descargar, un documento, un enlace a otra herramienta.
+   */
+  recurso?: {
+    texto: string
+    url: string
+  }
 }
 
 export interface ModuloFormacion {
