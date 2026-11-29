@@ -1,6 +1,10 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useCallback, useState, useTransition } from 'react'
+import {
+  textoDelEstado,
+  useGuardadoSolo,
+} from '@/shared/hooks/useGuardadoSolo'
 import {
   regenerateOfertaBlock,
   saveOfertaBlock,
@@ -57,6 +61,8 @@ function sanitizeShortField(text: string, maxLines = 1): string {
 
 interface Props {
   launchId: string
+  /** El ancla a la que salta el aviso del final de la página. */
+  ancla: string
   block: OfertaBlock
   title: string
   description: string
@@ -75,6 +81,7 @@ interface Props {
  */
 export function OfertaBlockCard({
   launchId,
+  ancla,
   block,
   title,
   description,
@@ -92,6 +99,33 @@ export function OfertaBlockCard({
   // usuario la acepta o la descarta.
   const [sugerencia, setSugerencia] = useState<string | null>(null)
 
+  /**
+   * GUARDA SOLO MIENTRAS ESCRIBE.
+   *
+   * Antes esto solo pasaba al pulsar Guardar. Quien escribía su oferta
+   * y cambiaba de módulo sin pulsarlo lo perdía entero, y pasó de
+   * verdad: una clienta rellenó los once pasos y se quedó sin nada.
+   */
+  const escribirEnLaBase = useCallback(
+    async (texto: string) => {
+      const res = await saveOfertaBlock(launchId, block, texto)
+      if (res.success) {
+        setValue(texto)
+        return { ok: true as const }
+      }
+      return { ok: false as const, error: res.error ?? 'Error al guardar' }
+    },
+    [launchId, block],
+  )
+
+  const solo = useGuardadoSolo({
+    valor: draft,
+    guardado: value,
+    guardar: escribirEnLaBase,
+    activo: editing,
+  })
+
+  /** El botón sigue, y además cierra el editor. */
   function save() {
     setError(null)
     startTransition(async () => {
@@ -164,7 +198,7 @@ export function OfertaBlockCard({
   const isEmpty = !displayValue || displayValue.trim().length === 0
 
   return (
-    <article className="block-card">
+    <article id={ancla} className="block-card scroll-mt-24">
       <header className="block-head">
         <div className="flex items-start gap-2.5">
           {number != null && <span className="block-num">{number}</span>}
@@ -220,9 +254,17 @@ export function OfertaBlockCard({
               rows={6}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
+              onBlur={solo.guardarYa}
               className="block w-full resize-y rounded-sm border border-neutral-200 bg-off-white px-3 py-2 text-[14px] leading-[1.75] text-neutral-900 focus:border-salvaje focus:bg-white focus:outline-none focus:ring-1 focus:ring-salvaje"
             />
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-end gap-2">
+              {/* Se guarda solo, y se ve que se guarda. Un guardado
+                  invisible no tranquiliza a nadie. */}
+              <span
+                className={`mr-auto text-[12px] ${solo.estado === 'error' ? 'text-[#8c2b1f]' : 'text-neutral-400'}`}
+              >
+                {solo.error ?? textoDelEstado(solo.estado)}
+              </span>
               <button
                 type="button"
                 onClick={() => {

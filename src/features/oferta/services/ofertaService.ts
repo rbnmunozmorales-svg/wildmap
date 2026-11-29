@@ -17,6 +17,7 @@ import { streamTextWithMetodologia } from '@/features/ai/services/callWithMetodo
 import { BAJAR_A_TIERRA, INTENCION_POR_CAMPO } from '../prompts/bajarATierra'
 import { LOS_4_INGREDIENTES } from '../prompts/ingredientes'
 import { LOS_4_MOTORES_PERSUASION } from '../prompts/persuasion'
+import { escribirPartidas, comoJson, type Partida } from '../precios'
 
 /**
  * LOS 11 PASOS DE LA OFERTA ROMPE-MERCADOS
@@ -278,8 +279,7 @@ export async function loadOrGenerateOferta(
     if (Object.keys(update).length > 0) {
       const { error } = await supabase
         .from('ofertas')
-        .update(update)
-        .eq('launch_id', launchId)
+        .upsert({ launch_id: launchId, ...update }, { onConflict: 'launch_id' })
       if (error) throw error
     }
 
@@ -446,10 +446,23 @@ export async function saveOfertaBlock(
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('No autenticado')
 
+    /**
+     * UPSERT, NUNCA UPDATE. Esto costó el trabajo de una clienta.
+     *
+     * Un `update ... where launch_id = X` sobre una fila que NO EXISTE
+     * no da error: afecta a cero filas y devuelve que todo ha ido bien.
+     * La pantalla decía "guardado", el texto seguía en pantalla porque
+     * vivía en el navegador, y al refrescar no había nada. Una clienta
+     * rellenó los once pasos, refrescó y los perdió todos.
+     *
+     * Y la fila no existía porque solo se creaba al usar la generación
+     * con IA. Quien empezaba escribiendo a mano, escribía al vacío.
+     *
+     * Con upsert, si no hay fila se crea, y si hay se actualiza.
+     */
     const { error } = await supabase
       .from('ofertas')
-      .update({ [block]: value })
-      .eq('launch_id', launchId)
+      .upsert({ launch_id: launchId, [block]: value }, { onConflict: 'launch_id' })
     if (error) throw error
 
     revalidatePath('/mi-lanzamiento/oferta')
@@ -459,5 +472,74 @@ export async function saveOfertaBlock(
       success: false,
       error: e instanceof Error ? e.message : 'Error desconocido',
     }
+  }
+}
+
+/**
+ * GUARDA UNA LISTA CON PRECIOS (paso 5 y paso 6).
+ *
+ * Los entregables se escriben en los dos sitios a la vez, `entregables`
+ * y `incluye`, y siempre desde aquí. Eran dos columnas con la misma
+ * cosa dentro y cada una se llenaba por su lado: Rubén escribió sus
+ * cuatro entregables a mano en una y las diapositivas se montaban con
+ * los de la otra, que los había escrito la IA. Con un solo punto de
+ * escritura eso ya no puede volver a pasar.
+ */
+export async function guardarPartidasOferta(
+  launchId: string,
+  campo: 'entregables' | 'bonus',
+  partidas: Partida[]
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('No autenticado')
+
+    const texto = escribirPartidas(partidas)
+    const update: Record<string, unknown> =
+      campo === 'entregables'
+        ? { entregables: texto, incluye: comoJson(partidas) }
+        : { bonus: texto }
+
+    // Upsert y no update, por lo mismo que arriba: sin fila, un update
+    // no escribe nada y no se queja.
+    const { error } = await supabase
+      .from('ofertas')
+      .upsert({ launch_id: launchId, ...update }, { onConflict: 'launch_id' })
+    if (error) throw error
+
+    revalidatePath('/mi-lanzamiento/oferta')
+    return { success: true }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : 'Error desconocido' }
+  }
+}
+
+/**
+ * EL PRECIO REAL, el único número de los tres que se escribe.
+ *
+ * Los otros dos se suman solos desde los precios de cada entregable y
+ * de cada bonus, y por eso no se guardan: un total guardado se queda
+ * viejo en cuanto alguien cambia un precio, y entonces la lámina dice
+ * una cifra que ya no cuadra con la lista de encima.
+ */
+export async function guardarPrecioReal(
+  launchId: string,
+  precio: number | null
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('No autenticado')
+
+    const { error } = await supabase
+      .from('ofertas')
+      .upsert({ launch_id: launchId, precio_venta: precio }, { onConflict: 'launch_id' })
+    if (error) throw error
+
+    revalidatePath('/mi-lanzamiento/oferta')
+    return { success: true }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : 'Error desconocido' }
   }
 }

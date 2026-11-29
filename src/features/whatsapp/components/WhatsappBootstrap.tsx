@@ -113,7 +113,7 @@ export function WhatsappBootstrap({ launchId, variant = 'fullscreen' }: Props) {
               >
                 Reintentar
               </button>
-              <a href="/dashboard" className="btn-ghost btn-sm">
+              <a href="/camino" className="btn-ghost btn-sm">
                 ← Volver al inicio
               </a>
             </div>
@@ -158,6 +158,8 @@ function BootstrapBanner({
                 height: 6,
                 borderRadius: '50%',
                 backgroundColor: '#244B4B',
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
               }}
               animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85] }}
               transition={{

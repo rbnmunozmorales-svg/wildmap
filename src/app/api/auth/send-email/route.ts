@@ -2,7 +2,7 @@
 // Doc: https://supabase.com/docs/guides/auth/auth-hooks/send-email-hook
 //
 // Configuración (en Supabase Dashboard → Authentication → Hooks):
-//   - URL: https://wildslaunch.com/api/auth/send-email
+//   - URL: https://wildmap.es/api/auth/send-email
 //   - HTTPS Hook secret: usado en SUPABASE_AUTH_HOOK_SECRET
 //
 // Formato Standard Webhooks:

@@ -19,13 +19,32 @@ const mes = (f: string | null) => {
   return new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 }
 
-function Cifra({ etiqueta, valor, apoyo }: { etiqueta: string; valor: string; apoyo?: string }) {
+function Cifra({
+  etiqueta,
+  valor,
+  apoyo,
+  metal,
+}: {
+  etiqueta: string
+  valor: string
+  apoyo?: string
+  /** El verde metalizado, para la cifra que manda. */
+  metal?: boolean
+}) {
   return (
     <div className="rounded-xl border border-neutral-200 bg-cream p-4">
       <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
         {etiqueta}
       </div>
-      <div className="mt-1.5 text-[26px] font-bold leading-none text-neutral-900">{valor}</div>
+      <div
+        className={`mt-1.5 text-[26px] font-bold leading-none ${
+          metal
+            ? 'bg-verde-tinta bg-clip-text text-transparent'
+            : 'text-neutral-900'
+        }`}
+      >
+        {valor}
+      </div>
       {apoyo && <div className="mt-1.5 text-[11.5px] text-neutral-500">{apoyo}</div>}
     </div>
   )
@@ -56,15 +75,29 @@ export default async function ResultadosPage() {
         <h2 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
           Lo que llevas · {total.lanzamientos} lanzamientos cerrados
         </h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           <Cifra etiqueta="Facturado" valor={eur(total.facturado)} apoyo={`${total.ventas} ventas`} />
-          <Cifra etiqueta="Invertido" valor={eur(total.invertido)} apoyo="en publicidad" />
+          <Cifra
+            etiqueta="Invertido"
+            valor={eur(total.invertido)}
+            apoyo={
+              total.costeCliente
+                ? `${eur(total.costeCliente)} por cliente`
+                : 'en publicidad'
+            }
+          />
           <Cifra
             etiqueta="Retorno"
             valor={veces(total.roas)}
             apoyo="por cada euro invertido"
           />
           <Cifra etiqueta="Personas captadas" valor={num(total.leads)} apoyo="registros a eventos" />
+          <Cifra
+            etiqueta="Beneficio"
+            valor={eur(total.beneficio)}
+            apoyo="facturado menos publicidad"
+            metal
+          />
         </div>
       </section>
 
@@ -101,17 +134,19 @@ export default async function ResultadosPage() {
           Lanzamiento a lanzamiento
         </h2>
         <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-cream">
-          <table className="w-full min-w-[720px] text-[13px]">
+          <table className="w-full min-w-[760px] text-[13px]">
             <thead>
               <tr className="border-b border-neutral-200 text-[10px] uppercase tracking-wider text-neutral-500">
                 <th className="px-4 py-3 text-left font-semibold">Lanzamiento</th>
                 <th className="px-3 py-3 text-right font-semibold">Inversión</th>
-                <th className="px-3 py-3 text-right font-semibold">Personas</th>
+                <th className="px-3 py-3 text-right font-semibold">Leads</th>
                 <th className="px-3 py-3 text-right font-semibold">Llamadas</th>
                 <th className="px-3 py-3 text-right font-semibold">Ventas</th>
                 <th className="px-3 py-3 text-right font-semibold">Facturado</th>
-                <th className="px-3 py-3 text-right font-semibold">Coste/persona</th>
-                <th className="px-4 py-3 text-right font-semibold">Retorno</th>
+                <th className="px-3 py-3 text-right font-semibold">CPL</th>
+                <th className="px-3 py-3 text-right font-semibold">CPC</th>
+                <th className="px-3 py-3 text-right font-semibold">ROI</th>
+                <th className="px-4 py-3 text-right font-semibold">Beneficio</th>
               </tr>
             </thead>
             <tbody>
@@ -129,15 +164,20 @@ export default async function ResultadosPage() {
                   <td className="px-3 py-3 text-right font-semibold tabular-nums text-neutral-900">{num(r.ventas)}</td>
                   <td className="px-3 py-3 text-right font-semibold tabular-nums text-neutral-900">{eur(r.facturacion)}</td>
                   <td className="px-3 py-3 text-right tabular-nums text-neutral-700">{eur(r.cpl)}</td>
-                  <td className="px-4 py-3 text-right font-bold tabular-nums text-salvaje">{veces(r.roas)}</td>
+                  <td className="px-3 py-3 text-right font-semibold tabular-nums text-neutral-900">
+                    {eur(r.coste_por_venta)}
+                  </td>
+                  <td className="px-3 py-3 text-right tabular-nums text-salvaje">{veces(r.roas)}</td>
+                  <td className="bg-verde-tinta bg-clip-text px-4 py-3 text-right font-bold tabular-nums text-transparent">
+                    {r.facturacion !== null && r.inversion_ads !== null
+                      ? eur(r.facturacion - r.inversion_ads)
+                      : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-2 px-1 text-[11.5px] text-neutral-500">
-          Un guion significa que ese dato no está confirmado. No se rellena con estimaciones.
-        </p>
       </section>
 
       {/* ---- El embudo, donde se pierde la gente ---- */}
@@ -146,13 +186,12 @@ export default async function ResultadosPage() {
           Dónde se cae la gente
         </h2>
         <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-cream">
-          <table className="w-full min-w-[520px] text-[13px]">
+          <table className="w-full min-w-[440px] text-[13px]">
             <thead>
               <tr className="border-b border-neutral-200 text-[10px] uppercase tracking-wider text-neutral-500">
                 <th className="px-4 py-3 text-left font-semibold">Lanzamiento</th>
                 <th className="px-3 py-3 text-right font-semibold">De registro a llamada</th>
                 <th className="px-3 py-3 text-right font-semibold">De llamada a venta</th>
-                <th className="px-4 py-3 text-right font-semibold">Coste por venta</th>
               </tr>
             </thead>
             <tbody>
@@ -166,9 +205,6 @@ export default async function ResultadosPage() {
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums text-neutral-700">
                     {pct(r.ratio_llamada_venta)}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-neutral-700">
-                    {eur(r.coste_por_venta)}
                   </td>
                 </tr>
               ))}

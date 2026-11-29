@@ -42,7 +42,7 @@ export function buildConfirmAccountEmail(
     '',
     'Si no creaste esta cuenta, ignora este email.',
     '',
-    '— Emprendimiento Salvaje · https://wildslaunch.com',
+    '— Emprendimiento Salvaje · https://wildmap.es',
   ].join('\n')
 
   const html = `<!DOCTYPE html>
@@ -121,7 +121,7 @@ export function buildConfirmAccountEmail(
             <td align="center" style="background:#4A0E1B; padding:22px 24px;">
               <p style="margin:0; font-size:12px; color:rgba(255,255,255,0.78); letter-spacing:0.05em;">
                 © 2026 Emprendimiento Salvaje ·
-                <a href="https://wildslaunch.com" target="_blank" style="color:rgba(255,255,255,0.78); text-decoration:none;">wildslaunch.com</a>
+                <a href="https://wildmap.es" target="_blank" style="color:rgba(255,255,255,0.78); text-decoration:none;">wildmap.es</a>
               </p>
             </td>
           </tr>

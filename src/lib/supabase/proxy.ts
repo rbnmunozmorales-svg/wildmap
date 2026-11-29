@@ -72,13 +72,13 @@ export async function updateSession(request: NextRequest) {
   const isProtectedRoute =
     path.startsWith('/camino') ||
     path.startsWith('/formacion') ||
-    path.startsWith('/marca') ||
+    path.startsWith('/admision') ||
+    path.startsWith('/presentacion') ||
     path.startsWith('/post-lanzamiento') ||
     path.startsWith('/resultados') ||
     path.startsWith('/dashboard') ||
     path.startsWith('/onboarding') ||
     path.startsWith('/mi-lanzamiento') ||
-    path.startsWith('/slides') ||
     path === '/landing' ||
     path.startsWith('/landing/') ||
     path.startsWith('/crm') ||
@@ -86,12 +86,44 @@ export async function updateSession(request: NextRequest) {
     path.startsWith('/whatsapp') ||
     path.startsWith('/ventas') ||
     path.startsWith('/calendario') ||
-    path.startsWith('/cuenta')
+    path.startsWith('/cuenta') ||
+    path.startsWith('/marca') ||
+    path.startsWith('/familia') ||
+    path.startsWith('/directos') ||
+    path.startsWith('/vista-previa') ||
+    path.startsWith('/clientes')
+
+  /**
+   * LAS PÁGINAS DE CAPTACIÓN VIVEN EN LA RAÍZ.
+   *
+   * Estaban en `/e/<nombre>` y desde el 7 sep 2026 están en
+   * `/<nombre>`, que es lo que un cliente reparte sin tener que
+   * explicar qué es esa `e`.
+   *
+   * Como ocupan la raíz, aquí se decide al revés: es una página de
+   * captación todo lo que NO es una pantalla nuestra. El propio Next
+   * ya da prioridad a las rutas con nombre fijo, así que `/camino`
+   * nunca se confunde con la página de nadie.
+   */
+  const esPaginaDeCaptacion =
+    !isProtectedRoute &&
+    path !== '/' &&
+    !path.startsWith('/login') &&
+    !path.startsWith('/signup') &&
+    !path.startsWith('/callback') &&
+    !path.startsWith('/forgot-password') &&
+    !path.startsWith('/update-password') &&
+    !path.startsWith('/check-email') &&
+    !path.startsWith('/p/') &&
+    !path.startsWith('/api/') &&
+    !path.startsWith('/_next')
 
   const isAuthRoute =
     path.startsWith('/login') ||
     path.startsWith('/signup') ||
     path.startsWith('/callback')
+
+  if (esPaginaDeCaptacion) return NextResponse.next({ request })
 
   // ---- Camino rapido: la cookie basta para decidir el redirect ----
   if (path !== '/callback') {

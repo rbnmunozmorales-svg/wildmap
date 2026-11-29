@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de ideas de contenido</title>
+<style>
+  :root {
+    --tinta: #16211f;
+    --suave: #6d7a78;
+    --teal: #244B4B;
+    --oro: #F9CB85;
+    --linea: #e6ecec;
+    --fondo: #ffffff;
+    --nata: #f7fafa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 72px 28px 120px; }
+
+  header { margin-bottom: 56px; }
+  h1 {
+    font-size: 34px; line-height: 1.15; letter-spacing: -0.9px;
+    margin: 0 0 10px; font-weight: 600; color: var(--teal);
+  }
+  .lead { color: var(--suave); margin: 0; font-size: 16px; max-width: 54ch; }
+
+  .campo { margin-bottom: 30px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .pista { color: var(--suave); font-size: 13.5px; margin: 0 0 10px; }
+  textarea {
+    width: 100%; min-height: 78px; resize: vertical;
+    padding: 13px 15px; border: 1px solid var(--linea); border-radius: 10px;
+    font: inherit; font-size: 15px; color: var(--tinta); background: var(--fondo);
+    transition: border-color .15s;
+  }
+  textarea:focus { outline: none; border-color: var(--teal); }
+  textarea::placeholder { color: #aab6b5; }
+
+  .acciones { display: flex; align-items: center; gap: 16px; margin-top: 38px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 600; font-size: 15px;
+    padding: 13px 28px; border-radius: 10px; border: none;
+    cursor: pointer; transition: opacity .15s, transform .05s;
+  }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: default; }
+  .primario { background: var(--teal); color: #fff; }
+  .secundario { background: transparent; color: var(--teal); border: 1px solid var(--linea); }
+
+  .estado { color: var(--suave); font-size: 14px; }
+  .error {
+    margin-top: 22px; padding: 14px 18px; border-radius: 10px;
+    background: #fdf4f3; border: 1px solid #f3d6d2; color: #a5342a; font-size: 14.5px;
+  }
+
+  #salida { margin-top: 64px; }
+  .nivel { margin-bottom: 48px; }
+  .nivel h2 {
+    font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase;
+    margin: 0 0 4px; font-weight: 700;
+  }
+  .nivel .mision { color: var(--suave); font-size: 13.5px; margin: 0 0 18px; }
+  .t h2 { color: #2f6fb0; }
+  .m h2 { color: #b07a2f; }
+  .b h2 { color: #2f7a52; }
+
+  .idea {
+    border: 1px solid var(--linea); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 14px; background: var(--fondo);
+  }
+  .gancho { font-size: 19px; line-height: 1.35; font-weight: 600; margin: 0 0 12px; letter-spacing: -0.3px; }
+  .desc { margin: 0 0 14px; color: #3c4a48; font-size: 15px; }
+  .cta {
+    margin: 0; padding-top: 13px; border-top: 1px solid var(--linea);
+    font-size: 14px; color: var(--suave);
+  }
+  .cta b { color: var(--teal); font-weight: 600; letter-spacing: .4px; font-size: 12px; text-transform: uppercase; }
+
+  details.conf { margin-top: 70px; border-top: 1px solid var(--linea); padding-top: 18px; }
+  details.conf summary { cursor: pointer; color: var(--suave); font-size: 13.5px; }
+  details.conf input {
+    width: 100%; margin-top: 12px; padding: 10px 13px; font: inherit; font-size: 14px;
+    border: 1px solid var(--linea); border-radius: 9px;
+  }
+
+  .aviso {
+    margin: 0 0 14px; padding: 11px 14px; border-radius: 9px;
+    background: #fdf4f3; border: 1px solid #f3d6d2;
+    color: #a5342a; font-size: 13.5px; line-height: 1.5;
+  }
+  .vacio { color: var(--suave); font-size: 15px; }
+  @media (max-width: 560px) { .wrap { padding: 44px 20px 90px; } h1 { font-size: 27px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Generador de ideas de contenido</h1>
+  <p class="lead">Escribe tres cosas sobre tu negocio. El sistema te devuelve seis ideas, dos para atraer, dos para nutrir y dos para vender. Tú las desarrollas delante de la cámara.</p>
+</header>
+
+<div class="campo">
+  <label for="nicho">Tu nicho</label>
+  <p class="pista">A quién ayudas y con qué. En una o dos frases.</p>
+  <textarea id="nicho" placeholder="Soy terapeuta perinatal. Acompaño a mujeres en el postparto, sobre todo con culpa, soledad y pérdida de identidad."></textarea>
+</div>
+
+<div class="campo">
+  <label for="metodologia">Tu metodología</label>
+  <p class="pista">Cómo lo haces y qué te diferencia de los demás de tu sector.</p>
+  <textarea id="metodologia" placeholder="Distingo el cansancio del duelo, que casi nadie separa. Trabajo con la madre, no con el bebé. Sesiones de escucha más trabajo corporal."></textarea>
+</div>
+
+<div class="campo">
+  <label for="programa">Tu programa o evento</label>
+  <p class="pista">Lo que vendes. Sin precios ni módulos, solo qué es y qué consigue.</p>
+  <textarea id="programa" placeholder="Acompañamiento de 8 semanas para volver a reconocerte después de parir. Incluye sesiones individuales y un grupo pequeño."></textarea>
+</div>
+
+<div class="acciones">
+  <button id="generar" class="primario">Generar ideas</button>
+  <button id="otras" class="secundario" hidden>Generar otras seis</button>
+  <span id="estado" class="estado"></span>
+</div>
+
+<div id="error" class="error" hidden></div>
+
+<div id="salida"></div>
+
+<details class="conf">
+  <summary>Conexión</summary>
+  <input id="endpoint" placeholder="/api/ideas">
+</details>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CAMPOS = ['nicho', 'metodologia', 'programa'];
+const ENDPOINT_DEF = '/api/ideas';
+const TOKEN = 'salvaje-eshq';
+
+const NIVELES = {
+  TOFU: { clase: 't', titulo: 'Tofu', mision: 'Mira afuera, al mundo de tu cliente. Trae gente nueva.' },
+  MOFU: { clase: 'm', titulo: 'Mofu', mision: 'Mira adentro, a lo que tú sabes. Nutre y capta el correo.' },
+  BOFU: { clase: 'b', titulo: 'Bofu', mision: 'Mira atrás, a tus clientes y tu programa. Trae la llamada.' },
+};
+
+// Recordar lo escrito, para no reescribirlo cada vez
+CAMPOS.forEach(k => {
+  const el = $(k);
+  try { el.value = localStorage.getItem('gi_' + k) || ''; } catch (e) {}
+  el.addEventListener('input', () => {
+    try { localStorage.setItem('gi_' + k, el.value); } catch (e) {}
+  });
+});
+try { $('endpoint').value = localStorage.getItem('gi_endpoint') || ''; } catch (e) {}
+$('endpoint').addEventListener('input', () => {
+  try { localStorage.setItem('gi_endpoint', $('endpoint').value.trim()); } catch (e) {}
+});
+
+let vistos = [];
+
+function pinta(ideas) {
+  const salida = $('salida');
+  salida.innerHTML = '';
+  ['TOFU', 'MOFU', 'BOFU'].forEach(nivel => {
+    const delNivel = ideas.filter(i => (i.nivel || '').toUpperCase().trim() === nivel);
+    if (!delNivel.length) return;
+    const meta = NIVELES[nivel];
+    const bloque = document.createElement('section');
+    bloque.className = 'nivel ' + meta.clase;
+    bloque.innerHTML =
+      '<h2>' + meta.titulo + '</h2><p class="mision">' + meta.mision + '</p>' +
+      delNivel.map(i => {
+        // El generador añade este aviso a las piezas de caso real.
+        // Lo sacamos del texto y lo pintamos como advertencia aparte.
+        const MARCA = 'Usa un caso tuyo real';
+        let idea = String(i.idea || ''), aviso = '';
+        const corte = idea.indexOf(MARCA);
+        if (corte > -1) {
+          aviso = idea.slice(corte).replace(/^[\s.,]+/, '');
+          idea = idea.slice(0, corte).replace(/[\s.,]+$/, '') + '.';
+        }
+        return '<article class="idea">' +
+          '<p class="gancho">' + esc(i.gancho) + '</p>' +
+          '<p class="desc">' + esc(idea) + '</p>' +
+          (aviso ? '<p class="aviso">' + esc(aviso) + '</p>' : '') +
+          '<p class="cta"><b>Llamada a la acción</b><br>' + esc(i.cta) + '</p>' +
+        '</article>';
+      }).join('');
+    salida.appendChild(bloque);
+  });
+  $('otras').hidden = false;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+async function generar(acumular) {
+  const datos = {};
+  for (const k of CAMPOS) {
+    datos[k] = $(k).value.trim();
+    if (!datos[k]) {
+      muestraError('Rellena los tres campos antes de generar.');
+      $(k).focus();
+      return;
+    }
+  }
+  if (!acumular) vistos = [];
+  datos.descartar = vistos;
+
+  const url = ($('endpoint').value.trim() || ENDPOINT_DEF);
+  $('error').hidden = true;
+  $('generar').disabled = $('otras').disabled = true;
+  $('estado').textContent = 'Generando, unos segundos';
+
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Salvaje-Token': TOKEN },
+      body: JSON.stringify(datos),
+    });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(json.error || ('El servidor respondió ' + r.status));
+    if (!json.ideas || !json.ideas.length) throw new Error('No llegó ninguna idea.');
+    vistos = vistos.concat(json.ideas.map(i => i.gancho).filter(Boolean));
+    pinta(json.ideas);
+    $('estado').textContent = '';
+  } catch (e) {
+    muestraError(
+      e.message === 'Failed to fetch'
+        ? 'No se pudo conectar. Comprueba la dirección en Conexión, abajo del todo, y que esté desplegada.'
+        : e.message
+    );
+    $('estado').textContent = '';
+  } finally {
+    $('generar').disabled = $('otras').disabled = false;
+  }
+}
+
+function muestraError(msg) {
+  const e = $('error');
+  e.textContent = msg;
+  e.hidden = false;
+}
+
+$('generar').addEventListener('click', () => generar(false));
+$('otras').addEventListener('click', () => generar(true));
+</script>
+</body>
+</html>

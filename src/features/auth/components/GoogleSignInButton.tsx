@@ -11,7 +11,7 @@ import { TRAS_ENTRAR } from '@/lib/rutas'
  * `signInWithIdToken`).
  *
  * VENTAJA SOBRE OAuth redirect: el popup de consentimiento de Google
- * muestra SOLO `wildslaunch.com`, nunca el dominio interno de Supabase
+ * muestra SOLO `wildmap.es`, nunca el dominio interno de Supabase
  * (`<proyecto>.supabase.co`). El intercambio de token ocurre vía JS,
  * sin redirect.
  *

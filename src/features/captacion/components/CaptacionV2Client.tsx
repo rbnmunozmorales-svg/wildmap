@@ -271,6 +271,8 @@ function ReelCard({
           className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
           style={{
             backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
             color: '#FFFFFF',
             fontFamily: fontSerif,
             fontWeight: 700,
@@ -393,6 +395,8 @@ function ReelCard({
               className="rounded-md px-3 py-2 text-[12px] font-semibold transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
                 color: '#FFFFFF',
                 opacity: busy ? 0.6 : 1,
               }}
@@ -455,6 +459,8 @@ function AdsBlock({
           className="rounded-md px-3 py-2 text-[12px] font-semibold"
           style={{
             backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
             color: '#FFFFFF',
             opacity: pending ? 0.6 : 1,
           }}
@@ -524,6 +530,8 @@ function ReelAdCard({ ad, index }: { ad: ReelAd; index: number }) {
         className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.10em]"
         style={{
           backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
           color: '#FFFFFF',
         }}
       >
@@ -588,7 +596,9 @@ function ReelAdCard({ ad, index }: { ad: ReelAd; index: number }) {
 
       <div
         className="mt-4 inline-block rounded-md px-3 py-1.5 text-[12px] font-bold"
-        style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
+        style={{ backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)', color: '#FFFFFF' }}
       >
         {ad.cta_text}
       </div>
@@ -613,7 +623,9 @@ function PostAdCard({ ad, index }: { ad: PostAd; index: number }) {
     >
       <span
         className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.10em]"
-        style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
+        style={{ backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)', color: '#FFFFFF' }}
       >
         Post ad {index + 1}
       </span>
@@ -646,7 +658,9 @@ function PostAdCard({ ad, index }: { ad: PostAd; index: number }) {
 
       <div
         className="mt-3 inline-block rounded-md px-3 py-1.5 text-[12px] font-bold"
-        style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
+        style={{ backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)', color: '#FFFFFF' }}
       >
         {ad.cta_text}
       </div>
@@ -770,6 +784,8 @@ function CarouselsBlock({
           className="rounded-md px-3 py-2 text-[12px] font-semibold"
           style={{
             backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
             color: '#FFFFFF',
             opacity: pending ? 0.6 : 1,
           }}
@@ -822,6 +838,8 @@ function CarouselCard({
           className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
           style={{
             backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
             color: '#FFFFFF',
             fontFamily: fontSerif,
             fontWeight: 700,
@@ -900,6 +918,8 @@ function CarouselCard({
                     className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em]"
                     style={{
                       backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
                       color: '#FFFFFF',
                     }}
                   >
@@ -1384,7 +1404,9 @@ function CalendarCarouselDetail({ carousel }: { carousel: Carousel }) {
           >
             <span
               className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em]"
-              style={{ backgroundColor: SALVAJE_DEEP, color: '#FFFFFF' }}
+              style={{ backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)', color: '#FFFFFF' }}
             >
               {i + 1}/{carousel.slides.length}
             </span>
@@ -1492,6 +1514,8 @@ function HooksBlock({
           className="rounded-md px-3 py-2 text-[12px] font-semibold"
           style={{
             backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
             color: '#FFFFFF',
             opacity: pending ? 0.6 : 1,
           }}

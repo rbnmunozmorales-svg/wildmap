@@ -1,75 +1,45 @@
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import { PageEditor } from '@/features/landing/v3/PageEditor'
-import { pageSchema, type Page } from '@/features/landing/v3/schema'
-import { blocksArraySchema } from '@/features/landing/v2/schema'
-import { convertV2ToV3 } from '@/features/landing/v3/converter'
-import { convertCaptacionToBlocks } from '@/features/landing/v2/converter'
-import { publishLanding, unpublishLanding } from '@/features/landing/services/publishService'
+import {
+  miPagina,
+  queFaltaParaPublicar,
+  textosPagina,
+} from '@/features/captacion-web/servicio'
+import { MiPaginaPanel } from '@/features/captacion-web/components/MiPaginaPanel'
 
-export default async function LandingCaptacionV3Page() {
+/**
+ * TU PÁGINA DE CAPTACIÓN.
+ *
+ * Antes esto era un editor de bloques: se arrastraban titulares,
+ * imágenes y botones a un lienzo. Un editor así se parece a poder
+ * hacerlo todo y en la práctica es un folio en blanco delante de
+ * alguien que ha venido a lanzar, no a maquetar.
+ *
+ * Ahora la página ya está hecha y aquí solo se mira, se retoca lo
+ * poco que es suyo, y se copia el enlace.
+ */
+export default async function CaptacionPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
 
-  const supabase = await createClient()
-  const [{ data: landing }, { data: brand }] = await Promise.all([
-    supabase.from('landings').select('*').eq('launch_id', launch.id).maybeSingle(),
-    supabase.from('brand_identity').select('colors, fonts').eq('launch_id', launch.id).maybeSingle(),
-  ])
+  const pagina = await miPagina()
+  if (!pagina) redirect('/camino')
 
-  const colors = (brand?.colors ?? {}) as Record<string, string>
-  const fonts = (brand?.fonts ?? {}) as Record<string, string>
+  const textos = await textosPagina()
+  const falta = await queFaltaParaPublicar()
 
-  // Estrategia carga V3:
-  //   1. Si blocks_v3 ya existe → usar.
-  //   2. Si no, intentar blocks_v2 → convertir.
-  //   3. Si no, columnas viejas → convertir.
-  let page: Page = []
-  if (landing) {
-    const v3 = pageSchema.safeParse(landing.blocks_v3)
-    if (v3.success && v3.data.length > 0) {
-      page = v3.data
-    } else {
-      const v2 = blocksArraySchema.safeParse(landing.blocks_v2)
-      if (v2.success && v2.data.length > 0) {
-        page = convertV2ToV3(v2.data)
-      } else {
-        const v2FromOld = convertCaptacionToBlocks(landing as never, {
-          creatorPhotoCloseUrl: launch.creator_photo_close_url ?? null,
-        })
-        if (v2FromOld.length > 0) page = convertV2ToV3(v2FromOld)
-      }
-    }
-  }
-
-  const brandColors = {
-    primary: colors.primary || '#244B4B',
-    secondary: colors.secondary || '#C5DCDC',
-    font: fonts.primary || 'Lato',
-  }
-
-  async function handlePublish() {
-    'use server'
-    return publishLanding(launch!.id)
-  }
-  async function handleUnpublish() {
-    'use server'
-    return unpublishLanding(launch!.id)
-  }
+  const h = await headers()
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'wildmap.es'
+  const protocolo = host.startsWith('localhost') ? 'http' : 'https'
 
   return (
-    <PageEditor
-      launchId={launch.id}
-      kind="captacion"
-      initialPage={page}
-      brand={brandColors}
-      publishStatus={(landing?.status as 'DRAFT' | 'PUBLISHED') ?? 'DRAFT'}
-      slug={(landing?.slug as string | null) ?? null}
-      publishedAt={(landing?.published_at as string | null) ?? null}
-      globalDirectives={(landing?.global_directives as string | null) ?? null}
-      onPublish={handlePublish}
-      onUnpublish={handleUnpublish}
+    <MiPaginaPanel
+      pagina={pagina}
+      textos={textos!}
+      falta={falta}
+      origen={`${protocolo}://${host}`}
+      whatsapp={(launch as { whatsapp_group_url?: string | null }).whatsapp_group_url ?? ''}
     />
   )
 }

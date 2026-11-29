@@ -3,6 +3,15 @@ import { createClient } from '@/lib/supabase/server'
 import { getLaunchCapacity } from '@/features/launch/services/launchService'
 import { LanzadorForm, OnboardingShell } from '@/features/onboarding/components'
 
+/**
+ * UN MINUTO, QUE ES EL TECHO.
+ *
+ * En esta pantalla las respuestas se mejoran con IA, y una llamada así tarda
+ * más que el corte por defecto del servidor. Sin esta línea, el botón
+ * devuelve un error de servidor sin explicación a los pocos segundos.
+ */
+export const maxDuration = 60
+
 export default async function NuevoLanzadorPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

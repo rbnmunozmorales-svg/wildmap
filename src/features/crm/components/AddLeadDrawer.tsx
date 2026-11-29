@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { addLeadManually } from '../services/leadsService'
 import type { PipelineStage } from '../types/lead'
-import { STAGE_COLOR_CLASSES } from '../types/lead'
+import { clasesDeEtapa } from '../types/lead'
 
 interface Props {
   open: boolean
@@ -152,7 +152,7 @@ export function AddLeadDrawer({ open, stages, onClose }: Props) {
                 {(() => {
                   const stage = stages.find((s) => s.id === stageId)
                   if (!stage) return null
-                  const cls = STAGE_COLOR_CLASSES[stage.color]
+                  const cls = clasesDeEtapa(stage.color)
                   return (
                     <span
                       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] ${cls.pill}`}

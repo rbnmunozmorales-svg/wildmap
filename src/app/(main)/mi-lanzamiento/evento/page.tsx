@@ -2,38 +2,52 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { EventoForm } from '@/features/launch/components/EventoForm'
-import { EventoAutoGenerate } from '@/features/launch/components/EventoAutoGenerate'
+import { CincoRespuestas } from '@/features/presentacion/components/CincoRespuestas'
+import { leerPresentacion } from '@/features/presentacion/acciones'
 
 export const dynamic = 'force-dynamic'
+// Generar la presentación son seis llamadas a la IA a la vez, y la más
+// larga escribe catorce diapositivas. Con los treinta segundos por
+// defecto se cortaba a mitad y la persona veía "no se pudo generar"
+// sin saber por qué.
+export const maxDuration = 60
 
 export default async function EventoPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
 
+  const presentacion = await leerPresentacion()
+
+  // El subtítulo y la historia viven en su página de captación, pero se
+  // rellenan aquí: es donde decide qué es su evento.
+  const { data: pagina } = await (await createClient())
+    .from('paginas_captacion')
+    .select('objecion, historia')
+    .eq('launch_id', launch.id)
+    .maybeSingle()
+
   const supabase = await createClient()
   const { data } = await supabase
     .from('launches')
     .select(
-      'event_name, event_promise, event_date, event_duration_days, event_takeaways, event_modules, event_time, event_modality, event_seats, cart_open_days, price_final, price_early_bird, event_ai_generated'
+      'event_name, event_promise, event_date, event_time'
     )
     .eq('id', launch.id)
     .single()
 
-  // ¿Hay que auto-rellenar con IA?
+  // NO HAY AUTO-RELLENO AL ABRIR.
   //
-  // Refactor jun 2026: el form ya no incluye `event_transformation` ni
-  // `event_why_attend` (esos campos viven en `calentamiento_*`). El
-  // form tampoco necesita `event_format` — la duración 1/2/3 es
-  // suficiente. Solo se considera "vacío" si faltan promise, takeaways
-  // o modules.
-  const needsAi =
-    data &&
-    data.event_ai_generated !== true &&
-    (
-      !isFilledString(data.event_promise) ||
-      !isFilledArray(data.event_takeaways) ||
-      !isFilledArray(data.event_modules)
-    )
+  // Aquí había un panel que, si el lanzamiento estaba vacío, se ponía
+  // a generar con IA la promesa, los takeaways y el temario "a partir
+  // de las respuestas de tu onboarding". Ese onboarding ya no existe,
+  // así que la IA inventaba un evento de la nada. Y lo peor: el panel
+  // tapaba el formulario, y dentro del formulario está la FECHA, de
+  // la que sale el plan de acción entero. Un cliente nuevo entraba a
+  // poner su fecha y se encontraba una IA trabajando sin que se lo
+  // hubiera pedido nadie.
+  //
+  // Ahora la pantalla se abre siempre con las cinco respuestas y el
+  // formulario. La IA trabaja cuando él pulsa, no al entrar.
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -46,64 +60,38 @@ export default async function EventoPage() {
         </p>
       </header>
 
-      {needsAi ? (
-        <EventoAutoGenerate launchId={launch.id} />
-      ) : (
-        <EventoForm
-          launchId={launch.id}
-          initial={{
-            event_name: data?.event_name ?? null,
-            event_promise: data?.event_promise ?? null,
-            event_date: data?.event_date ?? null,
-            event_duration_days: data?.event_duration_days ?? null,
-            event_takeaways: Array.isArray(data?.event_takeaways)
-              ? (data?.event_takeaways as string[])
-              : [],
-            event_modules: Array.isArray(data?.event_modules)
-              ? (data?.event_modules as Array<{
-                  day: number
-                  title: string
-                  description: string
-                }>)
-              : [],
-            event_time: data?.event_time ?? null,
-            event_modality:
-              (data?.event_modality as 'online' | null) ?? null,
-            event_seats: data?.event_seats ?? null,
-            cart_open_days: data?.cart_open_days ?? null,
-            price_final:
-              data?.price_final !== null && data?.price_final !== undefined
-                ? Number(data.price_final)
-                : null,
-            price_early_bird:
-              data?.price_early_bird !== null && data?.price_early_bird !== undefined
-                ? Number(data.price_early_bird)
-                : null,
-          }}
-        />
-      )}
+      {/* EL CUÁNDO VA PRIMERO.
+          De la fecha cuelga todo lo demás: el día de cada mensaje del
+          calentamiento, el plan de acción y la cuenta atrás. Sin ella,
+          media plataforma enseña huecos. Es lo primero que hay que
+          cerrar, así que es lo primero que se ve. */}
+      <EventoForm
+        launchId={launch.id}
+        initial={{
+          event_date: data?.event_date ?? null,
+          event_time: data?.event_time ?? null,
+        }}
+      />
+
+      {/* Y después el QUÉ: el nombre, la promesa y las tres claves. */}
+      <CincoRespuestas
+        inicial={{
+          nombre_evento: presentacion?.nombre_evento || data?.event_name || '',
+          promesa: presentacion?.promesa || data?.event_promise || '',
+          clave_1: presentacion?.clave_1 ?? '',
+          clave_2: presentacion?.clave_2 ?? '',
+          clave_3: presentacion?.clave_3 ?? '',
+        }}
+        whatsapp={
+          (launch as { whatsapp_group_url?: string | null }).whatsapp_group_url ?? ''
+        }
+        pagina={{
+          objecion: pagina?.objecion ?? '',
+          historia: pagina?.historia ?? '',
+        }}
+      />
+
     </div>
   )
 }
 
-// Helpers — duplicados a propósito de los que están en `ensureEventoAiContent`
-// para no importar un módulo 'use server' desde un server component (lo
-// cargaría como server action y eso da warning de Next.js 16).
-
-function isFilledString(v: unknown): boolean {
-  return typeof v === 'string' && v.trim().length >= 5
-}
-
-function isFilledArray(v: unknown): boolean {
-  if (!Array.isArray(v) || v.length === 0) return false
-  if (v.every((x) => typeof x === 'string')) {
-    return v.some((s) => (s as string).trim().length > 0)
-  }
-  if (v.every((x) => x && typeof x === 'object')) {
-    return v.some((m) => {
-      const obj = m as Record<string, unknown>
-      return typeof obj.title === 'string' && obj.title.trim().length > 0
-    })
-  }
-  return false
-}

@@ -19,7 +19,7 @@ import { AddLeadDrawer } from './AddLeadDrawer'
 import { CreatePipelineModal } from './CreatePipelineModal'
 import { updateLeadStage } from '../services/leadsService'
 import type { Lead, Pipeline, PipelineStage } from '../types/lead'
-import { STAGE_COLOR_CLASSES, daysInStage, formatSource } from '../types/lead'
+import { clasesDeEtapa, daysInStage, formatSource } from '../types/lead'
 
 interface Props {
   pipelines: Pipeline[]
@@ -298,7 +298,7 @@ function StageColumn({
   dimmed: boolean
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `stage:${stage.id}` })
-  const cls = STAGE_COLOR_CLASSES[stage.color]
+  const cls = clasesDeEtapa(stage.color)
   const totalValue = leads.reduce((acc, l) => acc + (l.value ?? 0), 0)
 
   return (

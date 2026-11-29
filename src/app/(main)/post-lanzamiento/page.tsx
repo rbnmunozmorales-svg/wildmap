@@ -48,6 +48,23 @@ export default async function PostLanzamientoPage() {
     notas: texto(fila?.notas),
   }
 
+  // Lo que ya tenía ANTES de este lanzamiento, para saber de qué
+  // insignia parte y a cuál sube al escribir su cifra.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  const { data: previos } = user
+    ? await supabase
+        .from('launch_results')
+        .select('facturacion')
+        .eq('owner_id', user.id)
+        .neq('launch_id', launch.id)
+    : { data: [] }
+  const facturadoAntes = (previos ?? []).reduce(
+    (n, r) => n + Number((r as { facturacion: number | null }).facturacion ?? 0),
+    0,
+  )
+
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-6 sm:px-10 sm:py-10">
       <header>
@@ -65,7 +82,12 @@ export default async function PostLanzamientoPage() {
       </header>
 
       <div className="mt-9">
-        <FormularioResultado launchId={launch.id} inicial={inicial} />
+        <FormularioResultado
+          launchId={launch.id}
+          inicial={inicial}
+          facturadoAntes={facturadoAntes}
+          lanzamientosAntes={previos?.length ?? 0}
+        />
       </div>
 
       <div className="mt-8 flex flex-wrap gap-5">

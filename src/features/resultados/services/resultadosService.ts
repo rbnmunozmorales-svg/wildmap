@@ -54,14 +54,23 @@ export function resumir(resultados: ResultadoLanzamiento[]) {
 
   const invertido = suma('inversion_ads')
   const facturado = suma('facturacion')
+  const ventas = suma('ventas')
 
   return {
     lanzamientos: cerrados.length,
     invertido,
     facturado,
-    ventas: suma('ventas'),
+    ventas,
     leads: suma('leads'),
     // Solo si hay inversion conocida. Si no, null, no un cero enganoso.
     roas: invertido > 0 ? facturado / invertido : null,
+    // Lo que cuesta traer UN cliente. No es lo mismo que el coste por
+    // registro: uno mide lo que pagas por una persona que se apunta y
+    // el otro lo que pagas por una que compra.
+    costeCliente: ventas > 0 && invertido > 0 ? invertido / ventas : null,
+    // Lo que queda después de pagar la publicidad. No es el beneficio
+    // del negocio: aquí dentro no están ni las herramientas ni los
+    // impuestos. Es lo que deja la campaña, y por eso se dice.
+    beneficio: facturado - invertido,
   }
 }

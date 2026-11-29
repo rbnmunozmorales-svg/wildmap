@@ -254,20 +254,21 @@ export function IkigaiForm() {
             className="ob-btn-primary transition-all"
             style={{
               backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
               color: '#FFFFFF',
               fontFamily: fontSans,
               fontWeight: 600,
               fontSize: '13px',
               letterSpacing: '0.02em',
               padding: '13px 36px',
-              borderRadius: '999px',
+              borderRadius: '10px',
               border: 'none',
               cursor: !canAdvance || isPending ? 'not-allowed' : 'pointer',
               opacity: !canAdvance || isPending ? 0.42 : 1,
               boxShadow:
                 !canAdvance || isPending
                   ? 'none'
-                  : '0 6px 18px -8px rgba(36, 75, 75,0.55)',
+                  : 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
             }}
           >
             {isPending

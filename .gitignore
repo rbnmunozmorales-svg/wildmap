@@ -68,3 +68,4 @@ supabase/.temp
 #  habrá que subirlo a Supabase Storage o configurar Git LFS).
 docs/Metodologia/PDF METODOLOGIA/17_LAS 11 LLAVES.pdf
 .next-check/
+.env*

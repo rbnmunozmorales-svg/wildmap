@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { guardarResultado } from '../actions'
 import type { DatosResultado } from '../tipos'
+import { Insignia, NOMBRE_NIVEL, nivelDe } from '@/features/familia/components/Insignia'
 
 const CAMPOS_CRUDOS: Array<{
   clave: keyof DatosResultado
@@ -33,9 +34,15 @@ const CAMPOS_OBJETIVO: Array<{ clave: keyof DatosResultado; etiqueta: string; un
 export function FormularioResultado({
   launchId,
   inicial,
+  facturadoAntes = 0,
+  lanzamientosAntes = 0,
 }: {
   launchId: string
   inicial: DatosResultado
+  /** Lo facturado en los lanzamientos ANTERIORES a este. */
+  facturadoAntes?: number
+  /** Cuántos lanzamientos tenía cerrados antes de este. */
+  lanzamientosAntes?: number
 }) {
   const [datos, setDatos] = useState(inicial)
   const [pendiente, empezar] = useTransition()
@@ -55,6 +62,26 @@ export function FormularioResultado({
           : { tipo: 'error', texto: r.error ?? 'No se ha podido guardar' },
       )
     })
+
+  /**
+   * LA INSIGNIA, EN VIVO.
+   *
+   * Cambia mientras escribe la cifra, no después de guardar. Meter los
+   * números de un lanzamiento es la tarea más aburrida del programa, y
+   * ver cómo el metal cambia de color a la vez que tecleas es lo único
+   * que la convierte en algo que apetece hacer.
+   *
+   * Se calcula con la MISMA función que la ficha, no con una copia:
+   * si algún día cambian los tramos, cambian en los dos sitios a la vez.
+   */
+  const suma = Number(String(datos.facturacion ?? '').replace(',', '.')) || 0
+  const ahora = nivelDe({ facturado: facturadoAntes, lanzamientos: lanzamientosAntes })
+  const despues = nivelDe({
+    facturado: facturadoAntes + suma,
+    lanzamientos: lanzamientosAntes + 1,
+  })
+  const sube = ahora !== despues
+  const falta = Math.max(0, 10_000 - (facturadoAntes + suma))
 
   const campo = (
     clave: keyof DatosResultado,
@@ -87,6 +114,39 @@ export function FormularioResultado({
 
   return (
     <div className="space-y-5">
+      {/* ── TU INSIGNIA, EN VIVO ──
+          Arriba del todo y antes de los números, para que se vea cuando
+          se empieza a escribir y no cuando ya se ha terminado. */}
+      <section
+        className={`flex flex-wrap items-center gap-5 rounded-2xl border px-8 py-6 transition-colors ${
+          sube ? 'border-salvaje bg-nivel-marca-faint' : 'border-neutral-200 bg-cream'
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <Insignia nivel={ahora} tamano={30} />
+          <span aria-hidden className="text-[15px] text-neutral-300">
+            →
+          </span>
+          <Insignia nivel={despues} tamano={44} />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
+            Tu insignia
+          </p>
+          <p className="mt-1.5 text-[17px] font-bold tracking-[-0.015em] text-neutral-900">
+            {sube ? `Subes a ${NOMBRE_NIVEL[despues]}` : NOMBRE_NIVEL[despues]}
+          </p>
+          <p className="mt-1 max-w-[54ch] text-[12.5px] leading-[1.6] text-neutral-500">
+            {despues === 'negra'
+              ? 'Has pasado los diez mil. Eso era lo que prometía 11.10K.'
+              : falta > 0
+                ? `Te faltan ${falta.toLocaleString('es-ES')} € para Líder Salvaje.`
+                : 'Apunta tu facturación y verás cómo cambia.'}
+          </p>
+        </div>
+      </section>
+
       <section className="rounded-2xl border border-neutral-200 bg-cream px-8 py-7">
         <h2 className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
           Los números

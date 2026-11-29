@@ -48,6 +48,24 @@ export async function ensureDefaultPipelineForActiveLaunch(): Promise<Pipeline |
   )
   if (rpcError) throw rpcError
 
+  /**
+   * FUERA LA COLUMNA "BAJÓ".
+   *
+   * 11.10K no es una membresía: nadie se da de baja. Un lead que no
+   * compra se queda donde se quedó, y una columna de bajas solo añade
+   * una casilla que nadie va a usar.
+   *
+   * Se borra AQUÍ y no en la función de la base de datos porque esa
+   * función la comparte el proyecto de Anha, que sí la usa y tiene
+   * gente dentro de esa columna. Lo suyo no se toca: se limpia al
+   * abrir el tablero, y solo el pipeline que se está abriendo.
+   */
+  await supabase
+    .from('pipeline_stages')
+    .delete()
+    .eq('pipeline_id', pipelineId as string)
+    .eq('name', 'Bajó')
+
   const { data, error } = await supabase
     .from('pipelines')
     .select('*')
@@ -69,7 +87,6 @@ const DEFAULT_STAGES: Array<{ name: string; color: StageColor }> = [
   { name: 'Asistió al evento', color: 'orange' },
   { name: 'Oferta enviada', color: 'salvaje' },
   { name: 'Cliente', color: 'green' },
-  { name: 'Bajó', color: 'red' },
 ]
 
 export async function createPipeline(

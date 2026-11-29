@@ -27,7 +27,8 @@ export function ForgotPasswordForm() {
     return (
       <div className="rounded-md bg-salvaje-faint p-4 text-center">
         <p className="text-salvaje-deep">
-          Te hemos enviado un enlace para restablecer tu contraseña. Revisa tu email.
+          Si esa dirección tiene cuenta, acabas de recibir tu llave. Ábrela
+          desde el correo y eliges contraseña nueva.
         </p>
       </div>
     )
@@ -55,9 +56,9 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md bg-salvaje px-4 py-2 font-display font-bold text-white hover:bg-salvaje-deep disabled:opacity-50 transition-colors"
+        className="w-full rounded-md bg-salvaje-deep px-4 py-2 font-display font-bold text-white disabled:opacity-50"
       >
-        {loading ? 'Enviando...' : 'Enviar enlace de recuperación'}
+        {loading ? 'Enviando…' : 'Mándame una llave nueva'}
       </button>
     </form>
   )

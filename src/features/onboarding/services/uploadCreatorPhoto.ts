@@ -1,8 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-
-const STORAGE_BUCKET = 'wildslaunch-assets'
+import { ALMACEN, ruta as rutaDe } from '@/lib/almacen'
 
 export type CreatorPhotoSlot = 'close' | 'medium' | 'full'
 
@@ -70,11 +69,11 @@ export async function uploadCreatorPhoto(
     }
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
 
-    const objectPath = `creator-photos/${launchId}/${slot}-${Date.now()}.${ext}`
+    const objectPath = rutaDe(user.id, 'retrato', ext)
     const buffer = Buffer.from(await file.arrayBuffer())
 
     const { error: upErr } = await supabase.storage
-      .from(STORAGE_BUCKET)
+      .from(ALMACEN)
       .upload(objectPath, buffer, {
         contentType: file.type,
         upsert: true,
@@ -85,7 +84,7 @@ export async function uploadCreatorPhoto(
       return { url: null, error: `Storage: ${upErr.message}` }
     }
 
-    const { data: pub } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath)
+    const { data: pub } = supabase.storage.from(ALMACEN).getPublicUrl(objectPath)
     const url = `${pub.publicUrl}?v=${Date.now()}`
 
     const column = COLUMN_BY_SLOT[slot]

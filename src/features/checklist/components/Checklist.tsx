@@ -134,14 +134,30 @@ export function Checklist({ launchId, datos }: { launchId: string; datos: Datos 
                     </p>
                   )}
 
+                  {/* Una tarea puede llevar a una pantalla de dentro o
+                      a una herramienta de fuera, como una plantilla de
+                      Canva. Lo de fuera se abre en otra pestaña, para
+                      que no pierda el plan de vista, y sin prefetch,
+                      que no es nuestro. */}
                   {t.ruta && !t.hecha && (
-                    <Link
-                      href={t.ruta}
-                      prefetch
-                      className="mt-2 inline-block text-[12px] font-semibold text-salvaje underline underline-offset-2 hover:text-salvaje-deep"
-                    >
-                      Hacerlo ahora →
-                    </Link>
+                    t.ruta.startsWith('http') ? (
+                      <a
+                        href={t.ruta}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-block text-[12px] font-semibold text-salvaje underline underline-offset-2 hover:text-salvaje-deep"
+                      >
+                        {t.textoRuta ?? 'Hacerlo ahora'} ↗
+                      </a>
+                    ) : (
+                      <Link
+                        href={t.ruta}
+                        prefetch
+                        className="mt-2 inline-block text-[12px] font-semibold text-salvaje underline underline-offset-2 hover:text-salvaje-deep"
+                      >
+                        {t.textoRuta ?? 'Hacerlo ahora'} →
+                      </Link>
+                    )
                   )}
                 </div>
 

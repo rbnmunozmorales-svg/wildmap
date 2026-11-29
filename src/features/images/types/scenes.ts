@@ -32,6 +32,27 @@ export interface CreatorImageParams {
   aspectRatio?: AspectRatio
   /** Si es true, ignora el caché de Storage y regenera. */
   forceRegen?: boolean
+  /**
+   * PASA EL PROMPT TAL CUAL.
+   *
+   * Sin esto, el generador reescribe la petición como un RETRATO de una
+   * persona y prohíbe todo el texto de la imagen. Va perfecto para las
+   * escenas del creador, y es justo lo contrario de lo que necesita un
+   * mockup: ahí lo que manda es un objeto con una pantalla dentro.
+   *
+   * Con `literal`, `scene` viaja entera y sin tocar. Si además hay foto,
+   * se añade una sola línea: que la persona de la pantalla sea ESA.
+   */
+  literal?: boolean
+  /**
+   * ALTA cuando en la imagen aparece la CARA de la persona.
+   *
+   * El modelo rápido sirve de sobra para un portátil o un icono. Para
+   * una cara no: es lo único de la presentación que la sala conoce, y
+   * un parecido a medias se nota antes que cualquier otro defecto. Sale
+   * unas tres veces más caro y en esas seis láminas lo vale.
+   */
+  calidad?: 'rapida' | 'alta'
 }
 
 export interface CreatorImageResult {

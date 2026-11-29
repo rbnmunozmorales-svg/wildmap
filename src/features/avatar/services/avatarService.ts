@@ -82,10 +82,11 @@ export async function regenerateAvatarBlock(
       update.tu_autoridad = await generateTuAutoridad(ctx)
     }
 
+    // Upsert y no update: sin fila, un update afecta a cero filas y
+    // devuelve que todo ha ido bien. Ver ofertaService.
     const { error } = await supabase
       .from('avatars')
-      .update(update)
-      .eq('launch_id', launchId)
+      .upsert({ launch_id: launchId, ...update }, { onConflict: 'launch_id' })
     if (error) throw error
 
     revalidatePath('/mi-lanzamiento/avatar')

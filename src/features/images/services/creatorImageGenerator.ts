@@ -34,8 +34,7 @@ const IMAGE_MODELS = [
   'google/gemini-3.1-flash-image-preview',
   'google/gemini-3-pro-image-preview',
 ] as const
-
-const STORAGE_BUCKET = 'wildslaunch-assets'
+import { ALMACEN, rutaFija } from '@/lib/almacen'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -133,56 +132,47 @@ function parseDataUrl(url: string): ImgBytes | null {
   return { mime: m[1], base64: m[2] }
 }
 
-async function downloadAsBytes(url: string): Promise<ImgBytes | null> {
-  try {
-    const resp = await fetch(url)
-    if (!resp.ok) {
-      console.error('[creatorImageGenerator] download failed', url, resp.status)
-      return null
-    }
-    const buf = Buffer.from(await resp.arrayBuffer())
-    const mime = resp.headers.get('content-type') ?? 'image/png'
-    return { base64: buf.toString('base64'), mime }
-  } catch (e) {
-    console.error('[creatorImageGenerator] download error', e instanceof Error ? e.message : e)
-    return null
-  }
-}
 
 // ─── Storage cache ──────────────────────────────────────────────────────────
 
-function storagePath(launchId: string, slug: string): string {
-  return `generated/${launchId}/${slug}.jpg`
+/** La ruta es estable a propósito: es lo que permite preguntar si la
+ *  imagen ya existe antes de gastar una generación. */
+async function storagePath(slug: string): Promise<string | null> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  return user ? rutaFija(user.id, 'imagen', `${slug}.jpg`) : null
 }
 
-async function getCachedUrl(launchId: string, slug: string): Promise<string | null> {
+async function getCachedUrl(_launchId: string, slug: string): Promise<string | null> {
   const supabase = await createClient()
-  const dir = `generated/${launchId}`
-  const filename = `${slug}.jpg`
+  const ruta = await storagePath(slug)
+  if (!ruta) return null
+  const corte = ruta.lastIndexOf('/')
+  const carpeta = ruta.slice(0, corte)
+  const archivo = ruta.slice(corte + 1)
   const { data: list } = await supabase.storage
-    .from(STORAGE_BUCKET)
-    .list(dir, { search: filename, limit: 1 })
-  if (!list || list.length === 0) return null
-  const exists = list.some((f) => f.name === filename)
-  if (!exists) return null
-  const { data } = supabase.storage
-    .from(STORAGE_BUCKET)
-    .getPublicUrl(storagePath(launchId, slug))
+    .from(ALMACEN)
+    .list(carpeta, { search: archivo, limit: 1 })
+  if (!list?.some((f) => f.name === archivo)) return null
+  const { data } = supabase.storage.from(ALMACEN).getPublicUrl(ruta)
   return data.publicUrl
 }
 
 async function uploadToStorage(
-  launchId: string,
+  _launchId: string,
   slug: string,
   bytes: ImgBytes
 ): Promise<string | null> {
   const supabase = await createClient()
-  const objectPath = storagePath(launchId, slug)
+  const objectPath = await storagePath(slug)
+  if (!objectPath) return null
   const buffer = Buffer.from(bytes.base64, 'base64')
   const { error } = await supabase.storage
-    .from(STORAGE_BUCKET)
+    .from(ALMACEN)
     .upload(objectPath, buffer, {
-      contentType: 'image/jpeg',
+      contentType: bytes.mime || 'image/png',
       upsert: true,
       cacheControl: '3600',
     })
@@ -190,7 +180,7 @@ async function uploadToStorage(
     console.error('[creatorImageGenerator] storage error:', error.message)
     return null
   }
-  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath)
+  const { data } = supabase.storage.from(ALMACEN).getPublicUrl(objectPath)
   return `${data.publicUrl}?v=${Date.now()}`
 }
 
@@ -206,7 +196,8 @@ interface CallResult {
 
 async function callOpenRouterImage(
   prompt: string,
-  referenceImageUrl: string | null
+  referenceImageUrl: string | null,
+  calidad: 'rapida' | 'alta' = 'rapida'
 ): Promise<CallResult> {
   const apiKey = readKey('OPENROUTER_API_KEY')
   if (!apiKey) {
@@ -224,14 +215,18 @@ async function callOpenRouterImage(
   let lastUserError: string | undefined
   let billingFatal = false
 
-  for (const model of IMAGE_MODELS) {
+  const modelos =
+    calidad === 'alta'
+      ? (['google/gemini-3-pro-image', ...IMAGE_MODELS] as const)
+      : IMAGE_MODELS
+  for (const model of modelos) {
     try {
       const resp = await fetch(OPENROUTER_API, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://wildslaunch.com',
+          'HTTP-Referer': 'https://wildmap.es',
           'X-Title': 'Emprendimiento Salvaje Creator Images',
         },
         body: JSON.stringify({
@@ -317,8 +312,8 @@ async function callOpenRouterImage(
  * Genera una imagen del creador en una escena contextual.
  *
  * Estrategia (proveedor único OpenRouter):
- *   1. Caché — si ya existe en `wildslaunch-assets/generated/{launchId}/{slug}.jpg`
- *      y `forceRegen` es false, devuelve la URL cacheada sin llamar a la IA.
+ *   1. Caché — si la imagen ya está en el almacén y `forceRegen` es
+ *      false, devuelve su URL sin llamar a la IA.
  *   2. Si hay foto del creador → multimodal (foto + prompt).
  *      Gemini Flash Image condiciona sobre la foto.
  *   3. Si NO hay foto → text-to-image puro con persona genérica
@@ -344,15 +339,24 @@ export async function generateCreatorImage(
   const hasReference = !!params.creatorPhotoUrl
   const fallbackToGeneric = !hasReference
 
-  const prompt = hasReference
-    ? buildPromptForReference(params, aspectRatio)
-    : buildPromptForGeneric(params, aspectRatio)
+  const prompt = params.literal
+    ? [
+        params.scene,
+        hasReference
+          ? 'The person appearing on the screen must be the EXACT SAME PERSON as in the attached reference photo: identical face, hair, skin tone and age. Do not reinterpret or beautify the face.'
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : hasReference
+      ? buildPromptForReference(params, aspectRatio)
+      : buildPromptForGeneric(params, aspectRatio)
 
   console.log(
     `[creatorImageGenerator] ${hasReference ? '🎯 multimodal (foto+prompt)' : '🌐 text-to-image'} → ${params.slug}`
   )
 
-  const r = await callOpenRouterImage(prompt, params.creatorPhotoUrl)
+  const r = await callOpenRouterImage(prompt, params.creatorPhotoUrl, params.calidad)
 
   if (!r.bytes) {
     if (r.silent) {

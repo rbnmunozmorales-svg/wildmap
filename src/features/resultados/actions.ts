@@ -88,6 +88,6 @@ export async function guardarResultado(
 
   revalidatePath('/post-lanzamiento')
   revalidatePath('/resultados')
-  revalidatePath('/dashboard')
+  revalidatePath('/camino')
   return { ok: true }
 }

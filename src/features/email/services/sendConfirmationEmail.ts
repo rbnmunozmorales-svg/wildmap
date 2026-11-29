@@ -8,7 +8,7 @@ import { buildConfirmAccountEmail } from '../templates/confirmAccount'
 import { sendResendEmail, type ResendSendResult } from './resendClient'
 
 /** From oficial de Emprendimiento Salvaje. Requiere dominio verificado en Resend. */
-const FROM = 'Emprendimiento Salvaje <hola@wildslaunch.com>'
+const FROM = 'Emprendimiento Salvaje <rubenm@emprendimientosalvaje.com>'
 
 function readKey(name: string): string | null {
   const env = process.env[name]?.trim()

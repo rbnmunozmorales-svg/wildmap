@@ -3,6 +3,15 @@ import { PropuestasClient } from '@/features/onboarding/components/PropuestasCli
 import { loadPropuestasForLaunch } from '@/features/onboarding/services/propuestasService'
 import { TRAS_ENTRAR } from '@/lib/rutas'
 
+/**
+ * UN MINUTO, QUE ES EL TECHO.
+ *
+ * En esta pantalla las propuestas se escriben con IA, y una llamada así tarda
+ * más que el corte por defecto del servidor. Sin esta línea, el botón
+ * devuelve un error de servidor sin explicación a los pocos segundos.
+ */
+export const maxDuration = 60
+
 export const dynamic = 'force-dynamic'
 
 interface PageProps {

@@ -30,8 +30,14 @@ const moduleSchema = z.object({
 const MODALITIES = ['online'] as const
 
 const eventoSchema = z.object({
-  event_name: z.string().min(2, 'Nombre del evento muy corto'),
-  event_promise: z.string().min(10, 'La promesa necesita al menos 10 caracteres'),
+  // Opcionales: el nombre y la promesa los escriben las cinco
+  // respuestas, no este formulario. Si no llegan, no se tocan, y así
+  // guardar la fecha no borra lo que él acaba de escribir arriba.
+  event_name: z.string().min(2, 'Nombre del evento muy corto').optional(),
+  event_promise: z
+    .string()
+    .min(10, 'La promesa necesita al menos 10 caracteres')
+    .optional(),
   event_date: z.string().nullable().optional(),
   // Solo 1, 2 o 3 días — la metodología "El Método" cubre exactamente
   // esas duraciones. Más días romperían la estructura psicológica.
@@ -45,7 +51,9 @@ const eventoSchema = z.object({
   event_format: z.enum(FORMATS).nullable().optional(),
   /** @deprecated migrado a calentamiento_transformation. */
   event_transformation: z.string().optional(),
-  event_takeaways: z.array(z.string().min(2)).optional().default([]),
+  // Sin `.default([])`: si el formulario no los manda, se conservan
+  // los que hubiera. Un default vacío BORRA lo que ya estaba.
+  event_takeaways: z.array(z.string().min(2)).optional(),
   /** @deprecated migrado a calentamiento_why_now. */
   event_why_attend: z.string().optional(),
   event_modules: z.array(moduleSchema).optional().default([]),
@@ -77,7 +85,7 @@ export async function saveEvento(
 
     const parsed = eventoSchema.parse(input)
 
-    const cleanedTakeaways = parsed.event_takeaways
+    const cleanedTakeaways = (parsed.event_takeaways ?? [])
       .map((s) => s.trim())
       .filter(Boolean)
 
@@ -93,19 +101,25 @@ export async function saveEvento(
     // gestiona. event_transformation/event_why_attend ya no se tocan
     // desde aquí (viven en calentamiento).
     const update: Record<string, unknown> = {
-      event_name: parsed.event_name,
-      event_promise: parsed.event_promise,
       event_date: parsed.event_date || null,
       event_duration_days: parsed.event_duration_days,
-      event_takeaways: cleanedTakeaways,
       event_modules: cleanedModules,
       event_time: parsed.event_time ?? null,
       event_modality: parsed.event_modality ?? null,
-      event_seats: parsed.event_seats ?? null,
-      cart_open_days: parsed.cart_open_days ?? null,
-      price_final: parsed.price_final ?? null,
-      price_early_bird: parsed.price_early_bird ?? null,
       updated_at: new Date().toISOString(),
+    }
+    for (const c of ['event_seats', 'cart_open_days', 'price_final'] as const) {
+      if (parsed[c] !== undefined) update[c] = parsed[c]
+    }
+    if (parsed.event_takeaways !== undefined) {
+      update.event_takeaways = cleanedTakeaways
+    }
+    if (parsed.price_early_bird !== undefined) {
+      update.price_early_bird = parsed.price_early_bird
+    }
+    if (parsed.event_name !== undefined) update.event_name = parsed.event_name
+    if (parsed.event_promise !== undefined) {
+      update.event_promise = parsed.event_promise
     }
 
     const { error } = await supabase
@@ -119,7 +133,7 @@ export async function saveEvento(
     revalidatePath('/mi-lanzamiento/evento')
     revalidatePath('/landing/captacion')
     revalidatePath('/landing')
-    revalidatePath('/dashboard')
+    revalidatePath('/camino')
     return { success: true }
   } catch (e) {
     if (e && typeof e === 'object' && 'issues' in e) {

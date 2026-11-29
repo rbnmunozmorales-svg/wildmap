@@ -74,6 +74,23 @@ export const launchContextSchema = z.object({
   // Alias retrocompatibles con prompts existentes
   nicho: z.string().optional(),
   avatar_breve: z.string().optional(),
+
+  // SU MARCA INTERNA.
+  //
+  // Lo que escribe en Marca · Marca interna. Sin esto, todo lo que
+  // genera la IA suena a cualquiera del nicho: correcto y de nadie.
+  marca_mensaje: z.string().optional(),
+  marca_enemigo: z.string().optional(),
+  marca_factor_x: z.string().optional(),
+  /**
+   * Cómo quiere que le perciban y qué valores defiende. Entraron el 23
+   * sep 2026, cuando Marca interna pasó de cuatro piezas a cinco.
+   * `marca_vision` se mantiene porque sigue leyéndose lo ya escrito de
+   * quien tenga esa pieza guardada de antes.
+   */
+  marca_percepcion: z.string().optional(),
+  marca_valores: z.string().optional(),
+  marca_vision: z.string().optional(),
 })
 
 export type LaunchContext = z.infer<typeof launchContextSchema>

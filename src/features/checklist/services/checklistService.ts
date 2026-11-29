@@ -27,6 +27,13 @@ export interface Checklist {
   }>
   hechas: number
   total: number
+  /**
+   * Las que ya deberían estar hechas y no lo están.
+   *
+   * Es el dato que mueve. "0 de 34 hechas" no dice nada si el
+   * lanzamiento es dentro de dos meses; "3 atrasadas" sí.
+   */
+  atrasadas: number
   /** El día que arranca la captación, ya con fecha. */
   arranqueCaptacion: Date | null
   hayFecha: boolean
@@ -113,6 +120,7 @@ export const getChecklist = cache(
       })).filter((f) => f.tareas.length > 0),
       hechas: tareas.filter((t) => t.hecha).length,
       total: tareas.length,
+      atrasadas: tareas.filter((t) => !t.hecha && (t.faltan ?? 1) < 0).length,
       arranqueCaptacion: conFecha(DIA_CAPTACION).fecha,
       hayFecha: dia0 != null,
     }

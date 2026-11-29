@@ -14,20 +14,6 @@
 
 export type Acto = 'primero' | 'segundo'
 
-/**
- * Las señales comprobables en la base de datos. Cada una la lee
- * caminoService de una tabla real; si añades una aquí, tienes que
- * darle su lectura allí o TypeScript se queja.
- */
-export type Señal =
-  | 'avatar_y_oferta'
-  | 'marca'
-  // La fecha NO se decide en Brújula: mucha gente todavía no la sabe.
-  // Se decide en Planificación, junto con la estructura del evento, y
-  // por eso ese bloque exige las dos cosas.
-  | 'evento_planificado'
-  | 'pagina_registro'
-
 export interface Bloque {
   numero: number
   nombre: string
@@ -42,14 +28,30 @@ export interface Bloque {
   entregable: string
   /** La acción concreta que toca hacer. Una sola. */
   accion: string
+  /**
+   * La misma acción, dicha por él y en pasado.
+   *
+   * `accion` es la instrucción, "escribe tu carta", y así se lee bien
+   * en el panel del camino. Pero en la casilla de cierre lo que se
+   * marca es algo YA hecho, y ahí un imperativo suena a orden y no a
+   * logro. Marcar "he escrito mi carta" es otra cosa.
+   */
+  hecho: string
+  /**
+   * LA SEGUNDA ACCIÓN, CUANDO EL MÓDULO TIENE DOS.
+   *
+   * Opcional. Casi todos se cierran con una sola cosa hecha; el que
+   * tiene dos trabajos de verdad distintos pone aquí el segundo y le
+   * sale una casilla más.
+   */
+  hecho2?: string
   /** A dónde va a hacerla, si ya existe esa pantalla. */
   ruta?: string
   acto: Acto
   /**
    * Si se puede comprobar solo desde los datos, aquí va la clave de la
-   * señal. Si no, el alumno lo marca a mano.
+   * el checklist de cierre.
    */
-  señal?: Señal
   /**
    * Qué secciones del menú de la izquierda se trabajan en este bloque.
    *
@@ -93,10 +95,10 @@ export const BLOQUES: Bloque[] = [
     numero: 1,
     contenido: 'Visión y decreto',
     nombre: 'Brújula',
-    entregable: 'Tu destino escrito y tu Decreto declarado',
-    accion: 'Escribe tu visión y tu Decreto',
+    entregable: 'Tu Carta desde el Futuro, con tu visión y tu Decreto',
+    accion: 'Escribe tu Carta desde el Futuro',
+    hecho: 'He escrito mi Carta desde el Futuro',
     acto: 'primero',
-    sinPantalla: 'Se escribe a mano, con el vídeo del módulo. Cuando lo tengas, márcalo aquí.',
   },
   {
     numero: 2,
@@ -104,6 +106,7 @@ export const BLOQUES: Bloque[] = [
     nombre: 'Mindset',
     entregable: 'Tu identidad de referente instalada',
     accion: 'Instala tu identidad de referente',
+    hecho: 'He instalado mi identidad de referente',
     acto: 'primero',
     sinPantalla: 'Se trabaja con el vídeo del módulo. Cuando esté, márcalo aquí.',
   },
@@ -114,9 +117,9 @@ export const BLOQUES: Bloque[] = [
     herramientas: ['Fundamentos'],
     entregable: 'Tu avatar profundo y tu Oferta Rompe-Mercados',
     accion: 'Cierra tu avatar y tu oferta',
+    hecho: 'He cerrado mi avatar y mi oferta',
     ruta: '/mi-lanzamiento/oferta',
     acto: 'primero',
-    señal: 'avatar_y_oferta',
   },
   {
     numero: 4,
@@ -124,32 +127,50 @@ export const BLOQUES: Bloque[] = [
     nombre: 'Marca personal',
     herramientas: ['Marca'],
     corto: 'Marca',
-    entregable: 'Tu Brand Book y tu sistema de contenido',
-    accion: 'Crea tu Brand Book y Diseña tu Sistema de Contenido',
-    ruta: '/marca/quien',
+    entregable: 'Tu historia, tu marca interna y tu marca externa',
+    accion: 'Escribe tu historia y define tu marca',
+    hecho: 'He escrito mi historia y definido mi marca',
+    ruta: '/marca/historia',
     acto: 'primero',
-    señal: 'marca',
   },
   {
     numero: 5,
     contenido: 'Estructura del evento y visión global',
-    nombre: 'Estrategia del evento',
+    nombre: 'Evento',
     herramientas: ['Evento'],
-    entregable: 'La estructura de tu evento y su fecha puesta',
-    accion: 'Diseña tu evento y ponle fecha',
+    // ⛔ AQUÍ NO SE AÑADE UN `hecho2`.
+    //
+    // Se intentó el 21 oct 2026 y se deshizo en el acto: añadir una
+    // segunda casilla a un bloque que ya tiene gente dentro los
+    // devuelve a "sin cerrar", porque el cierre exige las dos. Anaïs y
+    // Carol y Jorge lo tenían cerrado con la casilla antigua y habrían
+    // retrocedido del 6 y el 7 al 4.
+    //
+    // La página de captación se entrega en este módulo, pero se dice
+    // en el entregable, no con una casilla nueva. El progreso de quien
+    // ya pasó por aquí no se toca.
+    entregable: 'Tu evento con fecha y tu página de captación lista',
+    accion: 'Diseña tu evento y prepara tu página',
+    hecho: 'He diseñado mi evento y le he puesto fecha',
     ruta: '/mi-lanzamiento/evento',
     bisagra: true,
     acto: 'primero',
-    señal: 'evento_planificado',
   },
   {
     numero: 6,
     contenido: 'Guion de ventas',
-    nombre: 'Comunicación y venta',
-    herramientas: ['Ventas'],
-    corto: 'Ventas',
+    nombre: 'Comunicación y ventas',
+    herramientas: ['Comunicación y ventas'],
+    corto: 'Comunicación',
     entregable: 'El guion de tu llamada dominado',
     accion: 'Practica tu guion de venta',
+    // DOS ACCIONES, EN SU ORDEN NATURAL.
+    //
+    // Primero se escribe el guion con sus preguntas, y solo después se
+    // practica. Juntarlas en una casilla obligaba a marcarla teniendo
+    // hecha la mitad, que es como dejan de servir los checklists.
+    hecho: 'He creado mi propio guion de ventas con las preguntas',
+    hecho2: 'He practicado mi guion de venta',
     ruta: '/ventas/ofrenda',
     acto: 'segundo',
   },
@@ -158,11 +179,18 @@ export const BLOQUES: Bloque[] = [
     contenido: 'Cómo llenar tu evento',
     nombre: 'Captación',
     herramientas: ['Captación'],
-    entregable: 'Tu página publicada y tu campaña en marcha',
+    entregable: 'Tu campaña en marcha y tu evento llenándose',
     accion: 'Llena tu evento',
-    ruta: '/mi-lanzamiento/captacion',
+    // DOS ACCIONES, Y SEPARADAS A PROPÓSITO.
+    //
+    // Crear el Business Manager es una tarde de configuración. Montar y
+    // lanzar la campaña pasa días después y con dinero de por medio. En
+    // una sola casilla obliga a mentir en la primera mitad o a esperar
+    // a la segunda para poder marcar nada.
+    hecho: 'He creado y configurado mi Business Manager',
+    hecho2: 'He montado y lanzado mi campaña',
+    ruta: '/formacion/captacion',
     acto: 'segundo',
-    señal: 'pagina_registro',
   },
   {
     numero: 8,
@@ -171,6 +199,7 @@ export const BLOQUES: Bloque[] = [
     herramientas: ['Calentamiento'],
     entregable: 'Tu grupo activo y tu gente lista para venir',
     accion: 'Calienta a tu gente',
+    hecho: 'He calentado a mi gente',
     ruta: '/mi-lanzamiento/calentamiento',
     acto: 'segundo',
   },
@@ -181,6 +210,7 @@ export const BLOQUES: Bloque[] = [
     herramientas: ['Entrega'],
     entregable: 'Tu servicio entregado y tus clientes acompañados',
     accion: 'Monta la entrega de tu servicio',
+    hecho: 'He montado la entrega de mi servicio',
     acto: 'segundo',
     sinPantalla: 'La pantalla de Entrega está en construcción. De momento se monta con el vídeo del módulo.',
   },
@@ -191,17 +221,19 @@ export const BLOQUES: Bloque[] = [
     herramientas: ['Post lanzamiento'],
     entregable: 'Tus datos, tus testimonios y tu siguiente ciclo diseñado',
     accion: 'Cierra el ciclo y mete tus números',
+    hecho: 'He cerrado el ciclo y metido mis números',
     ruta: '/post-lanzamiento',
     acto: 'segundo',
   },
   {
     numero: 11,
     contenido: 'Captación avanzada',
-    nombre: 'Lanzamiento',
+    nombre: 'Lanzamiento Pro',
     herramientas: ['Lanzamiento Pro'],
     entregable: 'Tu siguiente lanzamiento, ya con sistema',
     accion: 'Repite el ciclo, ahora con sistema',
-    ruta: '/mi-lanzamiento/captacion',
+    hecho: 'He repetido el ciclo, ahora con sistema',
+    ruta: '/formacion/lanzamiento',
     acto: 'segundo',
   },
 ]

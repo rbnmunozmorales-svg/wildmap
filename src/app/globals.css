@@ -123,14 +123,23 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #FDFAF7;
-    background-color: #244B4B; /* g1 */
-    box-shadow: 0 1px 3px rgba(36, 75, 75,0.25);
+    /* Verde metalizado, el mismo de los botones del SaaS. Antes era un
+       verde plano: con el resto de la casa en metal, un plano se lee
+       como un botón sin terminar. La banda clara del centro y el
+       vuelta a oscurecer es lo que hace metal y no plástico. */
+    background-color: #244B4B;
+    background-image: linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(249,229,172,0.34),
+      inset 0 -2px 5px rgba(0,0,0,0.34),
+      inset 0 0 0 1px rgba(199,155,74,0.22),
+      0 1px 3px rgba(10,10,11,0.22);
     transition: all 0.15s;
     border: none;
     cursor: pointer;
   }
   .btn-primary:hover {
-    background-color: #2F6262; /* g2 */
+    background-image: linear-gradient(105deg,#182b2a 0%,#244a49 18%,#367170 38%,#4c9694 50%,#367170 62%,#244a49 82%,#182b2a 100%);
   }
   .btn-primary:disabled {
     opacity: 0.5;
@@ -574,4 +583,116 @@
   section {
     break-inside: avoid;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ EL BOTÓN DE LA PLATAFORMA · verde metalizado con destellos de oro
+
+ Se define AQUÍ y no en cada pantalla. El botón principal aparece en
+ 64 archivos, y cambiar el estilo tocando 64 sitios garantiza que
+ dentro de un año haya tres versiones distintas conviviendo.
+
+ El selector solo alcanza a BOTONES y ENLACES. La clase también la
+ llevan paneles grandes, como la tarjeta de acción del camino, y un
+ panel metalizado del tamaño de media pantalla no es elegante, es un
+ cartel de feria.
+
+ Lo que hace que parezca metal y no color plano:
+   · el degradado cruza en diagonal y vuelve a oscurecer después de
+     la banda de luz, que es como se comporta una superficie curva
+   · un filo de luz arriba y sombra dentro abajo, que le dan canto
+   · el oro aparece SOLO en ese filo, como un reflejo, no como un
+     borde dorado. Un destello se nota, un marco se ve.
+ ═══════════════════════════════════════════════════════════════ */
+/* ORO METALIZADO · el otro botón de la casa.
+   Mismo esqueleto que el verde (banda clara al centro y vuelta a
+   oscurecer), pero con la tinta OSCURA encima: sobre un oro claro, el
+   texto blanco se pierde y el botón deja de leerse a un metro. */
+button.bg-metal-oro,
+a.bg-metal-oro {
+  background-image: linear-gradient(105deg,#7A5410 0%,#A67A2C 18%,#D9B463 38%,#F6E3AE 50%,#D9B463 62%,#A67A2C 82%,#7A5410 100%);
+  color: #2A1C05;
+  box-shadow:
+    inset 0 1px 0 rgba(255,251,235,0.55),
+    inset 0 -2px 5px rgba(74,45,4,0.34),
+    inset 0 0 0 1px rgba(122,84,16,0.35),
+    0 1px 3px rgba(10,10,11,0.2);
+}
+button.bg-metal-oro:hover:not(:disabled),
+a.bg-metal-oro:hover {
+  background-image: linear-gradient(105deg,#8b6115 0%,#b98b33 18%,#e5c476 38%,#fbeec3 50%,#e5c476 62%,#b98b33 82%,#8b6115 100%);
+}
+button.bg-metal-oro:disabled {
+  opacity: 0.45;
+}
+
+button.bg-salvaje-deep,
+a.bg-salvaje-deep {
+  background-image: linear-gradient(
+    105deg,
+    #12201f 0%,
+    #1c3b3a 18%,
+    #2c5c5b 38%,
+    #3f7e7c 50%,
+    #2c5c5b 62%,
+    #1c3b3a 82%,
+    #12201f 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(249, 229, 172, 0.34),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(199, 155, 74, 0.22),
+    0 1px 2px rgba(10, 26, 26, 0.22),
+    0 12px 26px -12px rgba(18, 32, 31, 0.55);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+}
+
+button.bg-salvaje-deep:hover:not(:disabled),
+a.bg-salvaje-deep:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  /* Al pasar por encima el oro sube un punto, como si la luz se
+     moviera sobre la pieza. Nada más: el brillo es el gesto. */
+  box-shadow:
+    inset 0 1px 0 rgba(249, 229, 172, 0.5),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(199, 155, 74, 0.36),
+    0 2px 4px rgba(10, 26, 26, 0.22),
+    0 16px 32px -12px rgba(18, 32, 31, 0.6);
+}
+
+button.bg-salvaje-deep:active:not(:disabled),
+a.bg-salvaje-deep:active {
+  transform: translateY(0);
+  filter: brightness(0.97);
+}
+
+button.bg-salvaje-deep:disabled {
+  filter: saturate(0.5);
+}
+
+
+
+/* La entrada de cada pieza de una diapositiva: sube desde abajo y
+   aparece. Solo a la entrada, nunca al salir: una pieza que se va
+   animando distrae de la que acaba de llegar. */
+@keyframes laminaEntra {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+.lamina-entra { animation: laminaEntra 460ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+
+/* Lo que va en negrita dentro de una lámina se pinta con el color de la
+   marca. Así la IA solo tiene que decidir QUÉ palabra pesa, y el color
+   sale solo y siempre el mismo: si tuviera que elegir también el tono,
+   cada lámina saldría de un color distinto. */
+.lamina-texto b,
+.lamina-texto strong {
+  color: var(--acento);
+  font-weight: 700;
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { mandarLlave } from '@/features/admision/llave'
 import { TRAS_ENTRAR } from '@/lib/rutas'
 
 export async function login(formData: FormData) {
@@ -21,32 +22,16 @@ export async function login(formData: FormData) {
   redirect(TRAS_ENTRAR)
 }
 
-export async function signup(formData: FormData) {
-  const supabase = await createClient()
-
-  // `next` viene del landing si el usuario eligió un plan en pricing —
-  // así, tras confirmar email, el callback lo manda a /api/checkout
-  // directamente sin pasar por dashboard.
-  const nextRaw = (formData.get('next') as string | null) ?? ''
-  // Whitelist defensiva: solo permitimos paths internos
-  const next = nextRaw && nextRaw.startsWith('/') ? nextRaw : '/dashboard'
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-
-  const { error } = await supabase.auth.signUp({
-    email: formData.get('email') as string,
-    password: formData.get('password') as string,
-    options: {
-      emailRedirectTo: `${siteUrl}/callback?next=${encodeURIComponent(next)}`,
-    },
-  })
-
-  if (error) {
-    return { error: error.message }
+export async function signup(_formData: FormData) {
+  // REGISTRO CERRADO (5 sep 2026).
+  //
+  // Se deja la función, y no se borra, porque el formulario antiguo
+  // podría seguir cacheado en algún navegador. Devuelve el mismo error
+  // que vería cualquiera y no crea ninguna cuenta.
+  return {
+    error:
+      'El acceso a WildMap es por admisión. Si ya eres cliente, entra con tu correo y tu contraseña.',
   }
-
-  revalidatePath('/', 'layout')
-  redirect('/check-email')
 }
 
 export async function signout() {
@@ -56,16 +41,30 @@ export async function signout() {
   redirect('/login')
 }
 
+/**
+ * HE OLVIDADO MI CONTRASEÑA.
+ *
+ * NO usa el correo de Supabase. En este proyecto el envío de correos de
+ * autenticación está enganchado a otro dominio que no es WildMap, así
+ * que quien pedía su contraseña recibía un correo que no parecía de
+ * Rubén, o no recibía nada. Ahora sale por el mismo camino que la
+ * llave de admisión: generado aquí y enviado desde su dominio.
+ *
+ * Y SIEMPRE RESPONDE LO MISMO, exista la cuenta o no. Un formulario
+ * abierto que contesta "ese correo no está" es una lista de clientes
+ * servida a cualquiera que pruebe direcciones.
+ */
 export async function resetPassword(formData: FormData) {
-  const supabase = await createClient()
-  const email = formData.get('email') as string
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return { error: 'Ese correo no tiene buena pinta' }
+  }
 
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/update-password`,
-  })
+  const llave = await mandarLlave('recovery', email, 'Salvaje', 'Tu acceso a WildMap')
 
-  if (error) {
-    return { error: error.message }
+  // La cuenta no existe: se calla y responde como si hubiera salido.
+  if (!llave.ok && !llave.noExiste) {
+    console.error(`[contraseña] no se pudo mandar la llave: ${llave.error}`)
   }
 
   return { success: true }
@@ -82,7 +81,8 @@ export async function updatePassword(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  redirect(TRAS_ENTRAR)
+  // Al umbral, no a la casa. Quien ya lo vio pasa de largo solo.
+  redirect('/bienvenida')
 }
 
 export async function updateProfile(formData: FormData) {

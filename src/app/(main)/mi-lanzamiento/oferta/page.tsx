@@ -1,8 +1,14 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
-import { OfertaBlockCard } from '@/features/oferta/components'
-import { PASOS_OFERTA } from '@/features/oferta/pasos'
+import {
+  OfertaBlockCard,
+  CierreOferta,
+  ListaConPrecio,
+  Desglose,
+} from '@/features/oferta/components'
+import { entregablesDe, leerPartidas, aNumero } from '@/features/oferta/precios'
+import { PASOS_OFERTA, TOTAL_PASOS, pasosQueFaltan } from '@/features/oferta/pasos'
 import type { Oferta } from '@/types/database'
 
 export const maxDuration = 60
@@ -35,10 +41,29 @@ export default async function OfertaPage() {
 
   const o = (oferta ?? {}) as Record<string, unknown> & Partial<Oferta>
 
-  const rellenos = PASOS_OFERTA.filter((p) => {
+  // Los entregables y los bonus ya no son texto suelto: son listas con
+  // precio, y de ellas sale el desglose del paso 7.
+  const entregables = entregablesDe(o)
+  const bonus = leerPartidas(o.bonus)
+  const precio = aNumero((o as Record<string, unknown>).precio_venta)
+
+  const vacio = (p: (typeof PASOS_OFERTA)[number]) => {
+    // El paso 7 ya no se escribe, se calcula. Está hecho cuando hay
+    // precio de venta y todo lo de arriba tiene el suyo.
+    if (p.campo === 'valor_real') return precio == null
+    if (p.campo === 'entregables') return entregables.length === 0
+    if (p.campo === 'bonus') return bonus.length === 0
     const v = o[p.campo]
-    return typeof v === 'string' && v.trim().length > 0
-  }).length
+    return !(typeof v === 'string' && v.trim().length > 0)
+  }
+  const sinHacer = PASOS_OFERTA.filter(vacio)
+  const faltan = sinHacer.map((p) => ({
+    titulo: p.titulo,
+    ancla: `paso-${p.campo}`,
+  }))
+  // En PASOS, no en tarjetas: el 4 son dos casillas y un solo paso.
+  const faltanPasos = pasosQueFaltan(sinHacer)
+  const rellenos = TOTAL_PASOS - faltanPasos
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -50,14 +75,14 @@ export default async function OfertaPage() {
               porque el paso 4 son dos, el si y el no. Se dice el
               porcentaje, que no se pelea con nada. */}
           <span className="text-[12px] font-semibold text-neutral-500">
-            {Math.round((rellenos / PASOS_OFERTA.length) * 100)} % completado
+            {Math.round((rellenos / TOTAL_PASOS) * 100)} % completado
           </span>
         </div>
 
         <div className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-neutral-200">
           <div
             className="h-full rounded-full bg-salvaje transition-all duration-500"
-            style={{ width: `${(rellenos / PASOS_OFERTA.length) * 100}%` }}
+            style={{ width: `${(rellenos / TOTAL_PASOS) * 100}%` }}
           />
         </div>
 
@@ -132,22 +157,60 @@ export default async function OfertaPage() {
       </header>
 
       <div className="space-y-3">
-        {PASOS_OFERTA.map((paso) => (
-          <OfertaBlockCard
-            key={paso.campo}
-            launchId={launch.id}
-            block={paso.campo}
-            number={paso.numero}
-            title={paso.titulo}
-            description={paso.ayuda}
-            initialValue={
-              typeof o[paso.campo] === 'string' ? (o[paso.campo] as string) : ''
-            }
-            sinIA={paso.sinIA}
-            sinSugerencia={paso.sinSugerencia}
-          />
-        ))}
+        {PASOS_OFERTA.map((paso) => {
+          // Tres pasos no son una caja de texto. Los entregables y los
+          // bonus llevan precio línea a línea, y el séptimo es la suma
+          // de los dos: escribirlo a mano sería copiar números que ya
+          // están puestos, y copiarlos mal el día que cambie uno.
+          if (paso.campo === 'entregables' || paso.campo === 'bonus') {
+            return (
+              <ListaConPrecio
+                key={paso.campo}
+                launchId={launch.id}
+                ancla={`paso-${paso.campo}`}
+                campo={paso.campo}
+                numero={paso.numero}
+                titulo={paso.titulo}
+                ayuda={paso.ayuda}
+                iniciales={paso.campo === 'entregables' ? entregables : bonus}
+              />
+            )
+          }
+
+          if (paso.campo === 'valor_real') {
+            return (
+              <Desglose
+                key={paso.campo}
+                launchId={launch.id}
+                ancla={`paso-${paso.campo}`}
+                numero={paso.numero}
+                entregables={entregables}
+                bonus={bonus}
+                precio={precio}
+              />
+            )
+          }
+
+          return (
+            <OfertaBlockCard
+              key={paso.campo}
+              launchId={launch.id}
+              ancla={`paso-${paso.campo}`}
+              block={paso.campo}
+              number={paso.numero}
+              title={paso.titulo}
+              description={paso.ayuda}
+              initialValue={
+                typeof o[paso.campo] === 'string' ? (o[paso.campo] as string) : ''
+              }
+              sinIA={paso.sinIA}
+              sinSugerencia={paso.sinSugerencia}
+            />
+          )
+        })}
       </div>
+
+      <CierreOferta faltan={faltan} cuantos={faltanPasos} />
     </div>
   )
 }

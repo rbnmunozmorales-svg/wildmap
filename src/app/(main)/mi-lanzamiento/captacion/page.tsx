@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getActiveLaunchServer } from '@/features/launch/services/launchService'
 import { CaptacionV2Client } from '@/features/captacion/components/CaptacionV2Client'
-import { loadOrGenerateCaptacionV2 } from '@/features/captacion/services/captacionV2Service'
+import { soloLeerCaptacionV2 } from '@/features/captacion/services/captacionV2Service'
 
 /**
  * /mi-lanzamiento/captacion — V2 (jun 2026)
@@ -23,25 +23,50 @@ export default async function CaptacionPage() {
   const launch = await getActiveLaunchServer()
   if (!launch) redirect('/onboarding')
 
-  const res = await loadOrGenerateCaptacionV2(launch.id)
+  /**
+   * ⛔ AQUÍ NO SE GENERA NADA AL ABRIR.
+   *
+   * Esta pantalla llamaba a cuatro agentes de IA en cada visita si no
+   * encontraba contenido guardado: hooks, calendario, anuncios, y
+   * después un reel por cada día del calendario. No cabe en los 60
+   * segundos que aguanta el servidor, así que moría por tiempo ANTES
+   * de llegar a guardar. Y como no guardaba, la siguiente visita
+   * volvía a empezar de cero. Un bucle del que no se salía nunca.
+   *
+   * Medido el 16 oct 2026 en producción: 61 segundos y error, tres
+   * veces seguidas.
+   *
+   * Ahora solo LEE. Si no hay nada, lo dice y punto. Generar es un
+   * acto aparte, con su botón, y cuando se rehaga tendrá que ser
+   * bloque a bloque, guardando cada uno al terminar.
+   */
+  const res = await soloLeerCaptacionV2(launch.id)
 
   if (!res.success || !res.content) {
     return (
       <div className="mx-auto max-w-2xl py-12 text-center">
         <h1 className="font-display text-2xl font-bold text-salvaje-deep">
-          No pudimos generar la captación
+          Esto todavía no está listo
         </h1>
         <p className="mt-3 text-[13px] leading-[1.6] text-neutral-600">
-          {res.error ?? 'Error desconocido.'} Vuelve a Mi Lanzamiento →
-          Oferta y confirma que el avatar y el resultado prometido están
-          rellenos.
+          La estrategia de captación con IA está en obras. Mientras
+          tanto, lo que sí tienes montado es tu página de captación y la
+          clase donde se explica cómo llenar tu evento.
         </p>
-        <a
-          href="/mi-lanzamiento/oferta"
-          className="mt-5 inline-block rounded-full bg-salvaje-deep px-5 py-2.5 text-[13px] font-bold text-cream"
-        >
-          Ir a Oferta →
-        </a>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/landing/captacion"
+            className="inline-block rounded-full bg-salvaje-deep px-5 py-2.5 text-[13px] font-bold text-cream"
+          >
+            Ir a tu página de captación →
+          </a>
+          <a
+            href="/formacion/captacion"
+            className="inline-block rounded-full border border-neutral-300 px-5 py-2.5 text-[13px] font-bold text-neutral-700"
+          >
+            Ver la clase
+          </a>
+        </div>
       </div>
     )
   }

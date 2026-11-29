@@ -102,6 +102,35 @@ const config: Config = {
           'linear-gradient(92deg,#C9A55B 0%,#F4D47F 26%,#FFF6DC 48%,#F4D47F 70%,#C9A55B 100%)',
         'metal-oro':
           'linear-gradient(135deg,#8B6215 0%,#B8873C 20%,#E4C169 40%,#F9E5AC 50%,#E4C169 60%,#B8873C 80%,#8B6215 100%)',
+        // Oro metalizado para TEXTO SOBRE FONDO CLARO.
+        //
+        // El `oro-texto` normal tiene un brillo casi blanco en el
+        // centro (#FFF6DC) que funciona sobre el teal del menu y
+        // desaparece sobre la crema. Comprobado en pantalla: un 73%
+        // en `oro-texto` sobre #FDFAF7 no se lee. Este mantiene el
+        // metal pero sin pasar del #C9A55B en el punto mas alto.
+        'oro-tinta':
+          'linear-gradient(92deg,#7A5410 0%,#A67A2C 24%,#C9A55B 50%,#A67A2C 76%,#7A5410 100%)',
+        // Metales para TEXTO PEQUEÑO sobre fondo claro.
+        //
+        // Los metalizados normales llevan un brillo casi blanco en el
+        // centro. En una superficie eso es el reflejo, pero en una
+        // cifra de diez pixeles se come el trazo y no se lee. Estos
+        // mantienen el metal sin pasar del tono medio.
+        'verde-tinta':
+          'linear-gradient(96deg,#0E1A19 0%,#244B4B 30%,#3F7E7C 50%,#244B4B 70%,#0E1A19 100%)',
+        'rojo-tinta':
+          'linear-gradient(96deg,#4A0B0B 0%,#8E1E1E 30%,#C13030 50%,#8E1E1E 70%,#4A0B0B 100%)',
+        // Rojo metalizado, el punto de los directos. Es el rojo de
+        // grabando, y por eso solo se usa ahi: si aparece en otro
+        // sitio deja de significar algo.
+        'metal-rojo':
+          'linear-gradient(135deg,#5E0E0E 0%,#A92727 24%,#E24A4A 46%,#F79A9A 54%,#C13030 68%,#7A1414 86%,#4A0B0B 100%)',
+        // Verde metalizado del escalon 11.10K. Mismo esqueleto que el
+        // oro y el negro para que los tres podios se lean como una
+        // familia y no como tres adornos distintos.
+        'metal-verde':
+          'linear-gradient(135deg,#12201F 0%,#244B4B 20%,#3A7A7A 40%,#8FC2C2 50%,#3A7A7A 60%,#244B4B 80%,#12201F 100%)',
       },
       boxShadow: {
         soft: '0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)',

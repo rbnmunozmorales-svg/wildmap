@@ -1,8 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-
-const STORAGE_BUCKET = 'wildslaunch-assets'
+import { ALMACEN, ruta as rutaDe } from '@/lib/almacen'
 
 // ─── Upload manual (PNG/JPG/WEBP/SVG desde el dispositivo del usuario) ─────
 
@@ -42,11 +41,11 @@ export async function uploadManualLogo(
       file.type === 'image/webp' ? 'webp' :
       file.type === 'image/svg+xml' ? 'svg' : 'png'
 
-    const objectPath = `logos/${launchId}/manual-${Date.now()}.${ext}`
+    const objectPath = rutaDe(user.id, 'logo', ext)
     const buffer = Buffer.from(await file.arrayBuffer())
 
     const { error } = await supabase.storage
-      .from(STORAGE_BUCKET)
+      .from(ALMACEN)
       .upload(objectPath, buffer, {
         contentType: file.type,
         upsert: true,
@@ -57,7 +56,7 @@ export async function uploadManualLogo(
       return { url: null, error: `Storage: ${error.message}` }
     }
 
-    const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath)
+    const { data } = supabase.storage.from(ALMACEN).getPublicUrl(objectPath)
     const url = `${data.publicUrl}?v=${Date.now()}`
 
     // Persistir referencia en brand_identity (mismo patrón que saveLogoSvg)
@@ -69,8 +68,10 @@ export async function uploadManualLogo(
     if (existing) {
       await supabase
         .from('brand_identity')
-        .update({ logo_url: url, updated_at: new Date().toISOString() })
-        .eq('launch_id', launchId)
+        .upsert(
+          { launch_id: launchId, logo_url: url, updated_at: new Date().toISOString() },
+          { onConflict: 'launch_id' },
+        )
     } else {
       await supabase.from('brand_identity').insert({ launch_id: launchId, logo_url: url })
     }
@@ -120,11 +121,11 @@ export async function saveLogoSvg(
       return { url: null, error: 'SVG demasiado grande' }
     }
 
-    const objectPath = `logos/${launchId}/svg-${Date.now()}.svg`
+    const objectPath = rutaDe(user.id, 'logo', 'svg')
     const buffer = Buffer.from(svg, 'utf8')
 
     const { error: upErr } = await supabase.storage
-      .from(STORAGE_BUCKET)
+      .from(ALMACEN)
       .upload(objectPath, buffer, {
         contentType: 'image/svg+xml',
         upsert: true,
@@ -135,7 +136,7 @@ export async function saveLogoSvg(
       return { url: null, error: `Storage: ${upErr.message}` }
     }
 
-    const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath)
+    const { data } = supabase.storage.from(ALMACEN).getPublicUrl(objectPath)
     const url = `${data.publicUrl}?v=${Date.now()}`
 
     // Upsert en brand_identity
@@ -147,8 +148,10 @@ export async function saveLogoSvg(
     if (existing) {
       await supabase
         .from('brand_identity')
-        .update({ logo_url: url, updated_at: new Date().toISOString() })
-        .eq('launch_id', launchId)
+        .upsert(
+          { launch_id: launchId, logo_url: url, updated_at: new Date().toISOString() },
+          { onConflict: 'launch_id' },
+        )
     } else {
       await supabase.from('brand_identity').insert({ launch_id: launchId, logo_url: url })
     }

@@ -212,13 +212,14 @@ export function PropuestasClient({
             className="transition-all"
             style={{
               backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
               color: '#FFFFFF',
               fontFamily: fontSans,
               fontWeight: 600,
               fontSize: '13.5px',
               letterSpacing: '0.02em',
               padding: '14px 38px',
-              borderRadius: '999px',
+              borderRadius: '10px',
               border: 'none',
               cursor:
                 !selected || isSelect || isRegen ? 'not-allowed' : 'pointer',
@@ -226,7 +227,7 @@ export function PropuestasClient({
               boxShadow:
                 !selected || isSelect || isRegen
                   ? 'none'
-                  : '0 6px 18px -8px rgba(36, 75, 75,0.55)',
+                  : 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
             }}
           >
             {isSelect ? 'Avanzando…' : 'Elegir esta propuesta →'}
@@ -245,7 +246,7 @@ export function PropuestasClient({
                 color: SALVAJE_DEEP,
                 background: 'transparent',
                 border: `1px solid ${SALVAJE_BORDER}`,
-                borderRadius: '999px',
+                borderRadius: '10px',
                 padding: '9px 22px',
                 opacity: isRegen || isSelect ? 0.5 : 1,
                 cursor: isRegen || isSelect ? 'wait' : 'pointer',
@@ -416,6 +417,7 @@ function PropuestasGrid({
                   className="absolute -top-2.5 right-4 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5"
                   style={{
                     backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
                     color: '#FFFFFF',
                     fontFamily: "'Inter', system-ui, sans-serif",
                     fontSize: '10px',

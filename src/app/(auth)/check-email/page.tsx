@@ -7,7 +7,7 @@ export default function CheckEmailPage() {
         <h1 className="font-display text-3xl font-bold text-salvaje">Revisa tu email</h1>
         <p className="text-neutral-600">
           Te hemos enviado un enlace de confirmación. Haz click en el enlace del email
-          para activar tu cuenta y entrar a Emprendimiento Salvaje.
+          para activar tu cuenta y entrar a WildMap.
         </p>
         <Link
           href="/login"

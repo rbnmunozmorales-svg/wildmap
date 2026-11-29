@@ -1,0 +1,288 @@
+{
+  "launch": {
+    "id": "el-metodo-agosto-2026",
+    "name": "El Método",
+    "edition": "Agosto 2026",
+    "product": "11.10K",
+    "product_price_full": 5000,
+    "product_price_first_payment": 2500,
+    "product_price_currency": "EUR",
+    "dates": {
+      "d1": "2026-08-28",
+      "d2": "2026-08-29",
+      "d3": "2026-08-30",
+      "call_window_start": "2026-08-31",
+      "call_window_end": "2026-09-05",
+      "public_close_date": "2026-09-04",
+      "final_data_freeze": "2026-09-03"
+    },
+    "goals": {
+      "min_sales": 8,
+      "achieved_sales": 4,
+      "goal_completion_pct": 50
+    }
+  },
+
+  "advertising": {
+    "platform": "Meta Ads",
+    "total_spend_eur": 1100,
+    "leads_captured": 168,
+    "cost_per_lead_eur": 6.5,
+    "roas": 9.09,
+    "roi_pct": 809,
+    "cost_per_sale_eur": 275,
+    "notes": "Menor inversión de los últimos 3 eventos. Mejor ROAS histórico del año."
+  },
+
+  "whatsapp_group": {
+    "peak_size": 171,
+    "day_of_d1": 168,
+    "day_of_d3": 171,
+    "day_after_d3_mon_31": 140,
+    "drop_after_d3_pct": 18,
+    "note": "Caída limpia post-pitch. Los 140 restantes = público más cualificado."
+  },
+
+  "retention": {
+    "d1": {
+      "start": 32,
+      "peak": 41,
+      "close": 31,
+      "retention_pct_vs_peak": 76,
+      "duration_min": 158,
+      "cameras_on_pct": 35
+    },
+    "d2": {
+      "start": 20,
+      "peak": 31,
+      "close": 29,
+      "retention_pct_d1_to_d2_peak": 100,
+      "retention_pct_d1_to_d2_close": 94,
+      "duration_min": 157,
+      "note": "RÉCORD HISTÓRICO empatado con Abril. Pico 100% = récord único."
+    },
+    "d3": {
+      "start": 18,
+      "peak": 30,
+      "in_sale_moment": 26,
+      "retention_pct_d2_to_d3_peak": 103,
+      "note": "RÉCORD HISTÓRICO. Superó cierre D2."
+    }
+  },
+
+  "reservations_calendly": {
+    "total": 9,
+    "list": [
+      {
+        "id": "cristina-garcia",
+        "full_name": "Cristina María García Gutiérrez",
+        "instagram": "@cg_entrenadoradelorden",
+        "phone": "+34 679 30 79 60",
+        "email": "cristina.garcia@deivishome.com",
+        "session_date_original": "2026-08-30T17:00:00+04:00",
+        "session_date_spain": "2026-08-30T15:00:00+02:00",
+        "outcome": "sesion_perdida_reagendar",
+        "notes": "Rubén se pasó la cita. Reagendar pendiente."
+      },
+      {
+        "id": "rodrigo-cassaniti",
+        "full_name": "Rodrigo Cassaniti",
+        "instagram": "@clinicacorps",
+        "phone": "+34 640 50 80 46",
+        "email": "rodrigocassaniti2000@gmail.com",
+        "session_date_original": "2026-08-31T09:45:00+04:00",
+        "session_date_spain": "2026-08-31T07:45:00+02:00",
+        "outcome": "venta_verbal_sin_cobrar",
+        "notes": "Dijo SÍ verbal, pendiente hablar con su mujer para el dinero. Sin fecha concreta de pago."
+      },
+      {
+        "id": "raul-ramos-oval",
+        "full_name": "Raúl Ramos Oval",
+        "instagram": "@raul_ramos_yosoy",
+        "phone": "+34 641 28 84 53",
+        "email": "raulramosoval8@gmail.com",
+        "session_date_original": "2026-08-31T11:15:00+04:00",
+        "session_date_spain": "2026-08-31T09:15:00+02:00",
+        "outcome": "rechazo_miedo_racionalizado",
+        "notes": "Reagendó por avería de coche, luego rechazó por dinero. Miedo real disfrazado de 'no invierto más este año'. Admira a Javi Rodríguez. Mensaje de reactivación 'Un Líder se elige primero' enviado el mismo lun 31."
+      },
+      {
+        "id": "gerardo-sanchez-londono",
+        "full_name": "Gerardo Sanchez Londoño",
+        "instagram": "@geracreacionespro",
+        "phone": "+34 645 98 66 11",
+        "email": "gersalon26@hotmail.com",
+        "session_date_original": "2026-08-31T12:45:00+04:00",
+        "session_date_spain": "2026-08-31T10:45:00+02:00",
+        "outcome": "rechazo_sin_recursos",
+        "notes": "Sin dinero. Ofreció intercambio (desarrolla apps). NO comercial. Tenía 2 sesiones agendadas (duplicada), la 2ª mar 1 sep tampoco cerró."
+      },
+      {
+        "id": "deborah-postigo",
+        "full_name": "Deborah Postigo",
+        "instagram": "@deborahpostigo",
+        "phone": "+34 626 68 52 59",
+        "email": "debpostigo@gmail.com",
+        "session_date_original": "2026-08-31T15:00:00+04:00",
+        "session_date_spain": "2026-08-31T13:00:00+02:00",
+        "outcome": "venta_verbal_sin_cobrar",
+        "payment_committed_window": "semana del 8 sep 2026",
+        "notes": "Terapeuta 15 años, metodología USA. Perfil arquetipo Marta/Mariola. Reconoció zona de confort. Pide préstamo bancario."
+      },
+      {
+        "id": "jorgelina-amadeus",
+        "full_name": "Jorgelina (Amadeus Solutions)",
+        "instagram": null,
+        "phone": "+34 608 90 77 81",
+        "email": "hola@amadeussolutions.es",
+        "session_date_original": "2026-08-31T16:30:00+04:00",
+        "session_date_spain": "2026-08-31T14:30:00+02:00",
+        "outcome": "resultado_pendiente_confirmar",
+        "notes": "Empresaria con marca propia, ya vende formación grupal, dispersa en canales. Objetivo 20K/mes desde <1K. Resultado no confirmado explícitamente en la conversación con Rubén."
+      },
+      {
+        "id": "suge-sanchez-hernandez",
+        "full_name": "Suge Sánchez Hernández",
+        "instagram": "@dra.sanchez.ansiedad",
+        "phone": "+34 627 70 10 00",
+        "email": "dra.ssh@hotmail.com",
+        "session_date_original": "2026-09-01T15:00:00+04:00",
+        "session_date_spain": "2026-09-01T13:00:00+02:00",
+        "outcome": "rechazo_pese_a_capital_confirmado",
+        "notes": "Doctora, 18 años en el sistema, capital confirmado en cuestionario. Sesión con Anha, no entró. La venta perdida más dolorosa. Revisar qué falló en esa llamada."
+      },
+      {
+        "id": "carmel-vilanova",
+        "full_name": "Carmel Vilanova",
+        "instagram": "@carmelvilanova.nutricion / @carmelvilanova.holistica",
+        "phone": "+34 649 44 42 81",
+        "email": "carmel.cosmetics@gmail.com",
+        "session_date_original": "2026-09-02T15:00:00+04:00",
+        "session_date_spain": "2026-09-02T13:00:00+02:00",
+        "outcome": "venta_verbal_sin_cobrar",
+        "payment_committed_date": "2026-09-20",
+        "notes": "Nutricionista holística. Doble marca (nutrición + holística). Ya vende formación grupal. Autodiagnóstico: 'no tengo metodología, no aterrizo mis creaciones'. Plazo de pago más largo del pipeline (17 días desde el cierre), riesgo de enfriamiento."
+      },
+      {
+        "id": "virginia-dotto",
+        "full_name": "Virginia Dotto",
+        "instagram": "@virchu.mareaholistica",
+        "phone": "+34 665 20 64 70",
+        "email": "dottovir.vd@gmail.com",
+        "session_date_original": "2026-09-04T13:30:00+04:00",
+        "session_date_spain": "2026-09-04T11:30:00+02:00",
+        "outcome": "cancelada_ya_no_interesada",
+        "notes": "Canceló con motivo textual 'Ya no estoy interesada. Gracias'. Fue tibia con perfil puro, dolió."
+      }
+    ]
+  },
+
+  "reservations_extra_replay": {
+    "note": "Reserva llegada después del cierre, no forma parte de las 9 originales.",
+    "list": [
+      {
+        "id": "marta-gellida",
+        "full_name": "Marta Gellida (Marta Florenza)",
+        "instagram": "@gellidamarta",
+        "phone": "+34 622 74 68 76",
+        "email": "martaflorenza@yahoo.es",
+        "session_date_original": "2026-09-05T13:30:00+04:00",
+        "session_date_spain": "2026-09-05T11:30:00+02:00",
+        "outcome": "venta_cobrada",
+        "payment_received_date": "2026-09-07",
+        "payment_received_eur": 2500,
+        "payment_method": "transferencia bancaria (Systeme no se usa para pagos)",
+        "tags": ["cliente-11.10K", "lanzamiento-el-metodo-agosto-2026"],
+        "notes": "PRIMERA en pagar del lanzamiento Agosto 2026 (lun 7 sep). AVATAR PURO. Canalización 1 a 1. Sus propios clientes ya le preguntan cuándo lanza su formación (demanda validada). Sesión DESPUÉS del cierre oficial del vie 4. Cobrada por transferencia."
+      }
+    ]
+  },
+
+  "final_sales": {
+    "count": 4,
+    "gross_revenue_promised_eur": 10000,
+    "cash_collected_eur": 2500,
+    "cash_collected_ids": ["marta-gellida"],
+    "conversion_rate_reservations_to_sales_pct": 44,
+    "list_ids": ["deborah-postigo", "carmel-vilanova", "rodrigo-cassaniti", "marta-gellida"],
+    "note": "Cifra dada por buena por Rubén el 3 sep 2026 para cerrar datos del lanzamiento. Actualizada el 7 sep 2026: primer cobro efectivo confirmado (Marta Gellida, 2.500€ por transferencia). Pendientes de cobro: Deborah (préstamo), Carmel (día 20 sep), Rodrigo (mujer).",
+    "last_updated": "2026-09-07"
+  },
+
+  "replay_hot_leads": {
+    "note": "Personas del grupo que mostraron interés durante el replay, contactadas pero sin cierre confirmado a fecha 3 sep 2026.",
+    "list": [
+      {
+        "id": "nuria",
+        "full_name": "Nuria",
+        "phone": "+34 607 96 78 34",
+        "channel": "whatsapp",
+        "signal": "Pidió código del documento (consumo activo del replay)",
+        "contacted": true,
+        "contacted_date": "2026-08-31"
+      },
+      {
+        "id": "sonialagallega",
+        "full_name": "Sonia (Sonialagallega)",
+        "instagram": "@sonialagallega",
+        "phone": null,
+        "channel": "instagram_dm",
+        "signal": "'Solo me queda una clase por verme'",
+        "contacted": true,
+        "contacted_date": "2026-08-31"
+      },
+      {
+        "id": "mon-gaex",
+        "full_name": "Mon Gaex",
+        "phone": "+34 626 82 23 87",
+        "channel": "whatsapp_group",
+        "signal": "Preguntó por el grupo para ver grabación",
+        "contacted": false
+      },
+      {
+        "id": "maria-del-pilar",
+        "full_name": "María del Pilar",
+        "phone": "+34 600 08 39 87",
+        "channel": "whatsapp",
+        "signal": "Agradecimiento emocional por 'solidaridad y capacidad humana'",
+        "contacted": false
+      },
+      {
+        "id": "lola",
+        "full_name": "Lola",
+        "instagram": "(por IG, conocida de Rubén)",
+        "channel": "instagram_dm",
+        "signal": "'Trataría de verse las grabaciones' (tibio)",
+        "contacted": false
+      }
+    ]
+  },
+
+  "existing_clients_attended_do_not_count_as_sales": [
+    "Mariano",
+    "ISRAEL CASERO",
+    "Anaïs C.L.",
+    "Paqui Ruiz Heras"
+  ],
+
+  "historic_comparison": {
+    "note": "Conversión reservas → ventas por edición",
+    "editions": [
+      {"edition": "Oct 25", "reservations": 13, "sales": 1, "conversion_pct": 7.7},
+      {"edition": "Nov 25", "reservations": 10, "sales": 1, "conversion_pct": 10},
+      {"edition": "Ene 26", "reservations": 8, "sales": 3, "conversion_pct": 37.5},
+      {"edition": "Abr 26", "reservations": 10, "sales": 4, "conversion_pct": 40},
+      {"edition": "May 26", "reservations": 13, "sales": 6, "conversion_pct": 46},
+      {"edition": "Jul 26", "reservations": 9, "sales": 5, "conversion_pct": 56},
+      {"edition": "Ago 26", "reservations": 9, "sales": 4, "conversion_pct": 44}
+    ]
+  },
+
+  "meta": {
+    "created_by": "sesion_claude_code_emp_salvaje_hq",
+    "created_at": "2026-09-03",
+    "purpose": "Snapshot completo del lanzamiento El Método Agosto 2026 para importar al CRM de WildMap y consolidar histórico.",
+    "cash_reconciliation_pending_date": "2026-09-20",
+    "source_of_truth_memory": "/Users/salvaje/.claude/projects/-Users-salvaje-Documents-Emp--Salvaje-HQ/memory/project_evento_metodo_agosto_2026_resultados.md"
+  }
+}

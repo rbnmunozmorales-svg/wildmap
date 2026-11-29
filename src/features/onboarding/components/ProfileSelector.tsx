@@ -180,7 +180,7 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 lineHeight: 1.55,
               }}
             >
-              «Tu experiencia en Emprendimiento Salvaje cambia según el perfil que elijas —
+              «Tu experiencia en WildMap cambia según el perfil que elijas —
               elige el que más se acerque a donde estás hoy.»
             </p>
           </div>
@@ -269,7 +269,9 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
                 {isSelected && (
                   <span
                     className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full"
-                    style={{ backgroundColor: SALVAJE, color: '#FFFFFF' }}
+                    style={{ backgroundColor: SALVAJE,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)', color: '#FFFFFF' }}
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -306,24 +308,8 @@ export function ProfileSelector({ mode = 'initial' }: Props) {
             type="button"
             onClick={handleContinue}
             disabled={!selected || isPending}
-            className="transition-all"
-            style={{
-              backgroundColor: SALVAJE,
-              color: '#FFFFFF',
-              fontFamily: fontSans,
-              fontWeight: 600,
-              fontSize: '14px',
-              letterSpacing: '0.02em',
-              padding: '14px 44px',
-              borderRadius: '999px',
-              border: 'none',
-              cursor: !selected || isPending ? 'not-allowed' : 'pointer',
-              opacity: !selected || isPending ? 0.42 : 1,
-              boxShadow:
-                !selected || isPending
-                  ? 'none'
-                  : '0 6px 18px -8px rgba(36, 75, 75,0.55)',
-            }}
+            className="bg-salvaje-deep rounded-lg px-11 py-3.5 text-[14px] font-bold text-white transition-all disabled:opacity-45"
+            style={{ fontFamily: fontSans, letterSpacing: '0.02em' }}
           >
             {isPending ? 'Cargando…' : 'Continuar →'}
           </button>

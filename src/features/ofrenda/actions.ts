@@ -1,29 +1,27 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { LETRAS, type Guion } from './metodo'
+
+const MAX_PREGUNTAS = 15
+const MAX_LARGO = 500
 
 /**
- * Guarda las notas del alumno sobre una pregunta del guion.
+ * Guarda el guion entero.
  *
- * Se guarda pregunta a pregunta y no el formulario entero, para que
- * nadie pierda media hora de trabajo por cerrar la pestaña.
+ * Se guarda de una vez y no pregunta a pregunta porque ahora las
+ * preguntas las escribe la persona y su número cambia: añadir, borrar y
+ * reordenar solo tiene sentido sobre el conjunto.
  *
  * El owner_id sale de la sesión, nunca del cliente, y se comprueba que
  * el lanzamiento sea suyo antes de escribir. RLS ya lo protege, pero
  * dos cerraduras es lo correcto en un producto que se paga.
  */
-export async function guardarNota(
+export async function guardarGuion(
   launchId: string,
-  clave: string,
-  texto: string,
+  guion: Guion,
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!/^[OFRENDA][1-3]$/.test(clave)) {
-    return { ok: false, error: 'Esa pregunta no existe' }
-  }
-  if (texto.length > 4000) {
-    return { ok: false, error: 'Esa nota es demasiado larga' }
-  }
-
   const supabase = await createClient()
   const {
     data: { user },
@@ -38,29 +36,34 @@ export async function guardarNota(
     .maybeSingle()
   if (!propio) return { ok: false, error: 'Ese lanzamiento no es tuyo' }
 
-  // Se lee y se reescribe el jsonb entero. Son 21 claves de texto: no
-  // compensa la complejidad de un jsonb_set con concurrencia, y aquí
-  // solo escribe una persona.
-  const { data: fila } = await supabase
-    .from('guiones_ofrenda')
-    .select('notas')
-    .eq('launch_id', launchId)
-    .maybeSingle()
-
-  const notas = { ...((fila?.notas as Record<string, string>) ?? {}) }
-  if (texto.trim()) notas[clave] = texto
-  else delete notas[clave]
+  // Se limpia lo que llega: solo las letras del método, sin vacíos y
+  // con un tope. Lo que entra en la base de datos se decide aquí, no en
+  // el navegador.
+  const limpio: Guion = {}
+  for (const letra of LETRAS) {
+    const preguntas = (guion[letra] ?? [])
+      .filter((p) => typeof p === 'string')
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .slice(0, MAX_PREGUNTAS)
+    if (preguntas.some((p) => p.length > MAX_LARGO)) {
+      return { ok: false, error: 'Hay una pregunta demasiado larga' }
+    }
+    if (preguntas.length) limpio[letra] = preguntas
+  }
 
   const { error } = await supabase.from('guiones_ofrenda').upsert(
     {
       owner_id: user.id,
       launch_id: launchId,
-      notas,
+      notas: limpio,
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'launch_id' },
   )
 
   if (error) return { ok: false, error: error.message }
+
+  revalidatePath('/ventas/ofrenda')
   return { ok: true }
 }

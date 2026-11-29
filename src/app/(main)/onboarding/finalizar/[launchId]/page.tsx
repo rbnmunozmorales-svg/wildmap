@@ -1,7 +1,15 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { OnboardingFinalizarForm } from '@/features/onboarding/components/OnboardingFinalizarForm'
-import type { SlideTemplate } from '@/features/slides/types'
+
+/**
+ * UN MINUTO, QUE ES EL TECHO.
+ *
+ * En esta pantalla los nombres se proponen con IA, y una llamada así tarda
+ * más que el corte por defecto del servidor. Sin esta línea, el botón
+ * devuelve un error de servidor sin explicación a los pocos segundos.
+ */
+export const maxDuration = 60
 
 export const dynamic = 'force-dynamic'
 
@@ -22,7 +30,7 @@ export default async function FinalizarPage({ params }: PageProps) {
     .eq('id', launchId)
     .eq('owner_id', user.id)
     .single()
-  if (!launch) redirect('/dashboard')
+  if (!launch) redirect('/camino')
 
   const [{ data: product }, { data: brand }] = await Promise.all([
     supabase.from('products').select('*').eq('launch_id', launchId).maybeSingle(),
@@ -101,7 +109,6 @@ export default async function FinalizarPage({ params }: PageProps) {
           cart_open_days: launch.cart_open_days ?? 5,
           price_final: launch.price_final ? Number(launch.price_final) : null,
           price_early_bird: launch.price_early_bird ? Number(launch.price_early_bird) : null,
-          slide_template: (launch.slide_template as SlideTemplate | undefined) ?? 'minimalist_light',
           tono:
             (brand?.tone as
               | 'cercano_divertido'

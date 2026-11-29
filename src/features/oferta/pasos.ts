@@ -69,23 +69,23 @@ export const PASOS_OFERTA: PasoOferta[] = [
     sinSugerencia: true,
     titulo: 'Entregables · qué incluye el programa',
     ayuda:
-      'Los formatos con los que lo entregas, no los módulos. Sesiones en directo, academia online, acompañamiento, talleres. Uno por línea.',
+      'Los formatos con los que lo entregas, no los módulos. Sesiones en directo, academia online, acompañamiento, talleres. Cada uno con lo que valdría suelto: de aquí sale el desglose del paso 7 y una diapositiva por entregable.',
   },
   {
     numero: 6,
     campo: 'bonus',
     titulo: 'Los 2 bonus',
     ayuda:
-      'Añades algo bueno por decidir. Cada bonus vale por sí solo lo mismo o más que la formación entera, y resuelve una objeción concreta. No son extras al azar.',
+      'Añades algo bueno por decidir. Cada bonus vale por sí solo lo mismo o más que la formación entera, y resuelve una objeción concreta. No son extras al azar. Con su precio: entran en el primer anclaje y salen del segundo.',
     sinIA: true,
   },
   {
     numero: 7,
     campo: 'valor_real',
     sinSugerencia: true,
-    titulo: 'Valor real de lo que entregas',
+    titulo: 'Desglose de entregables con precios',
     ayuda:
-      'El precio al que podrías venderlo. Aquí solo sirve de anclaje, para que se vea lo que entregas de verdad.',
+      'Se suma solo con los precios de los pasos 5 y 6. Aquí solo escribes lo que cuesta de verdad.',
     sinIA: true,
   },
   {
@@ -119,3 +119,19 @@ export const PASOS_OFERTA: PasoOferta[] = [
     ayuda: 'Dónde agendan contigo, y qué tienen que hacer exactamente.',
   },
 ]
+
+/**
+ * CUÁNTOS PASOS SON DE VERDAD: ONCE.
+ *
+ * La lista tiene DOCE tarjetas porque el paso 4 son dos, "es para ti
+ * si" y "no es para ti si", y cada una se escribe en su casilla. Pero
+ * el paso es uno.
+ *
+ * Contar tarjetas en vez de pasos es lo que hacía que a una clienta le
+ * saliera "te quedan 12 pasos" en una oferta de once.
+ */
+export const TOTAL_PASOS = new Set(PASOS_OFERTA.map((p) => p.numero)).size
+
+/** Cuántos PASOS distintos hay sin terminar, de una lista de tarjetas. */
+export const pasosQueFaltan = (tarjetas: { numero: number }[]) =>
+  new Set(tarjetas.map((t) => t.numero)).size

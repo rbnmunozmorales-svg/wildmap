@@ -7,7 +7,7 @@
  *
  * Lo invocan:
  *   - /mi-lanzamiento/evento (para rellenar los módulos por día)
- *   - /slides (para generar el deck de cada día con el guion correcto)
+ *   - la presentación del evento (que sale de las cinco respuestas)
  *   - /mi-lanzamiento/calentamiento (para enlazar pre-mensajes con el guion)
  *
  * Fuente de verdad: docs/Metodologia/EL_METODO_EVENTO/METODOLOGIA_EVENTO.md

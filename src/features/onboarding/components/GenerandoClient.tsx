@@ -24,10 +24,6 @@ const CATEGORIES: Array<{
 }> = [
   { key: 'oferta',             label: 'Generando tu oferta completa (8 bloques)',     emoji: '✦', etaSec: 25 },
   { key: 'avatar',             label: 'Creando tu avatar e ideal client',              emoji: '👤', etaSec: 20 },
-  { key: 'slides',             label: 'Generando tus 42 slides con guión + imágenes',  emoji: '🎬', etaSec: 90 },
-  { key: 'landing_captacion',  label: 'Construyendo tu landing de captación',          emoji: '🌱', etaSec: 30 },
-  { key: 'landing_venta',      label: 'Construyendo tu landing de venta',              emoji: '💰', etaSec: 30 },
-  { key: 'creator_images',     label: 'Generando tus 3 escenas con IA (image-to-image)', emoji: '🎭', etaSec: 60 },
   { key: 'emails',             label: 'Pre-cargando los 23 emails del lanzamiento',    emoji: '📧', etaSec: 12 },
   { key: 'crm',                label: 'Configurando tu pipeline CRM',                  emoji: '📊', etaSec: 4 },
 ]

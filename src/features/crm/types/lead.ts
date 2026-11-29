@@ -6,7 +6,17 @@ export type LegacyLeadStatus = 'NEW' | 'CONFIRMED' | 'PURCHASED' | 'CHURNED'
 export type LeadSource = 'landing' | 'crm-manual' | 'import' | 'api'
 
 /** Color de etapa, mapeado a la paleta de status del brandbook. */
-export type StageColor = 'neutral' | 'blue' | 'green' | 'orange' | 'red' | 'salvaje'
+export type StageColor =
+  | 'neutral'
+  | 'blue'
+  | 'green'
+  | 'orange'
+  | 'red'
+  | 'salvaje'
+  // El granate lo escribe la función que crea el pipeline por defecto,
+  // en la etapa "Oferta enviada". Faltaba aquí, así que el tablero
+  // buscaba sus clases, no las encontraba y reventaba entero.
+  | 'garnet'
 
 export interface Lead {
   id: string
@@ -102,6 +112,19 @@ export function formatSource(src: string | null | undefined): string {
 }
 
 /** Configuración visual para etiquetas de stage según color. */
+/**
+ * LAS CLASES DE UN COLOR DE ETAPA, SIN REVENTAR NUNCA.
+ *
+ * Un color que no esté en la tabla devuelve el neutro. Parece una
+ * tontería y no lo es: la base de datos guarda el color como texto
+ * libre, así que basta con que alguien escriba uno nuevo para que el
+ * tablero entero deje de pintarse. Y no falla suave: se lleva por
+ * delante la pestaña.
+ */
+export function clasesDeEtapa(color: string | null | undefined) {
+  return STAGE_COLOR_CLASSES[(color ?? 'neutral') as StageColor] ?? STAGE_COLOR_CLASSES.neutral
+}
+
 export const STAGE_COLOR_CLASSES: Record<StageColor, { bar: string; pill: string }> = {
   neutral: {
     bar: 'bg-neutral-200',
@@ -120,6 +143,10 @@ export const STAGE_COLOR_CLASSES: Record<StageColor, { bar: string; pill: string
     pill: 'border-status-orange/40 bg-status-orange-bg text-status-orange',
   },
   red: {
+    bar: 'bg-status-red',
+    pill: 'border-status-red/30 bg-status-red-bg text-status-red',
+  },
+  garnet: {
     bar: 'bg-status-red',
     pill: 'border-status-red/30 bg-status-red-bg text-status-red',
   },

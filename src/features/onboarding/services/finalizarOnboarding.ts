@@ -48,27 +48,6 @@ const finalizarSchema = z.object({
   price_final: z.number().nonnegative().optional().nullable(),
   price_early_bird: z.number().nonnegative().optional().nullable(),
 
-  // Slides template legacy (bloque 6) — se mantiene por compat con el
-  // schema antiguo. La selección VISIBLE en UI ahora es theme_id.
-  slide_template: z.enum([
-    'minimalist_light',
-    'dark_accent',
-    'corporate',
-    'modern_geometric',
-    'warm_textured',
-    'bold_impact',
-  ]),
-  /** V6 — Tema visual del nuevo sistema (Elegante Cálido, Dark Luxury…). */
-  theme_id: z
-    .enum([
-      'elegante_calido',
-      'dark_luxury',
-      'natural_sereno',
-      'minimal_ethereal',
-      'bold_pop',
-      'corporativo_suave',
-    ])
-    .optional(),
 
   // Tono (bloque 7)
   tono: z.enum([
@@ -119,8 +98,6 @@ export async function finalizarOnboarding(
       cart_open_days: parsed.cart_open_days,
       price_final: parsed.price_final ?? null,
       price_early_bird: parsed.price_early_bird ?? null,
-      slide_template: parsed.slide_template,
-      theme_id: parsed.theme_id ?? null,
       creator_photo_close_url: parsed.creator_photo_close_url ?? null,
       creator_photo_medium_url: parsed.creator_photo_medium_url ?? null,
       creator_photo_full_url: parsed.creator_photo_full_url ?? null,

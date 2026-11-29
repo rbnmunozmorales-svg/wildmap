@@ -7,7 +7,7 @@ import {
   bulkMoveStage,
   bulkAddTag,
 } from '../services/leadsService'
-import { STAGE_COLOR_CLASSES, type PipelineStage } from '../types/lead'
+import { clasesDeEtapa, type PipelineStage } from '../types/lead'
 
 interface Props {
   selectedIds: string[]
@@ -99,7 +99,7 @@ export function BulkActionsBar({ selectedIds, stages, onClear }: Props) {
         {openStage && (
           <div className="absolute bottom-[calc(100%+8px)] left-0 w-56 overflow-hidden rounded-[12px] border border-neutral-200 bg-cream shadow-md">
             {stages.map((s) => {
-              const cls = STAGE_COLOR_CLASSES[s.color]
+              const cls = clasesDeEtapa(s.color)
               return (
                 <button
                   key={s.id}

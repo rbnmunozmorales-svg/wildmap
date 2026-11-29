@@ -23,8 +23,7 @@ const IMAGE_MODELS = [
   'google/gemini-3.1-flash-image-preview',
   'google/gemini-3-pro-image-preview',
 ] as const
-
-const STORAGE_BUCKET = 'wildslaunch-assets'
+import { ALMACEN, rutaFija } from '@/lib/almacen'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -157,7 +156,7 @@ async function callOpenRouterImage(prompt: string): Promise<CallResult> {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://wildslaunch.com',
+          'HTTP-Referer': 'https://wildmap.es',
           'X-Title': 'Emprendimiento Salvaje Brand Logos',
         },
         body: JSON.stringify({
@@ -232,12 +231,16 @@ async function callOpenRouterImage(prompt: string): Promise<CallResult> {
   return { bytes: null, userError: lastUserError, silent: billingFatal }
 }
 
-async function uploadLogo(launchId: string, slug: string, bytes: ImgBytes): Promise<string | null> {
+async function uploadLogo(slug: string, bytes: ImgBytes): Promise<string | null> {
   const supabase = await createClient()
-  const objectPath = `logos/${launchId}/ai-${slug}-${Date.now()}.png`
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
+  const objectPath = rutaFija(user.id, 'logo', `ai-${slug}-${Date.now()}.png`)
   const buffer = Buffer.from(bytes.base64, 'base64')
   const { error } = await supabase.storage
-    .from(STORAGE_BUCKET)
+    .from(ALMACEN)
     .upload(objectPath, buffer, {
       contentType: 'image/png',
       upsert: true,
@@ -247,7 +250,7 @@ async function uploadLogo(launchId: string, slug: string, bytes: ImgBytes): Prom
     console.error('[generateLogosAI] storage error:', error.message)
     return null
   }
-  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(objectPath)
+  const { data } = supabase.storage.from(ALMACEN).getPublicUrl(objectPath)
   return `${data.publicUrl}?v=${Date.now()}`
 }
 
@@ -309,7 +312,7 @@ export async function generateLogosWithAI(params: {
     tasks.push(
       callOpenRouterImage(prompt).then(async (result) => {
         if (!result.bytes) return { url: null, result }
-        const url = await uploadLogo(params.launchId, `v${i + 1}`, result.bytes)
+        const url = await uploadLogo(`v${i + 1}`, result.bytes)
         return { url, result }
       })
     )

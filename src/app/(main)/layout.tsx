@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { AppShell } from '@/shared/components/layout/AppShell'
+import { RedDeSeguridad } from '@/shared/components/guardado/RedDeSeguridad'
 
 /**
  * EL MARCO VIVE AQUI, NO EN CADA PANTALLA.
@@ -16,5 +17,13 @@ import { AppShell } from '@/shared/components/layout/AppShell'
  *   · El esqueleto solo aparece en la zona de contenido.
  */
 export default function MainLayout({ children }: { children: ReactNode }) {
-  return <AppShell>{children}</AppShell>
+  return (
+    <AppShell>
+      {children}
+      {/* La red va aquí y no en cada pantalla: así protege también a
+          las que se escriban mañana, sin que nadie tenga que acordarse
+          de enchufarla. */}
+      <RedDeSeguridad />
+    </AppShell>
+  )
 }

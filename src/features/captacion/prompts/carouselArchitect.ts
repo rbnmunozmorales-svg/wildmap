@@ -20,6 +20,8 @@ import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMe
 import type { LaunchContext } from '@/features/ai/types'
 import { buildPromiseFormulaConstraint } from '@/features/launch/prompts/promiseFormula'
 import { loadCaptacionMethodology } from './captacionMethodology'
+import { bloqueMarcaInterna } from './marcaInterna'
+import { ESTILO_DE_PIE } from './estiloEscritura'
 import { hookSchema, type Hook } from './hookMaster'
 
 export const CAROUSEL_STRUCTURES = [
@@ -43,12 +45,12 @@ export const carouselSlideSchema = z.object({
   headline: z
     .string()
     .describe(
-      'Texto principal grande de la slide. ≤ 8 palabras en la slide 1 (hook). 5-10 palabras en slides intermedias. Sin clichés.'
+      'La frase de la slide, y punto. UNA sola frase, de 4 a 8 palabras. Nunca dos frases aquí. Se lee de un vistazo, en grande, sin acercarse al móvil.'
     ),
   body: z
     .string()
     .describe(
-      'Texto secundario opcional debajo del headline. ≤ 25 palabras. En slide 1 (hook) puede ser vacío.'
+      'Segunda frase, y SOLO si el titular se queda cojo sin ella. Máximo 12 palabras y una sola frase. En la mayoría de las slides va vacío, y está bien que vaya vacío. En la slide 1 siempre vacío.'
     ),
   visual_note: z
     .string()
@@ -69,12 +71,12 @@ export const carouselSchema = z.object({
   slides: z
     .array(carouselSlideSchema)
     .describe(
-      'Entre 6 y 8 slides en total. Slide 1 = hook, slide N = CTA. Cada slide intermedia desarrolla UN punto.'
+      'Entre 6 y 8 slides. La 1 es el gancho, la última el CTA. Cada slide intermedia dice UNA cosa y nada más.'
     ),
   caption: z
     .string()
     .describe(
-      'Caption del post. Primeros 125 chars enganchan. Total ≤ 600 chars. Sin emoji-spam.'
+      'Pie del post, ≤ 600 caracteres. La PRIMERA LÍNEA va sola y engancha en menos de 125 caracteres: es lo único que se ve antes del "ver más". Después una línea en blanco. El cuerpo, en bloques de una o dos líneas separados por líneas en blanco. La última línea, la llamada a la acción, sola. Nunca un párrafo seguido.'
     ),
   hashtags: z
     .array(z.string())
@@ -157,6 +159,20 @@ REGLAS INVIOLABLES:
 9. Hashtags: 2 grandes, 2 medianos, 2 nicho — sin "#".
 
 ${buildPromiseFormulaConstraint('evento')}
+
+CONTEXTO METODOLÓGICO (referencia canónica):
+${bloqueMarcaInterna(ctx)}
+
+UN CARRUSEL SE ESCRIBE ASÍ, Y ESTO NO SE NEGOCIA
+· Una slide, una idea, una frase. Como mucho dos frases contando el pie.
+· Si una slide necesita explicarse, es que son dos slides.
+· De 4 a 8 palabras en el titular. Si pasa de ahí, córtala.
+· El pie de la slide va vacío en la mayoría. Vacío es la respuesta correcta,
+  no un hueco por rellenar.
+· Nada de párrafos, nada de comas encadenadas, nada de "y además".
+· Se lee de pie, con una mano, pasando el dedo. Cada slide dura un segundo.
+
+${ESTILO_DE_PIE}
 
 CONTEXTO METODOLÓGICO (referencia canónica):
 ${metodologia}`

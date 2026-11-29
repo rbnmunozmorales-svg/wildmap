@@ -1,13 +1,20 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { BLOQUES, type Bloque, type Señal } from '../bloques'
+import { BLOQUES, type Bloque } from '../bloques'
 
-export type EstadoBloque = 'superado' | 'aqui' | 'bloqueado'
+export type EstadoBloque = 'superado' | 'aqui' | 'abierto' | 'bloqueado'
+
+/**
+ * Los módulos que están abiertos desde el primer día.
+ *
+ * Brújula y Mindset. Nadie entra a un programa de once semanas para
+ * encontrarse una sola puerta: los dos primeros van juntos porque son
+ * identidad, y la identidad no se entrega por fascículos.
+ */
+export const ABIERTOS_DE_ENTRADA = 2
 
 export interface BloqueConEstado extends Bloque {
   estado: EstadoBloque
-  /** true si se cerró solo, leyendo los datos reales. */
-  automatico: boolean
 }
 
 /**
@@ -33,9 +40,8 @@ function leer<T>(
 /**
  * El camino del alumno, con el estado real de cada bloque.
  *
- * Un bloque se cierra por ENTREGAR su activo, no por ver el vídeo.
- * Donde hay una señal comprobable en los datos, se detecta sola y no
- * puede desincronizarse. El resto lo marca el alumno a mano.
+ * Un bloque se cierra cuando la persona marca sus tres casillas: ha
+ * visto el contenido, ha hecho la acción y no le quedan dudas.
  *
  * "Aquí" es siempre el primer bloque no superado. Así el alumno nunca
  * tiene que decidir por dónde sigue: hay una sola respuesta.
@@ -46,90 +52,44 @@ export const getCamino = cache(
   ): Promise<{ bloques: BloqueConEstado[]; actual: BloqueConEstado | null }> => {
     const supabase = await createClient()
 
-    const [manuales, launch, avatar, oferta, marca, deck, landing] =
-      await Promise.all([
-        supabase
-          .from('bloques_completados')
-          .select('bloque')
-          .eq('launch_id', launchId)
-          .then((r) => leer('marcas manuales', r)),
-        supabase
-          .from('launches')
-          .select('event_date')
-          .eq('id', launchId)
+    const [cierres, ficha] = await Promise.all([
+      supabase
+        .from('cierres_modulo')
+        .select('bloque, visto, hecho, hecho_2, sin_dudas')
+        .eq('launch_id', launchId)
+        .then((r) => leer('cierres de módulo', r)),
+      // Lo que su ficha dice HOY de su progreso, para no reescribirla
+      // si no ha cambiado.
+      (async () => {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return null
+        return supabase
+          .from('fichas_salvajes')
+          .select('id, modulo_actual, modulos_totales')
+          .eq('id', user.id)
           .maybeSingle()
-          .then((r) => leer('fecha del evento', r)),
-        supabase
-          .from('avatars')
-          .select('cliente_ideal')
-          .eq('launch_id', launchId)
-          .maybeSingle()
-          .then((r) => leer('avatar', r)),
-        supabase
-          .from('ofertas')
-          .select('promesa')
-          .eq('launch_id', launchId)
-          .maybeSingle()
-          .then((r) => leer('oferta', r)),
-        supabase
-          .from('brand_identity')
-          .select('elecciones')
-          .eq('launch_id', launchId)
-          .maybeSingle()
-          .then((r) => leer('marca', r)),
-        // 'ready' es el único estado que significa diapositivas hechas.
-        // 'generating' y 'error' no son un entregable.
-        supabase
-          .from('slide_decks')
-          .select('status')
-          .eq('launch_id', launchId)
-          .maybeSingle()
-          .then((r) => leer('diapositivas', r)),
-        // El enum de la tabla es DRAFT | PUBLISHED. Un borrador no
-        // llena un evento, así que solo cuenta publicada.
-        supabase
-          .from('landings')
-          .select('status')
-          .eq('launch_id', launchId)
-          .maybeSingle()
-          .then((r) => leer('página de registro', r)),
-      ])
-
-    const marcados = new Set((manuales ?? []).map((m) => m.bloque as number))
-
-    const lleno = (v: unknown) =>
-      typeof v === 'string'
-        ? v.trim().length > 0
-        : v != null && Object.keys(v as object).length > 0
-
-    const señales: Record<Señal, boolean> = {
-      avatar_y_oferta: lleno(avatar?.cliente_ideal) && lleno(oferta?.promesa),
-      // La marca se cierra por las DECISIONES, no por tener el brand
-      // book generado. Generar es de la IA; decidir es del alumno, y
-      // es lo único que le da claridad.
-      marca: (() => {
-        const e = marca?.elecciones as
-          | { factorX?: string; enemigo?: string; paleta?: Record<string, string> }
-          | null
-          | undefined
-        return (
-          lleno(e?.factorX) &&
-          lleno(e?.enemigo) &&
-          Object.keys(e?.paleta ?? {}).length > 0
-        )
+          .then((r) => leer('ficha de la familia', r))
       })(),
-      // Planificación pide las DOS cosas: la fecha y las diapositivas.
-      // Con una sola, el bloque se cerraría a medias.
-      evento_planificado:
-        launch?.event_date != null && deck?.status === 'ready',
-      pagina_registro: landing?.status === 'PUBLISHED',
-    }
+    ])
 
-    const superados = new Set<number>()
-    for (const b of BLOQUES) {
-      const porSeñal = b.señal ? señales[b.señal] : false
-      if (porSeñal || marcados.has(b.numero)) superados.add(b.numero)
-    }
+    // UN MÓDULO SE CIERRA CON SUS CASILLAS, y con nada más.
+    //
+    // Tres, o cuatro en el que tiene dos acciones de verdad distintas.
+    // La cuarta solo se exige si ese módulo la tiene declarada: al
+    // resto no les afecta.
+    //
+    // Antes se cerraba solo cuando ciertos campos estaban llenos. Era
+    // listo y era invisible: se podía terminar un módulo, no avanzar, y
+    // no tener forma de saber por qué. Un sistema que bloquea sin decir
+    // la razón no es exigente, es opaco.
+    const superados = new Set<number>(
+      (cierres ?? [])
+        .filter((c) => {
+          const b = BLOQUES.find((x) => x.numero === c.bloque)
+          return c.visto && c.hecho && c.sin_dudas && (!b?.hecho2 || c.hecho_2)
+        })
+        .map((c) => c.bloque as number),
+    )
 
     // "Aquí" es el primero que no está superado. Una sola respuesta a
     // "¿por dónde sigo?".
@@ -147,9 +107,49 @@ export const getCamino = cache(
         ? 'superado'
         : b.numero === primeroPendiente
           ? 'aqui'
-          : 'bloqueado',
-      automatico: b.señal ? señales[b.señal] : false,
+          : b.numero <= ABIERTOS_DE_ENTRADA
+            ? 'abierto'
+            : 'bloqueado',
     }))
+
+    // El progreso viaja a la ficha de la familia.
+    //
+    // Se escribe AQUÍ porque este es el único sitio del sistema donde
+    // se sabe de verdad: las señales que cierran un módulo se calculan
+    // en TypeScript y la vista de la familia no puede deducirlas sola.
+    //
+    // Se guardan los módulos SUPERADOS, no el número del módulo en el
+    // que estás. Quien acaba de entrar está en el 1 y lleva 0 hechos,
+    // y su ficha tiene que decir 0%, no 9%.
+    //
+    // Y solo se escribe cuando cambia. Cerrar un módulo pasa once
+    // veces en la vida de un alumno; pintar el camino, cientos.
+    if (
+      ficha &&
+      (ficha.modulo_actual !== superados.size ||
+        ficha.modulos_totales !== BLOQUES.length)
+    ) {
+      // Upsert y no update: si la ficha no existiera, un update no
+      // escribiría nada y tampoco daría error, y el avance se quedaría
+      // en cero para siempre sin que nadie se enterase.
+      const { error } = await supabase
+        .from('fichas_salvajes')
+        .upsert(
+          {
+            id: ficha.id,
+            modulo_actual: superados.size,
+            modulos_totales: BLOQUES.length,
+          },
+          { onConflict: 'id' },
+        )
+      if (error) {
+        // Es un dato de escaparate, no del negocio: se avisa y se
+        // sigue. Nunca se rompe el camino por la ficha.
+        console.error(
+          `[camino] no se pudo apuntar el progreso en la ficha: ${error.message}`,
+        )
+      }
+    }
 
     return {
       bloques,

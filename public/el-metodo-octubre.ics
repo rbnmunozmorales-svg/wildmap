@@ -1,0 +1,85 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Emprendimiento Salvaje//El Metodo Octubre 2026//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:El Método · Taller Octubre 2026
+X-WR-TIMEZONE:Europe/Madrid
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:STANDARD
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:el-metodo-dia1-23oct2026@emprendimientosalvaje.com
+DTSTAMP:20261015T100000Z
+DTSTART;TZID=Europe/Madrid:20261023T110000
+DTEND;TZID=Europe/Madrid:20261023T130000
+SUMMARY:El Método · Día 1
+LOCATION:https://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1
+URL:https://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1
+DESCRIPTION:Taller gratuito en directo con Rubén Salvaje.\n\nDía 1 de 3.\n\n👉 Entrar al Zoom:\nhttps://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1\n\nID de reunión: 865 5152 7375\n\nSi tienes dudas o te pierdes algo\, pregúntalo en el grupo de WhatsApp.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El Método · Día 1 empieza en 1 hora
+TRIGGER:-PT1H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El Método · Día 1 empieza en 15 minutos
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:el-metodo-dia2-24oct2026@emprendimientosalvaje.com
+DTSTAMP:20261015T100000Z
+DTSTART;TZID=Europe/Madrid:20261024T110000
+DTEND;TZID=Europe/Madrid:20261024T130000
+SUMMARY:El Método · Día 2
+LOCATION:https://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1
+URL:https://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1
+DESCRIPTION:Taller gratuito en directo con Rubén Salvaje.\n\nDía 2 de 3.\n\n👉 Entrar al Zoom:\nhttps://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1\n\nID de reunión: 865 5152 7375
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El Método · Día 2 empieza en 1 hora
+TRIGGER:-PT1H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El Método · Día 2 empieza en 15 minutos
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:el-metodo-dia3-25oct2026@emprendimientosalvaje.com
+DTSTAMP:20261015T100000Z
+DTSTART;TZID=Europe/Madrid:20261025T110000
+DTEND;TZID=Europe/Madrid:20261025T140000
+SUMMARY:El Método · Día 3 (día clave)
+LOCATION:https://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1
+URL:https://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1
+DESCRIPTION:Taller gratuito en directo con Rubén Salvaje.\n\nDía 3 de 3. El día de la metodología completa y la oportunidad para dar el siguiente paso.\n\n👉 Entrar al Zoom:\nhttps://us02web.zoom.us/j/86551527375?pwd=Rqoygc00nVxnkGzfKHqiKqaMz6lPJF.1\n\nID de reunión: 865 5152 7375
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El Método · Día 3 empieza en 1 hora
+TRIGGER:-PT1H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El Método · Día 3 empieza en 15 minutos
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

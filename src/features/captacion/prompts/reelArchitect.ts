@@ -18,6 +18,8 @@ import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMe
 import type { LaunchContext } from '@/features/ai/types'
 import { buildPromiseFormulaConstraint } from '@/features/launch/prompts/promiseFormula'
 import { loadCaptacionMethodology } from './captacionMethodology'
+import { bloqueMarcaInterna } from './marcaInterna'
+import { ESTILO_DE_GUION, ESTILO_DE_PIE } from './estiloEscritura'
 import { hookSchema, type Hook } from './hookMaster'
 
 export const REEL_STRUCTURES = [
@@ -46,7 +48,7 @@ export const reelSchema = z.object({
   script: z
     .string()
     .describe(
-      'GUION NARRATIVO CONTINUO listo para leer en cámara. Debe durar APROXIMADAMENTE 1 MINUTO: entre 130 y 160 palabras. Texto fluido, conversacional, sin etiquetas "Beat 1/Beat 2" ni indicaciones de cámara intercaladas. El gancho YA va al inicio (la primera frase puede recapitularlo). Después: validar el problema → exponer el error o insight → solucionar → frase puente al evento. NO incluyas el CTA en el script (va en su propio campo). Habla en "tú" siempre. Sin emojis. Sin clichés ("te voy a contar un secreto", "atención"). 1 minuto a ritmo natural ≈ 150 palabras.'
+      'GUION PARA DECIR EN CÁMARA, de 130 a 160 palabras (≈1 minuto). ESCRITO EN LÍNEAS CORTAS, una idea por línea, con una LÍNEA EN BLANCO entre cada tiempo del guion. Nunca un párrafo seguido: se descarta. Los tiempos, uno por bloque: gancho (recapitulado en una línea) · problema · giro o error · solución · frase puente. Sin el CTA, que va en su campo. Sin etiquetas de escena ni acotaciones de cámara. En "tú", sin emojis y sin clichés.'
     ),
   cta: z
     .string()
@@ -56,7 +58,7 @@ export const reelSchema = z.object({
   caption: z
     .string()
     .describe(
-      'Caption para Instagram. Los PRIMEROS 125 CARACTERES deben enganchar (es lo que se ve sin "ver más"). Total ≤ 600 chars. Sin emoji-spam.'
+      'Pie para Instagram, ≤ 600 caracteres. La PRIMERA LÍNEA va sola y engancha en menos de 125 caracteres: es lo único que se ve antes del "ver más". Después una línea en blanco. El cuerpo, en bloques de una o dos líneas separados por líneas en blanco. La última línea, la llamada a la acción, sola. Nunca un párrafo seguido.'
     ),
   hashtags: z
     .array(z.string())
@@ -71,6 +73,52 @@ export const reelSchema = z.object({
 })
 export type Reel = z.infer<typeof reelSchema>
 
+/**
+ * DE QUÉ VA CADA REEL.
+ *
+ * Antes todos terminaban puenteando al evento, y quince reels seguidos
+ * vendiendo lo mismo queman a una audiencia en una semana. Se reparten:
+ * de cada cuatro, uno vende. Los otros tres nombran el problema,
+ * enseñan algo que se usa hoy, o cuentan una escena del día a día.
+ *
+ * Se rota por posición y no se deja a criterio del modelo, porque un
+ * modelo al que le dejas elegir el tono elige siempre el mismo.
+ */
+export const INTENCIONES = [
+  {
+    id: 'problema',
+    instruccion: `INTENCIÓN: EL PROBLEMA. No vendes nada. Nombras lo que le está
+pasando a tu gente con tanta precisión que sienta que le has leído la
+cabeza, y dices lo que le cuesta seguir así. NO menciones el evento ni
+tu formación. Cierra con una frase que se quede dando vueltas, no con
+una oferta. El CTA es blando: guardar, comentar una palabra, o nada
+más que una pregunta.`,
+  },
+  {
+    id: 'valor',
+    instruccion: `INTENCIÓN: VALOR PURO. Enseñas UNA cosa concreta que se puede
+aplicar hoy mismo, sin comprarte nada. Que se pueda hacer esta tarde.
+NO menciones el evento ni tu formación. Cierra diciendo qué pasa cuando
+lo aplique. El CTA es blando: guardar o probarlo y contarlo.`,
+  },
+  {
+    id: 'anecdota',
+    instruccion: `INTENCIÓN: UNA ESCENA. Cuentas algo que te pasó, en un sitio
+concreto y a una hora concreta, con detalle sensorial. Empieza en mitad
+de la escena, no por el contexto. De ahí sale el aprendizaje, y sale
+solo, sin subrayarlo. NO menciones el evento. El CTA es blando.`,
+  },
+  {
+    id: 'evento',
+    instruccion: `INTENCIÓN: LLEVAR AL EVENTO. Este SÍ vende. Del problema al
+giro, y del giro al evento como el sitio donde se resuelve entero.
+Termina con la frase puente. Es uno de cada cuatro: no lo repitas en
+los demás.`,
+  },
+] as const
+
+export type IntencionReel = (typeof INTENCIONES)[number]['id']
+
 export interface BuildReelInput {
   ctx: LaunchContext
   hook: Hook
@@ -78,10 +126,14 @@ export interface BuildReelInput {
   topic?: string
   /** Duración objetivo. Por defecto 60s (1 minuto). */
   duration?: 15 | 30 | 60
+  /** De qué va este reel. Si se omite, vende. */
+  intencion?: IntencionReel
 }
 
 export async function buildReel(input: BuildReelInput): Promise<Reel> {
-  const { ctx, hook, topic, duration = 60 } = input
+  const { ctx, hook, topic, duration = 60, intencion = 'evento' } = input
+  const papel =
+    INTENCIONES.find((x) => x.id === intencion)?.instruccion ?? INTENCIONES[3].instruccion
   const metodologia = await loadCaptacionMethodology()
 
   const targetWords =
@@ -94,12 +146,11 @@ narrativo continuo + CTA + caption + hashtags que funcionen
 END-TO-END.
 
 REGLAS INVIOLABLES:
-1. El campo \`script\` es un GUION NARRATIVO CONTINUO que dura
-   APROXIMADAMENTE ${duration} segundos (${targetWords} palabras).
-   Texto fluido, como si lo estuvieras leyendo en cámara de un tirón.
-   NO uses etiquetas "Beat 1/Beat 2", NO partas el texto en escenas
-   numeradas, NO metas indicaciones de cámara dentro del cuerpo del
-   guion. Las notas de cámara van en \`filming_notes\` — aparte.
+1. El campo \`script\` dura ${duration} segundos (${targetWords}
+   palabras) y va ESCRITO EN LÍNEAS CORTAS con líneas en blanco entre
+   los tiempos, como manda el estilo de abajo. NO uses etiquetas
+   "Beat 1/Beat 2", NO numeres escenas, NO metas indicaciones de
+   cámara dentro del guion. Eso va en \`filming_notes\`, aparte.
 2. La estructura interna (\`structure\`) que elijas debe encajar con
    el TIPO de hook (lista_numerada → tres_puntos; storytime_in_medias_res
    → storytime; etc.). Es USO INTERNO — no se muestra al usuario.
@@ -123,6 +174,15 @@ REGLAS INVIOLABLES:
 8. Hashtags: 2 grandes, 2 medianos, 2 nicho — devuélvelos sin "#".
 9. CTA preferido: comment-to-DM con keyword única. Si no encaja por
    plataforma, "link en bio" con razón clara para clicar.
+
+${papel}
+
+${bloqueMarcaInterna(ctx)}
+
+${ESTILO_DE_GUION}
+
+Y EL PIE DE PUBLICACIÓN:
+${ESTILO_DE_PIE}
 
 ${buildPromiseFormulaConstraint('evento')}
 

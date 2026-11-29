@@ -9,7 +9,7 @@ import {
   type HookPack,
   type Hook,
 } from '../prompts/hookMaster'
-import { buildReel, type Reel } from '../prompts/reelArchitect'
+import { buildReel, INTENCIONES, type Reel } from '../prompts/reelArchitect'
 import {
   generateMetaAdSet,
   type PostAd,
@@ -119,6 +119,14 @@ async function loadLaunchContext(launchId: string): Promise<LaunchContext> {
     .single()
   if (!launch) throw new Error('Lanzamiento no encontrado')
 
+  // Su marca interna, que manda sobre el tono de todo lo que se genere.
+  const { data: marca } = await supabase
+    .from('brand_identity')
+    .select('interna')
+    .eq('launch_id', launchId)
+    .maybeSingle()
+  const interna = (marca?.interna ?? {}) as Record<string, string>
+
   const { data: onboarding } = await supabase
     .from('onboarding_answers')
     .select('profile_type, answers')
@@ -134,6 +142,12 @@ async function loadLaunchContext(launchId: string): Promise<LaunchContext> {
     event_date: launch.event_date ?? undefined,
     precio_final: launch.price_final ?? undefined,
     tono: 'cercano_divertido',
+    marca_mensaje: interna.mensaje?.trim() || undefined,
+    marca_enemigo: interna.enemigo?.trim() || undefined,
+    marca_factor_x: interna.factor_x?.trim() || undefined,
+    marca_percepcion: interna.percepcion?.trim() || undefined,
+    marca_valores: interna.valores?.trim() || undefined,
+    marca_vision: interna.vision?.trim() || undefined,
   }
 
   if (!onboarding) return base
@@ -219,6 +233,33 @@ async function upsertContent(
  *   5. Carruseles (3 a partir del hooks pack).
  *   6. Imágenes reales de los post-ads.
  */
+/**
+ * SOLO LEER. No genera nada.
+ *
+ * La usa la pantalla al abrirse. Si falta algo, devuelve que no hay y
+ * la pantalla lo dice, en vez de ponerse a generar y morir por tiempo.
+ */
+export async function soloLeerCaptacionV2(
+  launchId: string
+): Promise<{ success: boolean; content?: CaptacionV2Content; error?: string }> {
+  try {
+    const existing = await readContent(launchId)
+    const completo =
+      existing.hooks_pack &&
+      existing.reels.length > 0 &&
+      existing.meta_ads &&
+      existing.carousels &&
+      existing.calendar
+    if (completo) return { success: true, content: existing }
+    return { success: false, error: 'Todavía no hay captación generada' }
+  } catch (e) {
+    return {
+      success: false,
+      error: e instanceof Error ? e.message : 'No se pudo leer la captación',
+    }
+  }
+}
+
 export async function loadOrGenerateCaptacionV2(
   launchId: string
 ): Promise<{ success: boolean; content?: CaptacionV2Content; error?: string }> {
@@ -266,6 +307,8 @@ export async function loadOrGenerateCaptacionV2(
             hook: hookForReel(i),
             duration: 60,
             topic: day.topic,
+            // Uno de cada cuatro vende. Los otros tres, no.
+            intencion: INTENCIONES[i % INTENCIONES.length].id,
           }).catch(() => null)
         )
       ),
@@ -458,6 +501,8 @@ export async function regenerateCalendar(
             hook: hookForReel(i),
             duration: 60,
             topic: day.topic,
+            // Uno de cada cuatro vende. Los otros tres, no.
+            intencion: INTENCIONES[i % INTENCIONES.length].id,
           }).catch(() => null)
         )
       ),

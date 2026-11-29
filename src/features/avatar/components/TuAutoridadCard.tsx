@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { regenerateAvatarBlock } from '../services/avatarService'
 import type { TuAutoridad } from '../prompts'
 
@@ -15,6 +16,7 @@ interface Props {
  */
 export function TuAutoridadCard({ launchId, data }: Props) {
   const [isPending, startTransition] = useTransition()
+  const router = useRouter()
   const [error, setError] = useState<string | null>(null)
 
   function regenerate() {
@@ -25,7 +27,10 @@ export function TuAutoridadCard({ launchId, data }: Props) {
         setError(res.error ?? 'Error al regenerar')
         return
       }
-      window.location.reload()
+      // Se refresca en sitio, sin recargar la página entera. Una
+      // recarga apaga y vuelve a encender la pantalla, se lleva por
+      // delante el sitio donde estabas y tarda el doble.
+      router.refresh()
     })
   }
 

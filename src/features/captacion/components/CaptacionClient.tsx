@@ -332,7 +332,7 @@ function BloqueOrganico({
                           fontWeight: 600,
                           fontSize: '11.5px',
                           padding: '8px 16px',
-                          borderRadius: '999px',
+                          borderRadius: '10px',
                           cursor: 'pointer',
                           letterSpacing: '0.02em',
                         }}
@@ -391,7 +391,7 @@ function BloqueOrganico({
                                 color: SALVAJE_DEEP,
                                 backgroundColor: '#F5EDE6',
                                 padding: '3px 9px',
-                                borderRadius: '999px',
+                                borderRadius: '10px',
                               }}
                             >
                               {h.startsWith('#') ? h : `#${h}`}
@@ -527,9 +527,11 @@ function BloqueAds({
                     style={{
                       display: 'inline-block',
                       backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
                       color: '#FFFFFF',
                       padding: '3px 9px',
-                      borderRadius: '999px',
+                      borderRadius: '10px',
                       fontSize: '10px',
                       fontWeight: 700,
                       letterSpacing: '0.08em',
@@ -684,7 +686,7 @@ function BloqueCalendario({
                         backgroundColor: '#F5EDE6',
                         color: SALVAJE_DEEP,
                         padding: '3px 9px',
-                        borderRadius: '999px',
+                        borderRadius: '10px',
                         fontSize: '11px',
                         fontWeight: 600,
                       }}
@@ -706,7 +708,7 @@ function BloqueCalendario({
                         fontWeight: 600,
                         fontSize: '11px',
                         padding: '6px 12px',
-                        borderRadius: '999px',
+                        borderRadius: '10px',
                         cursor: 'pointer',
                         whiteSpace: 'nowrap',
                       }}
@@ -833,7 +835,7 @@ function BlockShell({
             fontWeight: 600,
             fontSize: '12.5px',
             padding: '10px 18px',
-            borderRadius: '999px',
+            borderRadius: '10px',
             border: 'none',
             cursor: pending ? 'wait' : 'pointer',
             opacity: pending ? 0.7 : 1,
@@ -869,6 +871,8 @@ function BlockShell({
                 height: 8,
                 borderRadius: '50%',
                 backgroundColor: SALVAJE_DEEP,
+              backgroundImage: 'linear-gradient(105deg,#12201f 0%,#1c3b3a 18%,#2c5c5b 38%,#3f7e7c 50%,#2c5c5b 62%,#1c3b3a 82%,#12201f 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(249,229,172,0.34), inset 0 -2px 5px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(199,155,74,0.22), 0 1px 3px rgba(10,10,11,0.22)',
               }}
               animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85] }}
               transition={{

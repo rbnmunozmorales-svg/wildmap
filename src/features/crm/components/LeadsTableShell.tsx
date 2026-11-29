@@ -15,7 +15,7 @@ import type {
   PipelineStage,
 } from '../types/lead'
 import {
-  STAGE_COLOR_CLASSES,
+  clasesDeEtapa,
   daysInStage,
   formatSource,
 } from '../types/lead'
@@ -223,7 +223,7 @@ export function LeadsTableShell({
             <tbody>
               {leads.map((lead) => {
                 const stage = stages.find((s) => s.id === lead.stage_id)
-                const stageCls = stage ? STAGE_COLOR_CLASSES[stage.color] : null
+                const stageCls = stage ? clasesDeEtapa(stage.color) : null
                 const isSelected = selected.has(lead.id)
                 return (
                   <tr

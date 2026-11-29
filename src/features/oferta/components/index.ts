@@ -1,3 +1,5 @@
 export { OfertaBlockCard } from './OfertaBlockCard'
-export { IncluyeCard } from './IncluyeCard'
 export { ValidacionCard } from './ValidacionCard'
+export { CierreOferta } from './CierreOferta'
+export { ListaConPrecio } from './ListaConPrecio'
+export { Desglose } from './Desglose'

@@ -8,14 +8,9 @@ import { AuthDivider } from './AuthDivider'
 
 export function SignupForm() {
   const searchParams = useSearchParams()
-  // Si el usuario viene del pricing del landing, `plan=starter|professional`
-  // y `next=/api/checkout?plan=...` — los propagamos al action y al
-  // botón de Google para que, tras autenticar, el usuario aterrice en
-  // el checkout de Polar sin pasos extra.
-  const plan = searchParams.get('plan') ?? ''
-  const next =
-    searchParams.get('next') ??
-    (plan ? `/api/checkout?plan=${plan}` : '/dashboard')
+  // Tras registrarse, el usuario va a `next` si viene en la URL, y si
+  // no, al camino.
+  const next = searchParams.get('next') ?? '/camino'
 
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -68,18 +63,12 @@ export function SignupForm() {
           <p className="mt-1 text-xs text-neutral-500">Mínimo 6 caracteres</p>
         </div>
 
-        {plan && (
-          <p className="text-xs text-neutral-600">
-            Plan elegido: <strong className="text-salvaje">{plan === 'starter' ? 'Starter (97€/mes)' : 'Professional (147€/mes)'}</strong> · 30 días gratis
-          </p>
-        )}
-
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-salvaje px-4 py-2 font-display font-bold text-white hover:bg-salvaje-deep disabled:opacity-50 transition-colors"
+          className="w-full rounded-md bg-salvaje-deep px-4 py-2 font-display font-bold text-white disabled:opacity-50"
         >
           {loading ? 'Creando cuenta...' : 'Crear cuenta'}
         </button>

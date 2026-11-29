@@ -7,7 +7,6 @@ import { FontPicker } from './FontPicker'
 import { LogoBlock } from './blocks/LogoBlock'
 import { CreatorPhotosBlock } from './blocks/CreatorPhotosBlock'
 import { EventoBlock } from './blocks/EventoBlock'
-import { SlideTemplateBlock } from './blocks/SlideTemplateBlock'
 import {
   finalizarOnboarding,
   type FinalizarOnboardingInput,
@@ -15,7 +14,6 @@ import {
 import { generateProductNames } from '../services/generateNames'
 import { MicButton } from './MicButton'
 import { InfoTooltip } from '@/shared/components/InfoTooltip'
-import type { SlideTemplate } from '@/features/slides/types'
 
 interface PrefillData {
   product_tipo?: FinalizarOnboardingInput['product_tipo']
@@ -39,9 +37,7 @@ interface PrefillData {
   cart_open_days?: number
   price_final?: number | null
   price_early_bird?: number | null
-  slide_template?: SlideTemplate
   /** V6 (2026-04-30) — id del nuevo sistema de temas visuales. */
-  theme_id?: import('@/features/slides/themes').ThemeId
   tono?: FinalizarOnboardingInput['tono']
   tipografia?: string
   /** Pre-filled desde la propuesta del Soñador (solo lectura visual). */
@@ -186,18 +182,6 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
     price_early_bird: prefill.price_early_bird ?? null,
   })
 
-  const [slideTemplate, setSlideTemplate] = useState<SlideTemplate | null>(
-    prefill.slide_template ?? 'minimalist_light'
-  )
-  /**
-   * V6 — Tema visual del nuevo sistema (Elegante Cálido, Dark Luxury, etc.).
-   * Convive con `slideTemplate` legacy: en step 3 el renderer preferirá
-   * theme_id cuando esté presente. Si el usuario no elige, default
-   * 'natural_sereno' (tema cremoso elegante — buena base universal).
-   */
-  const [themeId, setThemeId] = useState<
-    import('@/features/slides/themes').ThemeId
-  >(prefill.theme_id ?? 'natural_sereno')
 
   const [tono, setTono] = useState<FinalizarOnboardingInput['tono']>(
     prefill.tono ?? 'cercano_divertido'
@@ -236,12 +220,6 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
       subtitle: 'Fecha, formato y precios',
       valid: evento.event_name.trim().length >= 2 && evento.event_promise.trim().length >= 10,
     },
-    {
-      key: 'slides',
-      title: 'Estilo visual de slides',
-      subtitle: 'Plantilla del deck',
-      valid: !!slideTemplate,
-    },
     { key: 'tono', title: 'Tono y estilo', subtitle: 'Cómo te comunicas', valid: !!tono },
   ]
 
@@ -265,10 +243,6 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
   }
 
   function submit() {
-    if (!slideTemplate) {
-      setError('Debes elegir una plantilla de slides')
-      return
-    }
     startSubmit(async () => {
       try {
         await finalizarOnboarding(launchId, {
@@ -293,8 +267,6 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
           cart_open_days: evento.cart_open_days,
           price_final: evento.price_final,
           price_early_bird: evento.price_early_bird,
-          slide_template: slideTemplate,
-          theme_id: themeId,
           tono,
           tipografia,
         })
@@ -477,15 +449,6 @@ export function OnboardingFinalizarForm({ launchId, prefill = {} }: Props) {
 
           {currentBlock.key === 'evento' && (
             <EventoBlock value={evento} onChange={setEvento} />
-          )}
-
-          {currentBlock.key === 'slides' && (
-            <SlideTemplateBlock
-              value={themeId}
-              onChange={setThemeId}
-              brandPrimary={colorPrimario}
-              brandSecondary={colorSecundario}
-            />
           )}
 
           {currentBlock.key === 'tono' && (

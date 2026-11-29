@@ -18,8 +18,6 @@ import {
   generateClienteIdeal,
   generateTuAutoridad,
 } from '@/features/avatar/prompts'
-import { generateLandingCaptacion } from '@/features/landing/prompts/captacion'
-import { generateLandingVenta } from '@/features/landing/prompts/venta'
 
 type Step =
   | 'headline'
@@ -32,8 +30,6 @@ type Step =
   | 'validacion'
   | 'clienteIdeal'
   | 'tuAutoridad'
-  | 'landing'
-  | 'landingVenta'
 
 export interface GenerationResult {
   success: boolean
@@ -102,12 +98,9 @@ export async function generateLaunchAssets(
     await supabase
       .from('avatars')
       .upsert({ launch_id: launchId }, { onConflict: 'launch_id' })
-    await supabase
-      .from('landings')
-      .upsert({ launch_id: launchId }, { onConflict: 'launch_id' })
-    await supabase
-      .from('sales_landings')
-      .upsert({ launch_id: launchId }, { onConflict: 'launch_id' })
+    // Aquí se sembraban filas en `landings` y `sales_landings`. Ese
+    // sistema de landings por bloques se borró el 7 sep 2026: la
+    // página de captación se dibuja sola desde el evento y la marca.
 
     type StepResult =
       | { step: Step; ok: true; value: unknown }
@@ -123,16 +116,8 @@ export async function generateLaunchAssets(
       safeRun('cta', () => generateCta(ctx)),
       safeRun('clienteIdeal', () => generateClienteIdeal(ctx)),
       safeRun('tuAutoridad', () => generateTuAutoridad(ctx)),
-      safeRun('landing', () => generateLandingCaptacion(ctx)),
     ]
 
-    // La landing de venta solo tiene sentido si tenemos datos de producto.
-    // Para perfil "lanzador" (que ya rellenó producto/precio en el onboarding)
-    // pre-generamos la venta. Para "sonador" se queda en blanco hasta que
-    // defina el producto en /mi-lanzamiento/oferta.
-    if (launch.profile_type === 'lanzador' && ctx.producto_nombre) {
-      runs.push(safeRun('landingVenta', () => generateLandingVenta(ctx)))
-    }
 
     const results = await Promise.all(runs)
     const produced: Partial<Record<Step, unknown>> = {}
@@ -164,10 +149,23 @@ export async function generateLaunchAssets(
     }
 
     if (Object.keys(ofertaUpdate).length > 0) {
+      // Solo los huecos. Si ya hay algo escrito ahi, no se toca.
+      const { data: ofertaPrevia } = await supabase
+        .from('ofertas')
+        .select('*')
+        .eq('launch_id', launchId)
+        .maybeSingle()
+      for (const clave of Object.keys(ofertaUpdate)) {
+        if (yaTieneAlgo(ofertaPrevia?.[clave])) delete ofertaUpdate[clave]
+      }
+    }
+
+    if (Object.keys(ofertaUpdate).length > 0) {
+      // Upsert y no update: sin fila, un update no escribe nada y
+      // tampoco se queja. Ver el comentario largo en ofertaService.
       const { error } = await supabase
         .from('ofertas')
-        .update(ofertaUpdate)
-        .eq('launch_id', launchId)
+        .upsert({ launch_id: launchId, ...ofertaUpdate }, { onConflict: 'launch_id' })
       if (error) {
         failed.push({
           step: 'headline',
@@ -184,78 +182,25 @@ export async function generateLaunchAssets(
       avatarUpdate.tu_autoridad = produced.tuAutoridad
 
     if (Object.keys(avatarUpdate).length > 0) {
+      const { data: avatarPrevio } = await supabase
+        .from('avatars')
+        .select('*')
+        .eq('launch_id', launchId)
+        .maybeSingle()
+      for (const clave of Object.keys(avatarUpdate)) {
+        if (yaTieneAlgo(avatarPrevio?.[clave])) delete avatarUpdate[clave]
+      }
+    }
+
+    if (Object.keys(avatarUpdate).length > 0) {
       const { error } = await supabase
         .from('avatars')
-        .update(avatarUpdate)
-        .eq('launch_id', launchId)
+        .upsert({ launch_id: launchId, ...avatarUpdate }, { onConflict: 'launch_id' })
       if (error) {
         failed.push({
           step: 'clienteIdeal',
           error: `Error guardando avatar: ${error.message}`,
         })
-      }
-    }
-
-    // Guardar Landing de captación (las 11 secciones en un solo update)
-    if (produced.landing !== undefined) {
-      const landing = produced.landing as Record<string, unknown>
-      const landingUpdate: Record<string, unknown> = {}
-      for (const key of [
-        'hero', 'casos_exito', 'cta_intermedio', 'pregunta_transicion',
-        'problema', 'solucion', 'que_aprenderas', 'sobre_mi',
-        'garantia', 'faq', 'cta_final',
-      ]) {
-        if (landing[key] !== undefined) landingUpdate[key] = landing[key]
-      }
-      // Inyectar la foto del creador en el bloque "sobre_mi" si el usuario
-      // la subió en el onboarding. La IA no puede generar URLs reales — la
-      // sembramos aquí para que aparezca en la landing publicada.
-      const creatorClose = (launch as Record<string, unknown>).creator_photo_close_url as
-        | string
-        | null
-        | undefined
-      if (creatorClose && landingUpdate.sobre_mi && typeof landingUpdate.sobre_mi === 'object') {
-        landingUpdate.sobre_mi = {
-          ...(landingUpdate.sobre_mi as Record<string, unknown>),
-          foto_url: creatorClose,
-        }
-      }
-      if (Object.keys(landingUpdate).length > 0) {
-        const { error } = await supabase
-          .from('landings')
-          .update(landingUpdate)
-          .eq('launch_id', launchId)
-        if (error) {
-          failed.push({
-            step: 'landing',
-            error: `Error guardando landing: ${error.message}`,
-          })
-        }
-      }
-    }
-
-    // Guardar Landing de venta (las 11 secciones en un solo update)
-    if (produced.landingVenta !== undefined) {
-      const venta = produced.landingVenta as Record<string, unknown>
-      const ventaUpdate: Record<string, unknown> = {}
-      for (const key of [
-        'hero_venta', 'transformacion', 'incluye', 'modulos_programa',
-        'bonus', 'testimonios_venta', 'sobre_mi_venta', 'pricing',
-        'garantia_venta', 'faq_venta', 'cta_final_venta',
-      ]) {
-        if (venta[key] !== undefined) ventaUpdate[key] = venta[key]
-      }
-      if (Object.keys(ventaUpdate).length > 0) {
-        const { error } = await supabase
-          .from('sales_landings')
-          .update(ventaUpdate)
-          .eq('launch_id', launchId)
-        if (error) {
-          failed.push({
-            step: 'landingVenta',
-            error: `Error guardando landing de venta: ${error.message}`,
-          })
-        }
       }
     }
 
@@ -279,7 +224,10 @@ export async function generateLaunchAssets(
       if (val.ok) {
         await supabase
           .from('ofertas')
-          .update({ validacion: JSON.stringify(val.value) })
+          .upsert(
+            { launch_id: launchId, validacion: JSON.stringify(val.value) },
+            { onConflict: 'launch_id' },
+          )
           .eq('launch_id', launchId)
         completed.push('validacion')
       } else {
@@ -287,11 +235,10 @@ export async function generateLaunchAssets(
       }
     }
 
-    revalidatePath('/dashboard')
+    revalidatePath('/camino')
     revalidatePath('/mi-lanzamiento/oferta')
     revalidatePath('/mi-lanzamiento/avatar')
     revalidatePath('/landing/captacion')
-    revalidatePath('/landing/venta')
 
     return {
       success: failed.length === 0 && completed.length > 0,
@@ -417,4 +364,23 @@ function buildLaunchContext(
     resultado_prometido: i.mercado_resultado_30_90 ?? '',
     ikigai_summary,
   }
+}
+
+/**
+ * ⛔ LA REGLA: lo que una persona ha escrito no se pisa nunca.
+ *
+ * Esta generacion corre al terminar el onboarding, y esa direccion se
+ * puede volver a abrir desde el historial del navegador o con un
+ * refresco. Sin esto, volver a entrar ahi le borraba a la persona su
+ * oferta y su avatar escritos a mano, sin preguntar y sin aviso.
+ *
+ * Ahora la IA solo rellena huecos. Si el campo tiene algo, se queda
+ * como esta hasta que su dueño lo cambie.
+ */
+function yaTieneAlgo(valor: unknown): boolean {
+  if (valor === null || valor === undefined) return false
+  if (typeof valor === 'string') return valor.trim().length > 0
+  if (Array.isArray(valor)) return valor.length > 0
+  if (typeof valor === 'object') return Object.keys(valor as object).length > 0
+  return true
 }

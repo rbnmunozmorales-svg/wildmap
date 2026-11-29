@@ -15,7 +15,7 @@ import type {
   Pipeline,
   ActivityKind,
 } from '../types/lead'
-import { formatSource, daysInStage, STAGE_COLOR_CLASSES } from '../types/lead'
+import { formatSource, daysInStage, clasesDeEtapa } from '../types/lead'
 
 interface Props {
   open: boolean
@@ -103,7 +103,7 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
   // y caemos al stage_id del prop sólo si no se ha tocado.
   const effectiveStageId = currentStageId ?? lead.stage_id
   const currentStage = stages.find((s) => s.id === effectiveStageId) ?? null
-  const colorCls = currentStage ? STAGE_COLOR_CLASSES[currentStage.color] : STAGE_COLOR_CLASSES.neutral
+  const colorCls = clasesDeEtapa(currentStage?.color)
 
   function persist(patch: Parameters<typeof updateLead>[0]) {
     setError(null)
@@ -392,7 +392,7 @@ export function LeadDetailDrawer({ open, lead, pipeline, stages, onClose }: Prop
                   </p>
                   <div className="flex flex-col gap-2">
                     {stages.map((s) => {
-                      const cls = STAGE_COLOR_CLASSES[s.color]
+                      const cls = clasesDeEtapa(s.color)
                       const active = s.id === effectiveStageId
                       return (
                         <button

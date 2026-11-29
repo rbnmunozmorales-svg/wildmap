@@ -8,6 +8,15 @@ import { FlowList } from '@/features/email/components/FlowList'
 import type { FlowMetrics } from '@/features/email/types'
 
 /**
+ * UN MINUTO, QUE ES EL TECHO.
+ *
+ * En esta pantalla los correos se escriben con IA, y una llamada así tarda
+ * más que el corte por defecto del servidor. Sin esta línea, el botón
+ * devuelve un error de servidor sin explicación a los pocos segundos.
+ */
+export const maxDuration = 60
+
+/**
  * /email — Vista principal del módulo Email Marketing.
  * Muestra los 4 flujos del lanzamiento activo con toggle, métricas y CTA
  * para generar el flujo completo con IA.

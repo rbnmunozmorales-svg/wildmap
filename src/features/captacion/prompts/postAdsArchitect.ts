@@ -16,6 +16,8 @@ import { generateObjectWithMetodologia } from '@/features/ai/services/callWithMe
 import type { LaunchContext } from '@/features/ai/types'
 import { buildPromiseFormulaConstraint } from '@/features/launch/prompts/promiseFormula'
 import { loadCaptacionMethodology } from './captacionMethodology'
+import { bloqueMarcaInterna } from './marcaInterna'
+import { ESTILO_DE_GUION, ESTILO_DE_PIE } from './estiloEscritura'
 
 export const COPY_FRAMEWORKS = ['pas', 'aida', 'bab', 'cuatro_u'] as const
 export type CopyFramework = (typeof COPY_FRAMEWORKS)[number]
@@ -75,12 +77,12 @@ export const reelAdSchema = z.object({
   primary_text: z
     .string()
     .describe(
-      'Texto del feed (encima del vídeo en IG/FB). 2-4 líneas cortas. Cada línea ≤ 18 palabras. Sin emojis decorativos.'
+      'Texto del feed, encima del vídeo. La PRIMERA LÍNEA va sola y engancha. Después una línea en blanco y el resto en bloques de una o dos líneas, separados por líneas en blanco. Cada línea ≤ 14 palabras. Nunca un párrafo seguido. Sin emojis decorativos.'
     ),
   script: z
     .string()
     .describe(
-      'GUION del vídeo (el reel propiamente dicho). NARRATIVO CONTINUO, ~130-160 palabras = 1 minuto. Texto fluido sin etiquetas "Beat 1/Beat 2". Empieza con un primer-segundo que detiene scroll y termina con frase puente al evento. El CTA va aparte.'
+      'GUION del vídeo, 130-160 palabras (≈1 minuto). ESCRITO EN LÍNEAS CORTAS, una idea por línea, con una LÍNEA EN BLANCO entre cada tiempo del guion. Nunca un párrafo seguido: se descarta. Empieza con un primer segundo que detiene el scroll y termina con la frase puente al evento. Sin etiquetas de escena. El CTA va aparte.'
     ),
   filming_notes: z
     .string()
@@ -213,6 +215,14 @@ REGLAS INVIOLABLES:
    principios del método, datos verificables del nicho.
 
 ${buildPromiseFormulaConstraint('evento')}
+
+CONTEXTO METODOLÓGICO (referencia canónica):
+${bloqueMarcaInterna(ctx)}
+
+${ESTILO_DE_GUION}
+
+Y PARA LOS TEXTOS QUE NO SON GUION:
+${ESTILO_DE_PIE}
 
 CONTEXTO METODOLÓGICO (referencia canónica):
 ${metodologia}`

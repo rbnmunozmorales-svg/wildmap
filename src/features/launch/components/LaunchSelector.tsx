@@ -8,6 +8,15 @@ import { setActiveLaunch } from '../services/setActiveLaunch'
 import { DeleteLaunchModal } from './DeleteLaunchModal'
 
 interface Props {
+  /**
+   * Crear lanzamientos a mano es cosa de Rubén.
+   *
+   * Un salvaje tiene UN camino, no tres. Antes este botón le dejaba
+   * empezar otra vez desde cero con otro avatar, otra marca y otra
+   * oferta, que es duplicar a la persona. Su siguiente ciclo se abre
+   * cerrando el anterior, no creando un lanzamiento nuevo.
+   */
+  esAdmin?: boolean
   launches: Launch[]
   activeLaunchId: string | null
   canCreate: boolean
@@ -20,6 +29,7 @@ export function LaunchSelector({
   launches,
   activeLaunchId,
   canCreate,
+  esAdmin = false,
   planLabel,
   used,
   max,
@@ -153,13 +163,14 @@ export function LaunchSelector({
                 })}
               </ul>
 
+              {esAdmin && (
               <div className="border-t border-neutral-100 p-2">
                 <button
                   type="button"
                   onClick={handleCreate}
                   className={`w-full rounded-sm px-3 py-2 text-left text-[12.5px] font-bold transition-colors ${
                     canCreate
-                      ? 'bg-salvaje text-white hover:bg-salvaje-mid'
+                      ? 'bg-salvaje-deep text-white'
                       : 'border border-dashed border-salvaje-border bg-salvaje-faint text-salvaje'
                   }`}
                 >
@@ -176,6 +187,7 @@ export function LaunchSelector({
                   )}
                 </button>
               </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

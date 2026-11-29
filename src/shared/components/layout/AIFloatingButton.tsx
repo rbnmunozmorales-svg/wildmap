@@ -16,7 +16,7 @@ export function AIFloatingButton() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Asistente IA"
-        className="fixed bottom-6 right-6 z-[90] flex h-[50px] w-[50px] items-center justify-center rounded-full bg-salvaje text-lg text-white shadow-salvaje-glow transition-transform hover:scale-110 hover:bg-salvaje-mid"
+        className="fixed bottom-6 right-6 z-[90] flex h-[50px] w-[50px] items-center justify-center rounded-full bg-salvaje-deep text-lg text-white shadow-salvaje-glow transition-transform hover:scale-110"
       >
         ✦
       </button>

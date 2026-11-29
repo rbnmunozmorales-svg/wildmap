@@ -33,7 +33,8 @@ export interface Profile {
   onboarded_at: string | null
   plan: Plan
   active_launch_id: string | null
-  // Polar subscription state (cache local)
+  // Columnas heredadas de Polar (retirado el 24 nov 2026). Siguen en la
+  // base de datos, ya no las escribe nadie.
   polar_customer_id: string | null
   polar_subscription_id: string | null
   subscription_status: SubscriptionStatus | null
