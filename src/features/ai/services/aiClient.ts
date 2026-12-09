@@ -68,8 +68,23 @@ function getClient(): AnthropicProvider {
   return cachedClient
 }
 
+// Los modelos van por variable de entorno, con el modelo actual como
+// valor por defecto. El 30 de noviembre de 2026 Anthropic retiró
+// `claude-sonnet-4-5` y la generación de fichas se rompió para los
+// clientes. Con esto, el día que retiren otro, se arregla cambiando una
+// variable en Vercel en 30 segundos, sin tocar código ni desplegar.
+//
+// ⛔ OJO con la generación de fichas y objetos (generateObject): la
+// librería fuerza una herramienta por debajo (tool_choice), y los
+// modelos de gama más nueva (sonnet-5-5, opus-5-5, fable) ya NO lo
+// permiten y devuelven error 400. Por eso el sonnet por defecto es
+// `claude-sonnet-5`, no el 5-5: misma calidad y precio, y sí funciona.
+// Verificado el 7 dic 2026 probando los dos caminos contra la API real.
+const MODELO_SONNET = process.env.MODELO_SONNET ?? 'claude-sonnet-5'
+const MODELO_HAIKU = process.env.MODELO_HAIKU ?? 'claude-haiku-5-5'
+
 export function pickModel(tier: ModelTier = 'sonnet'): LanguageModel {
   const client = getClient()
-  const modelId = tier === 'haiku' ? 'claude-haiku-4-5' : 'claude-sonnet-4-5'
+  const modelId = tier === 'haiku' ? MODELO_HAIKU : MODELO_SONNET
   return client(modelId) as LanguageModel
 }

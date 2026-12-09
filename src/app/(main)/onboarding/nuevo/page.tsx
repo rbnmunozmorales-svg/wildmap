@@ -1,19 +1,32 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { soyAdmin } from '@/lib/supabase/admin'
 import { getLaunchCapacity } from '@/features/launch/services/launchService'
-import { ProfileSelector } from '@/features/onboarding/components'
+import { AsistenteLanzamiento } from '@/features/launch/components/AsistenteLanzamiento'
+
+export const dynamic = 'force-dynamic'
+// El paso 2 llama a la IA para aterrizar la promesa, y una llamada así
+// pasa del corte por defecto del servidor. Sin esto, el botón devuelve un
+// error sin explicación a los pocos segundos.
+export const maxDuration = 60
 
 export default async function NuevoLanzamientoPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+
+  // ⛔ Solo admin. El asistente de crear lanzamiento vive únicamente en el
+  // WildMap de Rubén hasta el GO de la 2.0; ningún cliente lo ve ni aunque
+  // adivine la URL. La decisión la toma la base de datos, no el navegador.
+  if (!(await soyAdmin())) redirect('/')
 
   const { data: profile } = await supabase
     .from('profiles')
     .select('onboarded_at')
     .eq('id', user.id)
     .single()
-
   if (!profile?.onboarded_at) redirect('/onboarding')
 
   const capacity = await getLaunchCapacity()
@@ -25,7 +38,6 @@ export default async function NuevoLanzamientoPage() {
 
   return (
     <div className="relative">
-      {/* Plan pill — fijado top-right, fuera del flujo del banner */}
       <span
         className="absolute right-6 top-6 z-10 rounded-full sm:right-10 sm:top-8"
         style={{
@@ -41,7 +53,7 @@ export default async function NuevoLanzamientoPage() {
       >
         {planPill}
       </span>
-      <ProfileSelector mode="new-launch" />
+      <AsistenteLanzamiento />
     </div>
   )
 }
