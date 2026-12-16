@@ -1,0 +1,35 @@
+name: Directos de Zoom a WildMap
+
+# Martes (11.10K) y miércoles (Aura Dorada). Dos pasadas por día por si Zoom
+# tarda en procesar la grabación. Si la sesión ya está en WildMap, no se duplica.
+on:
+  schedule:
+    - cron: "0 14 * * 2,3"   # 18:00 en Georgia
+    - cron: "0 19 * * 2,3"   # 23:00 en Georgia, segundo intento
+  workflow_dispatch:
+    inputs:
+      dias_atras:
+        description: "Cuántos días atrás buscar grabaciones"
+        default: "3"
+
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/directos-zoom/requirements.txt
+      - run: python scripts/directos-zoom/subir_directos.py
+        env:
+          DIAS_ATRAS: ${{ github.event.inputs.dias_atras || '3' }}
+          ZOOM_ACCOUNT_ID: ${{ secrets.ZOOM_ACCOUNT_ID }}
+          ZOOM_CLIENT_ID: ${{ secrets.ZOOM_CLIENT_ID }}
+          ZOOM_CLIENT_SECRET: ${{ secrets.ZOOM_CLIENT_SECRET }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          SUPABASE_URL: https://wfhrdfgjglwgumpdspuf.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
