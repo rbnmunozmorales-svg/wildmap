@@ -6,6 +6,19 @@ export const PROGRAMAS: Record<Programa, { nombre: string; ruta: string }> = {
   aura: { nombre: 'Directos Aura Dorada', ruta: '/directos/aura' },
 }
 
+/**
+ * Apartados dentro de una sala. Sin apartado (null) es la lista de
+ * siempre, la mentoría semanal. El nombre es el que se ve en pantalla.
+ */
+export type Seccion = 'feedback-lanzamientos'
+
+export const SECCIONES: Record<Seccion, { nombre: string; descripcion: string }> = {
+  'feedback-lanzamientos': {
+    nombre: 'FeedBack de Lanzamientos',
+    descripcion: 'Las sesiones donde revisamos lanzamientos reales, para que aprendas de cada uno.',
+  },
+}
+
 export interface Directo {
   id: string
   programa: Programa
@@ -15,6 +28,7 @@ export interface Directo {
   youtube: string | null
   resumen: string | null
   publicado: boolean
+  seccion: Seccion | null
 }
 
 export const DIRECTO_VACIO = {
