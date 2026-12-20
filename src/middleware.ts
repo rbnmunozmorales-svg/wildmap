@@ -80,8 +80,9 @@ export const config = {
     /*
      * Todo menos lo que no lleva sesión: los ficheros estáticos, las
      * imágenes y los iconos. Pasar por aquí un PNG es gastar un viaje
-     * a Supabase para nada.
+     * a Supabase para nada. Los ficheros de la academia del Intensivo
+     * (intensivo-app/: js, css, mp3) tampoco.
      */
-    '/((?!_next/static|_next/image|favicon.ico|marca/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|marca/|intensivo-app/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
   ],
 }

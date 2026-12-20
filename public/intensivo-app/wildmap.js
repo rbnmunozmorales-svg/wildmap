@@ -52,9 +52,15 @@
 
   // ---------- 2 · cada guardado del simulador va a su cuenta ----------
   var reloj = null, enviando = false, espera = 1500
+  // Las claves que el servidor rechazó dentro de un lote se mandan de una
+  // en una, para que una sola mala no frene el guardado de todo lo demás.
+  var solas = {}
+  var LOTE = 20
   function programar(ms) { clearTimeout(reloj); reloj = setTimeout(enviar, ms) }
   function cuerpo() {
-    var cambios = Object.keys(pend).map(function (k) { return { clave: k, valor: pend[k] } })
+    var ks = Object.keys(pend), sola = ks.filter(function (k) { return solas[k] })[0]
+    ks = sola ? [sola] : ks.filter(function (k) { return !solas[k] }).slice(0, LOTE)
+    var cambios = ks.map(function (k) { return { clave: k, valor: pend[k] } })
     return { cambios: cambios, texto: JSON.stringify({ cambios: cambios }) }
   }
   function enviar(alSalir) {
@@ -70,12 +76,26 @@
     if (enviando) { programar(800); return }
     enviando = true
     fetch('/api/intensivo/estado', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: c.texto })
-      .then(function (r) { if (!r.ok) throw new Error('estado ' + r.status); return r.json() })
-      .then(function () {
-        // solo se quita de la cola lo que no ha cambiado mientras viajaba
-        c.cambios.forEach(function (x) { if (pend[x.clave] === x.valor) delete pend[x.clave] })
-        guardarPend(); espera = 1500
-        if (Object.keys(pend).length) programar(400)
+      .then(function (r) {
+        if (r.status === 400) {
+          // el servidor dice que esto no vale: no es un corte, reintentar igual no sirve
+          if (c.cambios.length > 1) c.cambios.forEach(function (x) { solas[x.clave] = true })
+          else {
+            // una sola clave rechazada: se queda en este navegador (no se pierde) y deja de frenar la cola
+            var x = c.cambios[0]; console.warn('[wildmap] el servidor no acepta ' + x.clave)
+            if (pend[x.clave] === x.valor) delete pend[x.clave]
+            delete solas[x.clave]; guardarPend()
+          }
+          espera = 1500; if (Object.keys(pend).length) programar(400)
+          return
+        }
+        if (!r.ok) throw new Error('estado ' + r.status)
+        return r.json().then(function () {
+          // solo se quita de la cola lo que no ha cambiado mientras viajaba
+          c.cambios.forEach(function (x) { if (pend[x.clave] === x.valor) delete pend[x.clave]; delete solas[x.clave] })
+          guardarPend(); espera = 1500
+          if (Object.keys(pend).length) programar(400)
+        })
       })
       .catch(function () { espera = Math.min(espera * 2, 60000); programar(espera) })
       .then(function () { enviando = false })

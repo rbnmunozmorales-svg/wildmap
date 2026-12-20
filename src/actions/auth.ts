@@ -3,8 +3,13 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
-import { COOKIE_SELLO, crearSello, leerSello, opcionesSello } from '@/features/acceso/sello'
-import { comprobarAcceso, MENSAJE_SIN_ACCESO } from '@/features/acceso/comprobar'
+import { COOKIE_SELLO, DURACION_SELLO_S, leerSello, opcionesSello } from '@/features/acceso/sello'
+import {
+  comprobarAcceso,
+  DURACION_PROVISIONAL_S,
+  MENSAJE_SIN_ACCESO,
+  valorSello,
+} from '@/features/acceso/comprobar'
 import { createClient } from '@/lib/supabase/server'
 import { mandarLlave } from '@/features/admision/llave'
 import { TRAS_ENTRAR } from '@/lib/rutas'
@@ -30,9 +35,12 @@ export async function login(formData: FormData) {
     await supabase.auth.signOut()
     return { error: MENSAJE_SIN_ACCESO }
   }
-  if (!v.provisional) {
-    const sello = await crearSello({ u: data.user.id, p: v.programa, a: v.admin })
-    if (sello) (await cookies()).set(COOKIE_SELLO, sello, opcionesSello)
+  const sello = await valorSello(data.user.id, v)
+  if (sello) {
+    (await cookies()).set(COOKIE_SELLO, sello, {
+      ...opcionesSello,
+      maxAge: v.provisional ? DURACION_PROVISIONAL_S : DURACION_SELLO_S,
+    })
   }
 
   revalidatePath('/', 'layout')

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NextResponse } from 'next/server'
 import { excepcionDe } from './excepciones'
-import { COOKIE_SELLO, crearSello, opcionesSello } from './sello'
+import { COOKIE_SELLO, crearSello, DURACION_SELLO_S, opcionesSello } from './sello'
 import { normalizarPrograma, type Programa } from '@/features/intensivo/programa'
 
 /**
@@ -107,22 +107,42 @@ export async function comprobarAcceso(
   const programa =
     delPerfil ?? (propia ? programaDeFicha(propia.producto) : (excepcion?.programa ?? null))
 
-  // ⛔ Si la base de datos no responde, NO se echa a nadie: mejor dejar
-  // entrar a un cliente que cerrarle la puerta por un fallo nuestro.
-  // Solo se cierra con una respuesta clara de que no es cliente.
-  if (fichasR.error && !admin) {
+  const ok = admin || !!propia || !!excepcion
+
+  // ⛔ Si la base de datos no responde (fichas o es_admin), NO se echa a
+  // nadie: mejor dejar entrar a un cliente que cerrarle la puerta por un
+  // fallo nuestro. Solo se cierra con una respuesta clara de que no es
+  // cliente. El pase provisional dura poco y luego se vuelve a mirar.
+  if (!ok && (fichasR.error || adminR.error)) {
     return { ok: true, admin: false, programa: programa ?? '11.10k', provisional: true }
   }
-
-  const ok = admin || !!propia || !!excepcion
   return { ok, admin, programa }
 }
 
-/** Deja el sello en la respuesta, para que el proxy no vuelva a preguntar en 12 h. */
+/** Un pase provisional (la base de datos no respondió) vale 2 minutos. */
+export const DURACION_PROVISIONAL_S = 120
+
+/** El valor del sello para este veredicto (corto si es provisional). */
+export function valorSello(uid: string, v: Veredicto) {
+  return crearSello(
+    { u: uid, p: v.programa, a: v.admin },
+    v.provisional ? DURACION_PROVISIONAL_S : DURACION_SELLO_S,
+  )
+}
+
+/**
+ * Deja el sello en la respuesta, para que la puerta no vuelva a preguntar
+ * en 12 h. También el provisional: sin él, la puerta lo mandaría otra vez
+ * aquí y daría vueltas sin fin justo cuando falla la base de datos.
+ */
 export async function sellar(res: NextResponse, uid: string, v: Veredicto) {
-  if (v.provisional) return res
-  const valor = await crearSello({ u: uid, p: v.programa, a: v.admin })
-  if (valor) res.cookies.set(COOKIE_SELLO, valor, opcionesSello)
+  const valor = await valorSello(uid, v)
+  if (valor) {
+    res.cookies.set(COOKIE_SELLO, valor, {
+      ...opcionesSello,
+      maxAge: v.provisional ? DURACION_PROVISIONAL_S : DURACION_SELLO_S,
+    })
+  }
   return res
 }
 

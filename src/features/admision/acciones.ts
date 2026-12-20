@@ -146,10 +146,18 @@ async function asegurarFicha(usuario: string, nombre: string, email: string, pro
  * Para quien no encuentra el correo o lo dejó caducar. No crea nada
  * nuevo: es la misma cuenta y el mismo sitio donde elige contraseña.
  */
-export async function reenviarLlave(nombre: string, email: string) {
+export async function reenviarLlave(nombre: string, email: string, producto?: string | null) {
   if (!(await soyAdmin())) return { ok: false, error: 'Solo un administrador' }
 
-  const llave = await mandarLlave('recovery', email, nombre || 'Salvaje', 'Tu acceso a WildMap')
+  // Al cliente del Intensivo, su correo del Intensivo (no el de 11.10K).
+  const intensivo = /intensivo/i.test(producto ?? '')
+  const llave = await mandarLlave(
+    'recovery',
+    email,
+    nombre || 'Salvaje',
+    intensivo ? 'Tu acceso al Intensivo Salvaje' : 'Tu acceso a WildMap',
+    { programa: intensivo ? 'intensivo' : undefined },
+  )
   if (!llave.ok) return { ok: false, error: llave.error ?? 'No se pudo generar la llave' }
 
   revalidatePath('/admision')

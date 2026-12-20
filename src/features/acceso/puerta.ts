@@ -7,7 +7,8 @@ export function necesitaSello(path: string) {
   return (
     path === '/' ||
     path === '/acceso' ||
-    path.startsWith('/intensivo') ||
+    path === '/intensivo' ||
+    path.startsWith('/intensivo/') ||
     esDeOnceDiezK(path) ||
     path.startsWith('/admision') ||
     path.startsWith('/crm') ||

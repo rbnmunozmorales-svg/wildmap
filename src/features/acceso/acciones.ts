@@ -21,7 +21,9 @@ const entrada = z.object({
   destino: z.enum(['is', 'k']),
 })
 
-async function esDeAlguien(email: string): Promise<{ si: boolean; nombre: string }> {
+async function esDeAlguien(
+  email: string,
+): Promise<{ si: boolean; nombre: string; fallo?: boolean }> {
   if (excepcionDe(email)) return { si: true, nombre: 'Salvaje' }
   const admins = (process.env.ADMIN_EMAILS ?? 'rbn.munozmorales@gmail.com')
     .split(',')
@@ -30,16 +32,17 @@ async function esDeAlguien(email: string): Promise<{ si: boolean; nombre: string
 
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/rest\/v1\/?$/, '')
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!base || !clave) return { si: false, nombre: '' }
+  if (!base || !clave) return { si: false, nombre: '', fallo: true }
   try {
     const r = await fetch(
       `${base}/rest/v1/clientes?select=nombre&email=eq.${encodeURIComponent(email)}&limit=1`,
       { headers: { apikey: clave, Authorization: `Bearer ${clave}` }, cache: 'no-store' },
     )
-    const filas = r.ok ? ((await r.json()) as { nombre: string }[]) : []
+    if (!r.ok) return { si: false, nombre: '', fallo: true }
+    const filas = (await r.json()) as { nombre: string }[]
     return filas[0] ? { si: true, nombre: filas[0].nombre } : { si: false, nombre: '' }
   } catch {
-    return { si: false, nombre: '' }
+    return { si: false, nombre: '', fallo: true }
   }
 }
 
@@ -47,7 +50,9 @@ export async function pedirEnlaceAcceso(email: string, destino: string) {
   const datos = entrada.safeParse({ email, destino })
   if (!datos.success) return { ok: false, error: 'Ese correo no tiene buena pinta' }
 
-  const { si, nombre } = await esDeAlguien(datos.data.email)
+  const { si, nombre, fallo } = await esDeAlguien(datos.data.email)
+  // Si no hemos podido mirarlo, se dice: nada de «te lo hemos enviado» sin enviarlo.
+  if (fallo) return { ok: false, error: 'No hemos podido comprobarlo ahora. Prueba en un minuto.' }
   if (si) {
     const is = datos.data.destino === 'is'
     const r = await mandarLlave(

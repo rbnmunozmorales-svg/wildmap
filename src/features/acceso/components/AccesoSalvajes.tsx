@@ -75,6 +75,7 @@ export function AccesoSalvajes({
   const [correo, setCorreo] = useState('')
   const [correoMal, setCorreoMal] = useState(false)
   const [ocupado, setOcupado] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
   const yendo = useRef(false)
 
   // Volver con «atrás» del navegador: la página se recompone.
@@ -137,8 +138,10 @@ export function AccesoSalvajes({
     const c = correo.trim()
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) return setCorreoMal(true)
     setOcupado(true)
-    await pedirEnlaceAcceso(c, k)
+    setAviso(null)
+    const r = await pedirEnlaceAcceso(c, k)
     setOcupado(false)
+    if (!r.ok) return setAviso(r.error ?? 'No ha salido. Prueba otra vez.')
     setEnviado(true)
   }
 
@@ -257,6 +260,11 @@ export function AccesoSalvajes({
                 <button className="btn btn-gold" onClick={() => enviar(entrar)} disabled={ocupado}>
                   Enviarme el enlace de acceso
                 </button>
+                {aviso && (
+                  <p className="nota" style={{ color: '#c0503a' }}>
+                    {aviso}
+                  </p>
+                )}
                 <p className="nota">
                   Te llega un enlace a tu correo. Lo pulsas y entras, sin contraseña.
                   <br />

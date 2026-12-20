@@ -65,10 +65,13 @@ function iguales(a: string, b: string) {
   return d === 0
 }
 
-export async function crearSello(s: Omit<Sello, 'e'>): Promise<string | null> {
+export async function crearSello(
+  s: Omit<Sello, 'e'>,
+  duracion = DURACION_SELLO_S,
+): Promise<string | null> {
   const k = await clave()
   if (!k) return null
-  const txt = aB64url(enc.encode(JSON.stringify({ ...s, e: Math.floor(Date.now() / 1000) + DURACION_SELLO_S })))
+  const txt = aB64url(enc.encode(JSON.stringify({ ...s, e: Math.floor(Date.now() / 1000) + duracion })))
   return `${txt}.${await firmar(k, txt)}`
 }
 

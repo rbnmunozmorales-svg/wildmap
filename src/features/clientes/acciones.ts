@@ -102,7 +102,14 @@ export async function reenviarALosQueFaltan(): Promise<{
   let enviadas = 0
   const fallos: string[] = []
   for (const c of faltan) {
-    const r = await mandarLlave('recovery', c.email, c.nombre, 'Tu acceso a WildMap')
+    const intensivo = /intensivo/i.test(c.producto ?? '')
+    const r = await mandarLlave(
+      'recovery',
+      c.email,
+      c.nombre,
+      intensivo ? 'Tu acceso al Intensivo Salvaje' : 'Tu acceso a WildMap',
+      { programa: intensivo ? 'intensivo' : undefined },
+    )
     if (r.ok) enviadas++
     else fallos.push(c.nombre)
   }
@@ -137,6 +144,9 @@ export async function enviarAdmision(id: string, programa?: string) {
     .update({
       estado: 'admitido',
       usuario_id: cuenta,
+      // El programa elegido queda también en la ficha: de ahí lo deduce la
+      // puerta si el perfil aún no lo tiene (migración sin aplicar).
+      ...(programa === 'intensivo' ? { producto: 'Intensivo Salvaje' } : {}),
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)
@@ -201,7 +211,7 @@ export async function reenviarLlaveCliente(id: string) {
 
   const { data: cliente } = await supabase
     .from('clientes')
-    .select('nombre, email, usuario_id')
+    .select('nombre, email, usuario_id, producto')
     .eq('id', id)
     .eq('owner_id', user.id)
     .maybeSingle()
@@ -210,5 +220,5 @@ export async function reenviarLlaveCliente(id: string) {
     return { ok: false, error: 'Todavía no tiene cuenta. Usa "Enviar admisión".' }
   }
 
-  return reenviarLlave(cliente.nombre, cliente.email)
+  return reenviarLlave(cliente.nombre, cliente.email, cliente.producto)
 }
