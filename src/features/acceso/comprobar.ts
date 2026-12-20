@@ -74,7 +74,7 @@ export async function comprobarAcceso(
     sv
       ? sv.get<FichaMin[]>(
           `clientes?select=id,producto,usuario_id&or=(usuario_id.eq.${user.id}${
-            email ? `,email.eq."${encodeURIComponent(email.replace(/["\\,()]/g, ''))}"` : ''
+            email ? `,email.ilike."${encodeURIComponent(email.replace(/["\\,()%_*]/g, ''))}"` : ''
           })`,
         )
       : Promise.resolve({ datos: null, error: 'sin clave de servicio' }),
@@ -158,7 +158,8 @@ export function destinoSeguro(next: string | null | undefined, porDefecto = '/ca
 /** Fuera: se cierra la sesión que acaba de abrir y se borra el sello. */
 export async function echar(supabase: SupabaseClient, res: NextResponse) {
   try {
-    await supabase.auth.signOut()
+    // solo este dispositivo: si fuera un error nuestro, no le cerramos los demás
+    await supabase.auth.signOut({ scope: 'local' })
   } catch {}
   res.cookies.delete(COOKIE_SELLO)
   return res

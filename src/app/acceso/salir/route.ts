@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
   try {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
   } catch {}
   const res = NextResponse.redirect(new URL('/acceso', request.url), 303)
   res.cookies.delete(COOKIE_SELLO)

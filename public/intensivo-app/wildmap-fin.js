@@ -192,7 +192,7 @@
     '.wm-ret-cab p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.wm-ret-cab .n{font-size:13.5px;font-weight:600;color:#1f1a10}',
     '.wm-ret-cab .p{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}',
-    '.wm-ret-it{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 16px;font:400 13px Poppins,system-ui,sans-serif;color:#3a3122;cursor:pointer}',
+    '.wm-ret-it{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 16px;font:400 13px Poppins,system-ui,sans-serif;color:#3a3122;cursor:pointer}',
     '.wm-ret-it:hover{background:#fbf6e9;color:#1f1a10}',
     '.wm-ret-sep{border-top:1px solid rgba(200,168,74,.22)}',
     /* la ficha de 11.10K (Retrato.tsx), para quien también es cliente de 11.10K */
@@ -204,22 +204,25 @@
     '.wm-ret.k .wm-ret-cab{padding:12px 16px;border-color:#f5f5f5}',
     '.wm-ret.k .wm-ret-cab .n{font-size:13px;font-weight:700;color:#171717}',
     '.wm-ret.k .wm-ret-cab .p{font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;margin-top:0;background:none;-webkit-text-fill-color:#737373;color:#737373}',
-    '.wm-ret.k .wm-ret-it{padding:10px 16px;font-family:Lato,system-ui,sans-serif;color:#404040;text-decoration:none}',
+    '.wm-ret.k .wm-ret-it{padding:12px 16px;font-family:Lato,system-ui,sans-serif;color:#404040;text-decoration:none}',
     '.wm-ret.k .wm-ret-it:hover{background:#fafafa;color:#171717}',
     '.wm-ret.k .wm-ret-sep{border-color:#f5f5f5}',
     '.wm-aj{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(30,24,10,.35);backdrop-filter:blur(4px);padding:18px}',
     '.wm-aj.abierto{display:grid}',
-    '.wm-aj-caja{position:relative;width:100%;max-width:400px;background:#fff;border-radius:18px;padding:26px 24px 22px;box-shadow:0 30px 70px -20px rgba(40,30,5,.45);border:1px solid rgba(200,168,74,.3);font-family:Poppins,system-ui,sans-serif}',
+    '.wm-aj-caja{position:relative;width:100%;max-width:400px;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto;background:#fff;border-radius:18px;padding:26px 24px 22px;box-shadow:0 30px 70px -20px rgba(40,30,5,.45);border:1px solid rgba(200,168,74,.3);font-family:Poppins,system-ui,sans-serif}',
     '.wm-aj-caja h2{font-size:20px;margin:0 0 4px}',
     '.wm-aj-caja .sub{font-size:12.5px;color:#7a6e58;margin:0 0 18px}',
     '.wm-aj-fila{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid rgba(200,168,74,.2);font-size:13px}',
     '.wm-aj-fila span:first-child{color:#8a7d63}',
-    '.wm-aj-fila span:last-child{font-weight:500;color:#1f1a10;text-align:right;word-break:break-all}',
+    '.wm-aj-fila span:last-child{font-weight:500;color:#1f1a10;text-align:right;min-width:0}',
+    '.wm-aj-fila .correo{overflow-wrap:anywhere}',
+    '.wm-aj-acc .btn{padding:14px 18px;white-space:normal}',
     '.wm-aj-acc{display:grid;gap:10px;margin-top:18px}',
     '.wm-aj-acc a{text-align:center}',
     '.wm-aj-ayuda{font-size:12px;color:#8a7d63;text-align:center;margin:16px 0 0}',
     '.wm-aj-ayuda a{color:#9a7018}',
-    '.wm-aj-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:22px;line-height:1;color:#9a8b6a;cursor:pointer}',
+    '.wm-aj-x{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:50%;font-size:22px;line-height:1;color:#9a8b6a;cursor:pointer}',
+    '.wm-aj-x:hover{background:#fbf6e9}',
   ].join('\n')
   document.head.appendChild(css)
 
@@ -244,7 +247,7 @@
       '<button type="button" class="wm-aj-x" aria-label="Cerrar">×</button>' +
       '<h2>Ajustes</h2><p class="sub">Tu cuenta del Intensivo Salvaje.</p>' +
       '<div class="wm-aj-fila"><span>Nombre</span><span>' + esc(nombre) + '</span></div>' +
-      '<div class="wm-aj-fila"><span>Correo</span><span>' + esc(D.email || '') + '</span></div>' +
+      '<div class="wm-aj-fila"><span>Correo</span><span class="correo">' + esc(D.email || '') + '</span></div>' +
       '<div class="wm-aj-fila"><span>Programa</span><span>' + esc(plan) + '</span></div>' +
       '<div class="wm-aj-acc">' +
         '<a class="btn btn-gold" href="/update-password">Cambiar mi contraseña</a>' +

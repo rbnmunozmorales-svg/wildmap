@@ -54,7 +54,7 @@ export function correoDeAdmision(
     </h1>
 
     <p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4a5553;">
-      ${reenvio ? 'Aquí tienes de nuevo tu llave.' : `Enhorabuena, ya estás dentro ${intensivo ? 'del Intensivo Salvaje' : 'de 11.10K'}.`}
+      ${opciones.directo ? 'Aquí tienes tu acceso.' : reenvio ? 'Aquí tienes de nuevo tu llave.' : `Enhorabuena, ya estás dentro ${intensivo ? 'del Intensivo Salvaje' : 'de 11.10K'}.`}
     </p>
     <p style="margin:0 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4a5553;">
       ${
@@ -80,13 +80,17 @@ export function correoDeAdmision(
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
       <td style="border-radius:6px;background:#1c3b3a;">
         <a href="${enlace}" style="display:inline-block;padding:15px 34px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px;">
-          Entrar en WildMap
+          ${intensivo ? 'Entrar en el Intensivo' : 'Entrar en WildMap'}
         </a>
       </td>
     </tr></table>
 
     <p style="margin:30px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.6;color:#8d9694;">
-      El enlace caduca en 24 horas. Si se te pasa, dímelo y te mando otro.
+      ${
+        opciones.directo
+          ? 'El enlace sirve una sola vez y caduca pronto. Si se te pasa, pide otro desde la página de acceso.'
+          : 'El enlace caduca en 24 horas. Si se te pasa, dímelo y te mando otro.'
+      }
     </p>
 
     <p style="margin:34px 0 0;padding-top:22px;border-top:1px solid #e5e2da;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.7;color:#4a5553;">

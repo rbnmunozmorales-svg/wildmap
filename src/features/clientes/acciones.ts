@@ -127,7 +127,7 @@ export async function enviarAdmision(id: string, programa?: string) {
 
   const { data: cliente } = await supabase
     .from('clientes')
-    .select('nombre, email, usuario_id')
+    .select('nombre, email, usuario_id, producto')
     .eq('id', id)
     .eq('owner_id', user.id)
     .maybeSingle()
@@ -146,7 +146,10 @@ export async function enviarAdmision(id: string, programa?: string) {
       usuario_id: cuenta,
       // El programa elegido queda también en la ficha: de ahí lo deduce la
       // puerta si el perfil aún no lo tiene (migración sin aplicar).
-      ...(programa === 'intensivo' ? { producto: 'Intensivo Salvaje' } : {}),
+      // (sin pisar un 11.100K: ese dato es de lo que compró)
+      ...(programa === 'intensivo' && cliente.producto !== '11.100K'
+        ? { producto: 'Intensivo Salvaje' }
+        : {}),
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)

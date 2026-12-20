@@ -55,6 +55,11 @@ function clave(): Promise<Uint8Array<ArrayBuffer> | null> {
   return claveCache
 }
 
+/** ¿Se pueden firmar sellos? Sin clave, la puerta no puede pedir uno (daría vueltas sin fin). */
+export async function selloPosible() {
+  return (await clave()) !== null
+}
+
 const firmar = async (k: Uint8Array<ArrayBuffer>, txt: string) => aB64url(await hmac(k, txt))
 
 /** Compara sin delatar por el tiempo cuánto coincide. */

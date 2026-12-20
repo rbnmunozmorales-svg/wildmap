@@ -86,6 +86,8 @@ export function AccesoSalvajes({
         setSaliendo(false)
         setUmbral(false)
         setElegida(null)
+        setOcupado(false)
+        setVelo(false)
       }
     }
     addEventListener('pageshow', f)
@@ -139,7 +141,12 @@ export function AccesoSalvajes({
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) return setCorreoMal(true)
     setOcupado(true)
     setAviso(null)
-    const r = await pedirEnlaceAcceso(c, k)
+    let r: { ok: boolean; error?: string }
+    try {
+      r = await pedirEnlaceAcceso(c, k)
+    } catch {
+      r = { ok: false, error: 'No ha salido. Prueba otra vez.' }
+    }
     setOcupado(false)
     if (!r.ok) return setAviso(r.error ?? 'No ha salido. Prueba otra vez.')
     setEnviado(true)
@@ -282,6 +289,7 @@ export function AccesoSalvajes({
                 <p className="sub">
                   Te hemos enviado tu enlace de acceso. Si no lo ves en un minuto, mira en promociones o en spam.
                 </p>
+                <p className="sub">¿No llega? Pídelo con el correo con el que hiciste tu compra.</p>
               </div>
             </>
           )}

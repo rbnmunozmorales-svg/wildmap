@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { COOKIE_SELLO, leerSello } from './sello'
+import { COOKIE_SELLO, leerSello, selloPosible } from './sello'
 
 /** Las pantallas que exigen sello de acceso: todo lo de dentro de WildMap. */
 export function necesitaSello(path: string) {
@@ -47,6 +47,9 @@ export async function puerta(request: NextRequest, uid: string | null, path: str
   if (!necesitaSello(path)) return null
   const sello = await leerSello(request.cookies.get(COOKIE_SELLO)?.value, uid)
   if (!sello) {
+    // Sin clave para firmar no habrá sello nunca: mejor dejar pasar que
+    // mandarle a dar vueltas. (Los datos siguen protegidos por RLS.)
+    if (!(await selloPosible())) return null
     const destino = new URL('/acceso/comprobar', request.url)
     destino.searchParams.set('next', path + request.nextUrl.search)
     return NextResponse.redirect(destino)

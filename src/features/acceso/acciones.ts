@@ -35,7 +35,7 @@ async function esDeAlguien(
   if (!base || !clave) return { si: false, nombre: '', fallo: true }
   try {
     const r = await fetch(
-      `${base}/rest/v1/clientes?select=nombre&email=eq.${encodeURIComponent(email)}&limit=1`,
+      `${base}/rest/v1/clientes?select=nombre&email=ilike.${encodeURIComponent(email.replace(/[%_*]/g, ''))}&limit=1`,
       { headers: { apikey: clave, Authorization: `Bearer ${clave}` }, cache: 'no-store' },
     )
     if (!r.ok) return { si: false, nombre: '', fallo: true }

@@ -32,7 +32,7 @@ export async function login(formData: FormData) {
   // no llegaba nunca: daba vueltas hasta rendirse.
   const v = await comprobarAcceso(supabase, data.user)
   if (!v.ok) {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     return { error: MENSAJE_SIN_ACCESO }
   }
   const sello = await valorSello(data.user.id, v)

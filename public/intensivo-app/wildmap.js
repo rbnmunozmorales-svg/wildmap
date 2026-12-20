@@ -83,7 +83,7 @@
           else {
             // una sola clave rechazada: se queda en este navegador (no se pierde) y deja de frenar la cola
             var x = c.cambios[0]; console.warn('[wildmap] el servidor no acepta ' + x.clave)
-            if (pend[x.clave] === x.valor) delete pend[x.clave]
+            pend = leerPend(); if (pend[x.clave] === x.valor) delete pend[x.clave]
             delete solas[x.clave]; guardarPend()
           }
           espera = 1500; if (Object.keys(pend).length) programar(400)
@@ -92,6 +92,7 @@
         if (!r.ok) throw new Error('estado ' + r.status)
         return r.json().then(function () {
           // solo se quita de la cola lo que no ha cambiado mientras viajaba
+          pend = leerPend()
           c.cambios.forEach(function (x) { if (pend[x.clave] === x.valor) delete pend[x.clave]; delete solas[x.clave] })
           guardarPend(); espera = 1500
           if (Object.keys(pend).length) programar(400)
@@ -103,7 +104,8 @@
   Storage.prototype.setItem = function (k, v) {
     setItem0.call(this, k, v)
     if (this === LS && CLAVE.test(String(k))) {
-      pend[k] = String(v); guardarPend(); programar(700)
+      // con dos pestañas abiertas, cada una relee la cola antes de escribirla: no se pisan
+      pend = leerPend(); pend[k] = String(v); guardarPend(); programar(700)
     }
   }
   addEventListener('pagehide', function () { enviar(true) })
