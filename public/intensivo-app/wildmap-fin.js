@@ -172,6 +172,10 @@
   var inicial = (nombre.trim()[0] || 'S').toUpperCase()
   var plan = D.admin ? 'Administrador' : D.programa === 'intensivo' ? 'Intensivo Salvaje'
     : D.programa === '11.100k' ? '11.100K' : '11.10K'
+  // Quien también es de 11.10K ve SU ficha de 11.10K, tal cual: mismo
+  // aspecto, misma etiqueta de plan y «Mi ficha». El resto, la de la academia.
+  var k = D.fichaOnceDiez
+  if (k) plan = k.plan || 'Tu lanzamiento'
 
   var css = document.createElement('style')
   css.textContent = [
@@ -191,6 +195,18 @@
     '.wm-ret-it{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 16px;font:400 13px Poppins,system-ui,sans-serif;color:#3a3122;cursor:pointer}',
     '.wm-ret-it:hover{background:#fbf6e9;color:#1f1a10}',
     '.wm-ret-sep{border-top:1px solid rgba(200,168,74,.22)}',
+    /* la ficha de 11.10K (Retrato.tsx), para quien también es cliente de 11.10K */
+    '.wm-ret.k .wm-ret-bot{width:36px;height:36px;padding:0;background:#EDF5F5;border:1px solid #e5e5e5;box-shadow:none}',
+    '.wm-ret.k .wm-ret-bot:hover{border-color:#C5DCDC}',
+    '.wm-ret.k .wm-ret-bot span{background:#EDF5F5;font-size:12.5px;color:#2F6262}',
+    '.wm-ret.k .wm-ret-bot span b{background:none;-webkit-text-fill-color:#2F6262;color:#2F6262}',
+    '.wm-ret.k .wm-ret-menu{top:44px;width:220px;border-radius:12px;border-color:#e5e5e5;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);font-family:Lato,system-ui,sans-serif}',
+    '.wm-ret.k .wm-ret-cab{padding:12px 16px;border-color:#f5f5f5}',
+    '.wm-ret.k .wm-ret-cab .n{font-size:13px;font-weight:700;color:#171717}',
+    '.wm-ret.k .wm-ret-cab .p{font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;margin-top:0;background:none;-webkit-text-fill-color:#737373;color:#737373}',
+    '.wm-ret.k .wm-ret-it{padding:10px 16px;font-family:Lato,system-ui,sans-serif;color:#404040;text-decoration:none}',
+    '.wm-ret.k .wm-ret-it:hover{background:#fafafa;color:#171717}',
+    '.wm-ret.k .wm-ret-sep{border-color:#f5f5f5}',
     '.wm-aj{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(30,24,10,.35);backdrop-filter:blur(4px);padding:18px}',
     '.wm-aj.abierto{display:grid}',
     '.wm-aj-caja{position:relative;width:100%;max-width:400px;background:#fff;border-radius:18px;padding:26px 24px 22px;box-shadow:0 30px 70px -20px rgba(40,30,5,.45);border:1px solid rgba(200,168,74,.3);font-family:Poppins,system-ui,sans-serif}',
@@ -208,13 +224,15 @@
   document.head.appendChild(css)
 
   var r = document.createElement('div')
-  r.className = 'wm-ret'
+  r.className = 'wm-ret' + (k ? ' k' : '')
   r.innerHTML =
     '<button type="button" class="wm-ret-bot" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(nombre) + '"><span>' +
       (D.foto ? '<img src="' + esc(D.foto) + '" alt="">' : '<b>' + esc(inicial) + '</b>') + '</span></button>' +
     '<div class="wm-ret-menu" role="menu">' +
       '<div class="wm-ret-cab"><p class="n">' + esc(nombre) + '</p><p class="p">' + esc(plan) + '</p></div>' +
-      '<button type="button" class="wm-ret-it" data-ret="ajustes" role="menuitem">Ajustes</button>' +
+      (k
+        ? '<a class="wm-ret-it" href="/familia/mi-ficha" role="menuitem">Mi ficha</a>'
+        : '<button type="button" class="wm-ret-it" data-ret="ajustes" role="menuitem">Ajustes</button>') +
       '<form method="post" action="/acceso/salir" class="wm-ret-sep"><button type="submit" class="wm-ret-it" role="menuitem">Cerrar sesión</button></form>' +
     '</div>'
 
@@ -248,7 +266,8 @@
   r.addEventListener('mouseleave', function () { if (puntero.matches) cerrar() })
   bot.addEventListener('click', function (e) { e.stopPropagation(); r.classList.contains('abierto') ? cerrar(true) : abrir() })
   document.addEventListener('click', function (e) { if (!r.contains(e.target)) cerrar(true) })
-  r.querySelector('[data-ret="ajustes"]').addEventListener('click', function () { cerrar(true); aj.classList.add('abierto') })
+  var bAj = r.querySelector('[data-ret="ajustes"]')
+  if (bAj) bAj.addEventListener('click', function () { cerrar(true); aj.classList.add('abierto') })
   aj.addEventListener('click', function (e) { if (e.target === aj || e.target.classList.contains('wm-aj-x')) aj.classList.remove('abierto') })
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { aj.classList.remove('abierto'); cerrar(true) } })
 

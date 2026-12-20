@@ -46,6 +46,12 @@ export interface DatosAcademia {
   nombreCompleto: string
   email: string
   foto: string | null
+  /**
+   * Si además es cliente de 11.10K (o admin): la etiqueta de su plan, y
+   * la ficha de arriba a la derecha sale igual que en 11.10K. null para
+   * quien es solo del Intensivo.
+   */
+  fichaOnceDiez: { plan: string } | null
   programa: string | null
   admin: boolean
   /** clave → valor, tal cual lo guardó el simulador. null si no se pudo leer. */

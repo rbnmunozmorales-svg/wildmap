@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { COOKIE_SELLO, leerSello } from '@/features/acceso/sello'
+import { getLaunchCapacity } from '@/features/launch/services/launchService'
 import { htmlAcademia } from '@/features/intensivo/academia/servidor'
 
 export const dynamic = 'force-dynamic'
@@ -64,6 +65,18 @@ export async function GET(request: NextRequest) {
     completo.split(/\s+/)[0] ||
     (user.email ?? '').split('@')[0].replace(/[._\-\d]+/g, ' ').trim().split(' ')[0].replace(/^./, (c) => c.toUpperCase())
 
+  // Quien también es de 11.10K ve su ficha de 11.10K, con la misma
+  // etiqueta que allí (ver AppShell). Si falla, la de la academia.
+  let fichaOnceDiez: { plan: string } | null = null
+  if (sello.a || sello.p === '11.10k' || sello.p === '11.100k') {
+    try {
+      const capacidad = await getLaunchCapacity()
+      fichaOnceDiez = { plan: capacidad.max > 1 ? 'Acceso completo' : 'Tu lanzamiento' }
+    } catch {
+      fichaOnceDiez = { plan: 'Tu lanzamiento' }
+    }
+  }
+
   const fecha = url.searchParams.get('fecha') ?? ''
   const pantalla = url.searchParams.get('pantalla') ?? ''
   const html = await htmlAcademia({
@@ -72,6 +85,7 @@ export async function GET(request: NextRequest) {
     nombreCompleto: completo || nombre,
     email: user.email ?? '',
     foto: (fichaR.data?.foto_url as string | null | undefined) || null,
+    fichaOnceDiez,
     programa: sello.p,
     admin: sello.a,
     estado,
