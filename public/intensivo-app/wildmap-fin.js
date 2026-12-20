@@ -149,6 +149,29 @@
   }, true)
   if (document.getElementById('bienvenida').classList.contains('activa')) window.bienReset()
 
+  // El panel «Empieza aquí» del camino trae un hueco 16:9 con la portada de
+  // Rubén y solo un play. Se vuelve a pintar cada vez que se abre, así que el
+  // vídeo se engancha después de camAbrir (camino.js lo reescribe cada noche
+  // el traspaso). Suena al tocarlo y se para al cerrar el panel. El botón
+  // «He visto la bienvenida» sigue como está.
+  if (typeof window.camAbrir === 'function' && V.bienvenida) {
+    estilo.textContent += '.panel .vid.wm-bien{cursor:pointer}.panel .vid.wm-con-video{overflow:hidden}'
+    var camAbrir0 = window.camAbrir
+    window.camAbrir = function (k) {
+      camAbrir0.apply(this, arguments)
+      if (k !== 'bien') return
+      var caja = document.querySelector('#panel-cont .vid')
+      if (!caja) return
+      caja.classList.add('wm-bien')
+      caja.onclick = function () { caja.onclick = null; ponVideo(caja, V.bienvenida, function () {}) }
+    }
+    var pan = document.getElementById('panel')
+    if (pan) new MutationObserver(function () {
+      if (pan.classList.contains('abierto')) return
+      Array.prototype.forEach.call(pan.querySelectorAll('video.wm-video'), function (v) { try { v.pause() } catch (e) {} })
+    }).observe(pan, { attributes: true, attributeFilter: ['class'] })
+  }
+
   // ---------- el formulario «antes de entrar» ----------
   // Si la persona se fue a mitad del formulario, la academia arranca ya en
   // él. Pero ese arranque ocurre antes de que cargue antes.js, así que aquí,
