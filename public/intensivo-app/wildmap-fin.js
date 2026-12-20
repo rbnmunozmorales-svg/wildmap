@@ -23,6 +23,7 @@
   estilo.textContent =
     '.pantalla-vid.wm-con-video,.video.wm-con-video{display:block;overflow:hidden;padding:0}' +
     '.wm-video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;z-index:3}' +
+    'video.wm-video.wm-cubre{object-fit:cover}' +
     '.pantalla-vid.wm-con-video{position:relative}'
   document.head.appendChild(estilo)
 
@@ -52,9 +53,19 @@
     } else {
       el = document.createElement('video')
       el.src = ref; el.controls = true; el.playsInline = true; el.preload = 'metadata'
-      if (alTerminar) { el.autoplay = true; el.addEventListener('ended', alTerminar) }
+      if (alTerminar) el.addEventListener('ended', alTerminar)
     }
     el.className = 'wm-video'; el.dataset.ref = String(ref)
+    // La bienvenida (vídeo propio): la portada de Rubén se queda tal cual
+    // hasta que la tocan; entonces se esconde y el vídeo suena en la misma
+    // caja 16:9. play() dentro del mismo toque, para que iPhone lo deje sonar.
+    if (alTerminar && !yt) {
+      Array.prototype.forEach.call(caja.children, function (c) { c.style.visibility = 'hidden' })
+      el.classList.add('wm-cubre')
+      caja.appendChild(el); caja.classList.add('wm-con-video')
+      try { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}) } catch (e) {}
+      return
+    }
     caja.innerHTML = ''; caja.appendChild(el); caja.classList.add('wm-con-video')
   }
   var ytCola = null
@@ -160,6 +171,16 @@
         d.conNombre = true
       }
       if (!(d.resp[0] || '').trim() && sabido) d.resp[0] = sabido
+      // La pregunta de Instagram (Rubén, 20 dic 2026) va justo detrás del
+      // nombre. Quien ya tenía respuestas guardadas sin ella las conserva
+      // en su sitio: se deja su hueco vacío (marca `conIg`).
+      if (!d.conIg && AN_PREG[1] && AN_PREG[1].ig) {
+        if (d.resp.length > 1) {
+          d.resp.splice(1, 0, '')
+          if (!d.hecho && d.k >= 1) d.k += 1
+        }
+        d.conIg = true
+      }
       return d
     }
     try { an = anLeer() } catch (e) {}

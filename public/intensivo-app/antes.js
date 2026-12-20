@@ -8,6 +8,7 @@
    ============================================================ */
 const AN_CLAVE = 'is-compra-v1';
 const AN_PREG = [
+  {t:'¿Cuál es tu Instagram?', ig:true},
   {t:'¿Por qué decidiste unirte al Intensivo Salvaje? ¿Y por qué ahora?'},
   {t:'¿Cuál es tu situación actual con el contenido y marca personal que te ha hecho entrar al Intensivo Salvaje a solucionarlo?'},
   {t:'¿Por qué has decidido formarte con Emprendimiento Salvaje y no con otra formación o mentor?'},
@@ -34,13 +35,17 @@ const anDos = n => String(n).padStart(2, '0');
 function anValida(k){
   const P = AN_PREG[k];
   if (P.opciones) return P.opciones.every(o => an[o.k]);
+  if (P.ig) return !!an.sinIg || (an.ig || '').replace(/^@+/, '').trim().length > 1;
   return P.opcional || (an.resp[k] || '').trim().length > 0;
 }
 
 function anPintar(dir){
   const N = AN_PREG.length, k = an.k, P = AN_PREG[k], ult = k === N - 1;
   const caja = document.getElementById('an-q');
-  const cuerpo = P.opciones
+  const cuerpo = P.ig
+    ? `<input id="an-ig" class="an-ig" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@tuusuario" value="${anE(an.sinIg ? '' : (an.ig || ''))}"${an.sinIg ? ' disabled' : ''}>
+       <label class="an-permiso an-sin-ig"><input type="checkbox" id="an-sin-ig"${an.sinIg ? ' checked' : ''}><i></i><span>No tengo Instagram</span></label>`
+    : P.opciones
     ? P.opciones.map(o => `<div class="an-grupo"><span class="an-grupo-n">${o.n}</span><div class="an-chips" data-k="${o.k}">${
         o.v.map(v => `<button type="button" class="an-chip${an[o.k] === v ? ' si' : ''}" data-v="${anE(v)}">${anE(v)}</button>`).join('')}</div></div>`).join('')
     : `<textarea id="an-resp" rows="3" placeholder="${P.opcional ? 'Si no hubo nada, puedes seguir' : 'Escribe aquí tu respuesta'}">${anE(an.resp[k] || '')}</textarea>`;
@@ -68,6 +73,13 @@ function anPintar(dir){
     g.querySelectorAll('.an-chip').forEach(x => x.classList.toggle('si', x === b));
     sig.disabled = !anValida(k);
   });
+  const ig = document.getElementById('an-ig'), sinIg = document.getElementById('an-sin-ig');
+  if (ig){
+    const ponIg = () => { an.resp[k] = an.sinIg ? 'No tengo Instagram' : (an.ig || ''); anGuardar(); sig.disabled = !anValida(k); };
+    ig.oninput = () => { an.ig = ig.value.trim(); ponIg(); };
+    sinIg.onchange = () => { an.sinIg = sinIg.checked; ig.disabled = an.sinIg; if (an.sinIg) ig.value = ''; else { ig.value = an.ig || ''; ig.focus(); } ponIg(); };
+    if (matchMedia('(pointer:fine)').matches && !an.sinIg) setTimeout(() => ig.focus(), dir ? 380 : 650);
+  }
   const pm = document.getElementById('an-permiso');
   if (pm) pm.onchange = () => { an.permiso = pm.checked; anGuardar(); };
 }

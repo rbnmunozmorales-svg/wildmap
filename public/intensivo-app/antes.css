@@ -114,3 +114,10 @@
 @keyframes aeTexto{to{opacity:1;transform:none}}
 @keyframes aeFuera{to{opacity:0;transform:translateY(-10px) scale(.98)}}
 @media (prefers-reduced-motion:reduce){#antes.ae-anda .an-est *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* pregunta de Instagram: una línea y la casilla «No tengo Instagram» */
+.an-ig{width:100%;border:0;border-bottom:1px solid rgba(0,0,0,.12);background:transparent;padding:8px 0 12px;font:300 16px/1.65 'Poppins',sans-serif;color:var(--tinta);outline:none;transition:border-color .3s,opacity .3s;border-radius:0}
+.an-ig:focus{border-color:#c9a54a}
+.an-ig::placeholder{color:var(--gris-2)}
+.an-ig:disabled{opacity:.35}
+.an-sin-ig{margin-top:18px;font-size:14px;color:#3a3a3e}

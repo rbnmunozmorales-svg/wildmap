@@ -20,6 +20,21 @@ const SIN_CACHE = { 'Cache-Control': 'no-store' }
 type Perfil = { id: string; email: string; full_name: string | null; created_at: string }
 type Fila = { usuario_id: string; clave: string; valor: string }
 
+/**
+ * Las respuestas guardadas antes de que existieran las preguntas del nombre
+ * y del Instagram van corridas. Se colocan como lo hace la academia al
+ * abrirse (wildmap-fin.js), solo para enseñarlas: aquí no se escribe nada.
+ */
+function alinear(valor: unknown): unknown {
+  if (!valor || typeof valor !== 'object') return valor
+  const c = { ...(valor as Record<string, unknown>) }
+  if (!Array.isArray(c.resp)) return c
+  const resp = [...(c.resp as unknown[])]
+  if (!c.conNombre) resp.unshift('')
+  if (!c.conIg && resp.length > 1) resp.splice(1, 0, '')
+  return { ...c, resp, conNombre: true, conIg: true }
+}
+
 export async function GET() {
   if (!(await soyAdmin())) {
     return NextResponse.json({ error: 'solo_admin' }, { status: 403, headers: SIN_CACHE })
@@ -62,6 +77,7 @@ export async function GET() {
     } catch {
       // se deja tal cual: mejor ver el texto que perderlo
     }
+    if (f.clave === 'is-compra-v1') valor = alinear(valor)
     const st = estados.get(f.usuario_id) ?? {}
     st[f.clave] = valor
     estados.set(f.usuario_id, st)

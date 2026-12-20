@@ -55,3 +55,19 @@
 .sv-est i{font-style:normal;font-size:17px;line-height:1;color:#e4dccb}
 .sv-est i.on{background:linear-gradient(158deg,#7d5a0e,#b8912a 25%,#f5e090 50%,#d4a830 65%,#9a7018);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sv-est em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.06em;color:#b08a3e;margin-left:6px}
+
+/* Instagram de cada salvaje; en rojo si no tiene */
+.sv-chip.rojo{background:#fdecea;color:#b3261e;font-weight:500}
+.sv-chip.ig{background:#fbf3dc;color:#8a6420;font-weight:500;text-decoration:none}
+.sv-chip.ig:hover{background:#f6e7bd}
+
+/* SALVAJES en 3D: el texto de abajo es el relieve verde oscuro (sombras
+   apiladas); encima, la misma palabra en verde metalizado. Sin filtros. */
+.sv-cab h1.sv-titulo{position:relative;display:inline-block;font-weight:600;letter-spacing:.16em;padding:0 0 0 .16em;
+  background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#0c2f2b;
+  text-shadow:0 1px 0 #1b544d,0 2px 0 #174a44,0 3px 0 #13403b,0 4px 0 #0f3632,0 5px 0 #0c2d2a,0 9px 10px rgba(8,40,36,.28),0 18px 26px rgba(8,40,36,.16)}
+.sv-cab h1.sv-titulo::before{content:attr(data-t);position:absolute;left:0;top:0;right:0;bottom:0;padding:inherit;text-shadow:none;
+  background:linear-gradient(176deg,#effff9 0%,#a6e3d3 20%,#4f9f8f 42%,#1f6a61 58%,#5fb3a2 74%,#d9f8ef 88%,#3b8a7d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sv-cab::after{content:"";display:block;width:64px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,rgba(47,122,114,0),rgba(47,122,114,.7),rgba(47,122,114,0))}
+.sv-chip.ig{cursor:pointer}

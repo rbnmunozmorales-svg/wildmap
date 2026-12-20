@@ -28,7 +28,8 @@ function salResumen(p){
   const resp = Array.isArray(c.resp) ? c.resp : [];
   const escritas = resp.filter(r => r && String(r).trim()).length;
   const estrellas = Object.values(st['is-estrellas'] || {}).filter(Boolean).length;
-  return {bienvenida: !!(st['is-bienvenida'] || {}).visto, formulario: !!c.hecho || escritas >= 5, estrellas, canal: c.canal || '', tiempo: c.tiempo || '', resp};
+  const sinIg = !!c.sinIg, ig = String(c.ig || '').trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
+  return {sinIg, ig, bienvenida: !!(st['is-bienvenida'] || {}).visto, formulario: !!c.hecho || escritas >= 5, estrellas, canal: c.canal || '', tiempo: c.tiempo || '', resp};
 }
 
 async function salCargar(){
@@ -43,7 +44,7 @@ async function salCargar(){
 
 function pintarSalvajes(){
   const el = document.getElementById('vista-salvajes'); if (!el || !SAL_ADMIN) return;
-  if (salDatos === null){ el.innerHTML = `<div class="sv-cab"><h1 class="sv-titulo">Salvajes</h1><p>Cargando…</p></div>`; salCargar(); return; }
+  if (salDatos === null){ el.innerHTML = `<div class="sv-cab"><h1 class="sv-titulo" data-t="Salvajes">Salvajes</h1><p>Cargando…</p></div>`; salCargar(); return; }
   const lista = salDatos.slice().sort((a, b) => String(b.alta).localeCompare(String(a.alta)));
   const q = salBusca.trim().toLowerCase();
   const vis = q ? lista.filter(p => (p.nombre + ' ' + p.email).toLowerCase().includes(q)) : lista;
@@ -51,7 +52,7 @@ function pintarSalvajes(){
   const nForm = res.filter(r => r.formulario).length, nBien = res.filter(r => r.bienvenida).length;
   el.innerHTML = `
     <div class="sv-cab">
-      <h1 class="sv-titulo">Salvajes</h1>
+      <h1 class="sv-titulo" data-t="Salvajes">Salvajes</h1>
     </div>
     <div class="sv-cifras">
       <div><b>${lista.length}</b><span>${lista.length === 1 ? 'salvaje' : 'salvajes'}</span></div>
@@ -66,6 +67,7 @@ function pintarSalvajes(){
 function salFicha(p){
   const r = salResumen(p), id = p.email, abierto = salAbierto === id;
   const chips = [
+    r.sinIg ? '<span class="sv-chip rojo">No tiene Instagram</span>' : r.ig ? `<span class="sv-chip ig" role="link" data-ig="${salE(r.ig)}">@${salE(r.ig)}</span>` : '',
     r.bienvenida ? '<span class="sv-chip ok">Bienvenida vista</span>' : '<span class="sv-chip">Sin ver la bienvenida</span>',
     r.formulario ? '<span class="sv-chip ok">Formulario hecho</span>' : '<span class="sv-chip">Formulario pendiente</span>',
     r.canal ? `<span class="sv-chip">${salE(r.canal)}</span>` : ''
@@ -91,6 +93,8 @@ function salFicha(p){
 }
 
 document.addEventListener('click', ev => {
+  const ig = ev.target.closest('[data-ig]');
+  if (ig){ ev.stopPropagation(); window.open('https://instagram.com/' + encodeURIComponent(ig.dataset.ig), '_blank', 'noopener'); return; }
   const b = ev.target.closest('[data-sv]'); if (!b) return;
   salAbierto = salAbierto === b.dataset.sv ? null : b.dataset.sv; pintarSalvajes();
 });
