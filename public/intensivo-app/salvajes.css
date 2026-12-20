@@ -61,3 +61,22 @@
   background:linear-gradient(100deg,#8a6420 0%,#e9c77a 30%,#b8862f 52%,#f3dda0 68%,#a87a2a 88%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .sv-chip.ig{cursor:pointer}
+
+/* Ficha compacta (Rubén, 20 dic 2026): cerrada solo se ve la foto, el
+   nombre y el correo, y las estrellas a la derecha. Lo demás al desplegar. */
+.sv-fila,.sv-ficha .sv-fila{align-items:center;padding:12px 14px;gap:12px}
+.sv-ini{width:40px;height:40px;font-size:14px}
+.sv-foto{position:relative;overflow:hidden}
+.sv-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sv-fila .sv-est{flex:none;margin:0;display:grid;grid-template-columns:repeat(5,auto);column-gap:1px;justify-items:center;align-items:center}
+.sv-fila .sv-est i{font-size:13px}
+.sv-fila .sv-est em{grid-column:1/-1;margin:3px 0 0;font-size:10.5px;letter-spacing:.04em}
+.sv-fila .sv-flecha{font-size:20px}
+.sv-mas{padding:0 14px 4px 66px;display:flex;flex-direction:column;gap:6px}
+.sv-mas .sv-chips{margin-top:0}
+.sv-alta{margin:0;font-size:12.5px;color:#6c6c70}
+@media (max-width:600px){
+  .sv-fila,.sv-ficha .sv-fila{padding:11px 12px;gap:10px;align-items:center}
+  .sv-ini{width:38px;height:38px;font-size:13px}
+  .sv-mas{padding:0 12px 4px 60px}
+}

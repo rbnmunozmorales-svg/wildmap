@@ -91,13 +91,20 @@ function salFicha(p){
     v = String(v ?? '').trim();
     return `<div class="sv-qa"><span class="sv-q">${String(k + 1).padStart(2, '0')} · ${salE(f.t)}</span><p class="${v ? '' : 'sv-sin'}">${v ? salE(v) : 'Sin responder'}</p></div>`;
   }).join('');
+  // Cerrada, la ficha es una fila: foto, nombre y correo, y sus estrellas a
+  // la derecha. Lo demás (chips, cuándo entró, respuestas) al desplegarla.
+  const foto = /^https:\/\//i.test(p.foto || '')
+    ? `<span class="sv-ini sv-foto">${salE(salIni(p.nombre))}<img src="${salE(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`
+    : `<span class="sv-ini">${salE(salIni(p.nombre))}</span>`;
+  const est = Math.min(r.estrellas, 5);
   return `<article class="sv-ficha ${abierto ? 'abierta' : ''}">
     <button class="sv-fila" data-sv="${salE(id)}" aria-expanded="${abierto}">
-      <span class="sv-ini">${salE(salIni(p.nombre))}</span>
-      <span class="sv-quien"><b>${salE(salNombre(p.nombre) || p.email)}</b><small>${salE(p.email)} · entró el ${salE(salFecha(p.alta))}</small><span class="sv-est" title="${r.estrellas} de 5 estrellas">${[0,1,2,3,4].map(k => `<i class="${k < r.estrellas ? 'on' : ''}">★</i>`).join('')}<em>${Math.min(r.estrellas,5)} de 5</em></span><span class="sv-chips">${chips}</span></span>
+      ${foto}
+      <span class="sv-quien"><b>${salE(salNombre(p.nombre) || p.email)}</b><small>${salE(p.email)}</small></span>
+      <span class="sv-est" title="${est} de 5 estrellas">${[0,1,2,3,4].map(k => `<i class="${k < est ? 'on' : ''}">★</i>`).join('')}<em>${est} de 5</em></span>
       <span class="sv-flecha" aria-hidden="true">›</span>
     </button>
-    ${abierto ? `<div class="sv-resp">${respuestas}</div>` : ''}
+    ${abierto ? `<div class="sv-mas"><p class="sv-alta">Entró el ${salE(salFecha(p.alta))}</p><span class="sv-chips">${chips}</span></div><div class="sv-resp">${respuestas}</div>` : ''}
   </article>`;
 }
 

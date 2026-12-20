@@ -42,7 +42,11 @@ async function todas<T>(base: string, cab: Record<string, string>, ruta: string)
   }
 }
 
-type Perfil = { id: string; email: string; full_name: string | null; created_at: string }
+type Perfil = { id: string; email: string; full_name: string | null; created_at: string; avatar_url: string | null }
+type Ficha = { id: string; foto_url: string | null }
+
+/** solo direcciones web de verdad (nada de javascript: ni data:) */
+const fotoSegura = (u: string | null | undefined) => (u && /^https:\/\//i.test(u) ? u : null)
 type Fila = { usuario_id: string; clave: string; valor: string }
 
 /**
@@ -76,15 +80,22 @@ export async function GET() {
   const perfiles = await todas<Perfil>(
     base,
     cab,
-    'profiles?select=id,email,full_name,created_at&programa=eq.intensivo&order=created_at.desc,id',
+    'profiles?select=id,email,full_name,created_at,avatar_url&programa=eq.intensivo&order=created_at.desc,id',
   )
   if (!perfiles) return NextResponse.json({ error: 'no_disponible' }, { status: 503, headers: SIN_CACHE })
   if (!perfiles.length) return NextResponse.json([], { headers: SIN_CACHE })
 
   // por tandas de personas: una lista de ids enorme no cabe en la dirección
   const filas: Fila[] = []
+  const fotos = new Map<string, string>()
   for (let i = 0; i < perfiles.length; i += TANDA) {
     const ids = perfiles.slice(i, i + TANDA).map((x) => x.id).join(',')
+    // la foto de su ficha de Los Salvajes, si la tiene (la misma que en 11.10K)
+    const fichas = await todas<Ficha>(base, cab, `fichas_salvajes?select=id,foto_url&id=in.(${ids})&order=id`)
+    for (const f of fichas ?? []) {
+      const u = fotoSegura(f.foto_url)
+      if (u) fotos.set(f.id, u)
+    }
     const parte = await todas<Fila>(
       base,
       cab,
@@ -113,6 +124,8 @@ export async function GET() {
       nombre: x.full_name ?? '',
       email: x.email,
       alta: x.created_at,
+      // la de su ficha; si no, la de Google; si no, sus iniciales
+      foto: fotos.get(x.id) ?? fotoSegura(x.avatar_url),
       estado: estados.get(x.id) ?? {},
     })),
     { headers: SIN_CACHE },
