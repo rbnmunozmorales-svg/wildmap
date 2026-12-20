@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { createClient } from '@/lib/supabase/client'
 import { TRAS_ENTRAR } from '@/lib/rutas'
+import { MENSAJE_SIN_ACCESO } from '@/features/acceso/mensajes'
 
 /**
  * Google Sign-In con flujo "ID Token" (Google Identity Services + Supabase
@@ -75,7 +76,9 @@ export function GoogleSignInButton({
           token: response.credential,
         })
         if (authError) {
-          setError(authError.message)
+          // Altas cerradas: Google de alguien sin cuenta. Mismo aviso que la puerta.
+          const cerrado = authError.code === 'signup_disabled' || /signups not allowed/i.test(authError.message)
+          setError(cerrado ? MENSAJE_SIN_ACCESO : authError.message)
           setLoading(false)
           return
         }

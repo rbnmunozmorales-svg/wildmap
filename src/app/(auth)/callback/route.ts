@@ -42,6 +42,17 @@ export async function GET(request: NextRequest) {
 
   const origin = resolvePublicOrigin(request)
 
+  // ALTAS CERRADAS EN SUPABASE: un Google que no tiene cuenta vuelve aquí
+  // con error_code=signup_disabled. Si acaba de comprar, su cuenta está
+  // a punto de crearse (aviso de Whop): que vuelva a pulsar en unos segundos.
+  if (searchParams.get('error_code') === 'signup_disabled') {
+    return NextResponse.redirect(
+      esperandoCompra(request.cookies, 0)
+        ? `${origin}/acceso?desde=compra&pronto=1`
+        : `${origin}/login?error=sin_acceso`,
+    )
+  }
+
   if (code) {
     const supabase = await createClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
