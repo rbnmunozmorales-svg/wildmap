@@ -39,7 +39,7 @@ const BONUS_INFO = [
 // simulador (el marcador con el botón de play). Pon aquí el enlace de
 // YouTube (o el id) o la URL de un .mp4 y la academia lo reproduce.
 const VIDEOS = {
-  bienvenida: null,                 // el botón se activa al terminar este vídeo
+  bienvenida: 'https://wfhrdfgjglwgumpdspuf.supabase.co/storage/v1/object/public/wildmap/intensivo/videos/bienvenida-9a8c97f3563b5f5588fe911f.mp4', // 1080p, 7:50; el botón se activa al terminar
   clases: {},                       // '0-0': semana 1, clase 1 …
   directos: {},                     // 0: grabación del Directo 1 …
   aura: {},                         // '2027-02-03': grabación de ese miércoles
