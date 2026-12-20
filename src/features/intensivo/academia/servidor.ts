@@ -42,6 +42,10 @@ async function piezas() {
 export interface DatosAcademia {
   uid: string
   nombre: string
+  /** para la ficha de arriba a la derecha */
+  nombreCompleto: string
+  email: string
+  foto: string | null
   programa: string | null
   admin: boolean
   /** clave → valor, tal cual lo guardó el simulador. null si no se pudo leer. */

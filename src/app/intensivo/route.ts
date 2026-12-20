@@ -33,9 +33,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/acceso', request.url))
   }
 
-  const [estadoR, perfilR] = await Promise.all([
+  const [estadoR, perfilR, fichaR] = await Promise.all([
     supabase.from('intensivo_estado').select('clave, valor').eq('usuario_id', user.id),
     supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
+    // la misma foto que en 11.10K (la de su ficha de Los Salvajes), si la tiene
+    supabase.from('fichas_salvajes').select('foto_url').eq('id', user.id).maybeSingle(),
   ])
 
   const sinTabla = !!estadoR.error && /intensivo_estado|42P01|PGRST205/i.test(
@@ -67,6 +69,9 @@ export async function GET(request: NextRequest) {
   const html = await htmlAcademia({
     uid: user.id,
     nombre,
+    nombreCompleto: completo || nombre,
+    email: user.email ?? '',
+    foto: (fichaR.data?.foto_url as string | null | undefined) || null,
     programa: sello.p,
     admin: sello.a,
     estado,

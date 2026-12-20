@@ -144,3 +144,121 @@
     }
   } catch (e) {}
 })()
+
+/* ===================================================================
+ * LA FICHA DEL ALUMNO, ARRIBA A LA DERECHA (como en WildMap 11.10K).
+ *
+ * La misma idea que el Retrato de 11.10K (shared/components/layout/
+ * Retrato.tsx): su foto o su inicial, y al pasar por encima (o tocar,
+ * en el móvil) su nombre, su programa, Ajustes y Cerrar sesión. Aquí con
+ * el traje de la academia: blanco y oro metalizado.
+ *
+ * Vive en el puente y no en el simulador, para que el traspaso de cada
+ * noche no la borre.
+ * =================================================================== */
+;(function () {
+  var D = (window.WM && WM.datos) || window.__WM || {}
+  if (!D.uid) return
+  var ac = document.getElementById('academia')
+  var main = ac && ac.querySelector('.main')
+  if (!main) return
+
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+    })
+  }
+  var nombre = D.nombreCompleto || D.nombre || 'Salvaje'
+  var inicial = (nombre.trim()[0] || 'S').toUpperCase()
+  var plan = D.admin ? 'Administrador' : D.programa === 'intensivo' ? 'Intensivo Salvaje'
+    : D.programa === '11.100k' ? '11.100K' : '11.10K'
+
+  var css = document.createElement('style')
+  css.textContent = [
+    '#academia .main{position:relative}',
+    '.wm-ret{position:absolute;top:22px;right:30px;z-index:60;font-family:Poppins,system-ui,sans-serif}',
+    '.wm-ret.en-movil{position:relative;top:auto;right:auto;margin-left:auto;margin-right:12px}',
+    '.wm-ret-bot{width:40px;height:40px;border-radius:50%;padding:2px;border:0;cursor:pointer;background:var(--oro-grad);box-shadow:0 6px 16px -6px rgba(200,160,60,.55);display:block}',
+    '.wm-ret-bot span{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:15px}',
+    '.wm-ret-bot span b{background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}',
+    '.wm-ret-bot img{width:100%;height:100%;object-fit:cover}',
+    '.wm-ret-menu{position:absolute;right:0;top:50px;width:236px;background:#fff;border-radius:14px;border:1px solid rgba(200,168,74,.35);box-shadow:0 18px 40px -14px rgba(60,45,10,.28);overflow:hidden;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s ease,transform .16s ease}',
+    '.wm-ret.abierto .wm-ret-menu{opacity:1;transform:none;pointer-events:auto}',
+    '.wm-ret-cab{padding:14px 16px 12px;border-bottom:1px solid rgba(200,168,74,.22)}',
+    '.wm-ret-cab p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.wm-ret-cab .n{font-size:13.5px;font-weight:600;color:#1f1a10}',
+    '.wm-ret-cab .p{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}',
+    '.wm-ret-it{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 16px;font:400 13px Poppins,system-ui,sans-serif;color:#3a3122;cursor:pointer}',
+    '.wm-ret-it:hover{background:#fbf6e9;color:#1f1a10}',
+    '.wm-ret-sep{border-top:1px solid rgba(200,168,74,.22)}',
+    '.wm-aj{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(30,24,10,.35);backdrop-filter:blur(4px);padding:18px}',
+    '.wm-aj.abierto{display:grid}',
+    '.wm-aj-caja{position:relative;width:100%;max-width:400px;background:#fff;border-radius:18px;padding:26px 24px 22px;box-shadow:0 30px 70px -20px rgba(40,30,5,.45);border:1px solid rgba(200,168,74,.3);font-family:Poppins,system-ui,sans-serif}',
+    '.wm-aj-caja h2{font-size:20px;margin:0 0 4px}',
+    '.wm-aj-caja .sub{font-size:12.5px;color:#7a6e58;margin:0 0 18px}',
+    '.wm-aj-fila{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid rgba(200,168,74,.2);font-size:13px}',
+    '.wm-aj-fila span:first-child{color:#8a7d63}',
+    '.wm-aj-fila span:last-child{font-weight:500;color:#1f1a10;text-align:right;word-break:break-all}',
+    '.wm-aj-acc{display:grid;gap:10px;margin-top:18px}',
+    '.wm-aj-acc a{text-align:center}',
+    '.wm-aj-ayuda{font-size:12px;color:#8a7d63;text-align:center;margin:16px 0 0}',
+    '.wm-aj-ayuda a{color:#9a7018}',
+    '.wm-aj-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:22px;line-height:1;color:#9a8b6a;cursor:pointer}',
+  ].join('\n')
+  document.head.appendChild(css)
+
+  var r = document.createElement('div')
+  r.className = 'wm-ret'
+  r.innerHTML =
+    '<button type="button" class="wm-ret-bot" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(nombre) + '"><span>' +
+      (D.foto ? '<img src="' + esc(D.foto) + '" alt="">' : '<b>' + esc(inicial) + '</b>') + '</span></button>' +
+    '<div class="wm-ret-menu" role="menu">' +
+      '<div class="wm-ret-cab"><p class="n">' + esc(nombre) + '</p><p class="p">' + esc(plan) + '</p></div>' +
+      '<button type="button" class="wm-ret-it" data-ret="ajustes" role="menuitem">Ajustes</button>' +
+      '<form method="post" action="/acceso/salir" class="wm-ret-sep"><button type="submit" class="wm-ret-it" role="menuitem">Cerrar sesión</button></form>' +
+    '</div>'
+
+  // Ajustes: lo que de verdad puede tocar, sin pantallas de 11.10K
+  var aj = document.createElement('div')
+  aj.className = 'wm-aj'
+  aj.innerHTML =
+    '<div class="wm-aj-caja" role="dialog" aria-modal="true" aria-label="Ajustes">' +
+      '<button type="button" class="wm-aj-x" aria-label="Cerrar">×</button>' +
+      '<h2>Ajustes</h2><p class="sub">Tu cuenta del Intensivo Salvaje.</p>' +
+      '<div class="wm-aj-fila"><span>Nombre</span><span>' + esc(nombre) + '</span></div>' +
+      '<div class="wm-aj-fila"><span>Correo</span><span>' + esc(D.email || '') + '</span></div>' +
+      '<div class="wm-aj-fila"><span>Programa</span><span>' + esc(plan) + '</span></div>' +
+      '<div class="wm-aj-acc">' +
+        '<a class="btn btn-gold" href="/update-password">Cambiar mi contraseña</a>' +
+        '<a class="btn btn-linea" href="/acceso">Ir a Acceso exclusivo</a>' +
+      '</div>' +
+      '<p class="wm-aj-ayuda">¿Algo más? Escribe a <a href="mailto:rubenm@emprendimientosalvaje.com">rubenm@emprendimientosalvaje.com</a></p>' +
+    '</div>'
+  document.body.appendChild(aj)
+
+  var bot = r.querySelector('.wm-ret-bot'), reloj = null
+  function abrir() { clearTimeout(reloj); r.classList.add('abierto'); bot.setAttribute('aria-expanded', 'true') }
+  function cerrar(ya) {
+    clearTimeout(reloj)
+    var fn = function () { r.classList.remove('abierto'); bot.setAttribute('aria-expanded', 'false') }
+    if (ya) fn(); else reloj = setTimeout(fn, 180)   // el mismo respiro que en 11.10K
+  }
+  var puntero = matchMedia('(hover:hover) and (pointer:fine)')
+  r.addEventListener('mouseenter', function () { if (puntero.matches) abrir() })
+  r.addEventListener('mouseleave', function () { if (puntero.matches) cerrar() })
+  bot.addEventListener('click', function (e) { e.stopPropagation(); r.classList.contains('abierto') ? cerrar(true) : abrir() })
+  document.addEventListener('click', function (e) { if (!r.contains(e.target)) cerrar(true) })
+  r.querySelector('[data-ret="ajustes"]').addEventListener('click', function () { cerrar(true); aj.classList.add('abierto') })
+  aj.addEventListener('click', function (e) { if (e.target === aj || e.target.classList.contains('wm-aj-x')) aj.classList.remove('abierto') })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { aj.classList.remove('abierto'); cerrar(true) } })
+
+  // escritorio: arriba a la derecha de la página; móvil: en la barra de arriba, junto al menú
+  var movil = matchMedia('(max-width:860px)')
+  function colocar() {
+    var barra = main.querySelector('.top-movil'), menu = barra && barra.querySelector('#menu')
+    if (movil.matches && barra) { r.classList.add('en-movil'); barra.insertBefore(r, menu) }
+    else { r.classList.remove('en-movil'); main.insertBefore(r, main.firstChild) }
+  }
+  colocar()
+  if (movil.addEventListener) movil.addEventListener('change', colocar)
+})()
