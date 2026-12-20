@@ -124,6 +124,8 @@ function pintarCamino(){
     return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.getDate()} ${m(b)}` : `${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)}`; };
   const tarj = k => camTarjeta(P[k], k === n, k === nb);
   const finDisipa = puedeAplicar() && !camNie.fin; if (puedeAplicar()) camNie.fin = true;
+  // la entrada animada solo la primera vez: al repintar (marcar, contador, girar) no se relanza
+  el.classList.toggle('sin-entrada', el.dataset.pintado === '1'); el.dataset.pintado = '1';
   el.innerHTML = `${camCima(P)}${camSiguiente(P)}
     <div class="cm-tit"><h3>Continúa tu camino</h3><span>30 dic – 31 ene</span></div>
     <div class="cm-ruta"><i class="cm-oro"></i>
@@ -143,13 +145,16 @@ function pintarCamino(){
   P.forEach(p => { if (p.hecho) camSel[camClave(p)] = true; });
   camOn().forEach((o, k) => { if (o) camEst[k] = true; });
   camGuarda();
-  camOro();
+  camOro(); setTimeout(camOro, 1300);
 }
 // la cuenta atrás corre sola
-setInterval(() => document.querySelectorAll('#camino [data-cuenta]').forEach(e => {
-  const t = camCuenta(e.dataset.cuenta); if (!t) return pintarCamino();
-  if (e.tagName === 'B') e.textContent = t; else e.lastChild.textContent = t;
-}), 30000);
+setInterval(() => { let rehacer = false;
+  document.querySelectorAll('#camino [data-cuenta]').forEach(e => {
+    const t = camCuenta(e.dataset.cuenta); if (!t){ rehacer = true; return; }
+    if (e.tagName === 'B') e.textContent = t; else e.lastChild.textContent = t;
+  });
+  if (rehacer) pintar();
+}, 30000);
 // la línea de oro llega hasta el último paso hecho o hasta «Estás aquí»
 function camOro(){
   const ruta = document.querySelector('#camino .cm-ruta'); if (!ruta) return;

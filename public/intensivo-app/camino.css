@@ -246,3 +246,6 @@ svg .e3{opacity:0}
 
 /* Móvil: sin desenfoques animados, que en iPhone dan tirones al hacer scroll */
 @media (max-width:760px){.cm-bruma i{animation:none}.cm-semana.niebla .cm-paso,.cm-semana.niebla .cm-final{filter:none;opacity:.55}}
+
+/* Repintados: sin volver a animar la entrada (si no, toda la ruta desaparece y reaparece) */
+#camino.sin-entrada :is(.cm-paso,.cm-sig,.cm-cima-est,.cm-oro,.cm-final){animation:none}

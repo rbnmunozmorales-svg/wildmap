@@ -69,23 +69,33 @@
   }
 
   // la clase abierta de una semana
-  // Volver a pintar (marcar una clase, girar el móvil…) no relanza las
-  // entradas del camino: los bloques se quedaban en blanco y reaparecían.
-  // Solo las de entrada; las que celebran algo (estrella, sello, semana que
-  // se abre) siguen sonando.
-  var ENTRADAS = { cmSube: 1, cmTraza: 1, cmLlena: 1, cmAnillo: 1 }
-  function sinEntradas() {
-    if (!document.getAnimations) return
-    document.getAnimations().forEach(function (a) {
-      if (a.animationName && ENTRADAS[a.animationName] && a.playState !== 'finished') {
-        try { a.finish() } catch (e) {}
-      }
-    })
+  // «Marcar vista» (o cualquier repintado) con el vídeo de la clase
+  // sonando: el simulador rehace la clase entera y el vídeo volvía a
+  // empezar. Si es la misma clase y ya tiene su vídeo puesto, el simulador
+  // pinta en una copia escondida y aquí se cambia todo MENOS la pantalla
+  // del vídeo, que no sale nunca de la página (sacar un reproductor de
+  // YouTube de la página lo reinicia).
+  function pintarSinTocarVideo(self, args) {
+    var fa = document.getElementById('fase')
+    var vid = fa && fa.querySelector('.repro > .pantalla-vid.wm-con-video')
+    if (!vid || fa.dataset.clave !== faseElegida + '-' + claseElegida) return false
+    var copia = document.createElement('div')
+    copia.hidden = true; copia.dataset.clave = fa.dataset.clave
+    fa.removeAttribute('id'); copia.id = 'fase'
+    fa.parentNode.insertBefore(copia, fa)
+    try { pintar0.apply(self, args) } finally { copia.remove(); fa.id = 'fase' }
+    var viejo = vid.parentNode, nuevo = copia.querySelector('.repro')
+    if (!nuevo) { fa.innerHTML = copia.innerHTML; return true }
+    Array.prototype.slice.call(viejo.children).forEach(function (c) { if (c !== vid) c.remove() })
+    Array.prototype.slice.call(nuevo.children).forEach(function (c) { if (!c.classList.contains('pantalla-vid')) viejo.appendChild(c) })
+    Array.prototype.slice.call(fa.children).forEach(function (c) { if (c !== viejo) c.remove() })
+    Array.prototype.slice.call(copia.children).forEach(function (c) { if (c !== nuevo) fa.appendChild(c) })
+    return true
   }
   var pintar0 = window.pintar
   window.pintar = function () {
+    if (pintarSinTocarVideo(this, arguments)) return
     pintar0.apply(this, arguments)
-    sinEntradas()
     try { ponVideo(document.querySelector('#fase .pantalla-vid'), (V.clases || {})[faseElegida + '-' + claseElegida]) } catch (e) {}
   }
   // un extra, un bonus o la grabación de un directo

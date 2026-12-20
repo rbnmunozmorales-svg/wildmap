@@ -686,9 +686,29 @@ body.oscuro #vista-parada .sig-clase{color:#e3c27a}
 <link rel="stylesheet" href="reto1.css?v=59">
 <link rel="stylesheet" href="historia.css?v=1">
 <link rel="stylesheet" href="wins.css?v=5">
-<link rel="stylesheet" href="camino.css?v=13">
+<link rel="stylesheet" href="camino.css?v=14">
 <link rel="stylesheet" href="menu-pergamino.css?v=15">
 <link rel="stylesheet" href="antes.css?v=9">
+
+<style>
+/* Revisión móvil 20 dic: menos trabajo para el iPhone al hacer scroll */
+.fondo-lujo i{animation-play-state:paused}
+body.oscuro .fondo-lujo i{animation-play-state:running}
+.panel .hoja{max-height:min(86svh,820px);overscroll-behavior:contain}
+.panel .velo{touch-action:none}
+.lado nav{overscroll-behavior:contain}
+@media (max-width:760px){
+  .fondo-lujo i{animation:none!important}
+  .fondo-lujo i:nth-child(-n+3){filter:blur(40px)}
+  .ap-pop{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background:rgba(3,10,6,.62);opacity:0;transition:opacity .5s}
+  .ap-pop.ve{opacity:1}
+  .ap-carta{filter:none!important}
+  .cm-estrellas.heroe i,.cm-ico-k{animation:none}
+  .lado:not(.abierto) .it.act::before{animation-play-state:paused}
+}
+/* iOS amplía la pantalla al escribir en campos de menos de 16 px */
+@media (max-width:860px){.entrega textarea,#wn-txt,.wn-invita #wn-inv-txt{font-size:16px}}
+</style>
 </head>
 <body>
 
@@ -954,7 +974,8 @@ function pintar(){
   const fe = FASES[faseElegida];
   if (claseElegida === null || claseElegida >= fe.items.length) { const k2 = fe.items.findIndex((_,j)=>!vistas[faseElegida+'-'+j]); claseElegida = k2 < 0 ? 0 : k2; }
   const ce = fe.items[claseElegida], cv = vistas[faseElegida+'-'+claseElegida], hay = claseElegida < fe.items.length-1;
-  document.getElementById('fase').innerHTML = `
+  const faEl = document.getElementById('fase'), claveFase = faseElegida+'-'+claseElegida, mismaClase = faEl.dataset.clave === claveFase; faEl.dataset.clave = claveFase;
+  faEl.innerHTML = `
     <div class="repro">
       <div class="pantalla-vid"><span class="play"><svg width="26" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="#1a1200"/></svg></span></div>
       <div class="info-clase">
@@ -965,7 +986,9 @@ function pintar(){
     ${retoBloque(faseElegida)}
     <div class="cab"><div><span class="eti">Semana ${faseElegida+1} · Aprender</span><h3>${NOMBRES[faseElegida]}</h3></div><span class="cuantas">${vistasDe(faseElegida)}/${fe.items.length}</span></div>
     ${fe.items.map((c,j)=>{ const v = vistas[faseElegida+'-'+j]; const reto = /^RETO/i.test(c.x);
-      return `<button class="clase ${v?'vista':''} ${reto?'reto':''} ${j===claseElegida?'activa':''}" data-clase="${faseElegida}-${j}"><span class="n">${v?'✓':j+1}</span><span class="t">${reto?'<b>RETO</b>'+c.x.replace(/^RETO\s*\d*:?\s*/i,''):c.x}</span><span class="ver">${j===claseElegida?'Viendo':''}</span></button>`; }).join('')}`;
+      return `<button class="clase ${v?'vista':''} ${reto?'reto':''} ${j===claseElegida?'activa':''}" data-clase="${faseElegida}-${j}"><span class="n">${v?'✓':j+1}</span><span class="t">${reto?'<b>RETO</b>'+c.x.replace(/^RETO\s*\d*:?\s*/i,''):c.x}</span><span class="ver">${j===claseElegida?'Viendo':''}</span></button>`;
+    }).join('')}`;
+  if (mismaClase) faEl.querySelector('.pantalla-vid')?.style.setProperty('animation','none');
 
   document.getElementById('n-extras').textContent = EXTRAS_INFO.length;
   document.getElementById('n-bonus').textContent = BONUS_INFO.length;
@@ -978,6 +1001,7 @@ function pintar(){
 
 let vistaActual = 'camino';
 function mostrar(v){
+  if (v === 'camino' && vistaActual !== 'camino') document.getElementById('camino')?.classList.remove('sin-entrada');
   vistaActual = v; document.getElementById('panel').classList.remove('abierto');
   const ini = v === 'camino';
   document.getElementById('vista-inicio').hidden = !ini;
@@ -1553,12 +1577,12 @@ document.addEventListener('click', ev => {
   const cu = t.closest('[data-curso]'); if (cu){ const [v,i]=cu.dataset.curso.split('-'); const ex=v==='extras'; const nom = ex ? EXTRAS_INFO[+i].t : BONUS_INFO[+i].t; const lec = ex ? null : BONUS_INFO[+i].lecciones;
     if (cu.classList.contains('bloq')) { bloqueo(ex?'Extra':'Bonus', nom, ex?'2026-12-30':bonusAbre(+i)); return; }
     abrirCurso(cu, v, +i); return; }
-  const an = t.closest('[data-ancla]'); if (an){ if (vistaActual!=='camino') mostrar('camino'); document.getElementById('lado').classList.remove('abierto'); document.getElementById(an.dataset.ancla).scrollIntoView({behavior:'smooth'}); return; }
+  const an = t.closest('[data-ancla]'); if (an){ if (vistaActual!=='camino') mostrar('camino'); document.getElementById('lado').classList.remove('abierto'); document.getElementById(an.dataset.ancla)?.scrollIntoView({behavior:'smooth'}); return; }
   const fa = t.closest('[data-fase]'); if (fa){ const i=+fa.dataset.fase; if(!abierta(i)){ bloqueo(`Semana ${i+1}`, NOMBRES[i], ABRE[i], `Con el ${DIRECTOS[i].n}.`); return;} faseElegida=i; claseElegida=null; if (fa.matches('#paradas .curso')) { abrirSemana(fa, i); return; } pintar(); mostrar('parada'); return; }
   const cl = t.closest('[data-clase]'); if (cl){ const [i,j]=cl.dataset.clase.split('-').map(Number); faseElegida=i; claseElegida=j; pintar(); if(vistaActual!=='parada') mostrar('parada'); else document.querySelector('.repro').scrollIntoView({behavior:'smooth',block:'start'}); return; }
   const dt = t.closest('[data-det]'); if (dt){ detalle.k=+dt.dataset.det; pintarDetalle(); document.getElementById('vista-detalle').scrollIntoView({behavior:'smooth'}); return; }
   if (t.closest('[data-terminar]')){ const k = detalle.v+'-'+detalle.i; terminados[k] = !terminados[k]; guardarTerm(); pintarTerm(); return; }
-  const mk = t.closest('[data-marcar]'); if (mk){ vistas[mk.dataset.marcar]=!vistas[mk.dataset.marcar]; guardar(); pintar(); return; }
+  const mk = t.closest('[data-marcar]'); if (mk){ if (Date.now() < (window._marcaHasta||0)) return; window._marcaHasta = Date.now()+600; vistas[mk.dataset.marcar]=!vistas[mk.dataset.marcar]; guardar(); pintar(); return; }
   if (t.closest('[data-extras]')){ if(!abierta(1)) return; panel(`<span class="eti">Extras</span><h3>Plantillas y guías de apoyo</h3><p>Úsalas cuando las necesites.</p>${EXTRAS.items.map(x=>`<div class="clase"><span class="n">+</span><span class="t">${x.x}</span><span class="ver">Abrir</span></div>`).join('')}`); return; }
   const bo = t.closest('[data-bonus]'); if (bo){ const x = BONUS.items[+bo.dataset.bonus].x; panel(`<span class="eti">Bonus desbloqueado</span><h3>${x.replace(/\s*\(.*\)/,'')}</h3><div class="vid"><span><svg width="20" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="#F9CB85"/></svg></span></div><p>Tu regalo por entrar en esta edición.</p>`); return; }
 });
@@ -1612,7 +1636,7 @@ if (/[?&]desde=acceso/.test(location.search) && document.getElementById('academi
 <script src="marca.js?v=13"></script>
 <script src="historia.js?v=1"></script>
 <script src="wins.js?v=6"></script>
-<script src="camino.js?v=19"></script>
+<script src="camino.js?v=20"></script>
 <script src="antes.js?v=10"></script>
 <script src="wildmap-fin.js?v=@@V@@"></script>
 </body>
