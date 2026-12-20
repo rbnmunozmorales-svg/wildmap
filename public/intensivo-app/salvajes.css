@@ -44,3 +44,8 @@
 /* en el menú, separada de «Comparte tus wins»: es una pestaña tuya, no del alumno */
 .lado .it.it-salvajes{margin-top:26px;position:relative}
 .lado .it.it-salvajes::before{content:"";position:absolute;left:14px;right:14px;top:-14px;height:1px;background:linear-gradient(90deg,rgba(184,145,42,0),rgba(184,145,42,.35),rgba(184,145,42,0))}
+
+/* título de la pestaña: SALVAJES grande, verde metalizado */
+.sv-cab h1.sv-titulo{font-size:clamp(40px,9vw,64px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.05;margin:0;
+  background:linear-gradient(100deg,#0f3b37 0%,#2f7a72 22%,#8fd3c3 42%,#e4fbf4 50%,#5fae9e 60%,#1f5f58 80%,#0f3b37 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}

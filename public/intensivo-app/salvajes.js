@@ -6,20 +6,20 @@
      (window.__WM.admin) y los datos llegan de /api/intensivo/salvajes,
      con la forma [{nombre, email, alta, estado:{'is-compra-v1':…,
      'is-estrellas':…, 'is-bienvenida':…}}].
-   · En el simulador: se ve siempre, con el registro real de la prueba
-     de Anha del 20 dic 2026 como ejemplo (nada inventado).
+   · En el simulador: se ve siempre, con una ficha de ejemplo marcada como tal
+     (este archivo es público en WildMap: nunca datos reales aquí).
    ========================================================= */
 const SAL_ES_WM = !!window.__WM;
 const SAL_ADMIN = SAL_ES_WM ? !!window.__WM.admin : true;
-// En WildMap no lleva ejemplo: este archivo es público y los datos
-// solo llegan, al admin, desde /api/intensivo/salvajes.
+// En WildMap no lleva ejemplo: los datos solo llegan, al admin,
+// desde /api/intensivo/salvajes.
 const SAL_EJEMPLO = [];
 let salDatos = SAL_ES_WM ? null : SAL_EJEMPLO, salError = '', salBusca = '', salAbierto = null;
 
 const salE = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const salNombre = n => String(n || '').trim().toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
   .replace(/\s(De|Del|La|Las|Los|Y)(?=\s)/g, m => m.toLowerCase());
-const salIni = n => salNombre(n).split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('') || '·';
+const salIni = n => salNombre(n).split(/\s+/).filter(w => w && !/^(de|del|la|las|los|y)$/i.test(w)).slice(0, 2).map(x => x[0]).join('') || '·';
 const salFecha = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('es-ES', {day: 'numeric', month: 'short'}); };
 const salPreg = () => (typeof AN_PREG !== 'undefined' ? AN_PREG : []);
 
@@ -43,7 +43,7 @@ async function salCargar(){
 
 function pintarSalvajes(){
   const el = document.getElementById('vista-salvajes'); if (!el || !SAL_ADMIN) return;
-  if (salDatos === null){ el.innerHTML = `<div class="sv-cab"><span class="eti">Salvajes</span><h1>Cargando…</h1></div>`; salCargar(); return; }
+  if (salDatos === null){ el.innerHTML = `<div class="sv-cab"><h1 class="sv-titulo">Salvajes</h1><p>Cargando…</p></div>`; salCargar(); return; }
   const lista = salDatos.slice().sort((a, b) => String(b.alta).localeCompare(String(a.alta)));
   const q = salBusca.trim().toLowerCase();
   const vis = q ? lista.filter(p => (p.nombre + ' ' + p.email).toLowerCase().includes(q)) : lista;
@@ -51,9 +51,7 @@ function pintarSalvajes(){
   const nForm = res.filter(r => r.formulario).length, nBien = res.filter(r => r.bienvenida).length;
   el.innerHTML = `
     <div class="sv-cab">
-      <span class="eti">Salvajes</span>
-      <h1>Los que van entrando</h1>
-      <p>Solo tú ves esta pestaña.${SAL_ES_WM ? '' : ' En el simulador se ve la prueba de Anha como ejemplo.'}</p>
+      <h1 class="sv-titulo">Salvajes</h1>
     </div>
     <div class="sv-cifras">
       <div><b>${lista.length}</b><span>${lista.length === 1 ? 'salvaje' : 'salvajes'}</span></div>
