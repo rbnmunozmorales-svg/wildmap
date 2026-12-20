@@ -58,6 +58,9 @@ export async function admitir(nombre: string, email: string, programaPedido?: st
   if (llave.id) {
     // El camino de 11.10K solo a quien es de 11.10K: el Intensivo vive
     // en su academia y no necesita lanzamiento.
+    // Primero su perfil: hoy nada lo crea al nacer la cuenta (no hay
+    // disparador en auth.users) y sin él lo de abajo no se guarda.
+    await asegurarPerfil(llave.id, limpio, nombre.trim(), programa, base, clave)
     if (!intensivo) await prepararSuCamino(llave.id, nombre.trim(), base, clave)
     await fijarPrograma(llave.id, programa, base, clave)
     await asegurarFicha(llave.id, nombre.trim(), limpio, programa)
@@ -81,6 +84,47 @@ export async function admitir(nombre: string, email: string, programaPedido?: st
 
   revalidatePath('/admision')
   return { ok: true }
+}
+
+/**
+ * SU PERFIL, AL NACER.
+ *
+ * `handle_new_user` existe en la base de datos pero ningún disparador lo
+ * llama (comprobado el 20 dic 2026): una cuenta recién invitada nace sin
+ * fila en `profiles`. Sin ella, `prepararSuCamino` y `fijarPrograma`
+ * actualizan cero filas y la persona se queda dando vueltas en la
+ * bienvenida. Aquí se crea, sin pisar uno que ya exista.
+ *
+ * Si la columna `programa` aún no existe (migración sin aplicar), se
+ * reintenta sin ella: el programa se deduce entonces de su ficha.
+ */
+async function asegurarPerfil(
+  usuario: string,
+  email: string,
+  nombre: string,
+  programa: Programa,
+  base: string,
+  clave: string,
+) {
+  const crear = (fila: Record<string, unknown>) =>
+    fetch(`${base}/rest/v1/profiles`, {
+      method: 'POST',
+      headers: {
+        apikey: clave,
+        Authorization: `Bearer ${clave}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=ignore-duplicates,return=minimal',
+      },
+      body: JSON.stringify(fila),
+    })
+  try {
+    const fila = { id: usuario, email, full_name: nombre }
+    let r = await crear({ ...fila, programa })
+    if (r.status === 400) r = await crear(fila)
+    if (!r.ok) console.error(`[admision] perfil sin crear: ${r.status} ${await r.text()}`)
+  } catch (e) {
+    console.error('[admision] perfil sin crear', e)
+  }
 }
 
 /**
