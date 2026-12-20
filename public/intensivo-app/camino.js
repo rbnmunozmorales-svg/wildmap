@@ -56,7 +56,7 @@ function camTarjeta(p, aqui, cuenta){
   let ico, eti, tit, extra = '', chip;
   if (p.k === 'bien'){
     ico = `<span class="cm-ico"><img src="assets/sello-is.webp" alt=""></span>`;
-    eti = 'Vídeo'; tit = 'Bienvenida: esto es lo que sucederá ahora';
+    eti = 'Vídeo'; tit = 'Vídeo de Bienvenida'; extra = '<em class="cm-sub">Esto es lo que sucederá ahora</em>';
   } else if (p.k === 'dir'){
     const d = DIRECTOS[p.i];                                  // la misma miniatura que en Formación Intensiva
     ico = `<span class="cm-ico cm-ico-dir"><img src="assets/cursos/${ICONOS[p.i].ico}" alt=""></span>`;
@@ -89,7 +89,7 @@ function camSiguiente(P){
   }
   const p = P[n];
   let img, tit, sub, bt;
-  if (p.k === 'bien'){ img = 'assets/sello-is.webp'; tit = 'Bienvenida: esto es lo que sucederá ahora'; sub = 'Empieza aquí'; bt = 'Empezar'; }
+  if (p.k === 'bien'){ img = 'assets/sello-is.webp'; tit = 'Vídeo de Bienvenida'; sub = 'Esto es lo que sucederá ahora'; bt = 'Empezar'; }
   else if (p.k === 'dir'){
     const d = DIRECTOS[p.i], esHoy = r1Hoy() === d.f;
     img = `assets/cursos/${ICONOS[p.i].ico}`; tit = `Directo · ${NOMBRES[p.i]}`;
@@ -170,7 +170,7 @@ new ResizeObserver(() => camOro()).observe(document.getElementById('camino') || 
 function camAbrir(k, i){
   if (k === 'bien'){
     const v = !!vistas['0-0'];
-    panel(`<span class="eti">Empieza aquí</span><h3>Bienvenida: esto es lo que sucederá ahora</h3><div class="vid"><span><svg width="20" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="#F9CB85"/></svg></span></div>
+    panel(`<span class="eti">Empieza aquí</span><h3>Vídeo de Bienvenida</h3><p class="sub-tit">Esto es lo que sucederá ahora</p><div class="vid"><span><svg width="20" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="#F9CB85"/></svg></span></div>
       ${v ? '<p>Ya la has visto. Tu siguiente paso te espera en el camino.</p>' : '<button class="btn btn-gold cm-ok" data-cam-ok="bien">He visto la bienvenida</button>'}`);
     return;
   }
