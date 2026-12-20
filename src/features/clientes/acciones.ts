@@ -111,7 +111,7 @@ export async function reenviarALosQueFaltan(): Promise<{
   return { ok: true, enviadas, fallos }
 }
 
-export async function enviarAdmision(id: string) {
+export async function enviarAdmision(id: string, programa?: string) {
   const supabase = await createClient()
   const {
     data: { user },
@@ -127,7 +127,7 @@ export async function enviarAdmision(id: string) {
   if (!cliente) return { ok: false, error: 'No encuentro esa ficha' }
   if (cliente.usuario_id) return { ok: false, error: 'Ya tiene acceso' }
 
-  const r = await admitir(cliente.nombre, cliente.email)
+  const r = await admitir(cliente.nombre, cliente.email, programa)
   if (!r.ok) return r
 
   // Su cuenta ya existe: la buscamos por correo para dejarla atada.

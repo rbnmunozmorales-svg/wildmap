@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { admitir, reenviarLlave } from '../acciones'
+import { PROGRAMA_POR_DEFECTO, type Programa } from '@/features/intensivo/programa'
 import type { Salvaje } from '../servicio'
 
 const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
@@ -22,13 +23,14 @@ export function Admision({
 }) {
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
+  const [programa, setPrograma] = useState<Programa>(PROGRAMA_POR_DEFECTO)
   const [aviso, setAviso] = useState<{ tipo: 'bien' | 'mal'; texto: string } | null>(null)
   const [trabajando, empezar] = useTransition()
 
   const enviar = () =>
     empezar(async () => {
       setAviso(null)
-      const r = await admitir(nombre, email)
+      const r = await admitir(nombre, email, programa)
       if (r.ok) {
         setAviso({ tipo: 'bien', texto: `${nombre.split(' ')[0]} ya tiene su llave en el correo` })
         setNombre('')
@@ -84,6 +86,18 @@ export function Admision({
               placeholder="el que usa de verdad"
               className="mt-2 w-full rounded-lg border border-neutral-200 bg-off-white px-3.5 py-2.5 text-[14px] text-neutral-900 outline-none transition-colors focus:border-salvaje focus:bg-cream"
             />
+          </label>
+          {/* A qué programa entra: decide qué ve dentro y qué correo le llega. */}
+          <label className="block sm:col-span-2">
+            <span className="text-[12.5px] font-bold text-neutral-900">Programa</span>
+            <select
+              value={programa}
+              onChange={(e) => setPrograma(e.target.value as Programa)}
+              className="mt-2 w-full rounded-lg border border-neutral-200 bg-off-white px-3.5 py-2.5 text-[14px] text-neutral-900 outline-none transition-colors focus:border-salvaje focus:bg-cream sm:w-[260px]"
+            >
+              <option value="11.10k">11.10K</option>
+              <option value="intensivo">Intensivo Salvaje</option>
+            </select>
           </label>
         </div>
 

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { soyAdmin } from '@/lib/supabase/admin'
+import { createClient } from '@/lib/supabase/server'
+import { normalizarPrograma, PROGRAMA_POR_DEFECTO, type Programa } from '@/features/intensivo/programa'
 import { sendViaResend } from '@/features/email/services/emailSender'
 import { correoDeAdmision } from './correo'
 import { generarLlave, mandarLlave } from './llave'
@@ -16,8 +18,11 @@ import { generarLlave, mandarLlave } from './llave'
  * Ese dice "You have been invited" en inglés y con su plantilla. Este
  * lo escribe Rubén, sale de su dominio y dice lo que tiene que decir.
  */
-export async function admitir(nombre: string, email: string) {
+export async function admitir(nombre: string, email: string, programaPedido?: string) {
   if (!(await soyAdmin())) return { ok: false, error: 'Solo un administrador admite' }
+  // 11.10K si no se dice otra cosa: así la admisión de siempre sale igual.
+  const programa: Programa = normalizarPrograma(programaPedido) ?? PROGRAMA_POR_DEFECTO
+  const intensivo = programa === 'intensivo'
 
   const limpio = email.trim().toLowerCase()
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(limpio)) {
@@ -34,7 +39,7 @@ export async function admitir(nombre: string, email: string) {
   // La invitación crea la cuenta si no existe. Si ya existe, Supabase
   // responde con error y aquí se traduce a algo que se entiende, en vez
   // de dejar el botón girando.
-  const llave = await generarLlave('invite', limpio, nombre.trim())
+  const llave = await generarLlave('invite', limpio, nombre.trim(), { programa })
   if (!llave.ok || !llave.enlace) {
     const yaEsta = /already been registered|already exists/i.test(llave.error ?? '')
     return {
@@ -51,15 +56,21 @@ export async function admitir(nombre: string, email: string) {
   // es el asistente heredado que le pregunta si es Soñador o Experto.
   // Se lo creamos aquí para que eso no pase nunca.
   if (llave.id) {
-    await prepararSuCamino(llave.id, nombre.trim(), base, clave)
+    // El camino de 11.10K solo a quien es de 11.10K: el Intensivo vive
+    // en su academia y no necesita lanzamiento.
+    if (!intensivo) await prepararSuCamino(llave.id, nombre.trim(), base, clave)
+    await fijarPrograma(llave.id, programa, base, clave)
+    await asegurarFicha(llave.id, nombre.trim(), limpio, programa)
   } else {
     console.error('[admision] la invitación no devolvió identificador')
   }
 
   const envio = await sendViaResend({
     to: limpio,
-    subject: 'Tu plaza en 11.10K está confirmada',
-    html: correoDeAdmision(nombre.trim(), llave.enlace),
+    subject: intensivo
+      ? 'Tu plaza en el Intensivo Salvaje está confirmada'
+      : 'Tu plaza en 11.10K está confirmada',
+    html: correoDeAdmision(nombre.trim(), llave.enlace, false, { programa }),
   })
   if (!envio.success) {
     return {
@@ -70,6 +81,63 @@ export async function admitir(nombre: string, email: string) {
 
   revalidatePath('/admision')
   return { ok: true }
+}
+
+/**
+ * SU PROGRAMA, EN SU PERFIL.
+ *
+ * La base de datos ya lo copia de la invitación al nacer la cuenta; esto
+ * es el cinturón con los tirantes. Si la columna aún no existe (la
+ * migración no está aplicada) falla en silencio: el cierre de acceso lo
+ * deduce entonces de su ficha.
+ */
+async function fijarPrograma(usuario: string, programa: Programa, base: string, clave: string) {
+  try {
+    const r = await fetch(`${base}/rest/v1/profiles?id=eq.${usuario}`, {
+      method: 'PATCH',
+      headers: { apikey: clave, Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ programa }),
+    })
+    if (!r.ok) console.warn(`[admision] programa sin guardar en el perfil: ${r.status}`)
+  } catch (e) {
+    console.warn('[admision] programa sin guardar en el perfil', e)
+  }
+}
+
+/**
+ * SU FICHA EN «TUS CLIENTES», SI NO LA TIENE.
+ *
+ * Desde el cierre de acceso solo entra quien tiene ficha. Quien se
+ * admite desde el panel de Admisión (sin pasar por «Tus clientes») se
+ * quedaría fuera; por eso aquí se le crea, a nombre de quien admite y
+ * ya atada a su cuenta. Si ya existía, no se toca.
+ */
+async function asegurarFicha(usuario: string, nombre: string, email: string, programa: Programa) {
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) return
+    const { data: hay } = await supabase
+      .from('clientes')
+      .select('id')
+      .eq('owner_id', user.id)
+      .ilike('email', email)
+      .maybeSingle()
+    if (hay) return
+    const { error } = await supabase.from('clientes').insert({
+      owner_id: user.id,
+      nombre,
+      email,
+      producto: programa === 'intensivo' ? 'Intensivo Salvaje' : programa === '11.100k' ? '11.100K' : '11.10K',
+      estado: 'admitido',
+      usuario_id: usuario,
+    })
+    if (error) console.error(`[admision] no se pudo crear su ficha: ${error.message}`)
+  } catch (e) {
+    console.error('[admision] no se pudo crear su ficha', e)
+  }
 }
 
 /**

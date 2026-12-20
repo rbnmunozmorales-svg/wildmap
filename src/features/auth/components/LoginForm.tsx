@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { login, resetPassword } from '@/actions/auth'
 import { GoogleAuthButton } from './GoogleAuthButton'
 import { AuthDivider } from './AuthDivider'
+import { MENSAJE_SIN_ACCESO } from '@/features/acceso/mensajes'
 
 /**
  * ENTRAR SIN ESPERAR A UN CORREO.
@@ -40,7 +41,9 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(
     oauthError === 'auth_callback_failed'
       ? 'No se pudo entrar con Google. Prueba con tu correo.'
-      : null,
+      : oauthError === 'sin_acceso'
+        ? MENSAJE_SIN_ACCESO
+        : null,
   )
   const [cargando, setCargando] = useState(false)
   const [enviado, setEnviado] = useState<string | null>(null)
@@ -97,6 +100,13 @@ export function LoginForm() {
 
   return (
     <div className="space-y-5">
+      {/* CIERRE DE ACCESO: entró con un correo que no es de ningún
+          cliente. Arriba y claro, antes que cualquier botón. */}
+      {(oauthError === 'sin_acceso' || error === MENSAJE_SIN_ACCESO) && (
+        <p className="rounded-lg border border-[#e4b5ad] bg-[#fdf3f1] px-4 py-3 text-center text-[13.5px] leading-[1.6] text-[#8c2b1f]">
+          {MENSAJE_SIN_ACCESO}
+        </p>
+      )}
       {/* 1 · GOOGLE, PRIMERO Y SOLO. Catorce de veintidós entran aquí
              con un toque y sin escribir nada. */}
       <GoogleAuthButton />
@@ -143,7 +153,9 @@ export function LoginForm() {
         </button>
       </form>
 
-      {error && <p className="text-center text-[13px] text-[#8c2b1f]">{error}</p>}
+      {error && error !== MENSAJE_SIN_ACCESO && (
+        <p className="text-center text-[13px] text-[#8c2b1f]">{error}</p>
+      )}
 
       {/* 3 · EL ENLACE POR CORREO, el plan C.
              Sigue aquí porque hay quien no tiene contraseña puesta,

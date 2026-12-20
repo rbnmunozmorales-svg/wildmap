@@ -23,7 +23,14 @@ import { correoDeAdmision } from './correo'
  * funciones asíncronas exportadas.
  */
 
-export type TipoLlave = 'invite' | 'recovery'
+export type TipoLlave = 'invite' | 'recovery' | 'magiclink'
+
+export interface OpcionesLlave {
+  /** El programa de la cuenta nueva (solo invitación): lo copia la base de datos a su perfil. */
+  programa?: 'intensivo' | '11.10k' | '11.100k'
+  /** Enlace directo (magiclink): a dónde va al entrar. */
+  next?: string
+}
 
 interface Llave {
   ok: boolean
@@ -55,6 +62,7 @@ export async function generarLlave(
   tipo: TipoLlave,
   email: string,
   nombre?: string,
+  opciones: OpcionesLlave = {},
 ): Promise<Llave> {
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/rest\/v1\/?$/, '')
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -70,7 +78,14 @@ export async function generarLlave(
     body: JSON.stringify({
       type: tipo,
       email: email.trim().toLowerCase(),
-      ...(nombre ? { data: { full_name: nombre.trim() } } : {}),
+      ...(nombre || opciones.programa
+        ? {
+            data: {
+              ...(nombre ? { full_name: nombre.trim() } : {}),
+              ...(opciones.programa ? { programa: opciones.programa } : {}),
+            },
+          }
+        : {}),
       // Supabase lo exige aunque nosotros no usemos su `action_link`.
       redirect_to: `${SITIO}/update-password`,
     }),
@@ -92,7 +107,9 @@ export async function generarLlave(
   return {
     ok: true,
     id: cuerpo.id ?? cuerpo.user?.id,
-    enlace: `${SITIO}/entrar?token_hash=${encodeURIComponent(cuerpo.hashed_token)}&type=${tipo}`,
+    enlace:
+      `${SITIO}/entrar?token_hash=${encodeURIComponent(cuerpo.hashed_token)}&type=${tipo}` +
+      (opciones.next ? `&next=${encodeURIComponent(opciones.next)}` : ''),
   }
 }
 
@@ -102,14 +119,22 @@ export async function mandarLlave(
   email: string,
   nombre: string,
   asunto: string,
+  opciones: OpcionesLlave = {},
 ): Promise<Llave> {
-  const llave = await generarLlave(tipo, email, tipo === 'invite' ? nombre : undefined)
+  // el programa solo viaja a la cuenta al invitarla; en el resto es para el correo
+  const llave = await generarLlave(tipo, email, tipo === 'invite' ? nombre : undefined, {
+    next: opciones.next,
+    ...(tipo === 'invite' ? { programa: opciones.programa } : {}),
+  })
   if (!llave.ok || !llave.enlace) return llave
 
   const envio = await sendViaResend({
     to: email.trim().toLowerCase(),
     subject: asunto,
-    html: correoDeAdmision(nombre || 'Salvaje', llave.enlace, tipo === 'recovery'),
+    html: correoDeAdmision(nombre || 'Salvaje', llave.enlace, tipo !== 'invite', {
+      programa: opciones.programa,
+      directo: tipo === 'magiclink',
+    }),
   })
   if (!envio.success) {
     return { ok: false, error: envio.error ?? 'La llave se generó pero el correo no salió' }

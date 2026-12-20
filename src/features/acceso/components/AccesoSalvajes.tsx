@@ -1,0 +1,284 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { pedirEnlaceAcceso } from '../acciones'
+import './acceso.css'
+
+/**
+ * «ACCESO EXCLUSIVO PARA SALVAJES».
+ *
+ * Copia fiel de acceso-salvajes.html del simulador. Es la pantalla a la
+ * que lleva el botón de arriba a la derecha de emprendimientosalvaje.com.
+ *   · Sin sesión: los dos programas; «Acceder» abre la entrada
+ *     (Google primero, enlace al correo después).
+ *   · Cliente del Intensivo: el Intensivo abierto, 11.10K con candado.
+ *   · Cliente de 11.10K o 11.100K: los dos abiertos.
+ */
+export type EstadoAcceso = 'fuera' | 'intensivo' | '1110k'
+type K = 'is' | 'k'
+
+const A = '/intensivo-app/assets/'
+const PROG: Record<K, { nombre: string; linea: string; logo: string; ir: string }> = {
+  is: {
+    nombre: 'Intensivo Salvaje',
+    linea: '33 días para crear una Marca Única que vende.',
+    logo: A + 'logo-is.webp',
+    ir: '/intensivo?desde=acceso',
+  },
+  k: {
+    nombre: '11.10K',
+    linea: 'Los 11 pasos exactos para generar tus primeros 10.000 € en internet.',
+    logo: A + 'logo-11-10k.webp',
+    ir: '/camino',
+  },
+}
+const CANDADO = A + 'candado.webp'
+
+function Flecha() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1200" strokeWidth="2" strokeLinecap="round">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+function LogoGoogle() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  )
+}
+
+export function AccesoSalvajes({
+  estado,
+  nombre,
+  email,
+  fuente,
+}: {
+  estado: EstadoAcceso
+  nombre: string
+  email: string
+  fuente: string
+}) {
+  const dentro = estado !== 'fuera'
+  const [elegida, setElegida] = useState<K | null>(null)
+  const [saliendo, setSaliendo] = useState(false)
+  const [umbral, setUmbral] = useState(false)
+  const [entrar, setEntrar] = useState<K | null>(null)
+  const [velo, setVelo] = useState(false)
+  const [enviado, setEnviado] = useState(false)
+  const [correo, setCorreo] = useState('')
+  const [correoMal, setCorreoMal] = useState(false)
+  const [ocupado, setOcupado] = useState(false)
+  const yendo = useRef(false)
+
+  // Volver con «atrás» del navegador: la página se recompone.
+  useEffect(() => {
+    const f = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        yendo.current = false
+        setSaliendo(false)
+        setUmbral(false)
+        setElegida(null)
+      }
+    }
+    addEventListener('pageshow', f)
+    return () => removeEventListener('pageshow', f)
+  }, [])
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => e.key === 'Escape' && setVelo(false)
+    addEventListener('keydown', f)
+    return () => removeEventListener('keydown', f)
+  }, [])
+
+  /** Entrar con calma: la tarjeta elegida se queda, lo demás se retira, el sello aparece y entonces se abre. */
+  function entrarEn(k: K, conVelo = false) {
+    if (yendo.current) return
+    yendo.current = true
+    const ir = () => location.assign(PROG[k].ir)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return ir()
+    setEntrar(k)
+    setElegida(k)
+    setSaliendo(true)
+    setTimeout(() => {
+      setUmbral(true)
+      if (conVelo) setVelo(false)
+    }, conVelo ? 150 : 650)
+    setTimeout(ir, conVelo ? 2050 : 2550)
+  }
+
+  function acceder(k: K) {
+    if (dentro) return entrarEn(k)
+    setEntrar(k)
+    setEnviado(false)
+    setCorreoMal(false)
+    setVelo(true)
+  }
+
+  async function conGoogle(k: K) {
+    setOcupado(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${location.origin}/callback?next=${encodeURIComponent(PROG[k].ir)}`,
+        scopes: 'openid email profile',
+      },
+    })
+    if (error) setOcupado(false)
+  }
+
+  async function enviar(k: K) {
+    const c = correo.trim()
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) return setCorreoMal(true)
+    setOcupado(true)
+    await pedirEnlaceAcceso(c, k)
+    setOcupado(false)
+    setEnviado(true)
+  }
+
+  async function cambiar() {
+    await createClient().auth.signOut()
+    location.replace('/acceso')
+  }
+
+  const tarjeta = (k: K, abierto: boolean) => {
+    const P = PROG[k]
+    return (
+      <article
+        key={k}
+        className={`prog ${k}${abierto ? '' : ' cerrado'}${elegida === k ? ' elegida' : ''}`}
+        data-k={k}
+      >
+        {!abierto && (
+          <span className="candado">
+            <img src={CANDADO} alt="" />
+            Bloqueado
+          </span>
+        )}
+        <div className="vis">
+          <img src={P.logo} alt={P.nombre} />
+        </div>
+        <div className="cuerpo">
+          <h2>{P.nombre}</h2>
+          <p>{P.linea}</p>
+          <div className="acc">
+            {abierto ? (
+              <button className="btn btn-gold" onClick={() => acceder(k)}>
+                Acceder <Flecha />
+              </button>
+            ) : (
+              <div className="bloq">
+                <img src={CANDADO} alt="" />
+                Colecciona tus 5 estrellas en el Intensivo y solicita tu plaza desde la academia.
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    )
+  }
+
+  const P = entrar ? PROG[entrar] : null
+
+  return (
+    <div className={`as ${fuente}${saliendo ? ' sale' : ''}`}>
+      <main className="pag">
+        <header className="cab">
+          <span className="eti">Emprendimiento Salvaje</span>
+          <h1>Acceso exclusivo para salvajes</h1>
+          <p>{dentro && nombre ? `Hola, ${nombre}. Elige a dónde quieres entrar.` : 'Elige a dónde quieres entrar.'}</p>
+        </header>
+
+        <section className="progs">
+          {tarjeta('is', true)}
+          {tarjeta('k', estado !== 'intensivo')}
+        </section>
+
+        <footer className="pie">
+          {dentro ? (
+            <>
+              Has entrado como <b>{email}</b>
+              <span className="sep" />
+              <button onClick={cambiar}>Entrar con otra cuenta</button>
+            </>
+          ) : (
+            <>
+              ¿Todavía no eres cliente?
+              <br />
+              <a href="https://calendly.com/emprendimientosalvaje/auditoria-de-negocio" target="_blank" rel="noopener">
+                Reserva tu llamada de claridad
+              </a>
+            </>
+          )}
+        </footer>
+      </main>
+
+      <div className={`umbral${umbral ? ' on' : ''}`} aria-hidden="true">
+        {P && <img alt="" src={P.logo} className={entrar ?? ''} />}
+      </div>
+
+      <div className={`velo${velo ? ' abierto' : ''}`} onClick={(e) => e.target === e.currentTarget && setVelo(false)}>
+        <div className={`entrar${enviado ? ' ok' : ''}`} role="dialog" aria-modal="true" aria-labelledby="en-tit">
+          <button className="x" onClick={() => setVelo(false)} aria-label="Cerrar">
+            <svg width="14" viewBox="0 0 24 24">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+          {P && entrar && (
+            <>
+              <img className={`logo ${entrar}`} src={P.logo} alt="" />
+              <div className="form">
+                <h3 id="en-tit">Entra en {P.nombre}</h3>
+                <p className="sub">Usa el mismo correo con el que hiciste tu compra.</p>
+                <button className="g" onClick={() => conGoogle(entrar)} disabled={ocupado}>
+                  <LogoGoogle />
+                  Continuar con Google
+                </button>
+                <div className="o">o</div>
+                <input
+                  className="campo"
+                  type="email"
+                  placeholder="Tu correo"
+                  autoComplete="email"
+                  value={correo}
+                  style={correoMal ? { borderColor: '#c0503a' } : undefined}
+                  onChange={(e) => {
+                    setCorreo(e.target.value)
+                    setCorreoMal(false)
+                  }}
+                  onKeyDown={(e) => e.key === 'Enter' && enviar(entrar)}
+                />
+                <button className="btn btn-gold" onClick={() => enviar(entrar)} disabled={ocupado}>
+                  Enviarme el enlace de acceso
+                </button>
+                <p className="nota">
+                  Te llega un enlace a tu correo. Lo pulsas y entras, sin contraseña.
+                  <br />
+                  Después la sesión se queda abierta en este dispositivo.
+                </p>
+              </div>
+              <div className="enviado">
+                <div className="sobre">
+                  <svg width="24" viewBox="0 0 24 24" fill="none" stroke="#a8832f" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 7l9 6 9-6" />
+                  </svg>
+                </div>
+                <h3>Revisa tu correo</h3>
+                <p className="sub">
+                  Te hemos enviado tu enlace de acceso. Si no lo ves en un minuto, mira en promociones o en spam.
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

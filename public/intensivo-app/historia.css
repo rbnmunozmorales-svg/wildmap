@@ -1,0 +1,86 @@
+/* RETO 2 · Tu historia en 3 contenidos (historia.js) */
+#hs{width:100%;margin-top:34px;text-align:left}
+.hs-nace{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0 20px;color:#a49d8e;font-size:14px;text-align:center}
+.hs-nace i{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(249,203,133,.15);border-top-color:#f9cb85;animation:hsGira 1.1s linear infinite}
+@keyframes hsGira{to{transform:rotate(360deg)}}
+
+.hs{display:flex;flex-direction:column;scroll-margin-top:30px}
+.hs.nace{animation:hsSube 1.3s cubic-bezier(.16,1,.3,1) both}
+@keyframes hsSube{from{opacity:0;transform:translateY(26px);filter:blur(8px)}}
+.hs-eti{align-self:center;font-size:9.5px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#d9b768}
+.hs-titulo{align-self:center;margin-top:10px;font-size:clamp(26px,3.4vw,34px);font-weight:200;letter-spacing:-.8px;color:#fff}
+
+/* pestañas */
+.hs-tabs{align-self:center;display:flex;gap:4px;margin-top:22px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(249,203,133,.14)}
+.hs-tabs button{padding:9px 18px;border-radius:999px;border:0;background:transparent;color:#a49d8e;font:inherit;font-size:13px;cursor:pointer;transition:color .4s,background .4s}
+.hs-tabs button.act{color:#1a1200;background:linear-gradient(135deg,#fbe6b2,#d8ab52 45%,#f3d590 70%,#b8862f);font-weight:500}
+.hs-panel{margin-top:30px}
+
+.hs-sub{display:block;margin-top:34px;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#d9b768}
+.hs-musica .hs-sub{margin-top:0}
+.hs-nota{margin-top:8px;font-size:13.5px;color:#a49d8e;line-height:1.55}
+.hs-panel>.hs-nota:first-child{margin-top:0}
+
+/* canciones */
+.hs-canciones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.hs-cancion{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:16px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:box-shadow .5s,background .5s}
+.hs-cancion.sel{background:rgba(249,203,133,.06);box-shadow:inset 0 0 0 1px rgba(249,203,133,.55),0 0 30px -10px rgba(249,203,133,.35)}
+.hs-play{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#1a1200;background:linear-gradient(135deg,#fbe6b2,#d8ab52 45%,#f3d590 70%,#b8862f)}
+.hs-play.suena{animation:hsLate 1.1s ease-in-out infinite}
+.hs-play.suena svg path{d:path("M7 5h3.5v14H7zM13.5 5H17v14h-3.5z")}
+@keyframes hsLate{50%{box-shadow:0 0 0 6px rgba(249,203,133,.15)}}
+.hs-elige{flex:1;min-width:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:#fff}
+.hs-elige b{display:block;font-size:14px;font-weight:500}
+.hs-elige small{display:block;font-size:11.5px;color:#a49d8e}
+.hs-baja{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#d9b768;box-shadow:inset 0 0 0 1px rgba(249,203,133,.3);transition:background .4s}
+.hs-baja:hover{background:rgba(249,203,133,.1)}
+
+/* el guion del cine mudo */
+.hs-lineas{margin-top:16px}
+.hs-parte{display:flex;align-items:baseline;gap:12px;margin:26px 0 6px;padding-bottom:8px;border-bottom:1px solid rgba(249,203,133,.16)}
+.hs-parte span{font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#d9b768}
+.hs-parte em{font-style:normal;font-size:11.5px;color:#f3d590}
+.hs-parte.recompensa{border-bottom-color:rgba(249,203,133,.5)}
+.hs-lin{display:grid;grid-template-columns:62px 1fr;gap:14px;padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.06);animation:hsLin .9s calc(var(--n) * .035s) cubic-bezier(.16,1,.3,1) both}
+@keyframes hsLin{from{opacity:0;transform:translateY(8px)}}
+.hs-t{font-size:12px;font-weight:600;color:#f3d590;letter-spacing:.06em}
+.hs-t small{display:block;font-size:10.5px;font-weight:400;color:#7d776c;letter-spacing:0}
+.hs-lin p{font-size:16.5px;line-height:1.4;color:#fff;font-weight:400}
+.hs-img{display:block;margin-top:5px;font-size:12.5px;line-height:1.45;color:#b9b2a4}
+.hs-img b{font-weight:600;color:#d9b768;margin-right:6px}
+.hs-img.sin{color:#8d877b}
+.hs-img.sin b{color:#a8905e}
+
+/* carrusel */
+.hs-slides{display:grid;grid-auto-flow:column;grid-auto-columns:min(240px,72%);gap:12px;margin-top:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.hs-slide{position:relative;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 16px;border-radius:16px;scroll-snap-align:start;
+  background:radial-gradient(120% 70% at 20% 0%,rgba(249,203,133,.14),transparent 60%),linear-gradient(160deg,#1b1813,#0b0a09);box-shadow:inset 0 0 0 1px rgba(249,203,133,.2);
+  animation:hsLin .9s calc(var(--n) * .06s) cubic-bezier(.16,1,.3,1) both}
+.hs-slide:first-child{box-shadow:inset 0 0 0 1px rgba(249,203,133,.6)}
+.hs-sn{position:absolute;top:14px;left:16px;font-size:10px;font-weight:600;letter-spacing:.14em;color:#a8905e}
+.hs-slide p{font-size:15px;line-height:1.35;color:#fff;font-weight:500}
+.hs-slide .hs-img{margin-top:10px;font-size:11.5px}
+
+/* a cámara */
+.hs-guion{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.hs-g1{padding:18px 20px;border-radius:16px;background:rgba(249,203,133,.06);box-shadow:inset 0 0 0 1px rgba(249,203,133,.3)}
+.hs-g1 b{display:block;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#d9b768;margin-bottom:6px}
+.hs-g1 p{font-size:18px;line-height:1.4;color:#fff}
+.hs-g1.fin{background:transparent}
+.hs-gl{padding-left:16px;border-left:1px solid rgba(249,203,133,.25);font-size:15.5px;line-height:1.5;color:#ece8df;animation:hsLin .9s calc(var(--n) * .05s) cubic-bezier(.16,1,.3,1) both}
+
+.hs-acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.hs-linea,.hs-otra{padding:10px 20px;border-radius:999px;border:1px solid rgba(249,203,133,.35);background:transparent;color:#d9b768;font:inherit;font-size:12.5px;letter-spacing:.03em;cursor:pointer;transition:background .4s,border-color .4s}
+.hs-linea:hover,.hs-otra:hover{background:rgba(249,203,133,.08);border-color:rgba(249,203,133,.6)}
+.hs-linea.hecho,.hs-acciones .btn.hecho{opacity:.8}
+.hs-otra{align-self:center;margin-top:34px}
+.hs-aviso{margin-top:12px;text-align:center;font-size:12.5px;color:#c9926a}
+
+@media (max-width:640px){
+  .hs-canciones{grid-template-columns:1fr}
+  .hs-lin{grid-template-columns:46px 1fr;gap:10px}
+  .hs-lin p{font-size:15.5px}
+  .hs-tabs button{padding:8px 13px;font-size:12.5px}
+  .hs-acciones .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.hs.nace,.hs-lin,.hs-slide,.hs-gl{animation:none}}

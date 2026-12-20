@@ -1,0 +1,145 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { NextResponse } from 'next/server'
+import { excepcionDe } from './excepciones'
+import { COOKIE_SELLO, crearSello, opcionesSello } from './sello'
+import { normalizarPrograma, type Programa } from '@/features/intensivo/programa'
+
+/**
+ * ¿PUEDE ENTRAR ESTA CUENTA EN WILDMAP?
+ *
+ * Hasta el 19 dic 2026 bastaba con tener sesión, y como Google estaba
+ * abierto, cualquiera con una cuenta de Google podía crearse una. Desde
+ * ahora entra solo quien:
+ *   · es administrador (`es_admin()` en la base de datos), o
+ *   · tiene una ficha en «Tus clientes» atada a su cuenta, o con su
+ *     mismo correo (y entonces se ata sola, para no dejar fuera a quien
+ *     se admitió y no quedó atado), o
+ *   · está en la lista corta de excepciones.
+ *
+ * Y de paso dice su programa, que decide qué ve.
+ */
+export interface Veredicto {
+  ok: boolean
+  admin: boolean
+  programa: Programa | null
+  /** La base de datos no respondió: se deja pasar, pero sin sello, para volver a mirar. */
+  provisional?: boolean
+}
+
+interface FichaMin {
+  id: string
+  producto: string | null
+  usuario_id: string | null
+}
+
+function servicio() {
+  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/rest\/v1\/?$/, '')
+  const clave = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!base || !clave) return null
+  const cab = { apikey: clave, Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' }
+  return {
+    async get<T>(ruta: string): Promise<{ datos: T | null; error: string | null }> {
+      try {
+        const r = await fetch(`${base}/rest/v1/${ruta}`, { headers: cab, cache: 'no-store' })
+        if (!r.ok) return { datos: null, error: `${r.status} ${await r.text()}` }
+        return { datos: (await r.json()) as T, error: null }
+      } catch (e) {
+        return { datos: null, error: String(e) }
+      }
+    },
+    async patch(ruta: string, cuerpo: unknown) {
+      try {
+        await fetch(`${base}/rest/v1/${ruta}`, { method: 'PATCH', headers: cab, body: JSON.stringify(cuerpo) })
+      } catch {}
+    },
+  }
+}
+
+/** El programa que se deduce de lo que compró, si su perfil aún no lo dice. */
+function programaDeFicha(producto: string | null | undefined): Programa {
+  if (producto === '11.100K') return '11.100k'
+  if (producto && /intensivo/i.test(producto)) return 'intensivo'
+  return '11.10k'
+}
+
+export async function comprobarAcceso(
+  supabase: SupabaseClient,
+  user: { id: string; email?: string | null },
+): Promise<Veredicto> {
+  const sv = servicio()
+  const email = (user.email ?? '').trim().toLowerCase()
+
+  const [adminR, fichasR, perfilR] = await Promise.all([
+    supabase.rpc('es_admin'),
+    sv
+      ? sv.get<FichaMin[]>(
+          `clientes?select=id,producto,usuario_id&or=(usuario_id.eq.${user.id}${
+            email ? `,email.eq."${encodeURIComponent(email.replace(/["\\,()]/g, ''))}"` : ''
+          })`,
+        )
+      : Promise.resolve({ datos: null, error: 'sin clave de servicio' }),
+    // Si la columna `programa` aún no existe (migración sin aplicar) esto
+    // falla y se deduce de la ficha: nadie se queda fuera por eso.
+    sv
+      ? sv.get<{ programa: string | null }[]>(`profiles?select=programa&id=eq.${user.id}`)
+      : Promise.resolve({ datos: null, error: 'sin clave de servicio' }),
+  ])
+
+  const admin = adminR.data === true
+  if (adminR.error) console.error(`[acceso] es_admin falló: ${adminR.error.message}`)
+  if (fichasR.error) console.error(`[acceso] no se pudieron leer las fichas: ${fichasR.error}`)
+
+  const fichas = (fichasR.datos ?? []).filter(
+    (f) => f.usuario_id === user.id || f.usuario_id === null,
+  )
+  const propia = fichas.find((f) => f.usuario_id === user.id) ?? fichas[0] ?? null
+
+  // Admitida y sin atar: se ata ahora, para que la próxima vez sea directa.
+  if (propia && !propia.usuario_id && sv) {
+    await sv.patch(`clientes?id=eq.${propia.id}&usuario_id=is.null`, {
+      usuario_id: user.id,
+      updated_at: new Date().toISOString(),
+    })
+  }
+
+  const excepcion = excepcionDe(email)
+  const delPerfil = normalizarPrograma(perfilR.datos?.[0]?.programa)
+  const programa =
+    delPerfil ?? (propia ? programaDeFicha(propia.producto) : (excepcion?.programa ?? null))
+
+  // ⛔ Si la base de datos no responde, NO se echa a nadie: mejor dejar
+  // entrar a un cliente que cerrarle la puerta por un fallo nuestro.
+  // Solo se cierra con una respuesta clara de que no es cliente.
+  if (fichasR.error && !admin) {
+    return { ok: true, admin: false, programa: programa ?? '11.10k', provisional: true }
+  }
+
+  const ok = admin || !!propia || !!excepcion
+  return { ok, admin, programa }
+}
+
+/** Deja el sello en la respuesta, para que el proxy no vuelva a preguntar en 12 h. */
+export async function sellar(res: NextResponse, uid: string, v: Veredicto) {
+  if (v.provisional) return res
+  const valor = await crearSello({ u: uid, p: v.programa, a: v.admin })
+  if (valor) res.cookies.set(COOKIE_SELLO, valor, opcionesSello)
+  return res
+}
+
+export { MENSAJE_SIN_ACCESO } from './mensajes'
+
+/** Solo rutas nuestras: nada de `//otro-sitio.com` ni direcciones completas. */
+export function destinoSeguro(next: string | null | undefined, porDefecto = '/camino') {
+  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
+    ? next
+    : porDefecto
+}
+
+/** Fuera: se cierra la sesión que acaba de abrir y se borra el sello. */
+export async function echar(supabase: SupabaseClient, res: NextResponse) {
+  try {
+    await supabase.auth.signOut()
+  } catch {}
+  res.cookies.delete(COOKIE_SELLO)
+  return res
+}

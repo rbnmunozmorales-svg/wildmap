@@ -9,13 +9,22 @@
  * Va en HTML con estilos en línea: los gestores de correo tiran las
  * hojas de estilo, así que aquí no hay clases que valgan.
  */
-export function correoDeAdmision(nombre: string, enlace: string, reenvio = false) {
+export function correoDeAdmision(
+  nombre: string,
+  enlace: string,
+  reenvio = false,
+  opciones: { programa?: string | null; directo?: boolean } = {},
+) {
   const saludo = nombre.split(' ')[0]
+  // El Intensivo Salvaje lleva su propio nombre arriba y su propia frase.
+  // Sin `programa`, el correo de 11.10K sale exactamente igual que antes.
+  const intensivo = opciones.programa === 'intensivo'
+  const programa = intensivo ? 'Intensivo Salvaje' : '11.10K'
 
   const pasos = [
     'Entra haciendo clic en el enlace',
     'Eliges tu contraseña',
-    'Accede al vídeo secreto',
+    intensivo ? 'Mira tu vídeo de bienvenida' : 'Accede al vídeo secreto',
   ]
 
   const li = pasos
@@ -37,7 +46,7 @@ export function correoDeAdmision(nombre: string, enlace: string, reenvio = false
   <tr><td style="padding:44px 44px 40px;">
 
     <p style="margin:0 0 26px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:2.6px;text-transform:uppercase;color:#8A6A22;">
-      11.10K
+      ${programa}
     </p>
 
     <h1 style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1.2;font-weight:normal;color:#14201f;">
@@ -45,13 +54,17 @@ export function correoDeAdmision(nombre: string, enlace: string, reenvio = false
     </h1>
 
     <p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4a5553;">
-      ${reenvio ? 'Aquí tienes de nuevo tu llave.' : 'Enhorabuena, ya estás dentro de 11.10K.'}
+      ${reenvio ? 'Aquí tienes de nuevo tu llave.' : `Enhorabuena, ya estás dentro ${intensivo ? 'del Intensivo Salvaje' : 'de 11.10K'}.`}
     </p>
     <p style="margin:0 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4a5553;">
       ${
-        reenvio
-          ? 'Entras, eliges tu contraseña y sigues por donde lo dejaste.'
-          : 'Aquí empieza tu viaje de 11 pasos para llevar tu mensaje al mundo.'
+        opciones.directo
+          ? 'Pulsa el botón y entras, sin contraseña.'
+          : reenvio
+            ? 'Entras, eliges tu contraseña y sigues por donde lo dejaste.'
+            : intensivo
+              ? 'Aquí empiezan tus 33 días para que lo que sabes se vea, se escuche y atraiga a quien lo necesita.'
+              : 'Aquí empieza tu viaje de 11 pasos para llevar tu mensaje al mundo.'
       }
     </p>
 

@@ -1,0 +1,61 @@
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+
+/**
+ * LA ACADEMIA, MONTADA EN EL SERVIDOR.
+ *
+ * plantilla.html (el simulador) + contenido.js (el contenido, un solo
+ * archivo) + lo de esta persona (su progreso, su nombre). Los dos
+ * ficheros los escribe cada noche scripts/intensivo-traspasar.mjs.
+ *
+ * Se sirven detrás del login a propósito: el contenido (y los enlaces
+ * de los vídeos cuando estén) no son públicos. Lo que sí es público es
+ * el código y las imágenes, en /intensivo-app/.
+ */
+const CARPETA = path.join(process.cwd(), 'src/features/intensivo/academia')
+
+let enMemoria: { plantilla: string; version: string } | null = null
+
+async function piezas() {
+  if (enMemoria && process.env.NODE_ENV === 'production') return enMemoria
+  const [plantilla, contenido] = await Promise.all([
+    readFile(path.join(CARPETA, 'plantilla.html'), 'utf8'),
+    readFile(path.join(CARPETA, 'contenido.js'), 'utf8'),
+  ])
+  const version = createHash('sha1')
+    .update(plantilla)
+    .update(contenido)
+    // el puente (public/intensivo-app/wildmap*.js) cambia con cada despliegue
+    .update(process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()))
+    .digest('hex').slice(0, 10)
+  const seguro = contenido.replace(/<\/script/gi, '<\\/script')
+  enMemoria = {
+    version,
+    plantilla: plantilla
+      .split('/*@@CONTENIDO@@*/').join(seguro)
+      .split('@@V@@').join(version),
+  }
+  return enMemoria
+}
+
+export interface DatosAcademia {
+  uid: string
+  nombre: string
+  programa: string | null
+  admin: boolean
+  /** clave → valor, tal cual lo guardó el simulador. null si no se pudo leer. */
+  estado: Record<string, string> | null
+  /** la tabla aún no existe: se guarda solo en el navegador hasta que exista */
+  sinTabla: boolean
+  /** solo admin: ver la academia en otra fecha (?fecha=2027-01-08T12:00) */
+  fecha?: string
+  /** solo admin: abrir una pantalla concreta (?pantalla=bienvenida) */
+  forzar?: string
+}
+
+export async function htmlAcademia(datos: DatosAcademia): Promise<string> {
+  const { plantilla } = await piezas()
+  const json = JSON.stringify(datos).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '')
+  return plantilla.split('/*@@WM@@*/null').join(json)
+}

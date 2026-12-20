@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { getSupabaseUrl, getSupabaseAnonKey } from '@/lib/supabase/env'
+import { puerta } from '@/features/acceso/puerta'
 
 /**
  * EL GUARDIÁN DE LA SESIÓN.
@@ -57,6 +58,19 @@ export async function middleware(request: NextRequest) {
   // había desplegado era esperar a que alguien se quedara fuera.
   // No cambia nada de lo que ve el cliente.
   respuesta.headers.set('x-wildmap-guardian', data.user ? 'sesion' : 'anonimo')
+
+  // EL CIERRE DE ACCESO (19 dic 2026). Va DESPUÉS de renovar, y si hay
+  // que mandar a alguien a otra pantalla, el pase recién renovado viaja
+  // con él: nadie pierde la sesión por pasar por aquí. Sin red: solo
+  // verifica la firma del sello (ver features/acceso/puerta).
+  if (data.user && request.nextUrl.pathname !== '/callback') {
+    const fuera = await puerta(request, data.user.id, request.nextUrl.pathname)
+    if (fuera) {
+      respuesta.cookies.getAll().forEach((c) => fuera.cookies.set(c))
+      fuera.headers.set('x-wildmap-guardian', 'sesion')
+      return fuera
+    }
+  }
 
   return respuesta
 }

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { comprobarAcceso, destinoSeguro, echar, sellar } from '@/features/acceso/comprobar'
 
 /**
  * LA PUERTA DE LA LLAVE.
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const token_hash = searchParams.get('token_hash') ?? ''
   const tipo = searchParams.get('type') ?? ''
+  const next = destinoSeguro(searchParams.get('next'), '')
 
   if (!token_hash || !TIPOS.includes(tipo as Tipo)) {
     return NextResponse.redirect(aDonde(request, '/update-password?llave=rota'))
@@ -76,10 +78,11 @@ export async function GET(request: NextRequest) {
 </head><body>
 <div class="caja">
   <h1>Ya casi estás</h1>
-  <p>Pulsa el botón y eliges tu contraseña. Es el último paso.</p>
+  <p>${tipo === 'magiclink' ? 'Pulsa el botón y entras.' : 'Pulsa el botón y eliges tu contraseña. Es el último paso.'}</p>
   <form method="POST">
     <input type="hidden" name="token_hash" value="${esc(token_hash)}" />
     <input type="hidden" name="type" value="${esc(tipo)}" />
+    <input type="hidden" name="next" value="${esc(next)}" />
     <button type="submit">Entrar en WildMap</button>
   </form>
 </div>
@@ -93,20 +96,35 @@ export async function POST(request: NextRequest) {
   const formulario = await request.formData()
   const token_hash = String(formulario.get('token_hash') ?? '')
   const tipo = String(formulario.get('type') ?? '') as Tipo
+  const next = destinoSeguro(String(formulario.get('next') ?? ''), '/camino')
 
   if (!token_hash || !TIPOS.includes(tipo)) {
     return NextResponse.redirect(aDonde(request, '/update-password?llave=rota'), 303)
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.verifyOtp({ token_hash, type: tipo })
+  const { data, error } = await supabase.auth.verifyOtp({ token_hash, type: tipo })
 
   if (error) {
     console.error(`[entrar] la llave no se pudo canjear: ${error.message}`)
     return NextResponse.redirect(aDonde(request, '/update-password?llave=caducada'), 303)
   }
 
-  // 303 y no 307: después de un envío, el navegador tiene que ir a la
-  // siguiente página con un GET. Con 307 repetiría el POST.
+  // CIERRE DE ACCESO: la llave solo abre a quien es cliente, admin o
+  // excepción. A quien no, se le cierra la sesión que acaba de abrir.
+  if (data.user) {
+    const v = await comprobarAcceso(supabase, data.user)
+    if (!v.ok) {
+      console.warn(`[acceso] llave sin acceso: ${data.user.email}`)
+      return echar(supabase, NextResponse.redirect(aDonde(request, '/login?error=sin_acceso'), 303))
+    }
+    // 303 y no 307: después de un envío, el navegador tiene que ir a la
+    // siguiente página con un GET. Con 307 repetiría el POST.
+    // El enlace directo de «Acceso exclusivo para salvajes» entra sin
+    // contraseña, a donde eligió. El resto, a elegir su contraseña.
+    const destino = tipo === 'magiclink' ? next : '/update-password'
+    return sellar(NextResponse.redirect(aDonde(request, destino), 303), data.user.id, v)
+  }
+
   return NextResponse.redirect(aDonde(request, '/update-password'), 303)
 }

@@ -2,6 +2,9 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
+import { COOKIE_SELLO, crearSello, leerSello, opcionesSello } from '@/features/acceso/sello'
+import { comprobarAcceso, MENSAJE_SIN_ACCESO } from '@/features/acceso/comprobar'
 import { createClient } from '@/lib/supabase/server'
 import { mandarLlave } from '@/features/admision/llave'
 import { TRAS_ENTRAR } from '@/lib/rutas'
@@ -9,7 +12,7 @@ import { TRAS_ENTRAR } from '@/lib/rutas'
 export async function login(formData: FormData) {
   const supabase = await createClient()
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: formData.get('email') as string,
     password: formData.get('password') as string,
   })
@@ -18,8 +21,22 @@ export async function login(formData: FormData) {
     return { error: error.message }
   }
 
+  // CIERRE DE ACCESO: se comprueba aquí mismo y se sella, en vez de dejar
+  // que el portero lo haga en la redirección. La redirección de una acción
+  // de servidor la sigue Next por dentro, sin guardar cookies, y el sello
+  // no llegaba nunca: daba vueltas hasta rendirse.
+  const v = await comprobarAcceso(supabase, data.user)
+  if (!v.ok) {
+    await supabase.auth.signOut()
+    return { error: MENSAJE_SIN_ACCESO }
+  }
+  if (!v.provisional) {
+    const sello = await crearSello({ u: data.user.id, p: v.programa, a: v.admin })
+    if (sello) (await cookies()).set(COOKIE_SELLO, sello, opcionesSello)
+  }
+
   revalidatePath('/', 'layout')
-  redirect(TRAS_ENTRAR)
+  redirect(v.programa === 'intensivo' && !v.admin ? '/intensivo' : TRAS_ENTRAR)
 }
 
 export async function signup(_formData: FormData) {
@@ -74,13 +91,16 @@ export async function updatePassword(formData: FormData) {
   const supabase = await createClient()
   const password = formData.get('password') as string
 
-  const { error } = await supabase.auth.updateUser({ password })
+  const { data, error } = await supabase.auth.updateUser({ password })
 
   if (error) {
     return { error: error.message }
   }
 
   revalidatePath('/', 'layout')
+  // El Intensivo no tiene el umbral de 11.10K: su bienvenida está en su academia.
+  const sello = await leerSello((await cookies()).get(COOKIE_SELLO)?.value, data.user?.id ?? null)
+  if (sello?.p === 'intensivo' && !sello.a) redirect('/intensivo')
   // Al umbral, no a la casa. Quien ya lo vio pasa de largo solo.
   redirect('/bienvenida')
 }

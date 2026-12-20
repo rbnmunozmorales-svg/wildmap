@@ -1,0 +1,63 @@
+/* MENÚ LATERAL · el mismo pergamino que se entrega en los resultados
+   papel envejecido, rollos del propio papel arriba y abajo, tinta sepia */
+.lado{
+  background:#efe2c4 url(assets/papel-menu.webp) center/cover;
+  border-radius:4px;overflow:visible;
+  box-shadow:inset 0 0 46px rgba(120,80,30,.22),0 18px 44px -16px rgba(60,38,10,.45);
+}
+body.oscuro .lado{box-shadow:inset 0 0 46px rgba(120,80,30,.22),0 24px 60px -20px rgba(0,0,0,.85),0 0 40px -12px rgba(249,203,133,.18)}
+
+/* los dos rollos: un rollo de pergamino antiguo real (imagen), los extremos no se deforman */
+.lado::before,.lado::after{content:"";position:absolute;left:-9px;right:-9px;height:23px;z-index:3;pointer-events:none;
+  -webkit-mask-image:none;mask-image:none;background:none;border-radius:0;box-shadow:none;
+  border-style:solid;border-width:0 13px;border-color:transparent;
+  border-image:url(assets/rollo-pergamino.webp) 0 42 fill / 0 13px stretch;
+  filter:drop-shadow(0 5px 5px rgba(70,45,15,.38))}
+.lado::before{top:-12px;bottom:auto}
+.lado::after{bottom:-12px}
+/* el logo respira: algo más abajo y un poco más pequeño */
+.lado .logo{height:100px;margin:34px 0 6px}
+
+/* tinta */
+.lado nav{padding-top:10px}
+.lado .g{color:#7a5526;font-family:'Cormorant Garamond',Georgia,serif;font-size:11px;letter-spacing:.3em}
+.lado .it{color:#3a2612}
+.lado .it svg{opacity:.8;color:#6e4a1f}
+.lado .it:hover{background:rgba(122,85,38,.08)}
+.lado .it.act{background:rgba(255,248,230,.62);box-shadow:inset 0 0 0 1px rgba(122,85,38,.28),0 6px 16px -10px rgba(110,72,28,.6)}
+.lado .it .cuenta-it{color:#8a6a3c}
+.lado .bon{color:#4a3218}
+.lado .it.it-wins{background:linear-gradient(135deg,rgba(249,203,133,.22),rgba(255,248,230,.5) 55%,rgba(249,203,133,.18));box-shadow:inset 0 0 0 1px rgba(160,115,40,.35)}
+.lado .it.it-wins.act{background:rgba(255,248,230,.75);box-shadow:inset 0 0 0 1.5px rgba(180,130,45,.7),0 8px 22px -12px rgba(140,95,30,.7)}
+
+@media (max-width:860px){
+  .lado.abierto{box-shadow:inset 0 0 46px rgba(120,80,30,.22),0 30px 70px -20px rgba(0,0,0,.45)}
+  .lado{margin:16px 12px}
+}
+
+/* Aura Dorada: un medallón simple y liso detrás del logo, sin anillos */
+.lado .it .ico-aura{width:24px;height:24px;margin:0 -2px;padding:2px;box-sizing:border-box;border-radius:50%;
+  background:#2a2012;box-shadow:0 1px 2px rgba(60,38,10,.3);filter:none}
+
+/* iconos 3D metalizados del menú (oro; el regalo, rojo) */
+.lado .it .ico-3d{width:24px;height:24px;margin:0 -3px;flex-shrink:0;object-fit:contain;
+  filter:contrast(1.35) saturate(1.35) brightness(.86) drop-shadow(0 0 .6px rgba(70,40,5,.9)) drop-shadow(0 2px 2px rgba(70,45,15,.45))}
+.lado .it .ico-3d[src*="bonus"]{filter:contrast(1.1) saturate(1.15) drop-shadow(0 0 .6px rgba(70,20,5,.7)) drop-shadow(0 2px 2px rgba(70,45,15,.45))}
+.lado .it .ico-3d.ico-vivo3d{filter:contrast(1.1) saturate(1.15) drop-shadow(0 0 .6px rgba(70,10,5,.7)) drop-shadow(0 2px 2px rgba(70,30,15,.45));animation:vivoLate3d 2.4s ease-in-out infinite}
+@keyframes vivoLate3d{50%{transform:scale(.9);opacity:.85}}
+@media (prefers-reduced-motion:reduce){.lado .it .ico-3d.ico-vivo3d{animation:none}}
+
+/* iconos de línea fina metalizada (minimalistas); solo el regalo de Bonus va en 3D */
+.lado .it svg.ico-linea{width:20px;height:20px;opacity:1;flex-shrink:0;filter:drop-shadow(0 .5px .5px rgba(70,45,10,.45))}
+.lado .it svg.ico-linea.ico-vivo{filter:drop-shadow(0 .5px .5px rgba(90,10,5,.4))}
+.lado .it svg.ico-linea.ico-vivo circle{transform-origin:12px 12px;animation:vivoLate 2.4s ease-in-out infinite}
+.cofre .pie small.una{white-space:nowrap;font-size:10.5px;letter-spacing:-.1px}
+
+/* pestaña actual: retroiluminada con una luz cálida, sutil */
+.lado .it{position:relative}
+.lado .it.act::before{content:"";position:absolute;inset:-12px -16px;z-index:-1;border-radius:24px;pointer-events:none;
+  background:radial-gradient(55% 70% at 50% 50%,rgba(255,208,110,.85),rgba(255,214,130,.25) 55%,rgba(255,214,130,0) 75%);filter:blur(10px);
+  animation:itLuz 4.5s ease-in-out infinite alternate}
+.lado .it.act{background:linear-gradient(180deg,rgba(255,250,236,.72),rgba(255,240,205,.6));box-shadow:inset 0 0 0 1px rgba(170,125,45,.32),0 0 18px -4px rgba(240,190,90,.45),0 6px 16px -10px rgba(110,72,28,.55)}
+@keyframes itLuz{from{opacity:.65}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lado .it.act::before{animation:none}}

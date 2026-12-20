@@ -45,6 +45,7 @@ export const PRODUCTOS: { valor: string; texto: string }[] = [
   { valor: '11.10K', texto: '11.10K' },
   { valor: '11.100K', texto: '11.100K' },
   { valor: 'Aura Dorada', texto: 'Aura Dorada' },
+  { valor: 'Intensivo Salvaje', texto: 'Intensivo Salvaje' },
   { valor: EQUIPO, texto: 'Equipo, ya pagado por otro' },
 ]
 

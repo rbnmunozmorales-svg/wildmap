@@ -356,9 +356,9 @@ export function Clientes({ inicial }: { inicial: ClienteVivo[] }) {
                 cliente={c}
                 alGuardar={(campos) => guardar(c.id, campos)}
                 alCerrar={() => setAbierta(null)}
-                alAdmitir={() =>
+                alAdmitir={(programa) =>
                   empezar(async () => {
-                    const r = await enviarAdmision(c.id)
+                    const r = await enviarAdmision(c.id, programa)
                     if (!r.ok) return decir(r.error ?? 'No se pudo')
                     decir('Admisión enviada')
                     location.reload()
@@ -449,7 +449,7 @@ function Ficha({
   cliente: ClienteVivo | null
   alGuardar: (campos: Record<string, unknown>) => void
   alCerrar: () => void
-  alAdmitir?: () => void
+  alAdmitir?: (programa: string) => void
   alAtar?: () => void
   alReenviar?: () => Promise<{ ok: boolean; error?: string }>
   alBorrar?: () => void
@@ -497,6 +497,13 @@ function Ficha({
 
   /** Lo que haya escrito ahora mismo en el desplegable, no lo guardado. */
   const deEquipo = esEquipo(f.producto)
+
+  /**
+   * A QUÉ PROGRAMA ENTRA al darle acceso: decide qué ve dentro y qué
+   * correo le llega. Se propone según lo que compró; se puede cambiar.
+   */
+  const [programa, setPrograma] = useState<string | null>(null)
+  const programaElegido = programa ?? (/intensivo/i.test(f.producto) ? 'intensivo' : '11.10k')
 
   const campo = (k: keyof typeof f) => ({
     value: f[k],
@@ -612,13 +619,24 @@ function Ficha({
         </button>
 
         {cliente && !cliente.usuario_id && alAdmitir && (
-          <button
-            type="button"
-            onClick={alAdmitir}
-            className="bg-metal-oro rounded-lg px-5 py-2.5 text-[13px] font-bold"
-          >
-            Enviar admisión
-          </button>
+          <>
+            <select
+              aria-label="Programa"
+              value={programaElegido}
+              onChange={(e) => setPrograma(e.target.value)}
+              className="rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-neutral-700 outline-none focus:border-salvaje"
+            >
+              <option value="11.10k">Acceso a 11.10K</option>
+              <option value="intensivo">Acceso al Intensivo</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => alAdmitir(programaElegido)}
+              className="bg-metal-oro rounded-lg px-5 py-2.5 text-[13px] font-bold"
+            >
+              Enviar admisión
+            </button>
+          </>
         )}
         {cliente && !cliente.usuario_id && alAtar && (
           <button

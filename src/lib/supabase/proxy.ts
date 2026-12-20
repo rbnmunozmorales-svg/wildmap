@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSupabaseUrl, getSupabaseAnonKey } from './env'
 import { TRAS_ENTRAR } from '@/lib/rutas'
+import { puerta } from '@/features/acceso/puerta'
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions }
 
@@ -31,7 +32,7 @@ type CookieToSet = { name: string; value: string; options?: CookieOptions }
  * Si la cookie falta, no se entiende o esta caducada, se cae al
  * camino lento de siempre y se valida contra Supabase.
  */
-function haySesionEnLaCookie(request: NextRequest): boolean | null {
+function leerSesionDeLaCookie(request: NextRequest): { sesion: boolean | null; uid: string | null } {
   try {
     // @supabase/ssr parte la cookie en trozos .0, .1 ... cuando es larga.
     const trozos = request.cookies
@@ -39,7 +40,7 @@ function haySesionEnLaCookie(request: NextRequest): boolean | null {
       .filter((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token'))
       .sort((a, b) => a.name.localeCompare(b.name))
 
-    if (trozos.length === 0) return false
+    if (trozos.length === 0) return { sesion: false, uid: null }
 
     let bruto = trozos.map((c) => c.value).join('')
     if (bruto.startsWith('base64-')) {
@@ -48,21 +49,21 @@ function haySesionEnLaCookie(request: NextRequest): boolean | null {
 
     const sesion = JSON.parse(bruto)
     const token: string | undefined = sesion?.access_token
-    if (!token) return null
+    if (!token) return { sesion: null, uid: null }
 
     const carga = JSON.parse(
       Buffer.from(token.split('.')[1], 'base64').toString('utf8'),
     )
-    if (typeof carga?.exp !== 'number') return null
+    if (typeof carga?.exp !== 'number') return { sesion: null, uid: null }
 
     // Margen de 60 s: si esta a punto de caducar, que lo refresque
     // Supabase por el camino lento.
     const ahora = Math.floor(Date.now() / 1000)
-    if (carga.exp - 60 <= ahora) return null
+    if (carga.exp - 60 <= ahora) return { sesion: null, uid: null }
 
-    return true
+    return { sesion: true, uid: typeof carga.sub === 'string' ? carga.sub : null }
   } catch {
-    return null
+    return { sesion: null, uid: null }
   }
 }
 
@@ -91,8 +92,12 @@ export async function updateSession(request: NextRequest) {
     path.startsWith('/familia') ||
     path.startsWith('/directos') ||
     path.startsWith('/vista-previa') ||
-    path.startsWith('/clientes')
+    path.startsWith('/clientes') ||
+    path.startsWith('/intensivo')
 
+  // /acceso es la entrada de «Acceso exclusivo para salvajes»: se ve sin
+  // sesión, pero con sesión también pasa por el cierre de acceso.
+  const esAcceso = path === '/acceso' || path.startsWith('/acceso/')
   /**
    * LAS PÁGINAS DE CAPTACIÓN VIVEN EN LA RAÍZ.
    *
@@ -107,6 +112,7 @@ export async function updateSession(request: NextRequest) {
    */
   const esPaginaDeCaptacion =
     !isProtectedRoute &&
+    !esAcceso &&
     path !== '/' &&
     !path.startsWith('/login') &&
     !path.startsWith('/signup') &&
@@ -127,18 +133,20 @@ export async function updateSession(request: NextRequest) {
 
   // ---- Camino rapido: la cookie basta para decidir el redirect ----
   if (path !== '/callback') {
-    const sesion = haySesionEnLaCookie(request)
+    const { sesion, uid } = leerSesionDeLaCookie(request)
 
     if (sesion === true) {
       if (isAuthRoute) {
         return NextResponse.redirect(new URL(TRAS_ENTRAR, request.url))
       }
-      return NextResponse.next({ request })
+      return (await puerta(request, uid, path)) ?? NextResponse.next({ request })
     }
 
     if (sesion === false) {
       if (isProtectedRoute) {
-        return NextResponse.redirect(new URL('/login', request.url))
+        // la academia del Intensivo se entra por su propia puerta
+        const a = path.startsWith('/intensivo') ? '/acceso' : '/login'
+        return NextResponse.redirect(new URL(a, request.url))
       }
       return NextResponse.next({ request })
     }
@@ -168,11 +176,21 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (isProtectedRoute && !user) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const a = path.startsWith('/intensivo') ? '/acceso' : '/login'
+    return NextResponse.redirect(new URL(a, request.url))
   }
 
   if (isAuthRoute && user && !path.startsWith('/callback')) {
     return NextResponse.redirect(new URL(TRAS_ENTRAR, request.url))
+  }
+
+  if (user && path !== '/callback') {
+    const fuera = await puerta(request, user.id, path)
+    if (fuera) {
+      // conserva el token recién refrescado
+      supabaseResponse.cookies.getAll().forEach((c) => fuera.cookies.set(c))
+      return fuera
+    }
   }
 
   return supabaseResponse
