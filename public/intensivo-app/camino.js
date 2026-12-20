@@ -157,7 +157,8 @@ function camOro(){
   const r = ruta.getBoundingClientRect();
   ruta.style.setProperty('--hasta', fin && r.height ? (fin.getBoundingClientRect().top + 10 - r.top) + 'px' : '0px');
 }
-addEventListener('resize', camOro);
+let anchoOro = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== anchoOro){ anchoOro = innerWidth; camOro(); } });
 new ResizeObserver(() => camOro()).observe(document.getElementById('camino') || document.body);
 
 // cada paso abre lo suyo

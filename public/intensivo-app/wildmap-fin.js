@@ -69,9 +69,23 @@
   }
 
   // la clase abierta de una semana
+  // Volver a pintar (marcar una clase, girar el móvil…) no relanza las
+  // entradas del camino: los bloques se quedaban en blanco y reaparecían.
+  // Solo las de entrada; las que celebran algo (estrella, sello, semana que
+  // se abre) siguen sonando.
+  var ENTRADAS = { cmSube: 1, cmTraza: 1, cmLlena: 1, cmAnillo: 1 }
+  function sinEntradas() {
+    if (!document.getAnimations) return
+    document.getAnimations().forEach(function (a) {
+      if (a.animationName && ENTRADAS[a.animationName] && a.playState !== 'finished') {
+        try { a.finish() } catch (e) {}
+      }
+    })
+  }
   var pintar0 = window.pintar
   window.pintar = function () {
     pintar0.apply(this, arguments)
+    sinEntradas()
     try { ponVideo(document.querySelector('#fase .pantalla-vid'), (V.clases || {})[faseElegida + '-' + claseElegida]) } catch (e) {}
   }
   // un extra, un bonus o la grabación de un directo

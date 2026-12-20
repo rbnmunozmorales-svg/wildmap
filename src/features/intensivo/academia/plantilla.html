@@ -686,7 +686,7 @@ body.oscuro #vista-parada .sig-clase{color:#e3c27a}
 <link rel="stylesheet" href="reto1.css?v=59">
 <link rel="stylesheet" href="historia.css?v=1">
 <link rel="stylesheet" href="wins.css?v=5">
-<link rel="stylesheet" href="camino.css?v=12">
+<link rel="stylesheet" href="camino.css?v=13">
 <link rel="stylesheet" href="menu-pergamino.css?v=15">
 <link rel="stylesheet" href="antes.css?v=9">
 </head>
@@ -1564,7 +1564,15 @@ document.addEventListener('click', ev => {
 });
 document.getElementById('menu').onclick = () => document.getElementById('lado').classList.toggle('abierto');
 document.getElementById('fecha').onchange = () => { faseElegida = null; claseElegida = null; pintar(); };
-window.addEventListener('resize', () => pintar());
+// iPhone: al hacer scroll, Safari esconde su barra y lanza «resize» sin cambiar el ancho.
+// Repintar ahí rehacía toda la academia a cada movimiento (parpadeo y tirones).
+// Solo se repinta si cambia el ANCHO, y una vez, cuando para de cambiar.
+let anchoPintado = innerWidth, tRepinta = 0;
+window.addEventListener('resize', () => {
+  if (innerWidth === anchoPintado) return;
+  clearTimeout(tRepinta);
+  tRepinta = setTimeout(() => { anchoPintado = innerWidth; pintar(); }, 150);
+});
 
 let reloj;
 function ver(id){
@@ -1604,7 +1612,7 @@ if (/[?&]desde=acceso/.test(location.search) && document.getElementById('academi
 <script src="marca.js?v=13"></script>
 <script src="historia.js?v=1"></script>
 <script src="wins.js?v=6"></script>
-<script src="camino.js?v=18"></script>
+<script src="camino.js?v=19"></script>
 <script src="antes.js?v=10"></script>
 <script src="wildmap-fin.js?v=@@V@@"></script>
 </body>

@@ -243,3 +243,6 @@ svg .e3{opacity:0}
 .cm-cima-fila{padding-top:0;border-top:0}
 @media (max-width:600px){.cm-cima-est{margin:2px 0 20px}.cm-cima{padding:14px 16px}}
 @media (prefers-reduced-motion:reduce){.cm-estrellas.heroe i{animation:none}}
+
+/* Móvil: sin desenfoques animados, que en iPhone dan tirones al hacer scroll */
+@media (max-width:760px){.cm-bruma i{animation:none}.cm-semana.niebla .cm-paso,.cm-semana.niebla .cm-final{filter:none;opacity:.55}}
