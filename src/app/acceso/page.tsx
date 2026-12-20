@@ -13,6 +13,29 @@ const poppins = Poppins({
 })
 
 export const dynamic = 'force-dynamic'
+
+/**
+ * Su correo, ya escrito, si Whop nos dice qué pago acaba de hacer
+ * (`?payment=pay_…`). Whop no documenta que lo añada a la redirección
+ * del panel: si no llega, el campo sale vacío como siempre. Tampoco si
+ * su aviso aún no ha llegado (aún no hay ficha con ese pago).
+ */
+async function correoDelPago(pago: string | undefined) {
+  if (!pago || !/^pay_[A-Za-z0-9]{4,40}$/.test(pago)) return ''
+  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/rest\/v1\/?$/, '')
+  const clave = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!base || !clave) return ''
+  try {
+    const r = await fetch(`${base}/rest/v1/clientes?select=email&notas=like.*pago%20${pago}*&limit=1`, {
+      headers: { apikey: clave, Authorization: `Bearer ${clave}` },
+      cache: 'no-store',
+    })
+    if (!r.ok) return ''
+    return ((await r.json()) as { email: string }[])[0]?.email ?? ''
+  } catch {
+    return ''
+  }
+}
 export const metadata: Metadata = {
   title: 'Acceso exclusivo para salvajes',
   robots: { index: false, follow: false },
@@ -27,10 +50,11 @@ export const metadata: Metadata = {
 export default async function AccesoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ desde?: string }>
+  searchParams: Promise<{ desde?: string; payment?: string }>
 }) {
   // Recién comprado en Whop: aún sin sesión, ya le enseñamos lo suyo.
-  const compra = (await searchParams).desde === 'compra'
+  const sp = await searchParams
+  const compra = sp.desde === 'compra'
   const supabase = await createClient()
   const {
     data: { user },
@@ -45,7 +69,15 @@ export default async function AccesoPage({
     nombre = (data?.full_name ?? '').trim().split(/\s+/)[0] ?? ''
   }
 
+  const correoInicial = compra && !user ? await correoDelPago(sp.payment) : ''
+
   return (
-    <AccesoSalvajes estado={estado} nombre={nombre} email={user?.email ?? ''} fuente={poppins.variable} />
+    <AccesoSalvajes
+      estado={estado}
+      nombre={nombre}
+      email={user?.email ?? ''}
+      correoInicial={correoInicial}
+      fuente={poppins.variable}
+    />
   )
 }

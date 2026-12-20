@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { pedirEnlaceAcceso } from '../acciones'
+import { WHATSAPP_RUBEN } from '../mensajes'
 import './acceso.css'
 
 /**
@@ -60,11 +61,14 @@ export function AccesoSalvajes({
   estado,
   nombre,
   email,
+  correoInicial = '',
   fuente,
 }: {
   estado: EstadoAcceso
   nombre: string
   email: string
+  /** Su correo, si lo sabemos por el pago de Whop. */
+  correoInicial?: string
   fuente: string
 }) {
   const dentro = estado !== 'fuera' && estado !== 'compra'
@@ -75,7 +79,7 @@ export function AccesoSalvajes({
   const [entrar, setEntrar] = useState<K | null>(null)
   const [velo, setVelo] = useState(false)
   const [enviado, setEnviado] = useState(false)
-  const [correo, setCorreo] = useState('')
+  const [correo, setCorreo] = useState(correoInicial)
   const [correoMal, setCorreoMal] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -306,7 +310,13 @@ export function AccesoSalvajes({
                 <p className="sub">
                   Te hemos enviado tu enlace de acceso. Si no lo ves en un minuto, mira en promociones o en spam.
                 </p>
-                <p className="sub">¿No llega? Pídelo con el correo con el que hiciste tu compra.</p>
+                <p className="sub">
+                  ¿No llega? Pídelo con el correo con el que hiciste tu compra o{' '}
+                  <a href={WHATSAPP_RUBEN} target="_blank" rel="noopener noreferrer">
+                    escríbeme por WhatsApp
+                  </a>
+                  .
+                </p>
               </div>
             </>
           )}

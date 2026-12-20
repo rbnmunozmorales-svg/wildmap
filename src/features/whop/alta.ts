@@ -1,4 +1,7 @@
 import { normalizarPrograma } from '@/features/intensivo/programa'
+import { generarLlave } from '@/features/admision/llave'
+import { sendViaResend } from '@/features/email/services/emailSender'
+import { ASUNTO_BIENVENIDA, correoBienvenidaCompra } from './correo'
 
 /**
  * ALTA AUTOMÁTICA DE QUIEN COMPRA EL INTENSIVO EN WHOP.
@@ -8,11 +11,12 @@ import { normalizarPrograma } from '@/features/intensivo/programa'
  *      las altas públicas estén abiertas), o la que ya tenía;
  *   2. su perfil con programa 'intensivo' (a quien ya es 11.10K o
  *      11.100K NO se le baja: sigue viendo lo suyo y también el Intensivo);
- *   3. su ficha en «Tus clientes», atada a su cuenta.
+ *   3. su ficha en «Tus clientes», atada a su cuenta;
+ *   4. su correo de bienvenida con un enlace que entra sin contraseña,
+ *      UNA vez por persona (queda anotado en las notas de su ficha).
  *
  * Todo es repetible: si Whop manda el mismo aviso dos veces (lo hace,
  * «al menos una vez»), el segundo encuentra todo hecho y no duplica nada.
- * No manda ningún correo al cliente.
  */
 export interface Compra {
   pago: string
@@ -24,7 +28,7 @@ export interface Compra {
 }
 
 export type ResultadoAlta =
-  | { ok: true; usuario: string; cuentaNueva: boolean; fichaNueva: boolean }
+  | { ok: true; usuario: string; cuentaNueva: boolean; fichaNueva: boolean; correo: boolean }
   | { ok: false; error: string }
 
 function conexion() {
@@ -109,23 +113,34 @@ async function dueno(c: Conexion): Promise<string | null> {
   return ((await r.json()) as { owner_id: string }[])[0]?.owner_id ?? null
 }
 
-/** Su ficha en «Tus clientes». Si ya tenía (p. ej. es de 11.10K), solo se ata. */
-async function fichaDe(c: Conexion, usuario: string, compra: Compra): Promise<boolean> {
-  const g = await c.pedir(
-    `/rest/v1/clientes?select=id,usuario_id&email=ilike.${sinComodines(compra.email)}`,
-  )
+interface Ficha {
+  id: string
+  usuario_id: string | null
+  notas: string | null
+}
+
+async function fichasDe(c: Conexion, email: string): Promise<Ficha[]> {
+  const g = await c.pedir(`/rest/v1/clientes?select=id,usuario_id,notas&email=ilike.${sinComodines(email)}`)
   if (!g.ok) throw new Error(`fichas: ${g.status} ${await g.text()}`)
-  const fichas = (await g.json()) as { id: string; usuario_id: string | null }[]
-  if (fichas.length) {
-    const suelta = fichas.find((f) => !f.usuario_id)
-    if (suelta && !fichas.some((f) => f.usuario_id === usuario)) {
-      await c.pedir(`/rest/v1/clientes?id=eq.${suelta.id}&usuario_id=is.null`, {
-        method: 'PATCH',
-        body: JSON.stringify({ usuario_id: usuario, updated_at: new Date().toISOString() }),
-      })
-    }
-    return false
+  return (await g.json()) as Ficha[]
+}
+
+/** Su ficha en «Tus clientes». Si ya tenía (p. ej. es de 11.10K), solo se ata. */
+async function fichaDe(c: Conexion, usuario: string, compra: Compra): Promise<{ ficha: Ficha; nueva: boolean }> {
+  const fichas = await fichasDe(c, compra.email)
+  const suya = fichas.find((f) => f.usuario_id === usuario)
+  if (suya) return { ficha: suya, nueva: false }
+  const suelta = fichas.find((f) => !f.usuario_id)
+  if (suelta) {
+    const a = await c.pedir(`/rest/v1/clientes?id=eq.${suelta.id}&usuario_id=is.null`, {
+      method: 'PATCH',
+      body: JSON.stringify({ usuario_id: usuario, updated_at: new Date().toISOString() }),
+    })
+    if (!a.ok) throw new Error(`atar ficha: ${a.status} ${await a.text()}`)
+    return { ficha: { ...suelta, usuario_id: usuario }, nueva: false }
   }
+  // Su correo está en una ficha atada a OTRA cuenta: no se toca ni se duplica.
+  if (fichas[0]) return { ficha: fichas[0], nueva: false }
 
   const owner = await dueno(c)
   if (!owner) throw new Error('no sé de quién es la lista de clientes')
@@ -142,14 +157,45 @@ async function fichaDe(c: Conexion, usuario: string, compra: Compra): Promise<bo
       usuario_id: usuario,
       importe_1: euros ? compra.importe : null,
       fecha_pago_1: compra.fecha.slice(0, 10),
-      notas: `Alta automática por compra en Whop (${compra.pago}${
-        compra.importe !== null ? `, ${compra.importe} ${(compra.moneda ?? '').toUpperCase()}` : ''
-      }).`,
+      // «pago pay_…» al final: /acceso lo busca para escribirle su correo.
+      notas: `Alta automática por compra en Whop${
+        compra.importe !== null ? ` (${compra.importe} ${(compra.moneda ?? '').toUpperCase()})` : ''
+      } · pago ${compra.pago}`,
     }),
   })
-  // 409: otra entrega del mismo aviso la acaba de crear. Ya está.
-  if (r.status === 409) return false
-  if (!r.ok) throw new Error(`ficha: ${r.status} ${await r.text()}`)
+  // 409: otra entrega del mismo aviso la acaba de crear. Se relee.
+  if (r.status !== 409 && !r.ok) throw new Error(`ficha: ${r.status} ${await r.text()}`)
+  const creada = (await fichasDe(c, compra.email)).find((f) => f.usuario_id === usuario)
+  if (!creada) throw new Error('ficha creada pero no aparece')
+  return { ficha: creada, nueva: r.status !== 409 }
+}
+
+/** La marca, en sus notas, de que ya recibió la bienvenida. */
+const MARCA_BIENVENIDA = '[bienvenida del Intensivo enviada]'
+
+/**
+ * Su correo de bienvenida, una sola vez. Si falla, el alta devuelve error
+ * y Whop reintenta el aviso más tarde: entonces sale (la marca solo se
+ * pone cuando el correo ha salido).
+ */
+async function bienvenida(c: Conexion, ficha: Ficha, compra: Compra): Promise<boolean> {
+  if ((ficha.notas ?? '').includes(MARCA_BIENVENIDA)) return false
+  const llave = await generarLlave('magiclink', compra.email, undefined, { next: '/intensivo?desde=acceso' })
+  if (!llave.ok || !llave.enlace) throw new Error(`enlace de bienvenida: ${llave.error}`)
+  const envio = await sendViaResend({
+    to: compra.email,
+    subject: ASUNTO_BIENVENIDA,
+    html: correoBienvenidaCompra(compra.nombre, llave.enlace),
+  })
+  if (!envio.success) throw new Error(`correo de bienvenida: ${envio.error}`)
+  const fecha = new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })
+  await c.pedir(`/rest/v1/clientes?id=eq.${ficha.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      notas: `${ficha.notas ? `${ficha.notas}\n` : ''}${MARCA_BIENVENIDA} ${fecha}`,
+      updated_at: new Date().toISOString(),
+    }),
+  })
   return true
 }
 
@@ -160,8 +206,9 @@ export async function darAltaIntensivo(compra: Compra): Promise<ResultadoAlta> {
     const cuenta = await cuentaDe(c, compra)
     if (!cuenta) return { ok: false, error: 'la cuenta existe pero no la encuentro' }
     await perfilDe(c, cuenta.id, compra)
-    const fichaNueva = await fichaDe(c, cuenta.id, compra)
-    return { ok: true, usuario: cuenta.id, cuentaNueva: cuenta.nueva, fichaNueva }
+    const { ficha, nueva } = await fichaDe(c, cuenta.id, compra)
+    const correo = await bienvenida(c, ficha, compra)
+    return { ok: true, usuario: cuenta.id, cuentaNueva: cuenta.nueva, fichaNueva: nueva, correo }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) }
   }

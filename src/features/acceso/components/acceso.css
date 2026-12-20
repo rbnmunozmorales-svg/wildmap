@@ -88,3 +88,4 @@
 
 /* los títulos de la app global usan otra letra: aquí todo es Poppins, como en el simulador */
 .as h1,.as h2,.as h3,.as h4,.as button,.as input{font-family:inherit}
+.as .entrar .sub a{color:#9a7018;text-decoration:underline;text-underline-offset:2px}

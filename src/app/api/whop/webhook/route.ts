@@ -79,6 +79,11 @@ export async function POST(request: NextRequest) {
   if (datos.type !== 'payment.succeeded') return NextResponse.json({ ok: true, ignorado: datos.type })
 
   const p = datos.data
+  // Solo un pago cobrado da plaza (no uno pendiente ni uno devuelto).
+  if (p.status && p.status !== 'paid') {
+    console.log(`[whop] pago ${p.id} en estado ${p.status}: no da alta`)
+    return NextResponse.json({ ok: true, ignorado: `estado ${p.status}` })
+  }
   const ids = idsDelIntensivo()
   const delIntensivo = [p.product_id, p.variant_id, p.plan_id].some((x) => x && ids.has(x))
   if (!delIntensivo) {
@@ -109,7 +114,7 @@ export async function POST(request: NextRequest) {
   console.log(
     `[whop] pago ${p.id}: alta hecha (${r.cuentaNueva ? 'cuenta nueva' : 'cuenta existente'}, ${
       r.fichaNueva ? 'ficha nueva' : 'ficha existente'
-    })`,
+    }${r.correo ? ', bienvenida enviada' : ''})`,
   )
   return NextResponse.json({ ok: true })
 }

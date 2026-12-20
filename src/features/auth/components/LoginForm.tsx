@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { login, resetPassword } from '@/actions/auth'
 import { GoogleAuthButton } from './GoogleAuthButton'
 import { AuthDivider } from './AuthDivider'
-import { MENSAJE_SIN_ACCESO } from '@/features/acceso/mensajes'
+import { MENSAJE_SIN_ACCESO, WHATSAPP_RUBEN } from '@/features/acceso/mensajes'
 
 /**
  * ENTRAR SIN ESPERAR A UN CORREO.
@@ -103,9 +103,17 @@ export function LoginForm() {
       {/* CIERRE DE ACCESO: entró con un correo que no es de ningún
           cliente. Arriba y claro, antes que cualquier botón. */}
       {(oauthError === 'sin_acceso' || error === MENSAJE_SIN_ACCESO) && (
-        <p className="rounded-lg border border-[#e4b5ad] bg-[#fdf3f1] px-4 py-3 text-center text-[13.5px] leading-[1.6] text-[#8c2b1f]">
-          {MENSAJE_SIN_ACCESO}
-        </p>
+        <div className="rounded-lg border border-[#e4b5ad] bg-[#fdf3f1] px-4 py-3 text-center text-[13.5px] leading-[1.6] text-[#8c2b1f]">
+          <p>{MENSAJE_SIN_ACCESO}</p>
+          <a
+            href={WHATSAPP_RUBEN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2.5 inline-block rounded-full border border-[#8c2b1f]/30 bg-white px-4 py-1.5 text-[13px] font-medium text-[#8c2b1f] hover:bg-[#fff7f5]"
+          >
+            ¿No sabes cuál es? Escríbeme por WhatsApp
+          </a>
+        </div>
       )}
       {/* 1 · GOOGLE, PRIMERO Y SOLO. Catorce de veintidós entran aquí
              con un toque y sin escribir nada. */}
