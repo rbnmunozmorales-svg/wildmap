@@ -23,7 +23,13 @@
   estilo.textContent =
     '.pantalla-vid.wm-con-video,.video.wm-con-video{display:block;overflow:hidden;padding:0}' +
     '.wm-video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;z-index:3}' +
-    'video.wm-video.wm-cubre{object-fit:cover}' +
+    // El vídeo entero, sin recortar (Rubén, 20 dic 2026): la caja de la
+    // bienvenida no se encoge (16:9 exacto); mientras suena crece hasta lo
+    // que quepa en la pantalla, y si no cabe todo se baja hasta el botón.
+    'video.wm-video.wm-cubre{object-fit:contain}' +
+    '#bien-video{flex-shrink:0;height:auto;width:min(860px,100%,calc((100svh - 450px) * 16 / 9))}' +
+    '#bienvenida.activa{height:auto;overflow-x:hidden;overflow-y:visible}' +
+    '#bien-video.wm-con-video{width:min(860px,100%,calc((100svh - 48px) * 16 / 9))}' +
     '#antes.solo-ig #an-atras{visibility:hidden!important}' +
     '.pantalla-vid.wm-con-video{position:relative}'
   document.head.appendChild(estilo)
@@ -140,6 +146,7 @@
       var caja = document.getElementById('bien-video')
       caja.onclick = null
       ponVideo(caja, V.bienvenida, bienVista)
+      try { caja.scrollIntoView({ block: 'center', behavior: 'smooth' }) } catch (e) {}
       return
     }
     bienVer0()   // sin vídeo todavía: el simulador hace la vista previa de 5 s
