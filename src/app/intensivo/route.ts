@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { COOKIE_SELLO, leerSello } from '@/features/acceso/sello'
 import { getLaunchCapacity } from '@/features/launch/services/launchService'
 import { htmlAcademia } from '@/features/intensivo/academia/servidor'
+import { nombrePropio } from '@/shared/lib/nombre-propio'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,7 +61,7 @@ export async function GET(request: NextRequest) {
   // Primero la ficha; si aún no tiene, lo que trajo al registrarse (Google
   // lo trae siempre); y como último recurso, la parte del correo.
   const meta = user.user_metadata ?? {}
-  const completo = String(perfilR.data?.full_name || meta.full_name || meta.name || '').trim()
+  const completo = nombrePropio(String(perfilR.data?.full_name || meta.full_name || meta.name || ''))
   const nombre =
     completo.split(/\s+/)[0] ||
     (user.email ?? '').split('@')[0].replace(/[._\-\d]+/g, ' ').trim().split(' ')[0].replace(/^./, (c) => c.toUpperCase())

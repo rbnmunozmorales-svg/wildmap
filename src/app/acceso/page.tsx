@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { COOKIE_SELLO, leerSello } from '@/features/acceso/sello'
 import { AccesoSalvajes, type EstadoAcceso } from '@/features/acceso/components/AccesoSalvajes'
+import { nombrePropio } from '@/shared/lib/nombre-propio'
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
 export default async function AccesoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ desde?: string; payment?: string; pronto?: string }>
+  searchParams: Promise<{ desde?: string; payment?: string; pronto?: string; llave?: string }>
 }) {
   // Recién comprado en Whop: aún sin sesión, ya le enseñamos lo suyo.
   const sp = await searchParams
@@ -69,7 +70,7 @@ export default async function AccesoPage({
     const sello = await leerSello((await cookies()).get(COOKIE_SELLO)?.value, user.id)
     estado = sello && sello.p === 'intensivo' && !sello.a ? 'intensivo' : '1110k'
     const { data } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle()
-    nombre = (data?.full_name ?? '').trim().split(/\s+/)[0] ?? ''
+    nombre = nombrePropio(data?.full_name ?? '').split(' ')[0] ?? ''
   }
 
   const correoInicial = compra && !user ? await correoDelPago(sp.payment) : ''
@@ -80,7 +81,15 @@ export default async function AccesoPage({
       nombre={nombre}
       email={user?.email ?? ''}
       correoInicial={correoInicial}
-      pronto={compra && !user && sp.pronto === '1'}
+      nota={
+        user
+          ? ''
+          : compra && sp.pronto === '1'
+            ? 'Tu compra está terminando de llegar. Vuelve a pulsar Acceder en unos segundos.'
+            : sp.llave === 'usada'
+              ? 'Ese botón ya se usó o ha caducado. Entra aquí con tu correo o con Google.'
+              : ''
+      }
       fuente={poppins.variable}
     />
   )

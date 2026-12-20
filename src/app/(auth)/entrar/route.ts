@@ -8,6 +8,7 @@ import {
   rutaEspera,
   sellar,
 } from '@/features/acceso/comprobar'
+import { paginaEntrarIntensivo } from '@/features/acceso/entrar-intensivo'
 
 /**
  * LA PUERTA DE LA LLAVE.
@@ -37,6 +38,8 @@ import {
 const TIPOS = ['invite', 'recovery', 'magiclink', 'signup', 'email'] as const
 type Tipo = (typeof TIPOS)[number]
 
+const esIntensivo = (ruta: string) => ruta === '/intensivo' || ruta.startsWith('/intensivo?') || ruta.startsWith('/intensivo/')
+
 function aDonde(request: NextRequest, ruta: string) {
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
   const protocolo = request.headers.get('x-forwarded-proto') ?? 'https'
@@ -61,6 +64,13 @@ export async function GET(request: NextRequest) {
 
   if (!token_hash || !TIPOS.includes(tipo as Tipo)) {
     return NextResponse.redirect(aDonde(request, '/update-password?llave=rota'))
+  }
+
+  // Correo de bienvenida del Intensivo: entra solo, con su piel (11.10K, igual que siempre).
+  if (tipo === 'magiclink' && esIntensivo(next)) {
+    return new NextResponse(paginaEntrarIntensivo({ token_hash, tipo, next }), {
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+    })
   }
 
   const esc = (t: string) => t.replace(/[<>"&]/g, '')
@@ -114,7 +124,8 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     console.error(`[entrar] la llave no se pudo canjear: ${error.message}`)
-    return NextResponse.redirect(aDonde(request, '/update-password?llave=caducada'), 303)
+    const vuelta = tipo === 'magiclink' && esIntensivo(next) ? '/acceso?llave=usada' : '/update-password?llave=caducada'
+    return NextResponse.redirect(aDonde(request, vuelta), 303)
   }
 
   // CIERRE DE ACCESO: la llave solo abre a quien es cliente, admin o

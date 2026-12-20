@@ -65,7 +65,7 @@ export function AccesoSalvajes({
   nombre,
   email,
   correoInicial = '',
-  pronto = false,
+  nota = '',
   fuente,
 }: {
   estado: EstadoAcceso
@@ -73,8 +73,8 @@ export function AccesoSalvajes({
   email: string
   /** Su correo, si lo sabemos por el pago de Whop. */
   correoInicial?: string
-  /** Pulsó Google antes de que llegara el aviso de Whop: que vuelva a probar. */
-  pronto?: boolean
+  /** Un aviso en lugar de la frase de siempre (compra a medio llegar, botón ya usado…). */
+  nota?: string
   fuente: string
 }) {
   const dentro = estado !== 'fuera' && estado !== 'compra'
@@ -222,8 +222,8 @@ export function AccesoSalvajes({
           <span className="eti">Emprendimiento Salvaje</span>
           <h1>Acceso exclusivo para salvajes</h1>
           <p>
-            {pronto
-              ? 'Tu compra está terminando de llegar. Vuelve a pulsar Acceder en unos segundos.'
+            {nota
+              ? nota
               : compra
               ? 'Gracias por tu compra. Ya puedes entrar en el Intensivo Salvaje.'
               : dentro && nombre

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { nombrePropio } from '@/shared/lib/nombre-propio'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
   const datos = esquema.safeParse(cuerpo)
   if (!datos.success) return NextResponse.json({ error: 'nombre_invalido' }, { status: 400 })
-  const nombre = datos.data.nombre.replace(/\s+/g, ' ')
+  const nombre = nombrePropio(datos.data.nombre)
 
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/rest\/v1\/?$/, '')
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY

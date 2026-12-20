@@ -1,3 +1,4 @@
+import { nombrePropio } from '@/shared/lib/nombre-propio'
 /**
  * LEER UN AVISO DE PAGO DE WHOP, SEA CUAL SEA SU VERSIÓN.
  *
@@ -85,7 +86,7 @@ export function leerPago(cuerpo: unknown): PagoLeido | null {
     estado: texto(d.status) || null,
     ids: [...ids],
     email: buscarCorreo(d),
-    nombre: (texto(usuario.name) || texto(d.customer_name)).slice(0, 120),
+    nombre: nombrePropio(texto(usuario.name) || texto(d.customer_name)).slice(0, 120),
     importe: numero(total),
     moneda: (texto(d.currency) || (esObj(total) ? texto(total.currency) : '')).toLowerCase() || null,
     fecha: fecha && !Number.isNaN(Date.parse(fecha)) ? fecha : new Date().toISOString(),
