@@ -218,7 +218,7 @@ async function bienvenida(c: Conexion, usuario: string, ficha: Ficha, compra: Co
   const envio = await sendViaResend({
     to: compra.email,
     subject: ASUNTO_BIENVENIDA,
-    html: correoBienvenidaCompra(compra.nombre, llave.enlace),
+    html: correoBienvenidaCompra(llave.enlace),
     idempotencyKey: `bienvenida-intensivo/${usuario}`,
   })
   if (!envio.success) throw new Error(`correo de bienvenida: ${envio.error}`)

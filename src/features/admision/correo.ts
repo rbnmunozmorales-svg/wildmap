@@ -95,7 +95,7 @@ export function correoDeAdmision(
 
     <p style="margin:34px 0 0;padding-top:22px;border-top:1px solid #e5e2da;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.7;color:#4a5553;">
       Con Ofensivo Amor<br>
-      <strong>Ruben SALVAJE</strong>
+      <strong>Rubén SALVAJE</strong>
     </p>
 
   </td></tr>

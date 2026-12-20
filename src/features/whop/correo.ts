@@ -1,24 +1,36 @@
 /**
  * EL CORREO DE BIENVENIDA DE QUIEN COMPRA EL INTENSIVO EN WHOP.
  *
- * Sale solo, una vez por persona, en cuanto Whop avisa del pago. Breve:
- * ya estás dentro, este es tu botón. Misma piel que el de admisión
- * (estilos en línea: los gestores de correo tiran las hojas de estilo).
- *
- * El nombre llega de Whop, escrito por el comprador: se escapa siempre.
+ * El texto es de Rubén, palabra por palabra (20 dic 2026). Sale solo, una
+ * vez por persona, en cuanto Whop avisa del pago. Misma piel que el de
+ * admisión (estilos en línea: los gestores de correo tiran las hojas de
+ * estilo). Los 1️⃣ 2️⃣ son emojis de verdad: Gmail y Apple Mail los pintan
+ * en color; el `charset` utf-8 evita que salgan como símbolos raros.
  */
 export const ASUNTO_BIENVENIDA = 'Ya estás dentro del Intensivo Salvaje'
+
+export const GRUPO_WHATSAPP_INTENSIVO = 'https://chat.whatsapp.com/J0UCEIdpKHkJpHYZCeZ2fS?mode=gi_t'
+const WEB_OFICIAL = 'https://www.emprendimientosalvaje.com'
 
 const escapar = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-export function correoBienvenidaCompra(nombre: string, enlace: string) {
-  const saludo = escapar(nombre.trim().split(/\s+/)[0] ?? '')
-  const titulo = saludo ? `${saludo}, ya estás dentro` : 'Ya estás dentro'
-  const texto = 'font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4a5553;'
+const texto = 'font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#4a5553;'
 
+function boton(enlace: string, etiqueta: string, fondo: string, color: string) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td style="border-radius:6px;background:${fondo};">
+        <a href="${escapar(enlace)}" target="_blank" rel="noopener" style="display:inline-block;padding:15px 34px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:${color};text-decoration:none;border-radius:6px;">
+          ${etiqueta}
+        </a>
+      </td>
+    </tr></table>`
+}
+
+export function correoBienvenidaCompra(enlace: string) {
   return `<!doctype html>
-<html lang="es"><body style="margin:0;padding:0;background:#f4f2ee;">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f2ee;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ee;padding:40px 16px;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e5e2da;border-radius:6px;">
@@ -29,34 +41,45 @@ export function correoBienvenidaCompra(nombre: string, enlace: string) {
       Intensivo Salvaje
     </p>
 
-    <h1 style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1.2;font-weight:normal;color:#14201f;">
-      ${titulo}
+    <h1 style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1.25;font-weight:normal;color:#14201f;">
+      Enhorabuena, ya estás dentro del Intensivo SALVAJE.
     </h1>
 
-    <p style="margin:0 0 8px;${texto}">
+    <p style="margin:0 0 28px;${texto}">
       Tu compra está confirmada y tu acceso al Intensivo Salvaje ya está listo.
     </p>
-    <p style="margin:0 0 32px;${texto}">
-      Pulsa el botón y entras directo, sin contraseña. Lo primero que verás es tu vídeo de bienvenida.
+
+    <p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:#8A6A22;">
+      Dos cosas importantes:
+    </p>
+    <p style="margin:0 0 6px;${texto}">1️⃣&nbsp; Accede a la Academia</p>
+    <p style="margin:0 0 30px;${texto}">2️⃣&nbsp; Accede al Grupo de Whatsapp</p>
+
+    <p style="margin:0 0 8px;${texto}">
+      Pulsa el botón y podrás acceder a la plataforma que cambiará todo tu 2027.
+    </p>
+    <p style="margin:0 0 28px;${texto}">
+      El video de bienvenida te está esperando con un Gran Mensaje.
     </p>
 
-    <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-      <td style="border-radius:6px;background:#1c3b3a;">
-        <a href="${enlace}" style="display:inline-block;padding:15px 34px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px;">
-          Entrar en el Intensivo
-        </a>
-      </td>
-    </tr></table>
+    ${boton(enlace, 'Entrar en el Intensivo', '#1c3b3a', '#ffffff')}
 
-    <p style="margin:30px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.6;color:#8d9694;">
-      El botón sirve una sola vez. Las siguientes veces entra en
-      <a href="https://wildmap.es/acceso" style="color:#8A6A22;">wildmap.es/acceso</a>
-      con este mismo correo.
+    <p style="margin:26px 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.65;color:#6f7977;">
+      El botón sirve una sola vez.
+    </p>
+    <p style="margin:0 0 28px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.65;color:#6f7977;">
+      La próxima vez que quieras acceder a la academia podrás hacerlo desde la página oficial de
+      <a href="${WEB_OFICIAL}" target="_blank" rel="noopener" style="color:#8A6A22;">www.emprendimientosalvaje.com</a>
+      o desde el enlace que tendrás en la descripción del grupo de Whatsapp del Intensivo.
     </p>
 
-    <p style="margin:34px 0 0;padding-top:22px;border-top:1px solid #e5e2da;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.7;color:#4a5553;">
-      Con Ofensivo Amor<br>
-      <strong>Ruben SALVAJE</strong>
+    ${boton(GRUPO_WHATSAPP_INTENSIVO, 'Entrar al Grupo de WhatsApp', '#25D366', '#0b3d1f')}
+
+    <p style="margin:38px 0 0;padding-top:24px;border-top:1px solid #e5e2da;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#4a5553;">
+      <strong>Con Ofensivo Amor</strong>
+    </p>
+    <p style="margin:6px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;color:#14201f;">
+      <em>Rubén SALVAJE</em>
     </p>
 
   </td></tr>
