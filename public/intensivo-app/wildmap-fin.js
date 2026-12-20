@@ -60,7 +60,18 @@
     } else {
       el = document.createElement('video')
       el.src = ref; el.controls = true; el.playsInline = true; el.preload = 'metadata'
-      if (alTerminar) el.addEventListener('ended', alTerminar)
+      if (alTerminar) {
+        // Safari no siempre avisa del final si arrastran la barra hasta el
+        // final (Rubén, 20 dic 2026): se da por visto al llegar a los
+        // últimos 1,5 s, se llegue como se llegue.
+        var fin = false, alFinal = function () {
+          if (fin) return
+          var d = el.duration
+          if (d && isFinite(d) && el.currentTime >= d - 1.5) { fin = true; alTerminar() }
+        }
+        el.addEventListener('ended', function () { if (!fin) { fin = true; alTerminar() } })
+        ;['timeupdate', 'seeked', 'pause'].forEach(function (t) { el.addEventListener(t, alFinal) })
+      }
     }
     el.className = 'wm-video'; el.dataset.ref = String(ref)
     // La bienvenida (vídeo propio): la portada de Rubén se queda tal cual
