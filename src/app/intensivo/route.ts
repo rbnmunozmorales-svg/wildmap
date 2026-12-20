@@ -83,6 +83,7 @@ export async function GET(request: NextRequest) {
     uid: user.id,
     nombre,
     nombreCompleto: completo || nombre,
+    nombreReal: completo,
     email: user.email ?? '',
     foto: (fichaR.data?.foto_url as string | null | undefined) || null,
     fichaOnceDiez,

@@ -125,7 +125,8 @@
   if (typeof AN_PREG !== 'undefined' && typeof anLeer === 'function' && !(AN_PREG[0] && AN_PREG[0].nombre)) {
     AN_PREG.unshift({ t: '¿Cómo te llamas?', ayuda: 'Tu nombre y apellidos, tal y como quieres que te llamemos.', nombre: true })
     var Dn = (window.WM && WM.datos) || window.__WM || {}
-    var sabido = Dn.nombreCompleto && String(Dn.nombreCompleto).indexOf('@') < 0 ? String(Dn.nombreCompleto) : ''
+    // Solo un nombre de verdad (perfil o Google), nunca el que se deduce del correo.
+    var sabido = Dn.nombreReal && String(Dn.nombreReal).indexOf('@') < 0 ? String(Dn.nombreReal) : ''
     var anLeer0 = window.anLeer
     window.anLeer = function () {
       var d = anLeer0()

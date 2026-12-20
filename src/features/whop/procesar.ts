@@ -37,8 +37,13 @@ export async function procesarAviso(cuerpo: unknown): Promise<Resultado> {
   if (p.estado && SIN_COBRAR.has(p.estado)) return { tipo: 'ignorado', motivo: `estado ${p.estado}` }
 
   const ids = idsDelIntensivo()
+  if (!ids.size) {
+    // Sin la lista no se sabe qué es del Intensivo: mejor que Whop reintente que perder ventas.
+    console.error('[whop] falta WHOP_INTENSIVO_IDS')
+    return { tipo: 'error', pago: p.pago, motivo: 'falta WHOP_INTENSIVO_IDS' }
+  }
   if (!p.ids.some((x) => ids.has(x))) {
-    console.log(`[whop] pago ${p.pago} de otro producto (${p.ids.join(', ') || 'sin ids'}): no toca`)
+    console.warn(`[whop] pago ${p.pago} de otro producto (${p.ids.join(', ') || 'sin ids'}): no toca`)
     return { tipo: 'ignorado', motivo: 'otro producto' }
   }
 
@@ -56,6 +61,10 @@ export async function procesarAviso(cuerpo: unknown): Promise<Resultado> {
     moneda: p.moneda,
     fecha: p.fecha,
   })
+  if (!r.ok && r.revisar) {
+    console.error(`[whop] pago ${p.pago} del Intensivo para revisar a mano: ${r.error}`)
+    return { tipo: 'pendiente', pago: p.pago, motivo: r.error }
+  }
   if (!r.ok) return { tipo: 'error', pago: p.pago, motivo: r.error }
   await marcarHecho(p.pago)
   return {

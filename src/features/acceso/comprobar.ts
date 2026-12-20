@@ -3,6 +3,7 @@ import type { NextResponse } from 'next/server'
 import { excepcionDe } from './excepciones'
 import { COOKIE_SELLO, crearSello, DURACION_SELLO_S, opcionesSello } from './sello'
 import { normalizarPrograma, type Programa } from '@/features/intensivo/programa'
+import { patronCorreo } from './patron-correo'
 
 /**
  * ¿PUEDE ENTRAR ESTA CUENTA EN WILDMAP?
@@ -74,7 +75,7 @@ export async function comprobarAcceso(
     sv
       ? sv.get<FichaMin[]>(
           `clientes?select=id,producto,usuario_id&or=(usuario_id.eq.${user.id}${
-            email ? `,email.ilike."${encodeURIComponent(email.replace(/["\\,()%_*]/g, ''))}"` : ''
+            email ? `,email.ilike."${patronCorreo(email)}"` : ''
           })`,
         )
       : Promise.resolve({ datos: null, error: 'sin clave de servicio' }),
@@ -143,6 +144,8 @@ export async function sellar(res: NextResponse, uid: string, v: Veredicto) {
       maxAge: v.provisional ? DURACION_PROVISIONAL_S : DURACION_SELLO_S,
     })
   }
+  // Ya está dentro: la marca de «recién comprado» sobra.
+  if (!v.provisional) res.cookies.delete(COOKIE_COMPRA)
   return res
 }
 
@@ -164,7 +167,7 @@ export function esperandoCompra(
   cookies: { get(n: string): { value: string } | undefined },
   intento: number,
 ) {
-  return cookies.get(COOKIE_COMPRA)?.value === '1' && intento < INTENTOS_COMPRA
+  return cookies.get(COOKIE_COMPRA)?.value === '1' && intento >= 0 && intento < INTENTOS_COMPRA
 }
 
 export function rutaEspera(next: string, intento: number) {
@@ -173,9 +176,15 @@ export function rutaEspera(next: string, intento: number) {
 
 /** Solo rutas nuestras: nada de `//otro-sitio.com` ni direcciones completas. */
 export function destinoSeguro(next: string | null | undefined, porDefecto = '/camino') {
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
-    ? next
-    : porDefecto
+  if (!next || !next.startsWith('/') || /[\u0000-\u001f\u007f\\]/.test(next)) return porDefecto
+  // Lo que de verdad resuelve el navegador: tiene que quedarse en casa
+  // (p. ej. «/%09/otro.com» acaba en otro.com si no se mira así).
+  try {
+    const u = new URL(next, 'https://wildmap.invalid')
+    return u.origin === 'https://wildmap.invalid' ? `${u.pathname}${u.search}${u.hash}` : porDefecto
+  } catch {
+    return porDefecto
+  }
 }
 
 /** Fuera: se cierra la sesión que acaba de abrir y se borra el sello. */

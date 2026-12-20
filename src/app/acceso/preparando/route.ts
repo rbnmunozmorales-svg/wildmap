@@ -1,5 +1,6 @@
-import { type NextRequest } from 'next/server'
-import { destinoSeguro, INTENTOS_COMPRA } from '@/features/acceso/comprobar'
+import { NextResponse, type NextRequest } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import { comprobarAcceso, destinoSeguro, INTENTOS_COMPRA } from '@/features/acceso/comprobar'
 
 export const dynamic = 'force-dynamic'
 
@@ -7,15 +8,32 @@ export const dynamic = 'force-dynamic'
  * «ESTAMOS PREPARANDO TU ACCESO…»
  *
  * Para quien entra justo después de pagar, antes de que Whop nos avise.
- * Conserva su sesión y vuelve al portero cada 3 s (ver `esperandoCompra`).
+ * Conserva su sesión y pregunta en segundo plano cada 2,5 s si ya tiene
+ * acceso (`?mirar=1`, sin recargar la página: nada parpadea). En cuanto
+ * lo tiene, pasa por el portero, que le sella y le deja dentro. A los
+ * 30 s, el portero decide (y le enseña el aviso con WhatsApp).
+ * Sin JavaScript, la página se recarga sola cada 3 s y vale igual.
  */
-export function GET(request: NextRequest) {
-  const next = destinoSeguro(request.nextUrl.searchParams.get('next'), '/intensivo')
-  const n = Math.min(Number(request.nextUrl.searchParams.get('n')) || 0, INTENTOS_COMPRA)
-  const otra = `/acceso/comprobar?next=${encodeURIComponent(next)}&n=${n + 1}`
+export async function GET(request: NextRequest) {
+  const q = request.nextUrl.searchParams
+  if (q.get('mirar') === '1') {
+    const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    const listo = user ? (await comprobarAcceso(supabase, user)).ok : false
+    return NextResponse.json({ listo, sesion: !!user }, { headers: { 'cache-control': 'no-store' } })
+  }
+
+  const next = destinoSeguro(q.get('next'), '/intensivo')
+  const n = Math.max(0, Math.min(Math.floor(Number(q.get('n')) || 0), INTENTOS_COMPRA))
+  const dest = encodeURIComponent(next)
+  const otra = `/acceso/comprobar?next=${dest}&n=${n + 1}`
+  const entrar = `/acceso/comprobar?next=${dest}`
+  const rendirse = `/acceso/comprobar?next=${dest}&n=${INTENTOS_COMPRA}`
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="3;url=${otra}">
+<noscript><meta http-equiv="refresh" content="3;url=${otra}"></noscript>
 <title>Preparando tu acceso</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap">
@@ -46,7 +64,24 @@ p.txt{margin:0;font-size:15px;font-weight:300;line-height:1.7;color:#5c5c5c}
 <h1>Estamos preparando tu acceso…</h1>
 <p class="txt">Tu compra acaba de llegar. En unos segundos entras, no cierres esta página.</p>
 <div class="linea"><i></i></div>
-</main></body></html>`
+</main>
+<script>
+(function(){
+  var veces = 0, max = ${Math.round((INTENTOS_COMPRA - n) * 1.2)};
+  function mirar(){
+    fetch('/acceso/preparando?mirar=1', {cache:'no-store', credentials:'same-origin'})
+      .then(function(r){ return r.json() })
+      .then(function(d){
+        if (d.listo || !d.sesion) return location.replace(d.sesion ? ${JSON.stringify(entrar)} : '/acceso');
+        if (++veces >= max) return location.replace(${JSON.stringify(rendirse)});
+        setTimeout(mirar, 2500);
+      })
+      .catch(function(){ if (++veces >= max) location.replace(${JSON.stringify(rendirse)}); else setTimeout(mirar, 2500) });
+  }
+  setTimeout(mirar, 1500);
+})();
+</script>
+</body></html>`
   return new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
   })

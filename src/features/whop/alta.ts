@@ -2,6 +2,7 @@ import { normalizarPrograma } from '@/features/intensivo/programa'
 import { generarLlave } from '@/features/admision/llave'
 import { sendViaResend } from '@/features/email/services/emailSender'
 import { ASUNTO_BIENVENIDA, correoBienvenidaCompra } from './correo'
+import { patronCorreo } from '@/features/acceso/patron-correo'
 
 /**
  * ALTA AUTOMÁTICA DE QUIEN COMPRA EL INTENSIVO EN WHOP.
@@ -29,7 +30,7 @@ export interface Compra {
 
 export type ResultadoAlta =
   | { ok: true; usuario: string; cuentaNueva: boolean; fichaNueva: boolean; correo: boolean }
-  | { ok: false; error: string }
+  | { ok: false; error: string; revisar?: boolean }
 
 function conexion() {
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/rest\/v1\/?$/, '')
@@ -42,7 +43,8 @@ function conexion() {
 }
 type Conexion = NonNullable<ReturnType<typeof conexion>>
 
-const sinComodines = (s: string) => encodeURIComponent(s.replace(/[%_*,()"]/g, ''))
+/** Un caso que no se arregla reintentando: lo tiene que mirar Rubén. */
+class Revisar extends Error {}
 
 /** Su cuenta: la crea, o encuentra la que ya existe con ese correo. */
 async function cuentaDe(c: Conexion, compra: Compra): Promise<{ id: string; nueva: boolean } | null> {
@@ -59,7 +61,7 @@ async function cuentaDe(c: Conexion, compra: Compra): Promise<{ id: string; nuev
   if (!/already|registered|exists/i.test(texto)) throw new Error(`crear cuenta: ${r.status} ${texto}`)
 
   // Ya existe. Primero por su perfil (rápido); si no lo tiene, por la lista de cuentas.
-  const p = await c.pedir(`/rest/v1/profiles?select=id&email=ilike.${sinComodines(compra.email)}&limit=1`)
+  const p = await c.pedir(`/rest/v1/profiles?select=id&email=ilike.${patronCorreo(compra.email)}&limit=1`)
   if (p.ok) {
     const filas = (await p.json()) as { id: string }[]
     if (filas[0]) return { id: filas[0].id, nueva: false }
@@ -120,27 +122,59 @@ interface Ficha {
 }
 
 async function fichasDe(c: Conexion, email: string): Promise<Ficha[]> {
-  const g = await c.pedir(`/rest/v1/clientes?select=id,usuario_id,notas&email=ilike.${sinComodines(email)}`)
+  const g = await c.pedir(`/rest/v1/clientes?select=id,usuario_id,notas&email=ilike.${patronCorreo(email)}`)
   if (!g.ok) throw new Error(`fichas: ${g.status} ${await g.text()}`)
   return (await g.json()) as Ficha[]
 }
 
-/** Su ficha en «Tus clientes». Si ya tenía (p. ej. es de 11.10K), solo se ata. */
+/** Lo que queda escrito en sus notas de esta compra. «pago pay_…» al final: /acceso lo busca. */
+function notaDeCompra(compra: Compra, nueva: boolean) {
+  const moneda = compra.moneda ? ` ${compra.moneda.toUpperCase()}` : ''
+  const importe = compra.importe !== null ? ` (${compra.importe}${moneda})` : ''
+  return `${nueva ? 'Alta automática por compra' : 'Compra del Intensivo'} en Whop${importe} · pago ${compra.pago}`
+}
+
+/** Añade una línea a sus notas, releyéndolas antes para no pisar nada. */
+async function anotar(c: Conexion, id: string, linea: string) {
+  const g = await c.pedir(`/rest/v1/clientes?select=notas&id=eq.${id}`)
+  if (!g.ok) throw new Error(`leer notas: ${g.status}`)
+  const notas = ((await g.json()) as { notas: string | null }[])[0]?.notas ?? ''
+  if (notas.includes(linea)) return notas
+  const nuevas = notas ? `${notas}\n${linea}` : linea
+  const u = await c.pedir(`/rest/v1/clientes?id=eq.${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ notas: nuevas, updated_at: new Date().toISOString() }),
+  })
+  if (!u.ok) throw new Error(`anotar: ${u.status} ${await u.text()}`)
+  return nuevas
+}
+
+/**
+ * Su ficha en «Tus clientes». Si ya tenía una (p. ej. es de 11.10K), se
+ * ata a su cuenta si estaba suelta y se le anota esta compra; no se
+ * cambia lo que compró antes.
+ */
 async function fichaDe(c: Conexion, usuario: string, compra: Compra): Promise<{ ficha: Ficha; nueva: boolean }> {
   const fichas = await fichasDe(c, compra.email)
-  const suya = fichas.find((f) => f.usuario_id === usuario)
-  if (suya) return { ficha: suya, nueva: false }
+  let suya = fichas.find((f) => f.usuario_id === usuario)
   const suelta = fichas.find((f) => !f.usuario_id)
-  if (suelta) {
+  if (!suya && suelta) {
     const a = await c.pedir(`/rest/v1/clientes?id=eq.${suelta.id}&usuario_id=is.null`, {
       method: 'PATCH',
       body: JSON.stringify({ usuario_id: usuario, updated_at: new Date().toISOString() }),
     })
     if (!a.ok) throw new Error(`atar ficha: ${a.status} ${await a.text()}`)
-    return { ficha: { ...suelta, usuario_id: usuario }, nueva: false }
+    suya = { ...suelta, usuario_id: usuario }
   }
-  // Su correo está en una ficha atada a OTRA cuenta: no se toca ni se duplica.
-  if (fichas[0]) return { ficha: fichas[0], nueva: false }
+  if (suya) {
+    if (!(suya.notas ?? '').includes(`pago ${compra.pago}`)) {
+      suya = { ...suya, notas: await anotar(c, suya.id, notaDeCompra(compra, false)) }
+    }
+    return { ficha: suya, nueva: false }
+  }
+  // Su correo está en una ficha atada a OTRA cuenta. No se toca, no se
+  // duplica y no se le da la bienvenida (entraría y no podría pasar).
+  if (fichas[0]) throw new Revisar('su correo está en una ficha atada a otra cuenta')
 
   const owner = await dueno(c)
   if (!owner) throw new Error('no sé de quién es la lista de clientes')
@@ -157,10 +191,7 @@ async function fichaDe(c: Conexion, usuario: string, compra: Compra): Promise<{ 
       usuario_id: usuario,
       importe_1: euros ? compra.importe : null,
       fecha_pago_1: compra.fecha.slice(0, 10),
-      // «pago pay_…» al final: /acceso lo busca para escribirle su correo.
-      notas: `Alta automática por compra en Whop${
-        compra.importe !== null ? ` (${compra.importe} ${(compra.moneda ?? '').toUpperCase()})` : ''
-      } · pago ${compra.pago}`,
+      notas: notaDeCompra(compra, true),
     }),
   })
   // 409: otra entrega del mismo aviso la acaba de crear. Se relee.
@@ -174,11 +205,13 @@ async function fichaDe(c: Conexion, usuario: string, compra: Compra): Promise<{ 
 const MARCA_BIENVENIDA = '[bienvenida del Intensivo enviada]'
 
 /**
- * Su correo de bienvenida, una sola vez. Si falla, el alta devuelve error
- * y Whop reintenta el aviso más tarde: entonces sale (la marca solo se
- * pone cuando el correo ha salido).
+ * Su correo de bienvenida, una sola vez por persona:
+ *   · la marca en sus notas evita reenviarlo en avisos posteriores;
+ *   · la clave de idempotencia de Resend evita el doble envío si dos
+ *     entregas del mismo aviso llegan a la vez (24 h).
+ * Si falla, el alta devuelve error y Whop reintenta: entonces sale.
  */
-async function bienvenida(c: Conexion, ficha: Ficha, compra: Compra): Promise<boolean> {
+async function bienvenida(c: Conexion, usuario: string, ficha: Ficha, compra: Compra): Promise<boolean> {
   if ((ficha.notas ?? '').includes(MARCA_BIENVENIDA)) return false
   const llave = await generarLlave('magiclink', compra.email, undefined, { next: '/intensivo?desde=acceso' })
   if (!llave.ok || !llave.enlace) throw new Error(`enlace de bienvenida: ${llave.error}`)
@@ -186,16 +219,11 @@ async function bienvenida(c: Conexion, ficha: Ficha, compra: Compra): Promise<bo
     to: compra.email,
     subject: ASUNTO_BIENVENIDA,
     html: correoBienvenidaCompra(compra.nombre, llave.enlace),
+    idempotencyKey: `bienvenida-intensivo/${usuario}`,
   })
   if (!envio.success) throw new Error(`correo de bienvenida: ${envio.error}`)
   const fecha = new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })
-  await c.pedir(`/rest/v1/clientes?id=eq.${ficha.id}`, {
-    method: 'PATCH',
-    body: JSON.stringify({
-      notas: `${ficha.notas ? `${ficha.notas}\n` : ''}${MARCA_BIENVENIDA} ${fecha}`,
-      updated_at: new Date().toISOString(),
-    }),
-  })
+  await anotar(c, ficha.id, `${MARCA_BIENVENIDA} ${fecha}`)
   return true
 }
 
@@ -207,9 +235,9 @@ export async function darAltaIntensivo(compra: Compra): Promise<ResultadoAlta> {
     if (!cuenta) return { ok: false, error: 'la cuenta existe pero no la encuentro' }
     await perfilDe(c, cuenta.id, compra)
     const { ficha, nueva } = await fichaDe(c, cuenta.id, compra)
-    const correo = await bienvenida(c, ficha, compra)
+    const correo = await bienvenida(c, cuenta.id, ficha, compra)
     return { ok: true, usuario: cuenta.id, cuentaNueva: cuenta.nueva, fichaNueva: nueva, correo }
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : String(e) }
+    return { ok: false, error: e instanceof Error ? e.message : String(e), revisar: e instanceof Revisar }
   }
 }

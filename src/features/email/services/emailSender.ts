@@ -14,6 +14,8 @@ interface SendInput {
   replyTo?: string
   /** Resend API key explícito (del sender config del launch). Si no se pasa, usa RESEND_API_KEY de env. */
   apiKey?: string
+  /** Si se repite con la misma clave en 24 h, Resend no lo manda dos veces. */
+  idempotencyKey?: string
   /** Para tracking en webhooks: anota node_id y lead_id en X- headers. */
   metadata?: { nodeId?: string; leadId?: string }
 }
@@ -43,6 +45,7 @@ export async function sendViaResend(input: SendInput): Promise<SendResult> {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
+        ...(input.idempotencyKey ? { 'Idempotency-Key': input.idempotencyKey } : {}),
       },
       body: JSON.stringify({
         from: `${fromName} <${fromEmail}>`,

@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   if (!user) return NextResponse.redirect(new URL('/login', request.url))
 
   const v = await comprobarAcceso(supabase, user)
-  const intento = Number(request.nextUrl.searchParams.get('n')) || 0
+  const intento = Math.max(0, Math.floor(Number(request.nextUrl.searchParams.get('n')) || 0))
   if (!v.ok && esperandoCompra(request.cookies, intento)) {
     return NextResponse.redirect(new URL(rutaEspera(next, intento), request.url))
   }

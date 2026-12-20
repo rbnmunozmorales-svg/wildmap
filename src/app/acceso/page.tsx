@@ -21,17 +21,20 @@ export const dynamic = 'force-dynamic'
  * su aviso aún no ha llegado (aún no hay ficha con ese pago).
  */
 async function correoDelPago(pago: string | undefined) {
-  if (!pago || !/^pay_[A-Za-z0-9]{4,40}$/.test(pago)) return ''
+  if (!pago || !/^pay_[A-Za-z0-9]{10,40}$/.test(pago)) return ''
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/rest\/v1\/?$/, '')
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!base || !clave) return ''
   try {
-    const r = await fetch(`${base}/rest/v1/clientes?select=email&notas=like.*pago%20${pago}*&limit=1`, {
+    const r = await fetch(`${base}/rest/v1/clientes?select=email,notas&notas=like.*pago%20${pago}*&limit=5`, {
       headers: { apikey: clave, Authorization: `Bearer ${clave}` },
       cache: 'no-store',
     })
     if (!r.ok) return ''
-    return ((await r.json()) as { email: string }[])[0]?.email ?? ''
+    // El id entero y exacto (sin comodines ni prefijos): si no, nada.
+    const exacto = new RegExp(`pago ${pago}(\\n|$)`)
+    const filas = (await r.json()) as { email: string; notas: string | null }[]
+    return filas.find((f) => exacto.test(f.notas ?? ''))?.email ?? ''
   } catch {
     return ''
   }

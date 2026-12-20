@@ -44,6 +44,8 @@ export interface DatosAcademia {
   nombre: string
   /** para la ficha de arriba a la derecha */
   nombreCompleto: string
+  /** su nombre de verdad, si lo sabemos (vacío si solo hay correo): rellena «¿Cómo te llamas?» */
+  nombreReal: string
   email: string
   foto: string | null
   /**

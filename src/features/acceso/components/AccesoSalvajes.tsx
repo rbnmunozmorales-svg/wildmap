@@ -156,7 +156,7 @@ export function AccesoSalvajes({
     setAviso(null)
     let r: { ok: boolean; error?: string }
     try {
-      r = await pedirEnlaceAcceso(c, k, compra)
+      r = await pedirEnlaceAcceso(c, k)
     } catch {
       r = { ok: false, error: 'No ha salido. Prueba otra vez.' }
     }
@@ -286,7 +286,7 @@ export function AccesoSalvajes({
                   onKeyDown={(e) => e.key === 'Enter' && enviar(entrar)}
                 />
                 <button className="btn btn-gold" onClick={() => enviar(entrar)} disabled={ocupado}>
-                  {ocupado && compra ? 'Estamos preparando tu acceso…' : 'Enviarme el enlace de acceso'}
+                  Enviarme el enlace de acceso
                 </button>
                 {aviso && (
                   <p className="nota" style={{ color: '#c0503a' }}>
@@ -310,6 +310,9 @@ export function AccesoSalvajes({
                 <p className="sub">
                   Te hemos enviado tu enlace de acceso. Si no lo ves en un minuto, mira en promociones o en spam.
                 </p>
+                {compra && (
+                  <p className="sub">Si acabas de pagar, también te llega tu correo de bienvenida con tu botón de entrada.</p>
+                )}
                 <p className="sub">
                   ¿No llega? Pídelo con el correo con el que hiciste tu compra o{' '}
                   <a href={WHATSAPP_RUBEN} target="_blank" rel="noopener noreferrer">
