@@ -148,6 +148,29 @@ export async function sellar(res: NextResponse, uid: string, v: Veredicto) {
 
 export { MENSAJE_SIN_ACCESO } from './mensajes'
 
+/**
+ * RECIÉN COMPRADO: ESPERAR, NO ECHAR.
+ *
+ * Quien acaba de pagar en Whop puede entrar antes de que llegue el aviso
+ * de Whop que le da de alta (unos segundos). La página de acceso deja la
+ * marca `wm-compra` una hora; con ella, en vez de «no tienes acceso», va
+ * a «Estamos preparando tu acceso…», que vuelve a mirar cada 3 s hasta
+ * 10 veces (30 s) antes de rendirse.
+ */
+export const COOKIE_COMPRA = 'wm-compra'
+export const INTENTOS_COMPRA = 10
+
+export function esperandoCompra(
+  cookies: { get(n: string): { value: string } | undefined },
+  intento: number,
+) {
+  return cookies.get(COOKIE_COMPRA)?.value === '1' && intento < INTENTOS_COMPRA
+}
+
+export function rutaEspera(next: string, intento: number) {
+  return `/acceso/preparando?next=${encodeURIComponent(next)}&n=${intento}`
+}
+
 /** Solo rutas nuestras: nada de `//otro-sitio.com` ni direcciones completas. */
 export function destinoSeguro(next: string | null | undefined, porDefecto = '/camino') {
   return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')

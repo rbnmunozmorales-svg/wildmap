@@ -14,8 +14,10 @@ import './acceso.css'
  *     (Google primero, enlace al correo después).
  *   · Cliente del Intensivo: el Intensivo abierto, 11.10K con candado.
  *   · Cliente de 11.10K o 11.100K: los dos abiertos.
+ *   · Recién comprado (sin sesión, viene de Whop): como el Intensivo,
+ *     pero «Acceder» abre la entrada con el aviso del correo de la compra.
  */
-export type EstadoAcceso = 'fuera' | 'intensivo' | '1110k'
+export type EstadoAcceso = 'fuera' | 'compra' | 'intensivo' | '1110k'
 type K = 'is' | 'k'
 
 const A = '/intensivo-app/assets/'
@@ -65,7 +67,8 @@ export function AccesoSalvajes({
   email: string
   fuente: string
 }) {
-  const dentro = estado !== 'fuera'
+  const dentro = estado !== 'fuera' && estado !== 'compra'
+  const compra = estado === 'compra'
   const [elegida, setElegida] = useState<K | null>(null)
   const [saliendo, setSaliendo] = useState(false)
   const [umbral, setUmbral] = useState(false)
@@ -77,6 +80,12 @@ export function AccesoSalvajes({
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const yendo = useRef(false)
+
+  // Recuerda una hora que viene de comprar: si entra antes de que Whop
+  // nos avise, la puerta le espera («preparando tu acceso») en vez de echarle.
+  useEffect(() => {
+    if (compra) document.cookie = 'wm-compra=1; max-age=3600; path=/; samesite=lax'
+  }, [compra])
 
   // Volver con «atrás» del navegador: la página se recompone.
   useEffect(() => {
@@ -143,7 +152,7 @@ export function AccesoSalvajes({
     setAviso(null)
     let r: { ok: boolean; error?: string }
     try {
-      r = await pedirEnlaceAcceso(c, k)
+      r = await pedirEnlaceAcceso(c, k, compra)
     } catch {
       r = { ok: false, error: 'No ha salido. Prueba otra vez.' }
     }
@@ -202,12 +211,18 @@ export function AccesoSalvajes({
         <header className="cab">
           <span className="eti">Emprendimiento Salvaje</span>
           <h1>Acceso exclusivo para salvajes</h1>
-          <p>{dentro && nombre ? `Hola, ${nombre}. Elige a dónde quieres entrar.` : 'Elige a dónde quieres entrar.'}</p>
+          <p>
+            {compra
+              ? 'Gracias por tu compra. Ya puedes entrar en el Intensivo Salvaje.'
+              : dentro && nombre
+                ? `Hola, ${nombre}. Elige a dónde quieres entrar.`
+                : 'Elige a dónde quieres entrar.'}
+          </p>
         </header>
 
         <section className="progs">
           {tarjeta('is', true)}
-          {tarjeta('k', estado !== 'intensivo')}
+          {tarjeta('k', estado !== 'intensivo' && !compra)}
         </section>
 
         <footer className="pie">
@@ -245,7 +260,9 @@ export function AccesoSalvajes({
               <img className={`logo ${entrar}`} src={P.logo} alt="" />
               <div className="form">
                 <h3 id="en-tit">Entra en {P.nombre}</h3>
-                <p className="sub">Usa el mismo correo con el que hiciste tu compra.</p>
+                <p className="sub">
+                  {compra ? <b>Usa el correo con el que hiciste tu compra.</b> : 'Usa el mismo correo con el que hiciste tu compra.'}
+                </p>
                 <button className="g" onClick={() => conGoogle(entrar)} disabled={ocupado}>
                   <LogoGoogle />
                   Continuar con Google
@@ -265,7 +282,7 @@ export function AccesoSalvajes({
                   onKeyDown={(e) => e.key === 'Enter' && enviar(entrar)}
                 />
                 <button className="btn btn-gold" onClick={() => enviar(entrar)} disabled={ocupado}>
-                  Enviarme el enlace de acceso
+                  {ocupado && compra ? 'Estamos preparando tu acceso…' : 'Enviarme el enlace de acceso'}
                 </button>
                 {aviso && (
                   <p className="nota" style={{ color: '#c0503a' }}>

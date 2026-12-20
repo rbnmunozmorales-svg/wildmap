@@ -1,6 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { comprobarAcceso, destinoSeguro, echar, sellar } from '@/features/acceso/comprobar'
+import {
+  comprobarAcceso,
+  destinoSeguro,
+  echar,
+  esperandoCompra,
+  rutaEspera,
+  sellar,
+} from '@/features/acceso/comprobar'
 
 /**
  * Callback de OAuth (Google).
@@ -42,6 +49,9 @@ export async function GET(request: NextRequest) {
       // CIERRE DE ACCESO: entrar con Google ya no basta, hay que ser
       // cliente (ficha en «Tus clientes»), admin o excepción.
       const v = await comprobarAcceso(supabase, data.user)
+      if (!v.ok && esperandoCompra(request.cookies, 0)) {
+        return NextResponse.redirect(`${origin}${rutaEspera(next, 0)}`)
+      }
       if (!v.ok) {
         console.warn(`[acceso] Google sin acceso: ${data.user.email}`)
         return echar(supabase, NextResponse.redirect(`${origin}/login?error=sin_acceso`))

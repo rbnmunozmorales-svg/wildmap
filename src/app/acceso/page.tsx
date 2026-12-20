@@ -24,13 +24,19 @@ export const metadata: Metadata = {
  * Con sesión, el proxy ya ha pasado por el cierre de acceso y hay sello:
  * de ahí sale su programa, sin volver a la base de datos.
  */
-export default async function AccesoPage() {
+export default async function AccesoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ desde?: string }>
+}) {
+  // Recién comprado en Whop: aún sin sesión, ya le enseñamos lo suyo.
+  const compra = (await searchParams).desde === 'compra'
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
-  let estado: EstadoAcceso = 'fuera'
+  let estado: EstadoAcceso = compra ? 'compra' : 'fuera'
   let nombre = ''
   if (user) {
     const sello = await leerSello((await cookies()).get(COOKIE_SELLO)?.value, user.id)

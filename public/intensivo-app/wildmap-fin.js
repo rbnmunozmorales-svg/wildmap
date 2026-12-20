@@ -117,6 +117,58 @@
   // Si la persona se fue a mitad del formulario, la academia arranca ya en
   // él. Pero ese arranque ocurre antes de que cargue antes.js, así que aquí,
   // con todo cargado, se abre de verdad (en su pregunta y con sus respuestas).
+  //
+  // Su nombre va primero (Rubén, 20 dic 2026). Se añade aquí y no en
+  // antes.js porque antes.js lo reescribe cada noche el traspaso del
+  // simulador. Quien ya tenía respuestas guardadas sin esta pregunta las
+  // conserva: se corren un puesto (marca `conNombre`).
+  if (typeof AN_PREG !== 'undefined' && typeof anLeer === 'function' && !(AN_PREG[0] && AN_PREG[0].nombre)) {
+    AN_PREG.unshift({ t: '¿Cómo te llamas?', ayuda: 'Tu nombre y apellidos, tal y como quieres que te llamemos.', nombre: true })
+    var Dn = (window.WM && WM.datos) || window.__WM || {}
+    var sabido = Dn.nombreCompleto && String(Dn.nombreCompleto).indexOf('@') < 0 ? String(Dn.nombreCompleto) : ''
+    var anLeer0 = window.anLeer
+    window.anLeer = function () {
+      var d = anLeer0()
+      if (!d.conNombre) {
+        d.resp = [''].concat(d.resp || [])
+        if (!d.hecho && d.k) d.k += 1
+        d.conNombre = true
+      }
+      if (!(d.resp[0] || '').trim() && sabido) d.resp[0] = sabido
+      return d
+    }
+    try { an = anLeer() } catch (e) {}
+
+    var anPintar0 = window.anPintar
+    window.anPintar = function () {
+      anPintar0.apply(this, arguments)
+      if (an.k !== 0) return
+      var ta = document.getElementById('an-resp')
+      if (!ta) return
+      ta.rows = 1
+      ta.placeholder = 'Tu nombre y apellidos'
+      ta.setAttribute('autocomplete', 'name')
+      ta.style.height = ''
+      ta.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); anIr(1) } }
+    }
+
+    var enviado = ''
+    var anIr0 = window.anIr
+    window.anIr = function (d) {
+      var nom = (an.resp[0] || '').replace(/\s+/g, ' ').trim()
+      if (d > 0 && an.k === 0 && nom && nom !== enviado) {
+        enviado = nom
+        try {
+          fetch('/api/intensivo/nombre', {
+            method: 'POST', credentials: 'same-origin', keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre: nom.slice(0, 120) }),
+          }).catch(function () { enviado = '' })
+        } catch (e) { enviado = '' }
+      }
+      return anIr0.apply(this, arguments)
+    }
+  }
   if (document.getElementById('antes').classList.contains('activa') && typeof antesAbrir === 'function') antesAbrir()
 
   // ---------- la última pantalla ----------

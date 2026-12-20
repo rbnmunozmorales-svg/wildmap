@@ -46,11 +46,21 @@ async function esDeAlguien(
   }
 }
 
-export async function pedirEnlaceAcceso(email: string, destino: string) {
+const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * @param compra Viene de pagar en Whop. Si su ficha aún no está (el aviso
+ *   de Whop tarda unos segundos), se espera un poco antes de responder.
+ */
+export async function pedirEnlaceAcceso(email: string, destino: string, compra = false) {
   const datos = entrada.safeParse({ email, destino })
   if (!datos.success) return { ok: false, error: 'Ese correo no tiene buena pinta' }
 
-  const { si, nombre, fallo } = await esDeAlguien(datos.data.email)
+  let { si, nombre, fallo } = await esDeAlguien(datos.data.email)
+  for (let i = 0; compra && !si && !fallo && i < 6; i++) {
+    await espera(2500)
+    ;({ si, nombre, fallo } = await esDeAlguien(datos.data.email))
+  }
   // Si no hemos podido mirarlo, se dice: nada de «te lo hemos enviado» sin enviarlo.
   if (fallo) return { ok: false, error: 'No hemos podido comprobarlo ahora. Prueba en un minuto.' }
   if (si) {

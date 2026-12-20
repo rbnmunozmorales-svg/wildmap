@@ -1,6 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { comprobarAcceso, destinoSeguro, echar, sellar } from '@/features/acceso/comprobar'
+import {
+  comprobarAcceso,
+  destinoSeguro,
+  echar,
+  esperandoCompra,
+  rutaEspera,
+  sellar,
+} from '@/features/acceso/comprobar'
 
 /**
  * LA PUERTA DE LA LLAVE.
@@ -114,6 +121,9 @@ export async function POST(request: NextRequest) {
   // excepción. A quien no, se le cierra la sesión que acaba de abrir.
   if (data.user) {
     const v = await comprobarAcceso(supabase, data.user)
+    if (!v.ok && tipo === 'magiclink' && esperandoCompra(request.cookies, 0)) {
+      return NextResponse.redirect(aDonde(request, rutaEspera(next, 0)), 303)
+    }
     if (!v.ok) {
       console.warn(`[acceso] llave sin acceso: ${data.user.email}`)
       return echar(supabase, NextResponse.redirect(aDonde(request, '/login?error=sin_acceso'), 303))
