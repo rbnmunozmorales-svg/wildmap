@@ -68,7 +68,6 @@ function salFicha(p){
   const chips = [
     r.bienvenida ? '<span class="sv-chip ok">Bienvenida vista</span>' : '<span class="sv-chip">Sin ver la bienvenida</span>',
     r.formulario ? '<span class="sv-chip ok">Formulario hecho</span>' : '<span class="sv-chip">Formulario pendiente</span>',
-    r.estrellas ? `<span class="sv-chip oro">★ ${r.estrellas}</span>` : '',
     r.canal ? `<span class="sv-chip">${salE(r.canal)}</span>` : ''
   ].join('');
   const P = salPreg();
@@ -84,7 +83,7 @@ function salFicha(p){
   return `<article class="sv-ficha ${abierto ? 'abierta' : ''}">
     <button class="sv-fila" data-sv="${salE(id)}" aria-expanded="${abierto}">
       <span class="sv-ini">${salE(salIni(p.nombre))}</span>
-      <span class="sv-quien"><b>${salE(salNombre(p.nombre) || p.email)}</b><small>${salE(p.email)} · entró el ${salE(salFecha(p.alta))}</small><span class="sv-chips">${chips}</span></span>
+      <span class="sv-quien"><b>${salE(salNombre(p.nombre) || p.email)}</b><small>${salE(p.email)} · entró el ${salE(salFecha(p.alta))}</small><span class="sv-est" title="${r.estrellas} de 5 estrellas">${[0,1,2,3,4].map(k => `<i class="${k < r.estrellas ? 'on' : ''}">★</i>`).join('')}<em>${Math.min(r.estrellas,5)} de 5</em></span><span class="sv-chips">${chips}</span></span>
       <span class="sv-flecha" aria-hidden="true">›</span>
     </button>
     ${abierto ? `<div class="sv-resp">${respuestas}</div>` : ''}

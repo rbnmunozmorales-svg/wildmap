@@ -49,3 +49,9 @@
 .sv-cab h1.sv-titulo{font-size:clamp(40px,9vw,64px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.05;margin:0;
   background:linear-gradient(100deg,#0f3b37 0%,#2f7a72 22%,#8fd3c3 42%,#e4fbf4 50%,#5fae9e 60%,#1f5f58 80%,#0f3b37 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* estrellas de cada salvaje */
+.sv-est{display:flex;align-items:center;gap:3px;margin-top:6px}
+.sv-est i{font-style:normal;font-size:17px;line-height:1;color:#e4dccb}
+.sv-est i.on{background:linear-gradient(158deg,#7d5a0e,#b8912a 25%,#f5e090 50%,#d4a830 65%,#9a7018);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv-est em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.06em;color:#b08a3e;margin-left:6px}
