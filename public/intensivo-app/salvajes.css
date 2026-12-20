@@ -45,11 +45,6 @@
 .lado .it.it-salvajes{margin-top:26px;position:relative}
 .lado .it.it-salvajes::before{content:"";position:absolute;left:14px;right:14px;top:-14px;height:1px;background:linear-gradient(90deg,rgba(184,145,42,0),rgba(184,145,42,.35),rgba(184,145,42,0))}
 
-/* título de la pestaña: SALVAJES grande, verde metalizado */
-.sv-cab h1.sv-titulo{font-size:clamp(40px,9vw,64px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.05;margin:0;
-  background:linear-gradient(100deg,#0f3b37 0%,#2f7a72 22%,#8fd3c3 42%,#e4fbf4 50%,#5fae9e 60%,#1f5f58 80%,#0f3b37 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-
 /* estrellas de cada salvaje */
 .sv-est{display:flex;align-items:center;gap:3px;margin-top:6px}
 .sv-est i{font-style:normal;font-size:17px;line-height:1;color:#e4dccb}
@@ -61,13 +56,8 @@
 .sv-chip.ig{background:#fbf3dc;color:#8a6420;font-weight:500;text-decoration:none}
 .sv-chip.ig:hover{background:#f6e7bd}
 
-/* SALVAJES en 3D: el texto de abajo es el relieve verde oscuro (sombras
-   apiladas); encima, la misma palabra en verde metalizado. Sin filtros. */
-.sv-cab h1.sv-titulo{position:relative;display:inline-block;font-weight:600;letter-spacing:.16em;padding:0 0 0 .16em;
-  background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#0c2f2b;
-  text-shadow:0 1px 0 #1b544d,0 2px 0 #174a44,0 3px 0 #13403b,0 4px 0 #0f3632,0 5px 0 #0c2d2a,0 9px 10px rgba(8,40,36,.28),0 18px 26px rgba(8,40,36,.16)}
-.sv-cab h1.sv-titulo::before{content:attr(data-t);position:absolute;left:0;top:0;right:0;bottom:0;padding:inherit;text-shadow:none;
-  background:linear-gradient(176deg,#effff9 0%,#a6e3d3 20%,#4f9f8f 42%,#1f6a61 58%,#5fb3a2 74%,#d9f8ef 88%,#3b8a7d 100%);
+/* SALVAJES: título normal de la academia, en oro metalizado */
+.sv-cab h1.sv-titulo{display:inline-block;font-size:clamp(26px,3.4vw,36px);font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0;
+  background:linear-gradient(100deg,#8a6420 0%,#e9c77a 30%,#b8862f 52%,#f3dda0 68%,#a87a2a 88%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.sv-cab::after{content:"";display:block;width:64px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,rgba(47,122,114,0),rgba(47,122,114,.7),rgba(47,122,114,0))}
 .sv-chip.ig{cursor:pointer}

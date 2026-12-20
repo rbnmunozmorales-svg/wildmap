@@ -20,14 +20,32 @@
   var LS = window.localStorage
   var UID = D.uid || 'anon'
   var PEND = 'wm-pend-' + UID
+  // la hora (en este navegador) de cada cambio de la cola: el servidor no
+  // deja que un cambio viejo pise uno más nuevo hecho en otro dispositivo
+  var PEND_T = 'wm-pend-t-' + UID
+  // lo que no se pudo guardar (el servidor no lo acepta, o llegó tarde y
+  // ya había algo más nuevo): se aparta aquí, nunca se tira
+  var APARTE = 'wm-rech-' + UID
   var CLAVE = /^is-[a-z0-9-]{1,60}$/
   var setItem0 = Storage.prototype.setItem
-  var pend = {}
+  var pend = {}, pendT = {}
 
-  function leerPend() {
-    try { var p = JSON.parse(LS.getItem(PEND) || '{}'); return p && typeof p === 'object' ? p : {} } catch (e) { return {} }
+  function leerJSON(k) {
+    try { var p = JSON.parse(LS.getItem(k) || '{}'); return p && typeof p === 'object' ? p : {} } catch (e) { return {} }
   }
-  function guardarPend() { try { setItem0.call(LS, PEND, JSON.stringify(pend)) } catch (e) {} }
+  function leerPend() { pendT = leerJSON(PEND_T); return leerJSON(PEND) }
+  function guardarPend() {
+    Object.keys(pendT).forEach(function (k) { if (!(k in pend)) delete pendT[k] })
+    try { setItem0.call(LS, PEND, JSON.stringify(pend)); setItem0.call(LS, PEND_T, JSON.stringify(pendT)) } catch (e) {}
+  }
+  function apartar(k, valor, motivo) {
+    try {
+      var a = leerJSON(APARTE)
+      a[k] = { valor: valor, hora: pendT[k] || Date.now(), motivo: motivo }
+      setItem0.call(LS, APARTE, JSON.stringify(a))
+    } catch (e) {}
+    console.warn('[wildmap] ' + k + ' no se guardó en la cuenta (' + motivo + '); queda apartado en este navegador')
+  }
   function clavesIs() {
     var ks = []
     try { for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k && (k.indexOf('is-') === 0 || k.indexOf('bak-is-') === 0)) ks.push(k) } } catch (e) {}
@@ -46,8 +64,14 @@
       clavesIs().forEach(function (k) { if (k.indexOf('is-') === 0) LS.removeItem(k) })
       Object.keys(D.estado).forEach(function (k) { if (CLAVE.test(k)) setItem0.call(LS, k, D.estado[k]) })
     }
-    // lo que aún no llegó al servidor es lo más nuevo: va encima
-    Object.keys(pend).forEach(function (k) { setItem0.call(LS, k, pend[k]) })
+    // lo que aún no llegó al servidor va encima, salvo que la cuenta tenga
+    // algo guardado después (otro dispositivo): entonces se aparta
+    var horas = D.horas || {}
+    Object.keys(pend).forEach(function (k) {
+      if (pendT[k] && horas[k] && pendT[k] < horas[k]) { apartar(k, pend[k], 'vieja'); delete pend[k]; return }
+      setItem0.call(LS, k, pend[k])
+    })
+    guardarPend()
   } catch (e) {}
 
   // ---------- 2 · cada guardado del simulador va a su cuenta ----------
@@ -57,22 +81,38 @@
   var solas = {}
   var LOTE = 20
   function programar(ms) { clearTimeout(reloj); reloj = setTimeout(enviar, ms) }
+  function cambio(k) { var c = { clave: k, valor: pend[k] }; if (pendT[k]) c.hora = pendT[k]; return c }
+  function texto(cambios) { return JSON.stringify({ cambios: cambios }) }
+  function bytes(t) { try { return new Blob([t]).size } catch (e) { return t.length * 3 } }
   function cuerpo() {
     var ks = Object.keys(pend), sola = ks.filter(function (k) { return solas[k] })[0]
     ks = sola ? [sola] : ks.filter(function (k) { return !solas[k] }).slice(0, LOTE)
-    var cambios = ks.map(function (k) { return { clave: k, valor: pend[k] } })
-    return { cambios: cambios, texto: JSON.stringify({ cambios: cambios }) }
+    var cambios = ks.map(cambio)
+    return { cambios: cambios, texto: texto(cambios) }
+  }
+  // Al cerrar, keepalive solo admite ~64 KB (en bytes, y los acentos
+  // ocupan más de uno): las respuestas del formulario primero, y lo que
+  // quepa detrás. Lo que no quepa sigue en la cola para la próxima vez.
+  function cuerpoAlSalir() {
+    var ks = Object.keys(pend).sort(function (a, b) { return (b === 'is-compra-v1') - (a === 'is-compra-v1') })
+    var cambios = []
+    ks.forEach(function (k) {
+      var prueba = cambios.concat([cambio(k)])
+      if (bytes(texto(prueba)) < 60000) cambios = prueba
+    })
+    return { cambios: cambios, texto: texto(cambios) }
   }
   function enviar(alSalir) {
     if (!D.uid || D.sinTabla) return
-    var c = cuerpo(); if (!c.cambios.length) return
     if (alSalir) {
       // la pestaña se cierra: se intenta sin esperar respuesta; la cola sigue guardada por si acaso
+      var s = cuerpoAlSalir(); if (!s.cambios.length) return
       try {
-        if (c.texto.length < 60000) fetch('/api/intensivo/estado', { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: c.texto })
+        fetch('/api/intensivo/estado', { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: s.texto })
       } catch (e) {}
       return
     }
+    var c = cuerpo(); if (!c.cambios.length) return
     if (enviando) { programar(800); return }
     enviando = true
     fetch('/api/intensivo/estado', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: c.texto })
@@ -82,18 +122,25 @@
           if (c.cambios.length > 1) c.cambios.forEach(function (x) { solas[x.clave] = true })
           else {
             // una sola clave rechazada: se queda en este navegador (no se pierde) y deja de frenar la cola
-            var x = c.cambios[0]; console.warn('[wildmap] el servidor no acepta ' + x.clave)
-            pend = leerPend(); if (pend[x.clave] === x.valor) delete pend[x.clave]
+            var x = c.cambios[0]
+            pend = leerPend(); if (pend[x.clave] === x.valor) { apartar(x.clave, x.valor, 'rechazada'); delete pend[x.clave] }
             delete solas[x.clave]; guardarPend()
           }
           espera = 1500; if (Object.keys(pend).length) programar(400)
           return
         }
         if (!r.ok) throw new Error('estado ' + r.status)
-        return r.json().then(function () {
+        return r.json().then(function (j) {
           // solo se quita de la cola lo que no ha cambiado mientras viajaba
+          var viejas = (j && j.viejas) || []
           pend = leerPend()
-          c.cambios.forEach(function (x) { if (pend[x.clave] === x.valor) delete pend[x.clave]; delete solas[x.clave] })
+          c.cambios.forEach(function (x) {
+            if (pend[x.clave] === x.valor) {
+              if (viejas.indexOf(x.clave) >= 0) apartar(x.clave, x.valor, 'vieja')
+              delete pend[x.clave]
+            }
+            delete solas[x.clave]
+          })
           guardarPend(); espera = 1500
           if (Object.keys(pend).length) programar(400)
         })
@@ -105,7 +152,7 @@
     setItem0.call(this, k, v)
     if (this === LS && CLAVE.test(String(k))) {
       // con dos pestañas abiertas, cada una relee la cola antes de escribirla: no se pisan
-      pend = leerPend(); pend[k] = String(v); guardarPend(); programar(700)
+      pend = leerPend(); pend[k] = String(v); pendT[k] = Date.now(); guardarPend(); programar(700)
     }
   }
   addEventListener('pagehide', function () { enviar(true) })

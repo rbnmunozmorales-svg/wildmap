@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   }
 
   const [estadoR, perfilR, fichaR] = await Promise.all([
-    supabase.from('intensivo_estado').select('clave, valor').eq('usuario_id', user.id),
+    supabase.from('intensivo_estado').select('clave, valor, actualizado_en').eq('usuario_id', user.id),
     supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
     // la misma foto que en 11.10K (la de su ficha de Los Salvajes), si la tiene
     supabase.from('fichas_salvajes').select('foto_url').eq('id', user.id).maybeSingle(),
@@ -57,6 +57,10 @@ export async function GET(request: NextRequest) {
   const estado = estadoR.error
     ? null
     : Object.fromEntries((estadoR.data ?? []).map((f) => [f.clave, f.valor]))
+  // cuándo se guardó cada clave: el puente no sube encima algo más viejo
+  const horas = estadoR.error
+    ? {}
+    : Object.fromEntries((estadoR.data ?? []).map((f) => [f.clave, new Date(f.actualizado_en).getTime()]))
 
   // Primero la ficha; si aún no tiene, lo que trajo al registrarse (Google
   // lo trae siempre); y como último recurso, la parte del correo.
@@ -91,6 +95,7 @@ export async function GET(request: NextRequest) {
     programa: sello.p,
     admin: sello.a,
     estado,
+    horas,
     sinTabla,
     ...(sello.a && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(fecha) ? { fecha } : {}),
     ...(sello.a && ['bienvenida', 'antes', 'academia'].includes(pantalla) ? { forzar: pantalla } : {}),

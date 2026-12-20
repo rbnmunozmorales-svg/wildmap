@@ -17,6 +17,31 @@ export const dynamic = 'force-dynamic'
 const CLAVES = ['is-compra-v1', 'is-estrellas', 'is-bienvenida']
 const SIN_CACHE = { 'Cache-Control': 'no-store' }
 
+const TANDA = 100
+const PAGINA = 1000
+
+/**
+ * Lee TODAS las filas, de mil en mil: la base corta cada respuesta en
+ * 1.000 filas sin avisar, y con muchos alumnos faltarían.
+ * Devuelve null si falla alguna página (mejor un error que una lista a medias).
+ */
+async function todas<T>(base: string, cab: Record<string, string>, ruta: string): Promise<T[] | null> {
+  const out: T[] = []
+  for (let desde = 0; ; desde += PAGINA) {
+    const r = await fetch(`${base}/rest/v1/${ruta}`, {
+      headers: { ...cab, Range: `${desde}-${desde + PAGINA - 1}`, 'Range-Unit': 'items' },
+      cache: 'no-store',
+    })
+    if (!r.ok) {
+      console.error(`[intensivo/salvajes] no se pudo leer ${ruta.split('?')[0]}: ${r.status}`)
+      return null
+    }
+    const parte = (await r.json()) as T[]
+    out.push(...parte)
+    if (parte.length < PAGINA) return out
+  }
+}
+
 type Perfil = { id: string; email: string; full_name: string | null; created_at: string }
 type Fila = { usuario_id: string; clave: string; valor: string }
 
@@ -28,7 +53,8 @@ type Fila = { usuario_id: string; clave: string; valor: string }
 function alinear(valor: unknown): unknown {
   if (!valor || typeof valor !== 'object') return valor
   const c = { ...(valor as Record<string, unknown>) }
-  if (!Array.isArray(c.resp)) return c
+  // con las preguntas guardadas al lado (antes.js v13) ya viene emparejado
+  if (Array.isArray(c.preg) || !Array.isArray(c.resp)) return c
   const resp = [...(c.resp as unknown[])]
   if (!c.conNombre) resp.unshift('')
   if (!c.conIg && resp.length > 1) resp.splice(1, 0, '')
@@ -47,27 +73,26 @@ export async function GET() {
   }
   const cab = { apikey: clave, Authorization: `Bearer ${clave}` }
 
-  const p = await fetch(
-    `${base}/rest/v1/profiles?select=id,email,full_name,created_at&programa=eq.intensivo&order=created_at.desc`,
-    { headers: cab, cache: 'no-store' },
+  const perfiles = await todas<Perfil>(
+    base,
+    cab,
+    'profiles?select=id,email,full_name,created_at&programa=eq.intensivo&order=created_at.desc,id',
   )
-  if (!p.ok) {
-    console.error(`[intensivo/salvajes] no se pudieron leer los perfiles: ${p.status}`)
-    return NextResponse.json({ error: 'no_disponible' }, { status: 503, headers: SIN_CACHE })
-  }
-  const perfiles = (await p.json()) as Perfil[]
+  if (!perfiles) return NextResponse.json({ error: 'no_disponible' }, { status: 503, headers: SIN_CACHE })
   if (!perfiles.length) return NextResponse.json([], { headers: SIN_CACHE })
 
-  const ids = perfiles.map((x) => x.id).join(',')
-  const e = await fetch(
-    `${base}/rest/v1/intensivo_estado?select=usuario_id,clave,valor&usuario_id=in.(${ids})&clave=in.(${CLAVES.join(',')})`,
-    { headers: cab, cache: 'no-store' },
-  )
-  if (!e.ok) {
-    console.error(`[intensivo/salvajes] no se pudo leer el progreso: ${e.status}`)
-    return NextResponse.json({ error: 'no_disponible' }, { status: 503, headers: SIN_CACHE })
+  // por tandas de personas: una lista de ids enorme no cabe en la dirección
+  const filas: Fila[] = []
+  for (let i = 0; i < perfiles.length; i += TANDA) {
+    const ids = perfiles.slice(i, i + TANDA).map((x) => x.id).join(',')
+    const parte = await todas<Fila>(
+      base,
+      cab,
+      `intensivo_estado?select=usuario_id,clave,valor&usuario_id=in.(${ids})&clave=in.(${CLAVES.join(',')})&order=usuario_id,clave`,
+    )
+    if (!parte) return NextResponse.json({ error: 'no_disponible' }, { status: 503, headers: SIN_CACHE })
+    filas.push(...parte)
   }
-  const filas = (await e.json()) as Fila[]
 
   const estados = new Map<string, Record<string, unknown>>()
   for (const f of filas) {

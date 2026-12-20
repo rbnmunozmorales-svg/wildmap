@@ -26,16 +26,27 @@ function anLeer(){
   return {resp:[], k:0, canal:'', tiempo:'', permiso:false, hecho:false};
 }
 let an = anLeer();
-function anGuardar(){ try { localStorage.setItem(AN_CLAVE, JSON.stringify(an)); } catch(e){} }
-addEventListener('pagehide', anGuardar);
-document.addEventListener('visibilitychange', () => { if (document.hidden) anGuardar(); });
+// cada respuesta viaja con el texto de su pregunta (an.preg): si mañana se
+// añade o se mueve una pregunta, el panel Salvajes sigue emparejándolas bien
+// y con su tipo (an.tipo: 'nombre', 'ig', 'opciones' o ''), por si un texto se reescribe
+function anGuardar(){ try {
+  an.preg = AN_PREG.map(q => q.t);
+  an.tipo = AN_PREG.map(q => q.nombre ? 'nombre' : q.ig ? 'ig' : q.opciones ? 'opciones' : '');
+  localStorage.setItem(AN_CLAVE, JSON.stringify(an));
+} catch(e){} }
+// Al salir solo se guarda si lo que hay en memoria es distinto de lo guardado:
+// cada tecla ya guarda al momento, y así una pestaña vieja que se oculta no
+// pisa lo que la persona respondió después en otro dispositivo.
+function anGuardarSiCambio(){ try { if (localStorage.getItem(AN_CLAVE) !== JSON.stringify(an)) anGuardar(); } catch(e){} }
+addEventListener('pagehide', anGuardarSiCambio);
+document.addEventListener('visibilitychange', () => { if (document.hidden) anGuardarSiCambio(); });
 
 const anE = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const anDos = n => String(n).padStart(2, '0');
 function anValida(k){
   const P = AN_PREG[k];
   if (P.opciones) return P.opciones.every(o => an[o.k]);
-  if (P.ig) return !!an.sinIg || (an.ig || '').replace(/^@+/, '').trim().length > 1;
+  if (P.ig) return !!an.sinIg || /^[a-z0-9._]{1,30}$/i.test(an.ig || '');
   return P.opcional || (an.resp[k] || '').trim().length > 0;
 }
 
@@ -76,7 +87,10 @@ function anPintar(dir){
   const ig = document.getElementById('an-ig'), sinIg = document.getElementById('an-sin-ig');
   if (ig){
     const ponIg = () => { an.resp[k] = an.sinIg ? 'No tengo Instagram' : (an.ig || ''); anGuardar(); sig.disabled = !anValida(k); };
-    ig.oninput = () => { an.ig = ig.value.trim(); ponIg(); };
+    // se queda solo el usuario: sin @, sin enlace, sin espacios
+    const limpia = v => String(v || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, '').replace(/\s+/g, '');
+    ig.oninput = () => { an.ig = limpia(ig.value); ponIg(); };
+    ig.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); anIr(1); } };
     sinIg.onchange = () => { an.sinIg = sinIg.checked; ig.disabled = an.sinIg; if (an.sinIg) ig.value = ''; else { ig.value = an.ig || ''; ig.focus(); } ponIg(); };
     if (matchMedia('(pointer:fine)').matches && !an.sinIg) setTimeout(() => ig.focus(), dir ? 380 : 650);
   }

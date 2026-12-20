@@ -100,8 +100,10 @@ const r1Clave = () => R1K === 0 ? 'is-reto1-v4' : `is-reto${R1K+1}-v3`;
 function r1Leer(clave){ try { const v = JSON.parse(localStorage.getItem(clave) || '{}'); return v && typeof v === 'object' ? v : {}; } catch(e){ return {}; } }
 const r1g = () => { try { localStorage.setItem(r1Clave(), JSON.stringify(r1)); } catch(e){} };
 // al cerrar la pestaña, cambiar de app o bloquear el móvil, se guarda lo último escrito
-addEventListener('pagehide', () => r1g());
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') r1g(); });
+// (solo si hay algo sin guardar: una pestaña vieja no pisa lo hecho en otro dispositivo)
+const r1gSiCambio = () => { try { if (localStorage.getItem(r1Clave()) !== JSON.stringify(r1)) r1g(); } catch(e){} };
+addEventListener('pagehide', r1gSiCambio);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') r1gSiCambio(); });
 r1Usar(0);
 
 let r1Abierto = null;     // paso que se ve debajo del mapa, 'fin' o 'espera:<id>'

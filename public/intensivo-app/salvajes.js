@@ -28,8 +28,8 @@ function salResumen(p){
   const resp = Array.isArray(c.resp) ? c.resp : [];
   const escritas = resp.filter(r => r && String(r).trim()).length;
   const estrellas = Object.values(st['is-estrellas'] || {}).filter(Boolean).length;
-  const sinIg = !!c.sinIg, ig = String(c.ig || '').trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
-  return {sinIg, ig, bienvenida: !!(st['is-bienvenida'] || {}).visto, formulario: !!c.hecho || escritas >= 5, estrellas, canal: c.canal || '', tiempo: c.tiempo || '', resp};
+  const sinIg = !!c.sinIg, ig = String(c.ig || '').trim().replace(/^@+/, '').replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
+  return {sinIg, ig, bienvenida: !!(st['is-bienvenida'] || {}).visto, formulario: !!c.hecho, estrellas, canal: c.canal || '', tiempo: c.tiempo || '', resp};
 }
 
 async function salCargar(){
@@ -72,15 +72,24 @@ function salFicha(p){
     r.formulario ? '<span class="sv-chip ok">Formulario hecho</span>' : '<span class="sv-chip">Formulario pendiente</span>',
     r.canal ? `<span class="sv-chip">${salE(r.canal)}</span>` : ''
   ].join('');
-  const P = salPreg();
-  // en WildMap el formulario pregunta antes el nombre: las respuestas van una posición detrás
-  const off = r.resp.length > P.length ? r.resp.length - P.length : 0;
-  const respuestas = P.map((q, k) => {
+  // Preguntas y respuestas emparejadas: primero con las preguntas que se
+  // guardaron junto a las respuestas (an.preg); si es un registro antiguo
+  // sin ellas, con las de ahora, quitando la de Instagram si aún no existía.
+  const c = (p.estado || {})['is-compra-v1'] || {};
+  let P = salPreg().slice();
+  const guardadas = Array.isArray(c.preg) && c.preg.length ? c.preg : null;
+  if (!guardadas && !c.conIg && !('ig' in c) && !c.sinIg) P = P.filter(q => !q.ig);
+  const off = !guardadas && r.resp.length > P.length ? r.resp.length - P.length : 0;
+  const filas = guardadas
+    ? guardadas.map((t, k) => { const tp = Array.isArray(c.tipo) ? c.tipo[k] : ''; const q = tp ? {[tp]: true} : (P.find(x => x.t === t) || {}); return {t, q, v: r.resp[k]}; })
+    : P.map((q, k) => ({t: q.t, q, v: r.resp[k + off]}));
+  const respuestas = filas.map((f, k) => {
     let v;
-    if (q.opciones) v = [r.canal, r.tiempo].filter(Boolean).join(' · ');
-    else v = r.resp[k + off];
+    if (f.q.opciones) v = [r.canal, r.tiempo].filter(Boolean).join(' · ');
+    else if (f.q.ig) v = r.sinIg ? 'No tengo Instagram' : (r.ig ? '@' + r.ig : f.v);
+    else v = f.v;
     v = String(v ?? '').trim();
-    return `<div class="sv-qa"><span class="sv-q">${String(k + 1).padStart(2, '0')} · ${salE(q.t)}</span><p class="${v ? '' : 'sv-sin'}">${v ? salE(v) : 'Sin responder'}</p></div>`;
+    return `<div class="sv-qa"><span class="sv-q">${String(k + 1).padStart(2, '0')} · ${salE(f.t)}</span><p class="${v ? '' : 'sv-sin'}">${v ? salE(v) : 'Sin responder'}</p></div>`;
   }).join('');
   return `<article class="sv-ficha ${abierto ? 'abierta' : ''}">
     <button class="sv-fila" data-sv="${salE(id)}" aria-expanded="${abierto}">

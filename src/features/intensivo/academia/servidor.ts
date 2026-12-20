@@ -58,6 +58,8 @@ export interface DatosAcademia {
   admin: boolean
   /** clave → valor, tal cual lo guardó el simulador. null si no se pudo leer. */
   estado: Record<string, string> | null
+  /** cuándo se guardó cada clave (ms), para no subir encima algo más viejo */
+  horas: Record<string, number>
   /** la tabla aún no existe: se guarda solo en el navegador hasta que exista */
   sinTabla: boolean
   /** solo admin: ver la academia en otra fecha (?fecha=2027-01-08T12:00) */

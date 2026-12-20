@@ -687,7 +687,7 @@ body.oscuro #vista-parada .sig-clase{color:#e3c27a}
 <link rel="stylesheet" href="reto1.css?v=59">
 <link rel="stylesheet" href="historia.css?v=1">
 <link rel="stylesheet" href="wins.css?v=5">
-<link rel="stylesheet" href="salvajes.css?v=6">
+<link rel="stylesheet" href="salvajes.css?v=8">
 <link rel="stylesheet" href="camino.css?v=16">
 <link rel="stylesheet" href="menu-pergamino.css?v=15">
 <link rel="stylesheet" href="antes.css?v=10">
@@ -908,7 +908,9 @@ body.oscuro .fondo-lujo i{animation-play-state:running}
 <script src="wildmap.js?v=@@V@@"></script>
 <script>
 // ?nuevo=1 → ver la academia como alguien que acaba de entrar. Antes guarda una copia de tu progreso de prueba (bak-…); ?recuperar=1 lo devuelve.
-(() => { try {
+// En WildMap no hace nada: vaciaría el navegador y el siguiente guardado subiría
+// un progreso vacío encima del de verdad (para verlo como nuevo: ?pantalla=).
+(() => { try { if (window.__WM) return;
   const q = new URLSearchParams(location.search), ks = Object.keys(localStorage);
   if (q.has('nuevo')){ ks.filter(k => k.startsWith('bak-')).forEach(k => localStorage.removeItem(k));
     ks.filter(k => k.startsWith('is-')).forEach(k => { localStorage.setItem('bak-' + k, localStorage.getItem(k)); localStorage.removeItem(k); }); }
@@ -1637,14 +1639,14 @@ if (/[?&]desde=acceso/.test(location.search) && document.getElementById('academi
   const ac = document.getElementById('academia'); ac.classList.add('desde-antes'); setTimeout(() => ac.classList.remove('desde-antes'), 2000);
 }
 </script>
-<script src="reto1.js?v=65"></script>
+<script src="reto1.js?v=66"></script>
 <script src="pergamino.js?v=4"></script>
 <script src="marca.js?v=13"></script>
 <script src="historia.js?v=1"></script>
 <script src="wins.js?v=6"></script>
-<script src="salvajes.js?v=6"></script>
+<script src="salvajes.js?v=8"></script>
 <script src="camino.js?v=21"></script>
-<script src="antes.js?v=11"></script>
+<script src="antes.js?v=13"></script>
 <script src="wildmap-fin.js?v=@@V@@"></script>
 </body>
 </html>

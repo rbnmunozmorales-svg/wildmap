@@ -24,6 +24,7 @@
     '.pantalla-vid.wm-con-video,.video.wm-con-video{display:block;overflow:hidden;padding:0}' +
     '.wm-video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;z-index:3}' +
     'video.wm-video.wm-cubre{object-fit:cover}' +
+    '#antes.solo-ig #an-atras{visibility:hidden!important}' +
     '.pantalla-vid.wm-con-video{position:relative}'
   document.head.appendChild(estilo)
 
@@ -183,7 +184,13 @@
       }
       return d
     }
-    try { an = anLeer() } catch (e) {}
+    try {
+      an = anLeer()
+      // Lo arreglado (nombre, hueco del Instagram) se guarda ya: si no, al
+      // ocultar la pestaña antes.js lo vería distinto y subiría esta copia,
+      // que puede ser vieja si mientras tanto respondió en otro dispositivo.
+      if (localStorage.getItem(AN_CLAVE) && localStorage.getItem(AN_CLAVE) !== JSON.stringify(an)) anGuardar()
+    } catch (e) {}
 
     var anPintar0 = window.anPintar
     window.anPintar = function () {
@@ -216,6 +223,42 @@
     }
   }
   if (document.getElementById('antes').classList.contains('activa') && typeof antesAbrir === 'function') antesAbrir()
+
+  // ---------- la pregunta de Instagram, a quien ya terminó ----------
+  // Quien hizo el formulario antes de que existiera (20 dic 2026) la ve
+  // sola al entrar en la academia, hasta que la responda o marque «No
+  // tengo Instagram». Su formulario sigue «hecho» todo el rato: si cierra
+  // sin contestar no pierde nada, y la próxima vez se le vuelve a pedir.
+  var iIg = typeof AN_PREG !== 'undefined' ? AN_PREG.findIndex(function (q) { return q.ig }) : -1
+  var soloIg = false
+  if (iIg >= 0 && typeof antesAbrir === 'function') {
+    var antesAbrir0 = window.antesAbrir
+    window.antesAbrir = function () {
+      antesAbrir0.apply(this, arguments)
+      if (!soloIg) return
+      an.hecho = true; an.k = iIg
+      var s = document.getElementById('antes')
+      s.classList.remove('con-est', 'ae-anda', 'est-fuera'); s.classList.add('solo-ig')
+      anPintar()
+    }
+    var anIrIg0 = window.anIr
+    window.anIr = function (d) {
+      if (soloIg) {
+        if (d < 0 || anOcupado || !anValida(an.k)) return
+        soloIg = false
+        document.getElementById('antes').classList.remove('solo-ig')
+        anTerminar()
+        return
+      }
+      return anIrIg0.apply(this, arguments)
+    }
+    var hecho = (typeof an !== 'undefined' && an) || {}
+    if (hecho.hecho && !hecho.ig && !hecho.sinIg && !(WM.datos && WM.datos.forzar) &&
+        document.getElementById('academia').classList.contains('activa')) {
+      soloIg = true
+      ver('antes')
+    }
+  }
 
   // ---------- la última pantalla ----------
   var mostrar0 = window.mostrar
