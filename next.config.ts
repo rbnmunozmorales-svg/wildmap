@@ -112,6 +112,16 @@ const nextConfig: NextConfig = {
           { key: 'Expires', value: '0' },
         ],
       },
+      // La academia del Intensivo (JS, CSS e imágenes de public/intensivo-app):
+      // «no-cache» en vez de «no-store». El navegador guarda la copia pero
+      // pregunta siempre si ha cambiado: nunca ve una versión vieja y, si no
+      // cambió, no la vuelve a descargar (antes, en el móvil, bajaba todas
+      // las imágenes en cada visita). Va después de la regla general para
+      // pisarla solo aquí.
+      {
+        source: '/intensivo-app/:path*',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+      },
       // Chunks JS/CSS hasheados — inmutables SOLO en produccion.
       //
       // En desarrollo este header rompe el hot reload: el navegador se

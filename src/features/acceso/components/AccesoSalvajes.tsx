@@ -144,15 +144,25 @@ export function AccesoSalvajes({
 
   async function conGoogle(k: K) {
     setOcupado(true)
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${location.origin}/callback?next=${encodeURIComponent(PROG[k].ir)}`,
-        scopes: 'openid email profile',
-      },
-    })
-    if (error) setOcupado(false)
+    setAviso(null)
+    let fallo = false
+    try {
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${location.origin}/callback?next=${encodeURIComponent(PROG[k].ir)}`,
+          scopes: 'openid email profile',
+        },
+      })
+      fallo = !!error
+    } catch {
+      fallo = true
+    }
+    // Antes, si Google no abría, el botón volvía sin decir nada.
+    if (fallo) {
+      setOcupado(false)
+      setAviso('No se ha podido abrir Google. Prueba otra vez o entra con tu correo.')
+    }
   }
 
   async function enviar(k: K) {
