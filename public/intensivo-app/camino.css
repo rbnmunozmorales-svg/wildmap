@@ -252,3 +252,13 @@ svg .e3{opacity:0}
 
 /* subtítulo de la bienvenida */
 .cm-tx em.cm-sub{display:block;margin-top:2px;font-style:normal;font-size:12.5px;font-weight:400;color:var(--gris)}
+
+/* Halo de la estrella encendida sin filtros: Safari recortaba el drop-shadow
+   por la caja del SVG y se veía un cuadrado detrás. Ahora el brillo y la
+   sombra son dos manchas redondas (pseudo-elementos) bajo la estrella. */
+.cm-estrellas i{position:relative;isolation:isolate}
+.cm-estrellas i.on svg,.cm-estrellas.heroe i.on svg,.cm-estrellas.heroe i:not(.on) svg{filter:none}
+.cm-estrellas i.on::before,.cm-estrellas i.on::after{content:"";position:absolute;left:50%;pointer-events:none;border-radius:50%;z-index:-1}
+.cm-estrellas i.on::before{top:50%;width:150%;height:150%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(249,203,133,.42),rgba(249,203,133,0))}
+.cm-estrellas i.on::after{bottom:-12%;width:70%;height:16%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(120,85,20,.28),rgba(120,85,20,0))}
+.cm-estrellas.heroe i.on::after{bottom:-30%;height:14%;background:radial-gradient(closest-side,rgba(120,85,20,.2),rgba(120,85,20,0))}

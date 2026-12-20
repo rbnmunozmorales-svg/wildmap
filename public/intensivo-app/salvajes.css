@@ -1,0 +1,46 @@
+/* SALVAJES · solo Rubén. Blanco, aire y oro, como el resto de la academia. */
+#vista-salvajes{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(18px,4vw,40px) 80px}
+.sv-cab{text-align:center;margin-bottom:28px}
+.sv-cab .eti{display:inline-block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;background:linear-gradient(100deg,#8a6420,#e9c77a 30%,#b8862f 52%,#f3dda0 68%,#a87a2a 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv-cab h1{font-size:clamp(26px,5vw,38px);font-weight:600;letter-spacing:-.02em;margin:6px 0 6px;color:#121212}
+.sv-cab p{color:#6c6c70;font-size:14px}
+.sv-cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px}
+.sv-cifras div{background:#fff;border:1px solid rgba(184,145,42,.22);border-radius:16px;padding:16px 10px;text-align:center;box-shadow:0 8px 24px -18px rgba(125,90,14,.35)}
+.sv-cifras b{display:block;font-size:clamp(22px,4.4vw,30px);font-weight:600;background:linear-gradient(158deg,#7d5a0e,#b8912a 22%,#e6ca60 42%,#d4a830 60%,#9a7018 78%);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2}
+.sv-cifras span{font-size:12px;color:#6c6c70;line-height:1.3;display:block}
+.sv-busca{width:100%;font:inherit;font-size:16px;padding:12px 16px;border:1px solid #e6e2d8;border-radius:12px;margin:0 0 16px;background:#fff;outline:none}
+.sv-busca:focus{border-color:#d4a830}
+.sv-error{color:#9b0d10;text-align:center;font-size:14px;margin:0 0 14px}
+.sv-vacio{text-align:center;color:#a4a4a8;padding:40px 0}
+.sv-lista{display:flex;flex-direction:column;gap:12px}
+.sv-ficha{background:#fff;border:1px solid #efece4;border-radius:18px;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.sv-ficha.abierta{border-color:rgba(184,145,42,.45);box-shadow:0 14px 36px -24px rgba(125,90,14,.45)}
+.sv-fila{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;cursor:pointer}
+.sv-fila:focus-visible{outline:2px solid #d4a830;outline-offset:-2px;border-radius:18px}
+.sv-ini{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#fff;background:linear-gradient(158deg,#7d5a0e 0%,#b8912a 22%,#e6ca60 42%,#f5e090 50%,#d4a830 60%,#9a7018 78%,#7d5a0e 100%);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sv-quien{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sv-quien b{font-weight:600;font-size:16px;color:#121212;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-quien small{font-size:12.5px;color:#6c6c70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sv-chip{font-size:11.5px;padding:3px 9px;border-radius:99px;background:#f5f4f0;color:#6c6c70;white-space:nowrap}
+.sv-chip.ok{background:#eef6f3;color:#2f7a72}
+.sv-chip.oro{background:#fbf3dc;color:#8a6420;font-weight:500}
+.sv-flecha{flex:none;font-size:22px;color:#b8912a;transition:transform .25s}
+.sv-ficha.abierta .sv-flecha{transform:rotate(90deg)}
+.sv-resp{border-top:1px solid #f1eee6;padding:6px 18px 18px;display:flex;flex-direction:column}
+.sv-qa{padding:14px 0;border-bottom:1px solid #f5f3ee}
+.sv-qa:last-child{border-bottom:0}
+.sv-q{display:block;font-size:12px;color:#a4a4a8;line-height:1.45;margin-bottom:4px}
+.sv-qa p{font-size:15px;color:#121212;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.sv-qa p.sv-sin{color:#c4c4c8;font-style:italic}
+@media (max-width:560px){
+  .sv-cifras{gap:8px}
+  .sv-cifras div{padding:12px 6px;border-radius:14px}
+  .sv-fila{padding:14px;gap:12px;align-items:flex-start}
+  .sv-ini{width:38px;height:38px;font-size:13px}
+  .sv-resp{padding:4px 14px 14px}
+}
+
+/* en el menú, separada de «Comparte tus wins»: es una pestaña tuya, no del alumno */
+.lado .it.it-salvajes{margin-top:26px;position:relative}
+.lado .it.it-salvajes::before{content:"";position:absolute;left:14px;right:14px;top:-14px;height:1px;background:linear-gradient(90deg,rgba(184,145,42,0),rgba(184,145,42,.35),rgba(184,145,42,0))}
