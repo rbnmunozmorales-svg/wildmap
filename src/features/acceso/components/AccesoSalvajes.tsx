@@ -22,17 +22,20 @@ export type EstadoAcceso = 'fuera' | 'compra' | 'intensivo' | '1110k'
 type K = 'is' | 'k'
 
 const A = '/intensivo-app/assets/'
-const PROG: Record<K, { nombre: string; linea: string; logo: string; ir: string }> = {
+const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: string; ir: string }> = {
   is: {
     nombre: 'Intensivo Salvaje',
     linea: '33 días para crear una Marca Única que vende.',
     logo: A + 'logo-is.webp',
+    // Las mismas imágenes que las formaciones de emprendimientosalvaje.com.
+    banner: A + 'banner-intensivo.webp',
     ir: '/intensivo?desde=acceso',
   },
   k: {
     nombre: '11.10K',
     linea: 'Los 11 pasos exactos para generar tus primeros 10.000 € en internet.',
     logo: A + 'logo-11-10k.webp',
+    banner: A + 'banner-11-10k.webp',
     ir: '/camino',
   },
 }
@@ -181,11 +184,11 @@ export function AccesoSalvajes({
         {!abierto && (
           <span className="candado">
             <img src={CANDADO} alt="" />
-            Bloqueado
+            <span className="t">Bloqueado</span>
           </span>
         )}
         <div className="vis">
-          <img src={P.logo} alt={P.nombre} />
+          <img src={P.banner} alt={P.nombre} width={1200} height={400} />
         </div>
         <div className="cuerpo">
           <h2>{P.nombre}</h2>
