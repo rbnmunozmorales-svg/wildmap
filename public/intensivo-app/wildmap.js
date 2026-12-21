@@ -148,11 +148,20 @@
       .catch(function () { espera = Math.min(espera * 2, 60000); programar(espera) })
       .then(function () { enviando = false })
   }
+  // El formulario recién terminado sale al momento, sin la espera de 700 ms:
+  // así llega al servidor mientras dura el cierre animado (3 s) y en otro
+  // dispositivo ya no se vuelve a pedir.
+  function terminaFormulario(k, viejo, v) {
+    var H = /"hecho":\s*true/
+    return k === 'is-compra-v1' && H.test(String(v)) && !H.test(String(viejo || ''))
+  }
   Storage.prototype.setItem = function (k, v) {
+    var viejo = this === LS ? LS.getItem(k) : null
     setItem0.call(this, k, v)
     if (this === LS && CLAVE.test(String(k))) {
       // con dos pestañas abiertas, cada una relee la cola antes de escribirla: no se pisan
-      pend = leerPend(); pend[k] = String(v); pendT[k] = Date.now(); guardarPend(); programar(700)
+      pend = leerPend(); pend[k] = String(v); pendT[k] = Date.now(); guardarPend()
+      programar(terminaFormulario(k, viejo, v) ? 0 : 700)
     }
   }
   addEventListener('pagehide', function () { enviar(true) })

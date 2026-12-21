@@ -263,6 +263,19 @@
       return anIr0.apply(this, arguments)
     }
   }
+  // ---------- un formulario terminado no vuelve a «sin terminar» ----------
+  // antesAbrir() de antes.js pone hecho=false en memoria; si alguien ya
+  // terminado vuelve a esta pantalla (?pantalla=antes, la pregunta de
+  // Instagram) y escribe, se guardaría así y la próxima vez le saldría el
+  // formulario entero. Lo hecho sigue hecho.
+  if (typeof antesAbrir === 'function' && typeof anLeer === 'function') {
+    var antesAbrirH = window.antesAbrir
+    window.antesAbrir = function () {
+      var yaHecho = !!(anLeer() || {}).hecho
+      antesAbrirH.apply(this, arguments)
+      if (yaHecho) an.hecho = true
+    }
+  }
   if (document.getElementById('antes').classList.contains('activa') && typeof antesAbrir === 'function') antesAbrir()
 
   // ---------- la pregunta de Instagram, a quien ya terminó ----------
