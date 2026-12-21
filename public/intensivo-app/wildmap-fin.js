@@ -294,7 +294,7 @@
       return anIrIg0.apply(this, arguments)
     }
     var hecho = (typeof an !== 'undefined' && an) || {}
-    if (hecho.hecho && !hecho.ig && !hecho.sinIg && !(WM.datos && WM.datos.forzar) &&
+    if (hecho.hecho && !hecho.ig && !hecho.sinIg && !(WM.datos && (WM.datos.forzar || WM.datos.admin)) &&
         document.getElementById('academia').classList.contains('activa')) {
       soloIg = true
       ver('antes')

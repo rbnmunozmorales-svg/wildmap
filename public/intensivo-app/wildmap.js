@@ -182,7 +182,8 @@
     /** La bienvenida y el formulario se hacen una sola vez; después, directo a la academia. */
     pantallaInicial: function () {
       if (D.forzar) return D.forzar
-      if (D.programa !== 'intensivo' && !D.admin) return 'academia'
+      // Rubén (admin) entra siempre directo; la bienvenida y el formulario, con ?pantalla=
+      if (D.admin || D.programa !== 'intensivo') return 'academia'
       var compra = leer('is-compra-v1')
       if (compra && compra.hecho) return 'academia'
       var bien = leer('is-bienvenida')
