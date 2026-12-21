@@ -35,7 +35,7 @@ const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: str
     nombre: '11.10K',
     linea: 'Los 11 pasos exactos para generar tus primeros 10.000 € en internet.',
     logo: A + 'logo-11-10k.webp',
-    banner: A + 'banner-11-10k.webp',
+    banner: A + 'banner-11-10k.webp?v=2',
     ir: '/camino',
   },
 }
