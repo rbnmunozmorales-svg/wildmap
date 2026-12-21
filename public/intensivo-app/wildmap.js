@@ -192,7 +192,8 @@
     pantallaInicial: function () {
       if (D.forzar) return D.forzar
       // Rubén (admin) entra siempre directo; la bienvenida y el formulario, con ?pantalla=
-      if (D.admin || D.programa !== 'intensivo') return 'academia'
+      // los de 11.10K / 11.100K entran directo, salvo si también compraron el Intensivo
+      if (D.admin || (D.programa !== 'intensivo' && !D.compraIntensivo)) return 'academia'
       var compra = leer('is-compra-v1')
       if (compra && compra.hecho) return 'academia'
       var bien = leer('is-bienvenida')

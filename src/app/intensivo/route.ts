@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { COOKIE_SELLO, leerSello } from '@/features/acceso/sello'
 import { getLaunchCapacity } from '@/features/launch/services/launchService'
 import { htmlAcademia } from '@/features/intensivo/academia/servidor'
+import { comproIntensivo } from '@/features/intensivo/academia/compra'
 import { nombrePropio } from '@/shared/lib/nombre-propio'
 
 export const dynamic = 'force-dynamic'
@@ -35,11 +36,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/acceso', request.url))
   }
 
-  const [estadoR, perfilR, fichaR] = await Promise.all([
+  const [estadoR, perfilR, fichaR, compraIntensivo] = await Promise.all([
     supabase.from('intensivo_estado').select('clave, valor, actualizado_en').eq('usuario_id', user.id),
     supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
     // la misma foto que en 11.10K (la de su ficha de Los Salvajes), si la tiene
     supabase.from('fichas_salvajes').select('foto_url').eq('id', user.id).maybeSingle(),
+    // de 11.10K / 11.100K: si además compró el Intensivo, hace el proceso entero
+    !sello.a && sello.p !== 'intensivo' ? comproIntensivo(user.id) : Promise.resolve(false),
   ])
 
   const sinTabla = !!estadoR.error && /intensivo_estado|42P01|PGRST205/i.test(
@@ -98,6 +101,7 @@ export async function GET(request: NextRequest) {
     foto: (fichaR.data?.foto_url as string | null | undefined) || null,
     fichaOnceDiez,
     programa: sello.p,
+    ...(compraIntensivo ? { compraIntensivo: true } : {}),
     admin: sello.a,
     estado,
     horas,

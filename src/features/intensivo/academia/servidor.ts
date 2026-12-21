@@ -55,6 +55,8 @@ export interface DatosAcademia {
    */
   fichaOnceDiez: { plan: string } | null
   programa: string | null
+  /** de 11.10K / 11.100K que también compró el Intensivo: hace bienvenida y formulario */
+  compraIntensivo?: boolean
   admin: boolean
   /** clave → valor, tal cual lo guardó el simulador. null si no se pudo leer. */
   estado: Record<string, string> | null
