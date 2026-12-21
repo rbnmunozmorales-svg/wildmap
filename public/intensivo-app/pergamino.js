@@ -16,15 +16,34 @@ const PG_EJEMPLO = 'Hoy dejo de esperar el momento perfecto. Durante años guard
 const pgNombre = () => (document.querySelector('.cab-cursos .nombre')?.textContent || '').trim();
 const pgMayus = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
-async function pgTexto(resp){
+// El Ritual Salvaje: el pergamino es el de la identidad nueva (el Alba), con lo que trae
+// del Desierto. La IA recibe también el Arca, solo como contexto: lo que murió no se escribe.
+const pgRitual = id => id === 'alba' && typeof ritEtapa === 'function';
+function pgCuerpo(resp, id){
+  if (!pgRitual(id)) return {respuestas: resp, nombre: pgNombre()};
+  // respuestas: lo que la IA ya entiende hoy; ritual: todo el contexto para cuando WildMap lo use
+  return {respuestas: resp, ritual: {arca: r1.resp.arca || [], alba: resp, noNegociables: rit().nn || []}, nombre: pgNombre()};
+}
+// del ritual, todo menos el decreto sale tal cual de sus respuestas del Alba
+const pgDelRitual = resp => ({
+  soy: pgMayus((resp[0] || '').trim().replace(/^["«“']+|["»”']+$/g, '').replace(/^yo soy[:,]?\s*/i, '')),   // la etiqueta ya dice «Yo soy»
+  secciones: [['YO CREO', pgLista(resp[1], 3)], ['YO NO NEGOCIO', pgLista(resp[2], 3)], ['YO HAGO', pgLista(resp[3], 3)], ['YO YA NO', pgLista(resp[4], 3)]],
+  prueba: (resp[10] || '').trim(), ritual: true});
+// el decreto del ritual es corto, 3 o 4 líneas: frases enteras hasta unos 320 caracteres
+const pgCorto = t => { let o = ''; for (const f of (t || '').match(/[^.!?]+[.!?]+/g) || [t]){ if (o && (o + f).length > 320) break; o += f; } return o.trim(); };
+const pgLista = (t, n) => (t || '').split(/\n+|(?<=[.;!?])\s+/).map(s => s.replace(/^[-•*\d.)\s]+/, '').replace(/[.;]+$/, '').trim()).filter(Boolean).slice(0, n).map(pgMayus);
+
+async function pgTexto(resp, id){
   try {
     const ctl = new AbortController(); const reloj = setTimeout(() => ctl.abort(), 45000);
-    const r = await fetch(PG_IA_URL, {method:'POST', signal: ctl.signal, headers:{'Content-Type':'application/json', 'X-Salvaje-Token':'salvaje-eshq'}, body: JSON.stringify({respuestas: resp, nombre: pgNombre()})});
+    const r = await fetch(PG_IA_URL, {method:'POST', signal: ctl.signal, headers:{'Content-Type':'application/json', 'X-Salvaje-Token':'salvaje-eshq'}, body: JSON.stringify(pgCuerpo(resp, id))});
     clearTimeout(reloj);
     const j = await r.json();
-    if (r.ok && j.manifiesto) return {...j, ia: true};
+    if (r.ok && j.manifiesto) return pgRitual(id)    // del ritual: lo que la IA no trae sale de sus propias palabras
+      ? {...pgDelRitual(resp), manifiesto: pgCorto(j.manifiesto), ia: true} : {...j, ia: true};
   } catch(e){}
   // sin conexión con la IA: texto de ejemplo + sus mantras y su palabra, ordenados
+  if (pgRitual(id)) return {...pgDelRitual(resp), manifiesto: pgCorto(PG_EJEMPLO), ia: false};
   const mantras = (resp[8] || '').split(/\n+|(?<=[.;!?])\s+/).map(s => s.replace(/^[-•*\d.)\s]+/, '').replace(/[.;]+$/, '').trim()).filter(Boolean).slice(0, 3).map(pgMayus);
   const palabra = (resp[10] || '').trim().replace(/^["«“']+|["»”'.]+$/g, '');
   return {manifiesto: PG_EJEMPLO, mantras, palabra, ia: false};
@@ -88,7 +107,7 @@ async function pgDibujar(cv, t){
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   // cabecera
-  ctx.fillStyle = PG_SEPIA; ctx.font = `600 22px ${PG_F}`; pgEspaciado(ctx, 'INTENSIVO SALVAJE', PG_W/2, 175, 9);
+  ctx.fillStyle = PG_SEPIA; ctx.font = `600 22px ${PG_F}`; pgEspaciado(ctx, t.ritual ? 'EL RITUAL SALVAJE' : 'INTENSIVO SALVAJE', PG_W/2, 175, 9);
   pgAdorno(ctx, 210, 300);
   const nombre = pgNombre();
   ctx.font = `600 25px ${PG_F}`; ctx.fillStyle = PG_SEPIA; pgEspaciado(ctx, nombre ? 'DECRETO DE IDENTIDAD DE' : 'DECRETO DE IDENTIDAD', PG_W/2, 300, 6);
@@ -96,37 +115,43 @@ async function pgDibujar(cv, t){
   if (nombre){ ctx.font = `italic 500 104px ${PG_F}`; ctx.fillStyle = pgOroTinta(ctx, 320, 410); ctx.fillText(nombre, PG_W/2, 400); y = 400; }
   pgAdorno(ctx, y + 52, 180);
 
-  // cuerpo: se ajusta el tamaño para que todo quepa por encima del sello
+  // cuerpo: se mide primero sin dibujar y se baja el tamaño hasta que todo cabe por encima del sello
   const limite = 1395, top = y + 120, ANCHO = 900;
-  let s = 1, plan;
-  for (; s > .6; s -= .03){
-    const fM = Math.round(38*s), lhM = Math.round(fM*1.5), fT = Math.round(33*s), lhT = Math.round(fT*1.42);
-    ctx.font = `500 ${fM}px ${PG_F}`; const lm = pgLineas(ctx, t.manifiesto, ANCHO);
-    ctx.font = `italic 500 ${fT}px ${PG_F}`; const mt = (t.mantras || []).map(m => pgLineas(ctx, m, ANCHO - 80));
-    let alto = lm.length*lhM;
-    if (mt.length) alto += 70*s + 40 + mt.reduce((a,l) => a + l.length*lhT + 14*s, 0);
-    if (t.palabra) alto += 80*s + 40 + 80*s;
-    plan = {fM, lhM, fT, lhT, lm, mt, alto};
-    if (top + alto <= limite) break;
-  }
-  y = top;
-  ctx.fillStyle = PG_TINTA; ctx.font = `500 ${plan.fM}px ${PG_F}`;
-  plan.lm.forEach(l => { ctx.fillText(l, PG_W/2, y + plan.fM); y += plan.lhM; });
-
-  if (plan.mt.length){
-    y += 46*s; pgAdorno(ctx, y, 90); y += 26*s + 30;
-    ctx.font = `600 ${Math.round(21*s)}px ${PG_F}`; ctx.fillStyle = PG_SEPIA; pgEspaciado(ctx, 'MIS MANTRAS', PG_W/2, y, 6); y += 18*s;
-    ctx.font = `italic 500 ${plan.fT}px ${PG_F}`; ctx.fillStyle = PG_TINTA;
-    plan.mt.forEach(ls => { ls.forEach(l => { y += plan.lhT; ctx.fillText(l, PG_W/2, y); }); y += 14*s; });
-  }
-  if (t.palabra){
-    y += 50*s;
-    ctx.font = `600 ${Math.round(21*s)}px ${PG_F}`; ctx.fillStyle = PG_SEPIA; pgEspaciado(ctx, 'MI PALABRA', PG_W/2, y, 6);
-    let fP = Math.round((t.palabra.length > 22 ? 50 : 70)*s);
-    ctx.font = `600 ${fP}px ${PG_F}`;
-    while (ctx.measureText(t.palabra.toUpperCase()).width + t.palabra.length*8 > ANCHO && fP > 26){ fP -= 2; ctx.font = `600 ${fP}px ${PG_F}`; }
-    y += fP + 26*s; ctx.fillStyle = pgOroTinta(ctx, y - fP, y); pgEspaciado(ctx, t.palabra.toUpperCase(), PG_W/2, y, Math.round(8*s));
-  }
+  const cuerpo = (s, dibuja) => {
+    const fM = Math.round(36*s), lhM = Math.round(fM*1.5), fT = Math.round(31*s), lhT = Math.round(fT*1.4);
+    const txt = (l, x, yy) => { if (dibuja) ctx.fillText(l, x, yy); };
+    let y = top;
+    ctx.font = `500 ${fM}px ${PG_F}`; ctx.fillStyle = PG_TINTA;
+    pgLineas(ctx, t.manifiesto, ANCHO).forEach(l => { txt(l, PG_W/2, y + fM); y += lhM; });
+    const titulo = (tt, sep = true) => { y += (sep ? 46 : 34)*s; if (dibuja && sep) pgAdorno(ctx, y, 90); y += (sep ? 26*s + 30 : 0); ctx.font = `600 ${Math.round(21*s)}px ${PG_F}`; ctx.fillStyle = PG_SEPIA; if (dibuja) pgEspaciado(ctx, tt, PG_W/2, y, 6); y += 18*s; };
+    const lineas = (texto, f) => { ctx.font = `italic 500 ${f}px ${PG_F}`; ctx.fillStyle = PG_TINTA; pgLineas(ctx, texto, ANCHO - 80).forEach(l => { y += Math.round(f*1.4); txt(l, PG_W/2, y); }); };
+    if (t.ritual){
+      if (t.soy){                         // YO SOY, la frase grande en oro
+        titulo('YO SOY');
+        const f = Math.round((t.soy.length > 60 ? 38 : 46)*s);
+        ctx.font = `italic 600 ${f}px ${PG_F}`;
+        pgLineas(ctx, t.soy, ANCHO - 60).forEach(l => { y += Math.round(f*1.3); ctx.fillStyle = pgOroTinta(ctx, y - f, y); txt(l, PG_W/2, y); });
+      }
+      (t.secciones || []).filter(([, L]) => L.length).forEach(([tt, L], i) => { if (i) y += 22*s; titulo(tt, i === 0); L.forEach(m => { lineas(m, fT); y += 6*s; }); });
+      if (t.prueba){ titulo('MI PRIMERA PRUEBA ES'); lineas(t.prueba, fT); }
+      y += 90*s; ctx.font = `italic 600 ${Math.round(52*s)}px ${PG_F}`; ctx.fillStyle = pgOroTinta(ctx, y - 52*s, y); txt('Está hecho.', PG_W/2, y);
+      return y;
+    }
+    // el pergamino antiguo (sin ritual): mantras y palabra
+    if ((t.mantras || []).length){ titulo('MIS MANTRAS'); t.mantras.forEach(m => { lineas(m, fT); y += 14*s; }); }
+    if (t.palabra){
+      y += 72*s;
+      ctx.font = `600 ${Math.round(21*s)}px ${PG_F}`; ctx.fillStyle = PG_SEPIA; if (dibuja) pgEspaciado(ctx, 'MI PALABRA', PG_W/2, y, 6);
+      let fP = Math.round((t.palabra.length > 22 ? 50 : 70)*s);
+      ctx.font = `600 ${fP}px ${PG_F}`;
+      while (ctx.measureText(t.palabra.toUpperCase()).width + t.palabra.length*8 > ANCHO && fP > 26){ fP -= 2; ctx.font = `600 ${fP}px ${PG_F}`; }
+      y += fP + 26*s; ctx.fillStyle = pgOroTinta(ctx, y - fP, y); if (dibuja) pgEspaciado(ctx, t.palabra.toUpperCase(), PG_W/2, y, Math.round(8*s));
+    }
+    return y;
+  };
+  let s = t.ritual ? 1.45 : 1.1;      // empieza grande y baja hasta que todo cabe
+  while (s > .5 && cuerpo(s, false) > limite) s -= .02;
+  cuerpo(s, true);
 
   // pie: fecha, sello y firma
   const fecha = new Date(t.fecha || Date.now()).toLocaleDateString('es-ES', {day:'numeric', month:'long', year:'numeric'});
@@ -181,6 +206,7 @@ const pgFirma = resp => JSON.stringify(resp);
 async function pgAbrir(id, ceremonia){
   if (document.getElementById('pg')) return;
   const resp = (r1.resp[id] || []).slice();
+  const base = pgRitual(id) ? [...resp, ...(rit().nn || [])] : resp;   // la firma cambia si cambia el Desierto
   r1.perg = r1.perg || {};
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ov = document.createElement('div'); ov.id = 'pg'; ov.className = 'pg';
@@ -201,9 +227,9 @@ async function pgAbrir(id, ceremonia){
 
   // el texto: se genera una vez y se guarda; si cambian las respuestas, se escribe de nuevo
   let t = r1.perg[id];
-  const nuevo = !t || t.firma !== pgFirma(resp) || !t.ia;
+  const nuevo = !t || t.firma !== pgFirma(base) || !t.ia;
   const listo = (async () => {
-    if (nuevo){ t = {...(await pgTexto(resp)), firma: pgFirma(resp), fecha: Date.now()}; r1.perg[id] = t; r1g(); }
+    if (nuevo){ t = {...(await pgTexto(resp, id)), firma: pgFirma(base), fecha: Date.now()}; r1.perg[id] = t; r1g(); }
     await pgDibujar(ov.querySelector('.pg-lienzo'), t);
   })();
   if (ceremonia || nuevo){ ov.classList.add('naciendo'); await Promise.all([listo, pgEspera(quieto ? 300 : 3200)]); ov.classList.remove('naciendo'); ov.classList.add('nacido'); await pgEspera(quieto ? 0 : 900); }

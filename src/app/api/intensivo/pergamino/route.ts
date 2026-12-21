@@ -15,6 +15,11 @@
  *
  * Devuelve,
  * { manifiesto: string, mantras: string[], palabra: string }
+ *
+ * EL RITUAL SALVAJE (el pergamino del Alba) manda además
+ * { ritual: { arca: string[10], alba: string[11], noNegociables: string[] } }
+ * y recibe solo { manifiesto }: un decreto de 2 o 3 frases. El resto del
+ * pergamino sale tal cual de sus respuestas (pergamino.js, pgDelRitual).
  */
 
 import { NextResponse, type NextRequest } from 'next/server'
@@ -98,16 +103,118 @@ Devuelve SOLO este JSON, sin texto antes ni después:
 // Tope por respuesta: protege del abuso y fija el coste máximo por persona.
 const MAX = 1500
 
+// ---------- EL RITUAL SALVAJE (reto 1, paso 1) ----------
+// El pergamino del ritual pinta tal cual sus respuestas del Alba (Yo soy,
+// Yo creo, Yo no negocio…). La IA solo escribe el DECRETO: 2 o 3 frases.
+// Textos de reto1.js (CUESTIONARIOS.arca y .alba), sin las marcas doradas.
+const ARCA = [
+  'Guarda en el Arca 11 recuerdos de este año y agradece haberlos vivido.',
+  '¿Qué versión de ti ha construido tu vida actual, pero ya no puede construir la vida que quieres ahora?',
+  '¿Qué sigues haciendo por miedo, por aprobación o por costumbre, aunque ya no lo necesites?',
+  '¿Qué crees sobre ti o sobre lo que mereces que te mantiene donde estás?',
+  '¿Qué estás tolerando en tu vida que tu próxima versión jamás toleraría?',
+  '¿Qué decisiones llevas tiempo aplazando?',
+  '¿Cómo te hablas el día que fallas?',
+  '¿Qué te ha dado tu identidad actual y qué precio has pagado por conservarla?',
+  '¿Qué partes de ti ya no te acompañarán a partir de ahora?',
+  'Completa sin explicar: «La versión de mí que termina hoy es la que…»',
+]
+const ALBA = [
+  '¿Quién eres ahora? Una sola frase que empiece por «Yo soy…».',
+  '¿Qué 3 creencias eliges a partir de hoy?',
+  '¿Qué 3 estándares no negocias nunca más?',
+  '¿Qué hace esta persona cada día, incluso cuando nadie la observa?',
+  '¿Qué 3 cosas ya no haces nunca más?',
+  'Cuando aparezcan el miedo, el cansancio o las ganas de volver atrás, ¿cómo te hablas ahora, con Ofensivo Amor?',
+  'Si ya fueras esta persona, ¿qué decisiones de las que aplazabas serían obvias?',
+  '¿Qué precio exige tu nueva identidad que hasta ahora no habías querido pagar?',
+  '¿Cómo viste y cómo se presenta esta persona ante el mundo?',
+  'Si 2027 ya estuviera vivido como deseas, ¿qué tendría que haber sido verdad sobre ti para que ese resultado fuera inevitable?',
+  '¿Qué harás en las próximas 24 horas como primera prueba de que esto no fue solo un ejercicio escrito?',
+]
+
+const SYSTEM_RITUAL = `Eres Rubén Salvaje, mentor de coaches, terapeutas y mentores. Hablas con Ofensivo Amor: directo, cálido, sin clichés motivacionales ni frases de taza.
+
+Una persona acaba de hacer el Ritual Salvaje. En el Arca dejó morir su identidad vieja; en el Alba declaró quién es ahora. Su pergamino ya muestra tal cual sus respuestas del Alba (quién es, qué cree, qué no negocia, qué hace, qué ya no hace, su primera prueba). Tú escribes solo el DECRETO que va arriba del todo.
+
+## EL DECRETO
+- 2 o 3 frases. Máximo 50 palabras y 300 caracteres en total.
+- Primera persona, en presente, como si lo dijera ella en voz alta.
+- Que nombre el paso de lo que deja (el Arca) a quien elige ser (el Alba), con una imagen propia, escrita solo para ella.
+- Lo que murió es contexto: no lo enumeres ni lo describas.
+- La última frase, corta y que se recuerde.
+- ⛔ No copies sus frases: ninguna secuencia de más de tres palabras seguidas puede coincidir con lo que escribió.
+- Español de España, con tildes. Sin guiones, siempre comas. Sin emojis ni listas.
+- Respeta su género si se deduce de sus respuestas; si no, usa formas neutras.
+
+## PROHIBIDO
+- Inventar hechos de su vida: ni cifras, ni nombres, ni logros.
+- "brillar con luz propia", "salir de tu zona de confort", "el universo", "vibración", "en un mundo cada vez más".
+- Tono de autoayuda blanda o espiritualidad New Age.
+
+## FORMATO
+Devuelve SOLO este JSON, sin texto antes ni después:
+{"manifiesto": "..."}`
+
+const lista = (v: unknown, n: number) =>
+  Array.isArray(v) ? v.slice(0, n).map((r) => String(r ?? '').trim().slice(0, MAX)) : []
+
+async function decretoRitual(ritual: Record<string, unknown>, nombre: string) {
+  const arca = lista(ritual.arca, ARCA.length)
+  const alba = lista(ritual.alba, ALBA.length)
+  const nn = lista(ritual.noNegociables, 10).filter(Boolean)
+  if (alba.filter(Boolean).length < 4) {
+    return NextResponse.json({ error: 'faltan_respuestas' }, { status: 400, headers: CORS })
+  }
+  const bloque = (preg: string[], resp: string[]) =>
+    preg.map((p, i) => `${i + 1}. ${p}\n${resp[i] || '(sin respuesta)'}`).join('\n\n')
+  const prompt = `${nombre ? `Se llama ${nombre}.\n\n` : ''}EL ARCA, lo que deja morir (solo contexto):
+
+${bloque(ARCA, arca)}
+
+EL ALBA, quién elige ser:
+
+${bloque(ALBA, alba)}
+${nn.length ? `\nSus no negociables del Desierto: ${nn.join(' · ')}\n` : ''}
+Escribe su decreto.`
+
+  let ultimoError: unknown
+  for (let intento = 0; intento < 2; intento++) try {
+    // corto y rápido: poco que pensar y poco que escribir
+    const { text, usage } = await generateText({
+      model: pickModel('sonnet'),
+      system: SYSTEM_RITUAL,
+      prompt,
+      maxOutputTokens: 3000,
+      providerOptions: { anthropic: { effort: 'low' } },
+    })
+    console.info('[pergamino ritual] tokens', usage.inputTokens, usage.outputTokens)
+    const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
+    const { manifiesto } = z.object({ manifiesto: z.string() }).parse(JSON.parse(json))
+    if (!manifiesto.trim()) throw new Error('decreto vacío')
+    return NextResponse.json({ manifiesto: manifiesto.trim() }, { headers: CORS })
+  } catch (e) {
+    ultimoError = e
+  }
+  console.error('[pergamino ritual]', ultimoError)
+  return NextResponse.json({ error: 'ia_fallo' }, { status: 502, headers: CORS })
+}
+
 export async function POST(req: NextRequest) {
   if (req.headers.get('X-Salvaje-Token') !== TOKEN) {
     return NextResponse.json({ error: 'no_autorizado' }, { status: 401, headers: CORS })
   }
 
-  let body: { respuestas?: unknown; nombre?: unknown }
+  let body: { respuestas?: unknown; nombre?: unknown; ritual?: unknown }
   try {
     body = await req.json()
   } catch {
     return NextResponse.json({ error: 'json_invalido' }, { status: 400, headers: CORS })
+  }
+
+  // el Ritual Salvaje: solo el decreto corto (ver decretoRitual)
+  if (body.ritual && typeof body.ritual === 'object') {
+    return decretoRitual(body.ritual as Record<string, unknown>, String(body.nombre ?? '').trim().slice(0, 60))
   }
 
   const respuestas = Array.isArray(body.respuestas)

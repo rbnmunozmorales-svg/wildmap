@@ -1,0 +1,98 @@
+/* EL RITUAL SALVAJE · Arca, Desierto y Alba (ritual.js). Va sobre el fondo oscuro del reto. */
+#rt{text-align:left;transition:opacity .45s ease,filter .45s ease}
+#rt.sale{opacity:0;filter:blur(6px)}
+#rt.entra{animation:cqEntra .9s cubic-bezier(.16,1,.3,1) both}
+
+/* la tira de las 3 etapas */
+.rt-tira{display:flex;align-items:flex-start;justify-content:center;gap:0;margin:clamp(40px,7vh,64px) auto 0;max-width:560px}
+.rt-et{flex:0 0 auto;width:120px;font:inherit;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.rt-et i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600;color:#6f6a60;box-shadow:inset 0 0 0 1px rgba(249,203,133,.18)}
+.rt-et i svg{width:13px}
+.rt-et b{font-size:13px;font-weight:600;letter-spacing:.02em;color:#6f6a60}
+.rt-et small{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:13.5px;color:#5c5850}
+.rt-et.ahora i{color:#1a1200;background:var(--oro-grad);box-shadow:0 0 0 6px rgba(249,203,133,.1),0 0 22px rgba(249,203,133,.35)}
+.rt-et.ahora b{color:#f6efe0}
+.rt-et.ahora small{color:#d9b768}
+.rt-et.hecho i{background:var(--oro-grad)}
+.rt-et.hecho b{color:#d9b768}
+.rt-et-linea{flex:1 1 auto;height:1px;margin-top:17px;background:linear-gradient(90deg,rgba(249,203,133,.08),rgba(249,203,133,.3),rgba(249,203,133,.08))}
+
+/* bloques comunes */
+.rt-papel,.rt-nn{margin-top:clamp(32px,5vh,48px);padding:38px 42px 34px;border-radius:24px;
+  background:radial-gradient(90% 70% at 50% 0%,rgba(249,203,133,.06),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.012));
+  box-shadow:0 0 0 1px rgba(249,203,133,.13),0 40px 90px -50px rgba(0,0,0,.9)}
+.rt-eti{display:block;font-size:9.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#d9b768}
+#rt h3{margin:14px 0 0;font-size:clamp(22px,2.6vw,28px);font-weight:500;letter-spacing:-.3px;line-height:1.2;color:#f6efe0}
+.rt-txt{margin:12px 0 0;font-size:14.5px;font-weight:300;line-height:1.7;color:#a39d91;max-width:60ch}
+.rt-nota{margin:16px 0 0;font-size:12.5px;color:#6f6a60}
+.rt-aviso{min-height:18px;margin:14px 0 0;font-size:12.5px;color:#e0a07a}
+#rt .btn{margin-top:26px}
+#rt .btn:disabled{opacity:.35;cursor:default;filter:saturate(.4)}
+#rt .cat{display:block;font-size:9.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#a07a24;margin-bottom:4px}
+
+/* el papel que se quema */
+.rt-hoja{position:relative;margin-top:26px;padding:30px 32px;border-radius:6px;background:#efe2c4;color:#3a2612;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);overflow:visible}
+.rt-hoja-it+.rt-hoja-it{margin-top:18px}
+.rt-hoja-it span{display:block;font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#7a5526}
+.rt-hoja-it p{margin:4px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;line-height:1.45;white-space:pre-wrap}
+.rt-pasos{margin:24px 0 0;padding-left:20px;font-size:14px;line-height:1.7;color:#cfc8ba}
+.rt-pasos li{margin-bottom:6px}
+.rt-pasos b{font-weight:600;color:#f6efe0}
+.rt-hoja.arde{animation:rtArde 3s .3s cubic-bezier(.55,0,.75,.4) forwards}
+.rt-hoja.arde::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
+  background:linear-gradient(0deg,#1a0a02 0%,#5a1d05 18%,#d2601a 26%,rgba(255,170,60,.7) 30%,transparent 36%);background-size:100% 320%;background-position:0 -10%;
+  animation:rtLlama 2.8s .2s ease-in forwards;mix-blend-mode:multiply}
+@keyframes rtLlama{to{background-position:0 110%}}
+@keyframes rtArde{0%{filter:none}35%{filter:sepia(.6) contrast(1.2) brightness(.9)}80%{opacity:.6;transform:scale(.97) translateY(-6px);filter:sepia(1) brightness(.4) blur(1px)}100%{opacity:0;transform:scale(.9) translateY(-30px);filter:brightness(.2) blur(6px)}}
+.rt-brasa{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px rgba(255,140,40,.8);opacity:0;pointer-events:none;
+  animation:rtBrasa 2.2s ease-out forwards}
+@keyframes rtBrasa{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+
+/* el Desierto: el Código y sus 7 días */
+.rt-voto-q{margin:14px 0 0;font-size:clamp(24px,3vw,32px);font-weight:500;letter-spacing:-.3px;line-height:1.2;background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rt-codigo{list-style:none;counter-reset:c;margin:26px 0 0;padding:0}
+.rt-codigo li{counter-increment:c;position:relative;padding:16px 0 16px 40px;border-top:1px solid rgba(249,203,133,.1)}
+.rt-codigo li::before{content:counter(c);position:absolute;left:0;top:17px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:#d9b768;box-shadow:inset 0 0 0 1px rgba(249,203,133,.35)}
+.rt-codigo b{display:block;font-size:15.5px;font-weight:500;color:#f6efe0}
+.rt-codigo span{display:block;margin-top:2px;font-size:13px;line-height:1.55;color:#8f8a80}
+.rt-nn-in{display:block;width:100%;margin-top:10px;padding:6px 0 10px;background:transparent;border:0;border-bottom:1px solid rgba(249,203,133,.2);border-radius:0;
+  font:inherit;font-size:15px;line-height:1.5;color:#ece6d8;outline:none;transition:border-color .5s ease}
+.rt-nn-in:focus{border-bottom-color:rgba(249,203,133,.6)}
+.rt-nn-in::placeholder{color:#5c5850}
+.rt-regla{margin:18px 0 0;padding:14px 18px;border-radius:14px;background:rgba(249,203,133,.05);font-size:13px;line-height:1.65;color:#a39d91}
+.rt-eti-sem{margin-top:38px}
+.rt-dias7{list-style:none;margin:12px 0 0;padding:0}
+.rt-dias7>li{border-top:1px solid rgba(249,203,133,.1)}
+.rt-dias7>li:last-child{border-bottom:1px solid rgba(249,203,133,.1)}
+.rt-d-cab{width:100%;display:grid;grid-template-columns:40px 1fr auto;grid-template-rows:auto auto;align-items:baseline;column-gap:12px;padding:15px 0;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.rt-d-cab i{grid-row:span 2;font-style:normal;font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rt-d-cab b{font-size:15.5px;font-weight:500;color:#f6efe0}
+.rt-d-cab small{grid-column:2;font-size:12px;color:#8f8a80}
+.rt-d-cab em{grid-row:1;grid-column:3;font-style:normal;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#a07a24}
+.rt-d-cuerpo{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.16,1,.3,1)}
+.rt-d-cuerpo>div{overflow:hidden;padding-left:52px}
+.rt-dias7>li.abierto .rt-d-cuerpo{grid-template-rows:1fr}
+.rt-d-cuerpo p{margin:0 0 12px;font-size:14px;line-height:1.65;color:#cfc8ba}
+.rt-d-cuerpo p.rt-noche{margin-bottom:18px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px;line-height:1.45;color:#e9dcc0}
+.rt-noche span{display:block;margin-bottom:2px;font-family:Poppins,sans-serif;font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#a07a24}
+.rt-piedras{margin:24px 0 0;font-size:13px;line-height:1.65;color:#8f8a80}
+.rt-botones{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+#rt .rt-botones .btn{margin-top:0}
+.rt-hoja-fin{margin:26px 0 0;padding-top:18px;border-top:1px solid rgba(122,85,38,.25);font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:21px;line-height:1.4;text-align:center;color:#5a3a16}
+
+@media (max-width:640px){
+  .rt-tira{max-width:none}
+  .rt-et{width:92px}
+  .rt-et small{font-size:12px}
+  .rt-papel,.rt-nn{padding:28px 20px 26px;border-radius:18px}
+  .rt-hoja{padding:22px 18px}
+  .rt-hoja-it p{font-size:17px}
+  .rt-d-cuerpo>div{padding-left:0}
+  .rt-botones .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.rt-hoja.arde,.rt-hoja.arde::after,.rt-brasa{animation:none}}
+
+.rt-et:disabled{cursor:default}
+.rt-et.hecho:not(.mira):hover b{color:#f6efe0}
+.rt-et.mira i{box-shadow:0 0 0 6px rgba(249,203,133,.12),0 0 22px rgba(249,203,133,.35)}
+.rt-et.mira b{color:#f6efe0}

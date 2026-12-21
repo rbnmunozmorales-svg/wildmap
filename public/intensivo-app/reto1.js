@@ -14,23 +14,34 @@ const R1_VIDEO_SIM = 6;   // segundos de la vista previa, en lugar del vídeo re
 // cuestionarios: las preguntas están pendientes de redactar
 const r1Pendientes = n => Array.from({length:n}, (_,i) => `Pregunta ${i+1} · pendiente de redactar`);
 const CUESTIONARIOS = {
-  identidad: {t:'Identidad del Creador', boton:'Reprograma tu nueva identidad', ico:'mascara', efecto:'mascara',
-    actos:[{t:'La disolución', hasta:4, c:'rojo'}, {t:'El umbral', hasta:6, c:'blanco'}, {t:'La transmutación', hasta:11, c:'oro'}],
-    preguntas:[
-    // Acto I · La disolución
-    'Describe a la persona que has sido hasta hoy como si hablaras de otra: cómo habla, qué evita, qué se promete y no cumple.',
-    '¿Qué miedo toma más decisiones por ti de las que te gustaría admitir?',
-    'Escribe las 3 frases que te dices cuando te frenas, exactamente como suenan en tu cabeza.',
-    '¿A qué hábito huyes cuando algo importa de verdad? Prepararte más, el móvil, perfeccionar, posponer…',
-    // Acto II · El umbral
-    'Si sigues igual 3 años más, ¿qué te habrá costado y cómo será un martes cualquiera de tu vida?',
-    'En una frase: ¿qué parte de ti dejas morir hoy de una vez?',
-    // Acto III · La transmutación
-    'Escribe en presente quién eres desde tu mejor versión. Empieza con «Yo soy…».',
-    '¿Qué 3 creencias nuevas tienes desde hoy que te hacen actuar con confianza extrema?',
-    {t:'Por cada frase que te frenaba, ¿qué te dices ahora en su lugar? Esos serán tus mantras.', eco:2},
-    '¿Cómo te hablarás con Ofensivo Amor el día que fallas o dudas?',
-    'Elige una palabra o frase que te devuelva a tu nueva identidad en un segundo.'
+  // EL RITUAL SALVAJE (paso 1): el Arca y el Alba son dos cuestionarios; el Desierto vive en ritual.js.
+  // Las mismas 7 caras en los dos: lo que muere (Arca) y lo que nace (Alba). Las respuestas
+  // del cuestionario antiguo («Identidad del Creador») siguen guardadas en r1.resp.identidad.
+  // Textos literales de reto-1/ritual-contenido.json. **palabra** = dorada y en negrita.
+  arca: {t:'El Arca', boton:'Abre el Arca', ico:'r1-identidad', efecto:'arca', preguntas:[
+    'Guarda en el Arca **11 recuerdos** de este año y **agradece** haberlos vivido, porque los "buenos" los disfrutaste, los "malos" te han hecho más fuerte.',
+    '¿Qué **versión de ti** ha construido tu vida actual, pero **ya no puede construir** la vida que quieres ahora?',
+    '¿Qué sigues haciendo por **miedo**, por **aprobación** o por **costumbre**, aunque ya no lo necesites?',
+    '¿Qué **crees** sobre ti o sobre lo que **mereces** que te mantiene donde estás?',
+    '¿Qué estás **tolerando** en tu vida que tu próxima versión **jamás toleraría**?',
+    '¿Qué **decisiones** llevas tiempo **aplazando**?',
+    '¿Cómo **te hablas** el día que fallas? Escribe las palabras exactas que repites en tu mente.',
+    '¿Qué te ha dado tu identidad actual y qué **precio** has pagado por conservarla?',
+    '¿Qué partes de ti **ya no te acompañarán** a partir de ahora? Personas, hábitos, lugares, objetos, compromisos...',
+    'Completa sin explicar: «La versión de mí que **termina hoy** es la que…»'
+  ]},
+  alba: {t:'El Alba', boton:'Declara quién eres', ico:'mascara', efecto:'mascara', preguntas:[
+    {t:'¿**Quién eres** ahora? Una sola frase que empiece por «Yo soy…».', ecoDe:'arca', eco:1},
+    {t:'¿Qué **3 creencias** eliges a partir de hoy?', ecoDe:'arca', eco:3},
+    {t:'¿Qué **3 estándares** no negocias nunca más?', ecoDe:'arca', eco:4},
+    {t:'¿Qué hace esta persona cada día, incluso cuando **nadie la observa**?', ecoDe:'arca', eco:2},
+    {t:'¿Qué **3 cosas ya no haces** nunca más?', ecoDe:'arca', eco:8},
+    {t:'Cuando aparezcan el miedo, el cansancio o las ganas de volver atrás, ¿cómo te hablas ahora, con **Ofensivo Amor**?', ecoDe:'arca', eco:6},
+    {t:'Si ya fueras esta persona, ¿qué decisiones de las que aplazabas serían **obvias**?', ecoDe:'arca', eco:5},
+    {t:'¿Qué **precio** exige tu nueva identidad que hasta ahora no habías querido pagar?', ecoDe:'arca', eco:7},
+    '¿Cómo **viste** y cómo **se presenta** esta persona ante el mundo?',
+    'Si 2027 ya estuviera vivido como deseas, ¿qué tendría que haber sido verdad sobre ti para que ese resultado fuera **inevitable**?',
+    '¿Qué harás en las próximas 24 horas como **primera prueba** de que esto no fue solo un ejercicio escrito?'
   ]},
   negocio:   {t:'Fundamentos de marca', boton:'Construye los cimientos de tu marca', ico:'r1-marca-interna', efecto:'esencia', preguntas:[
     '¿Qué has vivido que hace que quieras ayudar a otros con esto? Cuenta el momento concreto y qué decidiste a partir de ahí.',
@@ -68,8 +79,8 @@ const CUESTIONARIOS = {
   ]}
 };
 const R1_FORMA = [
-  {fases:['Identidad del Creador','Fundamentos de marca','Brand book'],
-   pasos:[{id:'identidad', fase:1, t:'Identidad del Creador', cues:'identidad'},
+  {fases:['El Ritual Salvaje','Fundamentos de marca','Brand book'],
+   pasos:[{id:'identidad', fase:1, t:'El Ritual Salvaje'},
           {id:'negocio',   fase:2, t:'Fundamentos de marca', cues:'negocio'},
           {id:'marca',     fase:3, t:'Brand book', cues:'marca'}],
    ico:['r1-identidad','r1-marca-interna','r1-marca-externa'],
@@ -117,13 +128,15 @@ const r1Fecha = id => R1_FECHA(id);
 const r1Hecho = id => !!r1.hecho[id];
 const r1Siguiente = () => R1_PASOS.find(p => !r1Hecho(p.id));
 const r1Ultimo = () => R1_PASOS[R1_PASOS.length - 1].id;
+const r1Todo = () => R1_PASOS.every(p => r1Hecho(p.id));                  // el reto se entrega con todos sus pasos
+const r1EsElUltimo = id => R1_PASOS.every(p => p.id === id || r1Hecho(p.id));   // ¿es lo único que falta?
 const r1DeFase = f => R1_PASOS.filter(p => p.fase === f);
 const r1Min = s => s.replace(/^\w/, c => c.toLowerCase());
 
 function r1EstadoPaso(id){
   if (r1Hecho(id)) return 'hecho';
   const k = R1_PASOS.findIndex(p => p.id === id);
-  const antes = k === 0 || r1Hecho(R1_PASOS[k-1].id);
+  const antes = k === 0 || r1Hecho(R1_PASOS[k-1].id) || (R1_PASOS[k-1].id === 'identidad' && typeof ritDesierto === 'function' && ritDesierto());
   return antes && r1Hoy() >= r1Fecha(id) ? 'abierto' : 'cerrado';
 }
 function r1EstadoFase(f){
@@ -180,7 +193,7 @@ function r1Mapa(){
 function r1Cta(){
   const p = r1Siguiente();
   if (!p) return {txt:'Reto completado', id:'fin'};
-  const txt = p.id === r1Ultimo() ? 'Terminar reto' : (p.id === R1_PASOS[0].id && !r1.visto[p.id]) ? 'Iniciar reto' : 'Continuar reto';
+  const txt = r1EsElUltimo(p.id) ? 'Terminar reto' : (p.id === R1_PASOS[0].id && !r1.visto[p.id]) ? 'Iniciar reto' : 'Continuar reto';
   return {txt, id: r1EstadoPaso(p.id) === 'abierto' ? p.id : null, fecha: r1Fecha(p.id)};
 }
 
@@ -231,28 +244,33 @@ function r1Escena(){
       <span class="r1-pchip">${visto ? 'Ver de nuevo' : 'Vista previa · aquí irá el vídeo'}</span>
       <span class="r1-pbar"><i></i></span>
     </button>
-    <div id="cq-hueco">${p.cues ? (r1.qabre[p.id] ? cqHTML(p.id) : cqBoton(p.id)) : ''}</div>
+    <div id="cq-hueco">${p.id === 'identidad' && typeof ritHTML === 'function' ? ritHTML() : p.cues ? (r1.qabre[p.id] ? cqHTML(p.id) : cqBoton(p.id)) : ''}</div>
     
     <div class="r1-esc-pie">${r1Pie(p.id, visto, hecho)}</div>
   </section>`;
 }
 function r1Pie(id, visto, hecho){
   const p = r1Paso(id);
+  if (id === 'identidad' && typeof ritPie === 'function') return ritPie();
   // con cuestionario: «Continuar» solo aparece con el cuestionario abierto y terminado
-  if (p.cues) return r1.qhecho[id] && r1.qabre[id] ? `${cqDe(id).efecto === 'esencia' ? `<p class="mk-promesa"><span>Lo que viene</span>Al terminar el reto recibirás tu brand book completo, tu marca entera en un solo documento.</p>` : ''}<button class="btn btn-gold r1-sigue" data-r1="sigue">${id === r1Ultimo() ? 'Terminar reto' : 'Continuar reto'}</button>` : '';
+  if (p.cues) return r1.qhecho[id] && r1.qabre[id] ? `${cqDe(id).efecto === 'esencia' ? `<p class="mk-promesa"><span>Lo que viene</span>Al terminar el reto recibirás tu brand book completo, tu marca entera en un solo documento.</p>` : ''}<button class="btn btn-gold r1-sigue" data-r1="sigue">${r1EsElUltimo(id) ? 'Terminar reto' : 'Continuar reto'}</button>` : '';
   if (hecho) return `<span class="r1-esc-ok">${R1_OK} Completado</span>`;
   if (!visto && !p.cues) return `<p class="r1-esc-nota">Al terminar el vídeo podrás continuar.</p>`;
-  return `<button class="btn btn-gold r1-sigue" data-r1="hecho" data-v="${id}">${id === r1Ultimo() ? 'Terminar reto' : 'Continuar reto'}</button>`;
+  return `<button class="btn btn-gold r1-sigue" data-r1="hecho" data-v="${id}">${r1EsElUltimo(id) ? 'Terminar reto' : 'Continuar reto'}</button>`;
 }
 
 /* =========================================================
    CUESTIONARIO · una pregunta cada vez, guardado al escribir
    ========================================================= */
-const cqDe = id => CUESTIONARIOS[r1Paso(id).cues];
+const cqDe = id => CUESTIONARIOS[(r1Paso(id) || {}).cues || id];
+const cqPasoDe = id => typeof ritPaso === 'function' ? ritPaso(id) : id;   // arca y alba viven dentro del paso «identidad»
+const cqHueco = () => document.getElementById('rt-etapa') || document.getElementById('cq-hueco');
 const cqResp = id => (r1.resp[id] = r1.resp[id] || []);
 const cqHechas = id => cqResp(id).filter(x => x && x.trim()).length;
 const cqEsc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const cqTexto = q => typeof q === 'string' ? q : q.t;
+const cqCrudo = q => typeof q === 'string' ? q : q.t;
+const cqTexto = q => cqCrudo(q).replace(/\*\*/g, '');      // sin marcas, para listas y resúmenes
+const cqDorado = t => t.replace(/\*\*(.+?)\*\*/g, '<b class="cq-dorada">$1</b>');
 const cqActo = (Q, i) => (Q.actos || []).find(a => i < a.hasta) || {c:'oro'};    // el acto al que pertenece la pregunta i
 
 // el botón que abre el cuestionario: sube despacio con el vídeo
@@ -261,7 +279,7 @@ function cqBoton(id){
   const ico = Q.ico === 'mascara'
     ? `<span class="cqb-ico cqb-mascara"><i class="cq-oro"></i><i class="cqb-piedra"></i></span>`
     : `<span class="cqb-ico cqb-foto" style="background-image:url(assets/cursos/${Q.ico}.webp?v=1)"></span>`;
-  return `<button class="cqb" data-r1="q-abre">
+  return `<button class="cqb" data-r1="q-abre" data-q="${id}">
       <span class="cqb-brillo" aria-hidden="true"></span>
       ${ico}
       <span class="cqb-txt"><small>Cuestionario · ${N} preguntas</small><b>${Q.boton}</b></span>
@@ -270,28 +288,29 @@ function cqBoton(id){
 }
 function cqAbrir(id){                       // el botón se disuelve y el cuestionario sube en su lugar
   r1.qabre[id] = true; r1g();
-  const hueco = document.getElementById('cq-hueco'), bt = hueco.querySelector('.cqb');
+  const hueco = cqHueco(), bt = hueco.querySelector('.cqb');
   bt.classList.add('sale');
   setTimeout(() => {
     hueco.innerHTML = cqHTML(id); cqMontar(id, false);
     document.getElementById('cq').classList.add('aparece');
     setTimeout(() => r1Desliza(document.getElementById('cq'), 'start'), 200);
-    r1PintaPie(id);
+    r1PintaPie(cqPasoDe(id));
   }, 520);
 }
 
 function cqCerrar(id){                      // el cuestionario se disuelve y vuelve su botón; lo escrito queda guardado
   clearTimeout(cqTecla); r1.qabre[id] = false; r1g();
-  const hueco = document.getElementById('cq-hueco'), c = document.getElementById('cq');
+  const hueco = cqHueco(), c = document.getElementById('cq');
   cqMascaraReset(); c.classList.remove('aparece'); c.classList.add('sale');
   document.querySelector('#r1-esc .r1-esc-pie .r1-sigue')?.classList.add('sale');
-  setTimeout(() => r1PintaPie(id), 520);
+  setTimeout(() => r1PintaPie(cqPasoDe(id)), 520);
   setTimeout(() => { hueco.innerHTML = cqBoton(id); }, 520);
 }
 
+const RIT_IDS_Q = ['arca', 'alba'];        // los cuestionarios del ritual llevan su nombre como título
 function cqHTML(id){
   const Q = cqDe(id), N = Q.preguntas.length, fin = !!r1.qhecho[id] && r1.qk[id] == null;
-  const cab = `<div class="cq-cab"><span class="cq-eti">Cuestionario · ${Q.t}</span><span class="cq-num" id="cq-num"></span></div>`;
+  const cab = `<div class="cq-cab">${RIT_IDS_Q.includes(id) ? `<h3 class="cq-titulo">${Q.t}</h3>` : `<span class="cq-eti">Cuestionario · ${Q.t}</span>`}<span class="cq-num" id="cq-num"></span></div>`;
   // identidad: el simulador de la vieja identidad a la nueva, arriba del todo
   const arriba = Q.efecto === 'mascara' ? `<div class="cq-ritual" aria-hidden="true">
       <div class="cq-polo vieja"><span>Identidad vieja</span><small>Lo que dejas morir</small></div>
@@ -311,11 +330,13 @@ function cqHTML(id){
   </div>`;
 }
 function cqPregunta(id){
-  const Q = cqDe(id), N = Q.preguntas.length, k = Math.min(r1.qk[id] || 0, N-1), v = cqResp(id)[k] || '';
+  const Q = cqDe(id), N = Q.preguntas.length, k = Math.min(r1.qk[id] || 0, N-1);
+  let v = cqResp(id)[k] || '';
+  if (!v.trim() && Q.preguntas[k].pre && typeof ritPre === 'function') v = ritPre(Q.preguntas[k].pre);   // llega escrito: solo se guarda si sigue adelante
   return `<div class="cq-paso">
-      ${(() => { const q = Q.preguntas[k], e = q.eco != null && (cqResp(id)[q.eco] || '').trim();      // a veces se le recuerda lo que escribió antes
-        return e ? `<blockquote class="cq-eco"><span>Lo que escribiste</span>${cqEsc(e)}</blockquote>` : ''; })()}
-      ${cqPregHTML(cqTexto(Q.preguntas[k]))}
+      ${(() => { const q = Q.preguntas[k], e = q.eco != null && (((q.ecoDe ? r1.resp[q.ecoDe] : cqResp(id)) || [])[q.eco] || '').trim();      // a veces se le recuerda lo que escribió antes
+        return e ? `<blockquote class="cq-eco"><span class="${q.ecoDe ? 'quemado' : ''}">${q.ecoDe ? 'Lo que quemaste' : 'Lo que escribiste'}</span><p>${cqEsc(e)}</p></blockquote>` : ''; })()}
+      ${cqPregHTML(cqCrudo(Q.preguntas[k]))}
       ${Q.preguntas[k].tipos ? cqTipos(Q.preguntas[k].tipos, v) : `<textarea class="cq-resp" id="cq-resp" rows="2" placeholder="Escribe aquí, sin prisa…">${cqEsc(v)}</textarea>`}
     </div>
     <div class="cq-nav">
@@ -328,7 +349,7 @@ function cqPregunta(id){
 function cqPregHTML(t){
   const i = t.indexOf('? ');
   const preg = i < 0 ? t : t.slice(0, i+1), ayuda = i < 0 ? '' : t.slice(i+2).trim();
-  return `<p class="cq-preg">${preg}</p>${ayuda ? `<p class="cq-preg-ayuda">${ayuda}</p>` : ''}`;
+  return `<p class="cq-preg">${cqDorado(preg)}</p>${ayuda ? `<p class="cq-preg-ayuda">${cqDorado(ayuda)}</p>` : ''}`;
 }
 // pregunta de elegir tipografía: tres parejas, cada una escrita con sus propias letras
 const cqTipoTxt = t => `${t.n} · ${t.a} + ${t.b}`;
@@ -344,6 +365,29 @@ function cqFuente(nombre, titulo){
   const F = typeof mkFuente === 'function' ? mkFuente(nombre, titulo) : {f: nombre, w: 400};
   return `font-family:'${F.f}';font-weight:${F.w}`;
 }
+// editar las respuestas ahí mismo, viéndolas todas: cada cambio se guarda al escribir
+function cqEditarAqui(id){
+  const tus = document.querySelector('#cq .cq-tus'); if (!tus) return;
+  tus.open = true; tus.classList.add('editando');
+  tus.querySelectorAll('.cq-item p').forEach((p, i) => {
+    const ta = document.createElement('textarea'); ta.className = 'cq-edita'; ta.dataset.i = i; ta.rows = 1;
+    ta.value = cqResp(id)[i] || ''; p.replaceWith(ta); cqAltura(ta);
+  });
+  const bt = tus.querySelector('[data-r1="q-editar"]'); bt.dataset.r1 = 'q-listo'; bt.textContent = 'Listo';
+  tus.querySelector('.cq-edita')?.focus({preventScroll:true});
+}
+function cqListo(id){
+  const tus = document.querySelector('#cq .cq-tus'); if (!tus) return;
+  tus.classList.remove('editando');
+  tus.querySelectorAll('.cq-edita').forEach(ta => { const p = document.createElement('p'); p.textContent = ta.value; ta.replaceWith(p); });
+  const bt = tus.querySelector('[data-r1="q-listo"]'); bt.dataset.r1 = 'q-editar'; bt.textContent = 'Editar respuestas';
+}
+const cqAltura = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+document.addEventListener('input', ev => {
+  const ta = ev.target; if (!ta.classList || !ta.classList.contains('cq-edita')) return;
+  const id = document.getElementById('cq').dataset.cq; r1Usar(typeof retoAbierto !== 'undefined' ? retoAbierto : 0);
+  cqResp(id)[+ta.dataset.i] = ta.value; r1g(); cqAltura(ta);
+});
 function cqResumen(id){
   const Q = cqDe(id);
   return `<div class="cq-paso cq-cierre">
@@ -352,7 +396,7 @@ function cqResumen(id){
       ${Q.efecto === 'mascara' ? `<button class="btn btn-gold cq-perg" data-r1="q-perg">Ver mi decreto de identidad</button>` : ''}
       ${Q.efecto === 'brandbook' ? `<button class="btn btn-gold cq-perg" data-r1="q-libro">Ver mi brand book</button>` : ''}
       ${Q.efecto === 'historia' && typeof hsHTML === 'function' ? hsHTML() : ''}
-      <details class="cq-tus"><summary>Ver tus respuestas</summary>
+      <details class="cq-tus" ${id === 'arca' ? 'open' : ''}><summary>Ver tus respuestas</summary>
         ${Q.preguntas.map((q,i) => `<div class="cq-item"><span>${cqTexto(q)}</span><p>${cqEsc(cqResp(id)[i])}</p></div>`).join('')}
         <button class="btn btn-linea btn-sm" data-r1="q-editar">Editar respuestas</button>
       </details>
@@ -397,8 +441,10 @@ function cqIr(id, k){
     setTimeout(() => cuerpo.classList.remove('entra'), 900);
     if (!fin && !matchMedia('(hover:none)').matches) document.getElementById('cq-resp')?.focus({preventScroll:true});
     if (fin){
-      if (!r1Hecho(id)) r1Desbloquea(id);      // al terminar: se enciende la fase siguiente del mapa
-      r1PintaPie(id);
+      if (id === 'arca' && typeof ritTrasArca === 'function') return ritTrasArca();   // del Arca se pasa al papel que se quema
+      if (id === 'alba'){ if (!r1Hecho('identidad')) r1Desbloquea('identidad'); }
+      else if (!r1Hecho(id)) r1Desbloquea(id);      // al terminar: se enciende la fase siguiente del mapa
+      r1PintaPie(cqPasoDe(id));
       if (Q.efecto === 'mascara' && typeof pgAbrir === 'function'){ pgCargarDatos(); setTimeout(() => pgAbrir(id, true), 1700); }   // la máscara termina de hacerse oro y empieza la ceremonia
       if (Q.efecto === 'brandbook' && typeof mkAbrirLibro === 'function') setTimeout(() => mkAbrirLibro(true), 1400);
       if (Q.efecto === 'historia' && typeof hsGenerar === 'function') hsGenerar();
@@ -415,9 +461,9 @@ function cqRehacer(id){
   r1.qhecho[id] = false; r1.qk[id] = 0; r1g();
   const c = document.getElementById('cq'); c.classList.add('sale');
   setTimeout(() => {
-    document.getElementById('cq-hueco').innerHTML = cqHTML(id);
+    cqHueco().innerHTML = cqHTML(id);
     const n = document.getElementById('cq'); n.classList.add('aparece'); cqMontar(id, true);
-    r1PintaPie(id);
+    r1PintaPie(cqPasoDe(id));
   }, 520);
 }
 let cqTecla = null;
@@ -485,11 +531,11 @@ function pintarR1(){
         return `<img class="r1-cara rn-ico" src="assets/cursos/${ICONOS[k].ico}" style="--w:${Math.round(cw*f)}px;--h:${Math.round(ch*f)}px" alt="">`; })();
   el.innerHTML = `<button class="r1-volver" data-vista="${retoDesde === 'camino' ? 'camino' : 'retos'}">${retoDesde === 'camino' ? '← Tu camino' : '← Tus retos'}</button>
     <header class="r1-cab2">${ico}
-      <div><span class="eti">Reto 0${k+1} ${r1Hecho(r1Ultimo())?'· Entregado':''}</span><h1>${R.t}</h1><p>${R.s}</p></div></header>
+      <div><span class="eti">Reto 0${k+1} ${r1Todo()?'· Entregado':''}</span><h1>${R.t}</h1><p>${R.s}</p></div></header>
     ${r1Mapa()}
     <div class="r1-cta" ${r1Abierto?'hidden':''}><button class="btn btn-gold" data-r1="cta">${c.txt}</button></div>
     <div id="r1-escena">${r1Escena()}</div>`;
-  if (r1Abierto && document.getElementById('cq')) cqMontar(r1Abierto, false);
+  if (r1Abierto && document.getElementById('cq')) cqMontar(document.getElementById('cq').dataset.cq, false);
 }
 
 function r1Abrir(id){                    // muestra un paso debajo del mapa y desliza hasta él
@@ -497,7 +543,7 @@ function r1Abrir(id){                    // muestra un paso debajo del mapa y de
   r1Abierto = id;
   document.querySelector('#vista-reto .r1-cta')?.setAttribute('hidden','');
   document.getElementById('r1-escena').innerHTML = r1Escena();
-  if (document.getElementById('cq')) cqMontar(id, false);
+  if (document.getElementById('cq')) cqMontar(document.getElementById('cq').dataset.cq, false);
   setTimeout(() => r1Desliza(document.getElementById('r1-esc'), 'start'), 120);
 }
 
@@ -543,7 +589,7 @@ function r1PintaPie(id){
 }
 function r1Desbloquea(id){                 // completa el paso; el mapa se enciende luego, cuando sube con «Continuar reto» y se ve
   r1.hecho[id] = true; r1g();
-  if (id === r1Ultimo()) { retos[R1K] = `Reto 0${R1K+1} · ${RETOS[R1K].t}`; guardarRetos();
+  if (r1Todo()) { retos[R1K] = `Reto 0${R1K+1} · ${RETOS[R1K].t}`; guardarRetos();
     if (typeof pintarCamino === 'function') setTimeout(() => { pintarCamino(); const n = document.getElementById('n-retos'); if (n) n.textContent = retosHechos() + '/' + RETOS.length; }, 3300);   // a la vez que en la pantalla, se enciende la estrella del menú
     if (typeof winsInvita === 'function') setTimeout(() => winsInvita('reto', RETOS[R1K].t, puedeAplicar() && typeof aplicarPop === 'function' ? aplicarPop : null), 5200); }   // si era el último, después se abre 11.10K   // la enhorabuena y luego su win
 }
@@ -566,7 +612,7 @@ function r1Subir(id){
 }
 function r1Completar(id){               // el mapa se enciende y llega el siguiente paso
   r1.hecho[id] = true; r1g();
-  if (id === r1Ultimo()) { retos[R1K] = `Reto 0${R1K+1} · ${RETOS[R1K].t}`; guardarRetos();
+  if (r1Todo()) { retos[R1K] = `Reto 0${R1K+1} · ${RETOS[R1K].t}`; guardarRetos();
     if (typeof winsInvita === 'function') setTimeout(() => winsInvita('reto', RETOS[R1K].t, puedeAplicar() && typeof aplicarPop === 'function' ? aplicarPop : null), 5200); }   // si era el último, después se abre 11.10K   // la enhorabuena y luego su win
   document.getElementById('r1-esc')?.classList.add('sale');
   r1Subir(id);
@@ -580,8 +626,9 @@ document.addEventListener('click', ev => {
   if (a === 'play') return r1Reproducir(b);
   if (a === 'hecho') return r1Completar(b.dataset.v);
   if (a === 'sigue') return r1Seguir();
-  if (a === 'q-abre') return cqAbrir(r1Abierto);
-  if (a === 'q-cierra') return cqCerrar(r1Abierto);
+  if (a === 'q-abre') return cqAbrir(b.dataset.q || r1Abierto);
+  if (a.startsWith('rt-') && typeof ritAccion === 'function') return ritAccion(a, b);
+  if (a === 'q-cierra'){ const q = document.getElementById('cq')?.dataset.cq || r1Abierto; if (typeof ritVolver === 'function' && ritVolver(q)) return; return cqCerrar(q); }
   if (a === 'q-rehacer') return cqRehacer(document.getElementById('cq').dataset.cq);
   if (a === 'q-perg') return pgAbrir(document.getElementById('cq').dataset.cq, false);
   if (a === 'q-libro') return mkAbrirLibro(false);
@@ -592,9 +639,10 @@ document.addEventListener('click', ev => {
     document.querySelector('#cq .cq-sig')?.classList.remove('vacio');
     return;
   }
+  if (a === 'q-listo') return cqListo(document.getElementById('cq').dataset.cq);
   if (a === 'q-sig' || a === 'q-ant' || a === 'q-editar'){
     const id = document.getElementById('cq').dataset.cq, k = r1.qk[id] || 0;
-    if (a === 'q-editar'){ r1.qk[id] = 0; return cqIr(id, 0); }
+    if (a === 'q-editar') return cqEditarAqui(id);
     if (a === 'q-ant') return cqIr(id, k - 1);
     const ta = document.getElementById('cq-resp');
     if (ta){ if (!ta.value.trim()) return ta.focus(); clearTimeout(cqTecla); cqResp(id)[k] = ta.value; r1g(); }
