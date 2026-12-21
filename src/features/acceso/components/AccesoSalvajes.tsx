@@ -25,7 +25,7 @@ const A = '/intensivo-app/assets/'
 const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: string; ir: string }> = {
   is: {
     nombre: 'Intensivo Salvaje',
-    linea: '33 días para crear una Marca Única que vende.',
+    linea: '4 semanas y 4 retos para crear una marca única que atrae compradores, no curiosos.',
     logo: A + 'logo-is.webp',
     // Las mismas imágenes que las formaciones de emprendimientosalvaje.com.
     banner: A + 'banner-intensivo.webp',
@@ -33,7 +33,7 @@ const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: str
   },
   k: {
     nombre: '11.10K',
-    linea: 'Los 11 pasos exactos para generar tus primeros 10.000 € en internet.',
+    linea: 'Consultoría de negocio para profesionales que han dejado de buscar atajos y quieren que su éxito sea inevitable.',
     logo: A + 'logo-11-10k.webp',
     banner: A + 'banner-11-10k.webp?v=2',
     ir: '/camino',
