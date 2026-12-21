@@ -301,6 +301,28 @@
     }
   }
 
+  // ---------- Intro avanza en todo el formulario ----------
+  // Rubén (21 dic 2026): en las preguntas de después de la bienvenida, Intro
+  // hace lo mismo que el botón, sea cual sea la pregunta. En la entrada de la
+  // estrella, empieza; en una pregunta, pasa a la siguiente (si no está
+  // contestada no pasa, igual que el botón). Mayúsculas+Intro sigue haciendo
+  // un salto de línea en las respuestas largas. Va en fase de captura para
+  // ir antes que los Intro de cada campo y no avanzar dos veces.
+  if (typeof anIr === 'function') {
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return
+      var s = document.getElementById('antes')
+      if (!s || !s.classList.contains('activa')) return
+      if (e.target && e.target.id === 'an-atras') return
+      e.preventDefault(); e.stopPropagation()
+      if (s.classList.contains('con-est')) {
+        if (!s.classList.contains('est-fuera') && typeof anEstSeguir === 'function') anEstSeguir()
+        return
+      }
+      window.anIr(1)
+    }, true)
+  }
+
   // ---------- la última pantalla ----------
   var mostrar0 = window.mostrar
   window.mostrar = function (v) {
