@@ -68,8 +68,15 @@ export interface DatosAcademia {
   forzar?: string
 }
 
+const PUEDE_APLICAR = 'const puedeAplicar = () => retosHechos() === RETOS.length;'
+
 export async function htmlAcademia(datos: DatosAcademia): Promise<string> {
   const { plantilla } = await piezas()
   const json = JSON.stringify(datos).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '')
-  return plantilla.split('/*@@WM@@*/null').join(json)
+  const html = plantilla.split('/*@@WM@@*/null').join(json)
+  // El panel de Rubén (admin), todo abierto (21 dic 2026): «Solicitar mi
+  // plaza» sin esperar a los 4 retos. Solo cambia lo que se pinta: su
+  // progreso guardado sigue como está. Si la línea cambia en el simulador,
+  // no pasa nada: se queda como para todos.
+  return datos.admin ? html.replace(PUEDE_APLICAR, 'const puedeAplicar = () => true;') : html
 }

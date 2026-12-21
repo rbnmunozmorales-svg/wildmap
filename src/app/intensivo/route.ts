@@ -82,7 +82,12 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const fecha = url.searchParams.get('fecha') ?? ''
+  // El panel de Rubén (admin) lo ve todo abierto, sin candados de fecha
+  // (Rubén, 21 dic 2026): sin ?fecha, la academia se pinta como si el
+  // Intensivo ya hubiera terminado (después del último Aura Dorada). Con
+  // ?fecha= sigue pudiendo verla en el día que quiera. Nadie más cambia.
+  const FECHA_ADMIN = '2027-03-31T12:00'
+  const fecha = url.searchParams.get('fecha') || (sello.a ? FECHA_ADMIN : '')
   const pantalla = url.searchParams.get('pantalla') ?? ''
   const html = await htmlAcademia({
     uid: user.id,

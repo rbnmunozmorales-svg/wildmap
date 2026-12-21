@@ -301,6 +301,20 @@
     }
   }
 
+  // ---------- el panel de Rubén, todo abierto ----------
+  // Solo admin (Rubén, 21 dic 2026). Las fechas ya llegan abiertas desde el
+  // servidor; aquí se abren también las fases de cada reto, que esperan a
+  // completar la anterior. Su progreso no se toca: lo hecho sigue hecho.
+  var Dadm = (window.WM && WM.datos) || window.__WM || {}
+  if (Dadm.admin && typeof window.r1EstadoPaso === 'function') {
+    var r1EstadoPaso0 = window.r1EstadoPaso
+    window.r1EstadoPaso = function (id) {
+      var e = r1EstadoPaso0(id)
+      return e === 'cerrado' ? 'abierto' : e
+    }
+    try { pintar() } catch (e) {}
+  }
+
   // ---------- Intro avanza en todo el formulario ----------
   // Rubén (21 dic 2026): en las preguntas de después de la bienvenida, Intro
   // hace lo mismo que el botón, sea cual sea la pregunta. En la entrada de la
