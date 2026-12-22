@@ -40,6 +40,8 @@ const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: str
   },
 }
 const CANDADO = A + 'candado.webp'
+/** La lista de espera de la web oficial: el #lista-espera abre su formulario. */
+const LISTA_ESPERA = 'https://www.emprendimientosalvaje.com/#lista-espera'
 
 function Flecha() {
   return (
@@ -85,6 +87,8 @@ export function AccesoSalvajes({
   const [entrar, setEntrar] = useState<K | null>(null)
   const [velo, setVelo] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  /** El correo no es de ningún cliente: se le ofrece la lista de espera. */
+  const [sinCompra, setSinCompra] = useState(false)
   const [correo, setCorreo] = useState(correoInicial)
   const [correoMal, setCorreoMal] = useState(false)
   const [ocupado, setOcupado] = useState(false)
@@ -170,7 +174,7 @@ export function AccesoSalvajes({
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) return setCorreoMal(true)
     setOcupado(true)
     setAviso(null)
-    let r: { ok: boolean; error?: string }
+    let r: { ok: boolean; error?: string; sinCompra?: boolean }
     try {
       r = await pedirEnlaceAcceso(c, k)
     } catch {
@@ -178,6 +182,7 @@ export function AccesoSalvajes({
     }
     setOcupado(false)
     if (!r.ok) return setAviso(r.error ?? 'No ha salido. Prueba otra vez.')
+    if (r.sinCompra) return setSinCompra(true)
     setEnviado(true)
   }
 
@@ -271,7 +276,7 @@ export function AccesoSalvajes({
       </div>
 
       <div className={`velo${velo ? ' abierto' : ''}`} onClick={(e) => e.target === e.currentTarget && setVelo(false)}>
-        <div className={`entrar${enviado ? ' ok' : ''}`} role="dialog" aria-modal="true" aria-labelledby="en-tit">
+        <div className={`entrar${enviado ? ' ok' : ''}${sinCompra ? ' nocli' : ''}`} role="dialog" aria-modal="true" aria-labelledby="en-tit">
           <button className="x" onClick={() => setVelo(false)} aria-label="Cerrar">
             <svg width="14" viewBox="0 0 24 24">
               <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -316,6 +321,22 @@ export function AccesoSalvajes({
                   <br />
                   Después la sesión se queda abierta en este dispositivo.
                 </p>
+              </div>
+              <div className="sincompra">
+                <h3>Este correo aún no es de un salvaje</h3>
+                <p className="sub">
+                  No encontramos ninguna compra con <b>{correo.trim()}</b>. Si ya pagaste, prueba con el correo
+                  de tu compra.
+                </p>
+                <p className="sub">
+                  ¿Quieres entrar? Apúntate a la lista de espera y te escribo yo por WhatsApp.
+                </p>
+                <a className="btn btn-gold" href={LISTA_ESPERA}>
+                  Apuntarme a la lista de espera
+                </a>
+                <button className="otro" onClick={() => setSinCompra(false)}>
+                  Probar con otro correo
+                </button>
               </div>
               <div className="enviado">
                 <div className="sobre">

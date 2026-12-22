@@ -65,6 +65,11 @@
 .as .enviado{display:none}
 .as .entrar.ok .form{display:none}
 .as .entrar.ok .enviado{display:block}
+.as .sincompra{display:none;text-align:center}
+.as .entrar.nocli .form{display:none}
+.as .entrar.nocli .sincompra{display:block}
+.as .sincompra .btn{margin-top:18px}
+.as .sincompra .otro{margin-top:14px;background:none;border:0;font:inherit;font-size:13.5px;color:#9a7018;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .as .enviado .sobre{width:56px;height:56px;margin:22px auto 14px;border-radius:50%;display:grid;place-items:center;background:#f8f1df}
 .as.sale .cab,.as.sale .pie,.as.sale .prog:not(.elegida){transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1);opacity:0;transform:scale(.97)}
 .as.sale .prog.elegida{transition:transform 1s cubic-bezier(.2,.7,.2,1),box-shadow 1s;transform:translateY(-6px) scale(1.02);box-shadow:0 0 0 1px rgba(214,170,90,.45),0 50px 90px -40px rgba(120,85,20,.6)}

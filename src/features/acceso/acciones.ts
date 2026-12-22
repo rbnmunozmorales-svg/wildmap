@@ -1,6 +1,7 @@
 'use server'
 
 import { z } from 'zod'
+import { cookies } from 'next/headers'
 import { mandarLlave } from '@/features/admision/llave'
 import { excepcionDe } from './excepciones'
 import { patronCorreo } from './patron-correo'
@@ -13,9 +14,14 @@ import { patronCorreo } from './patron-correo'
  *
  * ⛔ SOLO SALE si ese correo es de un cliente (tiene ficha en «Tus
  * clientes»), de un administrador o de una excepción. Así un enlace
- * nunca crea una cuenta nueva. Y SIEMPRE responde lo mismo, exista o
- * no: una puerta que contesta "ese correo no está" es una lista de
- * clientes servida a cualquiera que pruebe direcciones.
+ * nunca crea una cuenta nueva.
+ *
+ * Si el correo no es de nadie, se le dice (Rubén, 22 dic 2026): se le
+ * ofrece la lista de espera para poder escribirle y venderle. Rubén
+ * eligió esto sabiendo que así se puede comprobar si un correo es
+ * cliente. Excepción: quien viene de pagar en Whop hace menos de una
+ * hora (cookie wm-compra) y su aviso aún no ha llegado: a ese se le
+ * pide que espere unos segundos, nunca la lista de espera.
  */
 const entrada = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
@@ -64,8 +70,11 @@ export async function pedirEnlaceAcceso(email: string, destino: string) {
       { next: is ? '/intensivo?desde=acceso' : '/camino', programa: is ? 'intensivo' : undefined },
     )
     if (!r.ok) console.error(`[acceso] el enlace no salió: ${r.error}`)
-  } else {
-    console.warn(`[acceso] enlace pedido por un correo sin ficha`)
+    return { ok: true }
   }
-  return { ok: true }
+  console.warn(`[acceso] enlace pedido por un correo sin ficha`)
+  if ((await cookies()).get('wm-compra')) {
+    return { ok: false, error: 'Tu compra está terminando de llegar. Vuelve a pulsar en unos segundos.' }
+  }
+  return { ok: true, sinCompra: true }
 }
