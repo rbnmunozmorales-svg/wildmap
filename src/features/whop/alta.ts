@@ -26,6 +26,8 @@ export interface Compra {
   importe: number | null
   moneda: string | null
   fecha: string
+  /** Por dónde pagó. Sin decirlo, Whop. 'transferencia' = alta manual desde /admision. */
+  origen?: 'whop' | 'transferencia'
 }
 
 export type ResultadoAlta =
@@ -131,6 +133,9 @@ async function fichasDe(c: Conexion, email: string): Promise<Ficha[]> {
 function notaDeCompra(compra: Compra, nueva: boolean) {
   const moneda = compra.moneda ? ` ${compra.moneda.toUpperCase()}` : ''
   const importe = compra.importe !== null ? ` (${compra.importe}${moneda})` : ''
+  if (compra.origen === 'transferencia') {
+    return `${nueva ? 'Alta manual por transferencia' : 'Compra del Intensivo por transferencia'}${importe} · pago ${compra.pago}`
+  }
   return `${nueva ? 'Alta automática por compra' : 'Compra del Intensivo'} en Whop${importe} · pago ${compra.pago}`
 }
 

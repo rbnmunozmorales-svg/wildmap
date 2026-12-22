@@ -5,6 +5,7 @@ import { soyAdmin } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { normalizarPrograma, PROGRAMA_POR_DEFECTO, type Programa } from '@/features/intensivo/programa'
 import { sendViaResend } from '@/features/email/services/emailSender'
+import { darAltaIntensivo } from '@/features/whop/alta'
 import { correoDeAdmision } from './correo'
 import { generarLlave, mandarLlave } from './llave'
 
@@ -29,6 +30,32 @@ export async function admitir(nombre: string, email: string, programaPedido?: st
     return { ok: false, error: 'Ese correo no tiene buena pinta' }
   }
   if (!nombre.trim()) return { ok: false, error: 'Falta su nombre' }
+
+  // EL INTENSIVO, PAGADO POR TRANSFERENCIA: exactamente el mismo camino
+  // que una compra en Whop (cuenta, perfil, ficha y el MISMO correo de
+  // bienvenida con la academia y el grupo de WhatsApp). Si ya tenía cuenta
+  // (p. ej. es de 11.10K) no falla: la encuentra y le suma el Intensivo.
+  if (intensivo) {
+    const hoy = new Date().toISOString()
+    const r = await darAltaIntensivo({
+      pago: `transferencia ${hoy.slice(0, 10)}`,
+      email: limpio,
+      nombre: nombre.trim(),
+      importe: null,
+      moneda: null,
+      fecha: hoy,
+      origen: 'transferencia',
+    })
+    if (!r.ok) return { ok: false, error: r.revisar ? `Revísalo a mano: ${r.error}` : r.error }
+    revalidatePath('/admision')
+    if (!r.correo) {
+      return {
+        ok: false,
+        error: 'Ya tenía la bienvenida del Intensivo enviada antes. No se ha vuelto a mandar; si la necesita, usa "volver a enviar la llave".',
+      }
+    }
+    return { ok: true }
+  }
 
   // Estas dos solo hacen falta para prepararle el camino; la llave y su
   // correo salen de `llave.ts`.
