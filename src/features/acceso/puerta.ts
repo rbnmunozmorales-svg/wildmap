@@ -24,6 +24,8 @@ export function esDeOnceDiezK(path: string) {
     '/dashboard', '/onboarding', '/mi-lanzamiento', '/landing', '/email', '/whatsapp',
     '/ventas', '/calendario', '/cuenta', '/marca', '/familia', '/directos',
     '/bienvenida', '/mision', '/testimonio',
+    // herramientas de 11.10K y de Rubén que faltaban (22 dic 2026)
+    '/crm', '/clientes', '/admision',
   ].some((r) => path === r || path.startsWith(r + '/'))
 }
 
