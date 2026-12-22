@@ -59,7 +59,7 @@ create policy "La familia ve las fichas"
   using ((visible and public.es_de_oncediez()) or auth.uid() = id);
 
 -- las dos vistas: su definición de hoy + «y es de 11.10K»
-do $$
+do $mig$
 declare
   d text;
   n text;
@@ -73,6 +73,6 @@ begin
   n := regexp_replace(d, $re$estado = 'cerrado'::text;?\s*$$re$, $rep$estado = 'cerrado'::text AND public.es_de_oncediez()$rep$);
   if n = d then raise exception 'referencias_lanzamiento: no encuentro el final esperado'; end if;
   execute 'create or replace view public.referencias_lanzamiento with (security_invoker = false) as ' || n;
-end $$;
+end $mig$;
 
 commit;
