@@ -31,7 +31,20 @@
     '#bienvenida.activa{height:auto;overflow-x:hidden;overflow-y:visible}' +
     '#bien-video.wm-con-video{width:min(860px,100%,calc((100svh - 48px) * 16 / 9))}' +
     '#antes.solo-ig #an-atras{visibility:hidden!important}' +
-    '.pantalla-vid.wm-con-video{position:relative}'
+    '.pantalla-vid.wm-con-video{position:relative}' +
+    // la grabación aún no está: un aviso en lugar del play
+    '.pantalla-vid.wm-con-pronto{position:relative;overflow:hidden}.wm-con-pronto>.play{display:none}' +
+    '.wm-pronto{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:rgba(4,10,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +
+    '.wm-pronto .ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(249,203,133,.45);box-shadow:0 0 26px rgba(249,203,133,.18)}' +
+    '.wm-pronto b{font-size:17px;font-weight:600;letter-spacing:-.2px;background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}' +
+    '.wm-pronto span{font-size:13px;color:rgba(255,255,255,.72);max-width:340px;line-height:1.5}' +
+    // descarga bajo el vídeo
+    '.wm-descarga{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 4px 22px;border-bottom:1px solid var(--filete)}' +
+    '.wm-descarga .btn{padding:14px 28px;font-size:14px}' +
+    '.wm-descarga small{font-size:12.5px;color:var(--gris)}' +
+    'body.oscuro #vista-detalle .wm-descarga{border-bottom-color:rgba(255,255,255,.08)}' +
+    'body.oscuro #vista-detalle .wm-descarga small{color:#9b9587}' +
+    '@media (max-width:860px){.wm-descarga .btn{width:100%}.wm-descarga small{width:100%;text-align:center}.wm-pronto b{font-size:15px}.wm-pronto span{font-size:12px}.wm-pronto .ico{width:44px;height:44px}}'
   document.head.appendChild(estilo)
 
   var originales = new WeakMap()
@@ -41,8 +54,19 @@
     if (!originales.has(caja)) originales.set(caja, caja.innerHTML)
     var previo = caja.querySelector('.wm-video')
     if (previo && previo.dataset.ref === String(ref || '')) return
+    if (ref !== 'pronto') caja.classList.remove('wm-con-pronto')
     if (!ref) {
       if (previo) { caja.innerHTML = originales.get(caja); caja.classList.remove('wm-con-video') }
+      return
+    }
+    if (ref === 'pronto') {
+      if (previo || !caja.querySelector('.wm-pronto')) {
+        caja.innerHTML = originales.get(caja)
+        var av = document.createElement('div'); av.className = 'wm-pronto wm-video'; av.dataset.ref = 'pronto'
+        av.innerHTML = '<i class="ico"><svg width="22" viewBox="0 0 24 24" fill="none" stroke="#F9CB85" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></i>' +
+          '<b>La grabación estará aquí en breve</b><span>Estamos preparando el vídeo de la formación. Mientras tanto, ya puedes descargar la plantilla.</span>'
+        caja.appendChild(av); caja.classList.remove('wm-con-video'); caja.classList.add('wm-con-pronto')
+      }
       return
     }
     var yt = idYoutube(ref), el
@@ -135,9 +159,30 @@
       var d = detalle, ref = null
       if (d.v === 'directos') ref = (V.directos || {})[d.i]
       else if (d.v === 'aura') ref = (V.aura || {})[AURA[d.i] && AURA[d.i].f]
-      else { var L = V[d.v] || {}; ref = L[d.i + '-' + d.k] || (d.k === 0 ? L[d.i] : null) }
+      else { var L = V[d.v] || {}; ref = L[d.i + '-' + d.k] || L[d.i] || null }
       ponVideo(document.getElementById('det-pant'), ref)
     } catch (e) {}
+    try { ponDescarga() } catch (e) {}
+  }
+
+  // ---------- descargas bajo el vídeo (DESCARGAS en contenido.js) ----------
+  function ponDescarga() {
+    var info = document.querySelector('#vista-detalle .info-clase')
+    if (!info) return
+    var viejo = document.getElementById('wm-descarga')
+    var D = (typeof DESCARGAS !== 'undefined' && DESCARGAS) || {}, d = detalle
+    var f = (d.v === 'extras' || d.v === 'bonus') ? ((D[d.v] || {})[d.i + '-' + d.k] || (D[d.v] || {})[d.i]) : null
+    if (!f) { if (viejo) viejo.remove(); return }
+    if (viejo && viejo.dataset.url === f.url) return
+    if (viejo) viejo.remove()
+    var c = document.createElement('div'); c.className = 'wm-descarga'; c.id = 'wm-descarga'; c.dataset.url = f.url
+    var a = document.createElement('a'); a.className = 'btn btn-gold'; a.href = f.url
+    a.setAttribute('download', f.nombre || '')
+    a.innerHTML = '<svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>'
+    a.appendChild(document.createTextNode(f.texto || 'Descargar'))
+    c.appendChild(a)
+    if (f.nota) { var n = document.createElement('small'); n.textContent = f.nota; c.appendChild(n) }
+    info.parentNode.insertBefore(c, info.nextSibling)
   }
 
   // ---------- la bienvenida ----------

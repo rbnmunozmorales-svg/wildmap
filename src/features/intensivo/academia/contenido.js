@@ -44,5 +44,16 @@ const VIDEOS = {
   directos: {},                     // 0: grabación del Directo 1 …
   aura: {},                         // '2027-02-03': grabación de ese miércoles
   extras: {},                       // '0': Extra 1 · '0-2': Extra 1, clase 3
-  bonus: {},                        // '2-0': Bonus 3, clase 1 …
+  bonus: {                          // '2-0': Bonus 3, clase 1 · '2': todo el Bonus 3
+    // Imán de clientes: la grabación de la formación del 22 dic. Pega aquí
+    // el enlace (YouTube o .mp4) en lugar de 'pronto'. Con 'pronto' se ve
+    // el aviso «la grabación estará aquí en breve».
+    2: 'pronto',
+  },
+};
+// Descargas bajo el vídeo de un extra o un bonus (misma clave que VIDEOS).
+const DESCARGAS = {
+  bonus: {
+    2: { url: 'assets/descargas/iman-de-clientes-ca377bc0c93417c10aff.pdf', nombre: 'Iman de clientes - Intensivo Salvaje.pdf', texto: 'Descargar la plantilla', nota: 'PDF · 14 páginas' },
+  },
 };
