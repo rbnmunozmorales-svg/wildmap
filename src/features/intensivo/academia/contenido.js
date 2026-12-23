@@ -45,10 +45,11 @@ const VIDEOS = {
   aura: {},                         // '2027-02-03': grabación de ese miércoles
   extras: {},                       // '0': Extra 1 · '0-2': Extra 1, clase 3
   bonus: {                          // '2-0': Bonus 3, clase 1 · '2': todo el Bonus 3
-    // Imán de clientes: la grabación de la formación del 22 dic. Pega aquí
+    // Imán de clientes: la grabación de la formación del 22 dic (YouTube,
+    // oculto). Para cambiarla, pega aquí
     // el enlace (YouTube o .mp4) en lugar de 'pronto'. Con 'pronto' se ve
     // el aviso «la grabación estará aquí en breve».
-    2: 'pronto',
+    2: 'https://youtu.be/nA3hDnE03wI',
   },
 };
 // Descargas bajo el vídeo de un extra o un bonus (misma clave que VIDEOS).
