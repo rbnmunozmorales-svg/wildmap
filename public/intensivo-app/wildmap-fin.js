@@ -44,6 +44,14 @@
     '.wm-descarga small{font-size:12.5px;color:var(--gris)}' +
     'body.oscuro #vista-detalle .wm-descarga{border-bottom-color:rgba(255,255,255,.08)}' +
     'body.oscuro #vista-detalle .wm-descarga small{color:#9b9587}' +
+    // verde metalizado (el de lo terminado): grupo de WhatsApp y «Marcar como terminado»
+    '.btn-verde{background:linear-gradient(135deg,#0b3a22 0%,#2f8f5c 22%,#145a3a 44%,#7fd3a5 60%,#1d6b45 80%,#3fa872 100%);color:#fff;text-shadow:0 1px 2px rgba(0,30,15,.55);box-shadow:0 0 18px rgba(79,191,131,.18),0 6px 18px rgba(20,90,55,.32),inset 0 1px 0 rgba(255,255,255,.28)}' +
+    '.btn-verde:hover{filter:brightness(1.08);transform:translateY(-1px)}' +
+    '#det-term{padding:10px 20px;font-size:12.5px;gap:8px}' +
+    '.wm-grupo{margin-top:clamp(12px,2.2vh,22px);padding:12px 26px;font-size:14px;flex-shrink:0}' +
+    '.wm-grupo+.btn{margin-top:clamp(10px,1.8vh,18px)!important}' +
+    '#bien-video{width:min(860px,100%,calc((100svh - 520px) * 16 / 9))}' +
+    '@media (max-width:600px){.wm-grupo{width:100%;max-width:380px}}' +
     '@media (max-width:860px){.wm-descarga .btn{width:100%}.wm-descarga small{width:100%;text-align:center}.wm-pronto b{font-size:15px}.wm-pronto span{font-size:12px}.wm-pronto .ico{width:44px;height:44px}}'
   document.head.appendChild(estilo)
 
@@ -151,6 +159,15 @@
     pintar0.apply(this, arguments)
     try { ponVideo(document.querySelector('#fase .pantalla-vid'), (V.clases || {})[faseElegida + '-' + claseElegida]) } catch (e) {}
   }
+  // «Marcar como terminado» en verde metalizado (Rubén, 23 dic 2026)
+  if (typeof window.pintarTerm === 'function') {
+    var pintarTerm0 = window.pintarTerm
+    window.pintarTerm = function () {
+      pintarTerm0.apply(this, arguments)
+      var b = document.getElementById('det-term')
+      if (b && b.classList.contains('btn-gold')) { b.classList.remove('btn-gold'); b.classList.add('btn-verde') }
+    }
+  }
   // un extra, un bonus o la grabación de un directo
   var pintarDetalle0 = window.pintarDetalle
   window.pintarDetalle = function () {
@@ -186,6 +203,17 @@
   }
 
   // ---------- la bienvenida ----------
+  // Bajo el vídeo, el grupo de WhatsApp del Intensivo (Rubén, 23 dic 2026)
+  ;(function () {
+    var v = document.getElementById('bien-video')
+    if (!v || document.getElementById('wm-grupo')) return
+    var a = document.createElement('a')
+    a.id = 'wm-grupo'; a.className = 'btn btn-verde wm-grupo'
+    a.href = 'https://chat.whatsapp.com/J0UCEIdpKHkJpHYZCeZ2fS'; a.target = '_blank'; a.rel = 'noopener'
+    a.innerHTML = '<svg width="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>'
+    a.appendChild(document.createTextNode('Entra al grupo de WhatsApp'))
+    v.parentNode.insertBefore(a, v.nextSibling)
+  })()
   function bienVista() {
     WM.guardar('is-bienvenida', { visto: true, fecha: Date.now() })
     document.getElementById('bien-btn').disabled = false
