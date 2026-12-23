@@ -32,6 +32,7 @@
     '#bien-video.wm-con-video{width:min(860px,100%,calc((100svh - 48px) * 16 / 9))}' +
     '#antes.solo-ig #an-atras{visibility:hidden!important}' +
     '.pantalla-vid.wm-con-video{position:relative}' +
+    '.r1-player.wm-r1-vid{cursor:default;display:block}.r1-player.wm-r1-vid .wm-video,.r1-player.wm-r1-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}' +
     // la grabación aún no está: un aviso en lugar del play
     '.pantalla-vid.wm-con-pronto{position:relative;overflow:hidden}.wm-con-pronto>.play{display:none}' +
     '.wm-pronto{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:rgba(4,10,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +
@@ -81,8 +82,12 @@
     if (yt && alTerminar) {
       el = document.createElement('div')
       cargarYT(function () {
-        new YT.Player(el, { videoId: yt, playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
-          events: { onStateChange: function (e) { if (e.data === 0) alTerminar() } } })
+        // un instante después: el hueco ya está en la página aunque la API estuviera cargada
+        setTimeout(function () {
+          new YT.Player(el, { videoId: yt, host: 'https://www.youtube-nocookie.com',
+            playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+            events: { onStateChange: function (e) { if (e.data === 0) alTerminar() } } })
+        }, 0)
       })
     } else if (yt) {
       el = document.createElement('iframe')
@@ -159,6 +164,33 @@
     pintar0.apply(this, arguments)
     try { ponVideo(document.querySelector('#fase .pantalla-vid'), (V.clases || {})[faseElegida + '-' + claseElegida]) } catch (e) {}
   }
+  // el vídeo de un paso de los retos (VIDEOS.retos['0-identidad'] …): sustituye
+  // a la vista previa del simulador y, al terminar, da el paso por visto igual
+  // que ella (Rubén, 23 dic 2026)
+  if (typeof window.r1Escena === 'function') {
+    var r1Esc0 = window.r1Escena
+    window.r1Escena = function () {
+      var h = r1Esc0.apply(this, arguments)
+      return (V.retos || {})[R1K + '-' + r1Abierto] ? h.replace('Vista previa · aquí irá el vídeo', 'Ver el vídeo') : h
+    }
+  }
+  if (typeof window.r1Reproducir === 'function') {
+    var r1Rep0 = window.r1Reproducir
+    window.r1Reproducir = function (pl) {
+      var id = r1Abierto, ref = (V.retos || {})[R1K + '-' + id]
+      if (!ref || !pl) return r1Rep0.apply(this, arguments)
+      var caja = document.createElement('div')
+      caja.className = 'r1-player wm-r1-vid'
+      pl.parentNode.replaceChild(caja, pl)
+      ponVideo(caja, ref, function () {
+        if (!r1.visto[id]) { r1.visto[id] = true; r1g() }
+        if (r1Abierto !== id) return
+        var pie = document.querySelector('#r1-esc .r1-esc-pie')
+        if (pie) pie.innerHTML = r1Pie(id, true, r1Hecho(id))
+      })
+    }
+  }
+
   // «Marcar como terminado» en verde metalizado (Rubén, 23 dic 2026)
   if (typeof window.pintarTerm === 'function') {
     var pintarTerm0 = window.pintarTerm
