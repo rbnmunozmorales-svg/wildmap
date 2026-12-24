@@ -9,7 +9,7 @@
  */
 export const ASUNTO_BIENVENIDA = 'Ya estás dentro del Intensivo Salvaje'
 
-export const GRUPO_WHATSAPP_INTENSIVO = 'https://chat.whatsapp.com/J0UCEIdpKHkJpHYZCeZ2fS?mode=gi_t'
+export const GRUPO_WHATSAPP_INTENSIVO = 'https://chat.whatsapp.com/CoXCcU3G9OUB3nmKWJoeam'
 const WEB_OFICIAL = 'https://www.emprendimientosalvaje.com'
 
 const escapar = (s: string) =>
