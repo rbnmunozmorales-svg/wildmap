@@ -50,6 +50,14 @@ export const getMiFicha = cache(async (): Promise<MiFicha> => {
   if (error) console.error(`[familia] no se pudo leer mi ficha: ${error.message}`)
 
   const t = (v: unknown) => (v === null || v === undefined ? '' : String(v))
+  // Aún sin ficha de 11.10K: si viene del Intensivo, su ficha de la academia
+  // de punto de partida (Rubén, 26 dic 2026). Solo se ENSEÑA en el
+  // formulario: no se publica a la familia hasta que la toque o la guarde,
+  // porque allí la escribió para «solo tú y Rubén».
+  if (!data && !error) {
+    const delIntensivo = await fichaDelIntensivo(supabase, user.id)
+    if (delIntensivo) return delIntensivo
+  }
   return {
     nombre: t(data?.nombre),
     foto_url: t(data?.foto_url),
@@ -63,6 +71,46 @@ export const getMiFicha = cache(async (): Promise<MiFicha> => {
     cambio: t(data?.cambio),
   }
 })
+
+/**
+ * La ficha que escribió en la academia del Intensivo (is-ficha-v1), con los
+ * mismos nombres de campo que la de 11.10K. «¿Qué te está aportando el
+ * Intensivo?» no tiene sitio aquí y no se pasa. null si no hay o no se lee.
+ */
+async function fichaDelIntensivo(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  uid: string,
+): Promise<MiFicha | null> {
+  const { data, error } = await supabase
+    .from('intensivo_estado')
+    .select('valor')
+    .eq('usuario_id', uid)
+    .eq('clave', 'is-ficha-v1')
+    .maybeSingle()
+  if (error || !data?.valor) return null
+  let f: Record<string, unknown>
+  try {
+    const v: unknown = JSON.parse(String(data.valor))
+    if (!v || typeof v !== 'object') return null
+    f = v as Record<string, unknown>
+  } catch {
+    return null
+  }
+  const t = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '')
+  const ficha: MiFicha = {
+    ...FICHA_VACIA,
+    nombre: t(f.nombre),
+    foto_url: t(f.foto_url ?? f.foto),
+    ciudad: t(f.ciudad),
+    instagram: t(f.instagram),
+    youtube: t(f.youtube),
+    telefono: t(f.telefono),
+    cumple_dia: t(f.cumple_dia),
+    cumple_mes: t(f.cumple_mes),
+    frase_favorita: t(f.frase_favorita ?? f.frase),
+  }
+  return Object.values(ficha).some(Boolean) ? ficha : null
+}
 
 /**
  * Mi curva, de la más antigua a la más reciente.
