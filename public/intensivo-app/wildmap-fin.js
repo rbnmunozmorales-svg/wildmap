@@ -664,7 +664,7 @@
     el.innerHTML =
       '<div class="wm-aj-caja" role="dialog" aria-modal="true" aria-label="Mi ficha">' +
         '<button type="button" class="wm-aj-x" aria-label="Cerrar">×</button>' +
-        '<h2>Mi ficha</h2><p class="sub">Tu ficha del Intensivo Salvaje. Solo la veis tú y Rubén.</p>' +
+        '<h2>Mi ficha</h2><p class="sub">Tu foto, tu nombre, tu frase y tus redes los verán los demás salvajes del Intensivo. Lo demás, solo tú y Rubén.</p>' +
         '<div class="wm-fi-foto"><div class="wm-fi-av"><span></span></div><div>' +
           '<p>Una foto tuya donde se te vea la cara.</p>' +
           '<button type="button" class="btn btn-linea" data-fi="foto">Subir foto</button>' +
