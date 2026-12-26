@@ -10,7 +10,8 @@ const AN_CLAVE = 'is-compra-v1';
 const AN_PREG = [
   {t:'¿Cuál es tu Instagram?', ig:true},
   {t:'¿Por qué decidiste unirte al Intensivo Salvaje? ¿Y por qué ahora?'},
-  {t:'¿Cuál es tu situación actual con el contenido y marca personal que te ha hecho entrar al Intensivo Salvaje a solucionarlo?'},
+  {t:'¿Qué te está pasando hoy con tu contenido o tu marca personal que quieres solucionar en el Intensivo Salvaje?',
+   ayuda:'Por ejemplo: publico pero no me escribe nadie, no sé de qué hablar o me da vergüenza enseñarme.'},
   {t:'¿Por qué has decidido formarte con Emprendimiento Salvaje y no con otra formación o mentor?'},
   {t:'¿Qué fue exactamente lo que viste, leíste o escuchaste que te hizo pensar "esto es para mí"?',
    ayuda:'Si hubieras visto un anuncio mío para entrar al Intensivo Salvaje, ¿qué te habría gustado que dijera?'},
