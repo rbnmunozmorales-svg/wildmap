@@ -14,7 +14,7 @@ import { patronCorreo } from '@/features/acceso/patron-correo'
  *      11.100K NO se le baja: sigue viendo lo suyo y también el Intensivo);
  *   3. su ficha en «Tus clientes», atada a su cuenta;
  *   4. su correo de bienvenida con un enlace que entra sin contraseña,
- *      UNA vez por persona (queda anotado en las notas de su ficha).
+ *      uno por compra (queda anotado en las notas de su ficha).
  *
  * Todo es repetible: si Whop manda el mismo aviso dos veces (lo hace,
  * «al menos una vez»), el segundo encuentra todo hecho y no duplica nada.
@@ -210,25 +210,29 @@ async function fichaDe(c: Conexion, usuario: string, compra: Compra): Promise<{ 
 const MARCA_BIENVENIDA = '[bienvenida del Intensivo enviada]'
 
 /**
- * Su correo de bienvenida, una sola vez por persona:
- *   · la marca en sus notas evita reenviarlo en avisos posteriores;
+ * Su correo de bienvenida, UNO POR COMPRA (Rubén, 26 dic 2026: quien
+ * vuelve a comprar con el mismo correo también tiene que recibirlo; antes
+ * salía una vez por persona y la segunda compra de Anha se quedó sin él).
+ *   · la marca con el pago en sus notas evita reenviarlo si Whop repite
+ *     el mismo aviso;
  *   · la clave de idempotencia de Resend evita el doble envío si dos
  *     entregas del mismo aviso llegan a la vez (24 h).
  * Si falla, el alta devuelve error y Whop reintenta: entonces sale.
  */
 async function bienvenida(c: Conexion, usuario: string, ficha: Ficha, compra: Compra): Promise<boolean> {
-  if ((ficha.notas ?? '').includes(MARCA_BIENVENIDA)) return false
+  const marca = `${MARCA_BIENVENIDA} pago ${compra.pago}`
+  if ((ficha.notas ?? '').includes(marca)) return false
   const llave = await generarLlave('magiclink', compra.email, undefined, { next: '/intensivo?desde=acceso' })
   if (!llave.ok || !llave.enlace) throw new Error(`enlace de bienvenida: ${llave.error}`)
   const envio = await sendViaResend({
     to: compra.email,
     subject: ASUNTO_BIENVENIDA,
     html: correoBienvenidaCompra(llave.enlace),
-    idempotencyKey: `bienvenida-intensivo/${usuario}`,
+    idempotencyKey: `bienvenida-intensivo/${usuario}/${compra.pago}`,
   })
   if (!envio.success) throw new Error(`correo de bienvenida: ${envio.error}`)
   const fecha = new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })
-  await anotar(c, ficha.id, `${MARCA_BIENVENIDA} ${fecha}`)
+  await anotar(c, ficha.id, `${marca} · ${fecha}`)
   return true
 }
 
