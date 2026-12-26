@@ -1,5 +1,5 @@
 /* =========================================================
-   COMPARTE TUS WINS
+   COMPARTE TUS LOGROS
    Escribe una victoria y se publica en el muro: cuadrados flotantes en
    3 columnas, con su nombre y su texto. Al pulsar uno se abre entero.
    Al compartirla salta la notificación que verán sus compañeros.
@@ -19,14 +19,14 @@ function pintarWins(){
   el.innerHTML = `
     <div class="wn-cab">
       <img class="wn-trofeo" src="assets/trofeo.webp" alt="" aria-hidden="true">
-      <span class="eti">Comparte tus wins</span>
+      <span class="eti">Comparte tus logros</span>
       <h1>Cada victoria cuenta</h1>
-      <p>Romper una creencia, tomar una decisión, cerrar una venta, ganar seguidores. Todo es un win. Escríbelo para ver cuánto avanzas y para inspirar a quien viene detrás.</p>
+      <p>Romper una creencia, tomar una decisión, cerrar una venta, ganar seguidores. Todo es un logro. Escríbelo para ver cuánto avanzas y para inspirar a quien viene detrás.</p>
     </div>
     <div class="wn-caja">
       <textarea id="wn-txt" rows="3" maxlength="400" placeholder="Hoy he conseguido…">${winsE(W.borrador)}</textarea>
-      <div class="wn-pie"><span>${W.lista.length ? `Llevas ${W.lista.length} ${W.lista.length === 1 ? 'win' : 'wins'}` : 'Tu primer win te espera'}</span>
-        <button class="btn btn-gold" data-wn="compartir">Compartir mi win</button></div>
+      <div class="wn-pie"><span>${W.lista.length ? `Llevas ${W.lista.length} ${W.lista.length === 1 ? 'logro' : 'logros'}` : 'Tu primer logro te espera'}</span>
+        <button class="btn btn-gold" data-wn="compartir">Compartir mi logro</button></div>
     </div>
     <div class="wn-muro">${W.lista.map((w, i) => `<button class="wn-cuadro" data-wn="abre" data-i="${i}" style="--n:${i};--f:${(i % 5) * -1.3}s">
         <span class="wn-cara">
@@ -42,7 +42,7 @@ function pintarWins(){
 function winsAviso(w){
   document.querySelector('.wn-aviso')?.remove();
   const a = document.createElement('div'); a.className = 'wn-aviso'; a.setAttribute('role', 'status');
-  a.innerHTML = `<img src="assets/trofeo.webp" alt=""><div><b>${winsE(winsNombre())} ha compartido un win</b><span>${winsE(w.texto.length > 70 ? w.texto.slice(0, 68) + '…' : w.texto)}</span></div>`;
+  a.innerHTML = `<img src="assets/trofeo.webp" alt=""><div><b>${winsE(winsNombre())} ha compartido un logro</b><span>${winsE(w.texto.length > 70 ? w.texto.slice(0, 68) + '…' : w.texto)}</span></div>`;
   document.body.appendChild(a);
   requestAnimationFrame(() => requestAnimationFrame(() => a.classList.add('ve')));
   setTimeout(() => { a.classList.remove('ve'); setTimeout(() => a.remove(), 700); }, 4800);
@@ -65,7 +65,7 @@ function winsAbrir(i){
   ov.innerHTML = `<div class="wn-carta" role="dialog" aria-modal="true">
       <button class="wn-x" aria-label="Cerrar"><svg width="14" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <img class="wn-carta-trofeo" src="assets/trofeo.webp" alt="" aria-hidden="true">
-      <span class="wn-carta-eti">Win</span>
+      <span class="wn-carta-eti">Logro</span>
       <p class="wn-carta-txt">${winsE(w.texto)}</p>
       <span class="wn-carta-linea" aria-hidden="true"></span>
       <b class="wn-carta-nom">${winsE(w.nombre || winsNombre())}</b>
@@ -90,7 +90,7 @@ winsCuenta();
 
 /* ---------- la invitación: al terminar un reto o un directo ----------
    Un pop-up le pregunta por su victoria y la publica ahí mismo, sin ir a otra página.
-   Lo que escribe se guarda al momento; si cierra, lo encuentra en «Comparte tus wins». */
+   Lo que escribe se guarda al momento; si cierra, lo encuentra en «Comparte tus logros». */
 const WINS_INVITA = {
   reto:    {eti:'Reto completado',   preg:'¿Qué has hecho esta semana que antes no te creías capaz?'},
   directo: {eti:'Directo terminado', preg:'¿Qué te llevas hoy que aplicarás mañana?'}
@@ -106,7 +106,7 @@ function winsInvita(tipo, nombre, despues){       // despues: lo que se abre al 
       <h3 class="wn-inv-preg">${T.preg}</h3>
       <p class="wn-inv-sub">Escríbelo. Mañana alguien lo leerá y dará su primer paso.</p>
       <textarea id="wn-inv-txt" rows="3" maxlength="400" placeholder="Hoy he conseguido…">${winsE(W.borrador)}</textarea>
-      <button class="btn btn-gold wn-inv-ok">Compartir mi win</button>
+      <button class="btn btn-gold wn-inv-ok">Compartir mi logro</button>
       <button class="wn-inv-no">Ahora no</button>
     </div>`;
   document.body.appendChild(ov);
@@ -124,9 +124,9 @@ function winsInvita(tipo, nombre, despues){       // despues: lo que se abre al 
       W.lista.unshift(w); W.borrador = ''; winsG(); winsCuenta();
       // la carta se convierte en el agradecimiento y se va sola
       ov.querySelector('.wn-carta').innerHTML = `<img class="wn-carta-trofeo" src="assets/trofeo.webp" alt="" aria-hidden="true">
-        <span class="wn-carta-eti">Win publicado</span><h3 class="wn-inv-preg">Gracias por compartirlo</h3>
+        <span class="wn-carta-eti">Logro publicado</span><h3 class="wn-inv-preg">Gracias por compartirlo</h3>
         <p class="wn-inv-sub">Ya está en el muro. Así se construye un camino que otros quieren seguir.</p>
-        <button class="btn btn-linea wn-inv-muro" data-vista="wins">Ver el muro de wins</button>`;
+        <button class="btn btn-linea wn-inv-muro" data-vista="wins">Ver el muro de logros</button>`;
       ov.querySelector('.wn-inv-muro').onclick = () => cerrar();
       winsAviso(w);
     }

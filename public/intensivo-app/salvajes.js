@@ -45,6 +45,7 @@ const salFoto = (p, cls = '') => salUrl(p.foto)
   : `<span class="sv-ini ${cls}">${salE(salIni(p.nombre))}</span>`;
 const SAL_IG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
 const SAL_YT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>';
+const salLogros = n => { n = Math.max(0, +n || 0); return `<span class="sv-logros${n ? '' : ' cero'}" title="Logros compartidos en «Comparte tus logros»"><img src="assets/trofeo.webp" alt="" aria-hidden="true"><b>${n}</b>${n === 1 ? 'logro' : 'logros'}</span>`; };
 const salRedes = (ig, yt) => [
   salUrl(ig) ? `<a class="sv-red" href="${salE(ig)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${SAL_IG}</a>` : '',
   salUrl(yt) ? `<a class="sv-red" href="${salE(yt)}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">${SAL_YT}</a>` : ''
@@ -100,7 +101,7 @@ function pintarSalvajes(){
 
 /* ---------- lo que ve cualquier salvaje ---------- */
 function pintarPublico(el){
-  const lista = salDatos.slice().sort((a, b) => (!!b.foto - !!a.foto) || String(a.nombre).localeCompare(String(b.nombre), 'es'));
+  const lista = salDatos.slice().sort((a, b) => ((+b.logros || 0) - (+a.logros || 0)) || (!!b.foto - !!a.foto) || String(a.nombre).localeCompare(String(b.nombre), 'es'));
   el.innerHTML = `
     <div class="sv-cab">
       <h1 class="sv-titulo" data-t="Salvajes">Salvajes</h1>
@@ -111,6 +112,7 @@ function pintarPublico(el){
       <article class="sv-tarjeta">
         ${salFoto(p, 'grande')}
         <b>${salE(salNombre(p.nombre) || 'Salvaje')}</b>
+        ${salLogros(p.logros)}
         ${p.frase ? `<p class="sv-frase">«${salE(p.frase)}»</p>` : ''}
         <span class="sv-redes">${salRedes(p.instagram, p.youtube)}</span>
       </article>`).join('') : `<p class="sv-vacio">Aún no hay nadie por aquí.</p>`}</div>
@@ -130,11 +132,12 @@ function pintarAdmin(el){
       <h1 class="sv-titulo" data-t="Salvajes">Salvajes</h1>
       <p>Tu panel: solo lo ves tú.</p>
     </div>
-    <div class="sv-cifras cuatro">
+    <div class="sv-cifras cinco">
       <div><b>${lista.length}</b><span>${lista.length === 1 ? 'salvaje' : 'salvajes'}</span></div>
       <div><b>${nBien}</b><span>vieron la bienvenida</span></div>
       <div><b>${nForm}</b><span>respondieron el formulario</span></div>
       <div><b>${nListos}</b><span>listos para 11.10K</span></div>
+      <div><b>${lista.reduce((t, p) => t + (+p.logros || 0), 0)}</b><span>logros compartidos</span></div>
     </div>
     ${salError ? `<p class="sv-error">${salE(salError)}</p>` : ''}
     ${lista.length > 4 ? `<input class="sv-busca" id="sv-busca" type="search" placeholder="Buscar por nombre o correo" value="${salE(salBusca)}">` : ''}
@@ -193,6 +196,7 @@ function salFicha(p){
         <h3>Actividad</h3>
         ${salDato('Entró', `${salE(salFecha(p.alta))}${alta !== null ? ` · ${alta === 0 ? 'hoy' : alta === 1 ? 'hace 1 día' : `hace ${alta} días`}` : ''}`)}
         ${salDato('Última vez', salE(p.ultimaActividad ? salHace(p.ultimaActividad) : 'Aún no ha entrado'))}
+        ${salDato('Logros', String(+p.logros || 0))}
         ${salDato('Estrellas', `${est} de 5`)}
         ${salDato('Retos entregados', `${r.retos} de 4`)}
         ${salDato('Clases vistas', String(r.clases))}
@@ -211,6 +215,7 @@ function salFicha(p){
     <button class="sv-fila" data-sv="${salE(id)}" aria-expanded="${abierto}">
       ${salFoto(p)}
       <span class="sv-quien"><b>${salE(salNombre(p.nombre) || p.email)}</b><small>${salE(p.email)}</small></span>
+      ${salLogros(p.logros)}
       <span class="sv-est" title="${est} de 5 estrellas">${[0,1,2,3,4].map(k => `<i class="${k < est ? 'on' : ''}">★</i>`).join('')}<em>${est} de 5</em></span>
       <span class="sv-flecha" aria-hidden="true">›</span>
     </button>

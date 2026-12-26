@@ -115,3 +115,15 @@
 .sv-plegable summary small{font-size:11px;font-weight:600;color:#8a6420;background:#fbf3dc;border-radius:99px;padding:1px 8px}
 .sv-plegable .sv-resp{border-top:1px solid #f1eee6}
 @media (max-width:600px){.sv-mas{padding:4px 12px 14px}.sv-dato span{flex-basis:108px}}
+
+/* contador de logros (Rubén, 26 dic 2026) */
+.sv-cifras.cinco{grid-template-columns:repeat(5,1fr)}
+@media (max-width:640px){.sv-cifras.cinco{grid-template-columns:repeat(2,1fr)}.sv-cifras.cinco div:last-child{grid-column:1/-1}}
+.sv-logros{display:inline-flex;align-items:center;gap:5px;padding:4px 11px 4px 6px;border-radius:99px;background:linear-gradient(135deg,#fff8e4,#f6e7bd);border:1px solid rgba(212,168,48,.45);font-size:12px;font-weight:500;color:#8a6420;white-space:nowrap}
+.sv-logros img{width:18px;height:18px;object-fit:contain}
+.sv-logros b{font-size:14px;font-weight:700;background:linear-gradient(158deg,#7d5a0e,#b8912a 25%,#e6ca60 50%,#9a7018);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv-logros.cero{background:#f7f5f0;border-color:#ece7db;color:#a4a4a8}
+.sv-logros.cero img{filter:grayscale(1);opacity:.5}
+.sv-logros.cero b{background:none;color:#a4a4a8}
+.sv-fila .sv-logros{flex:none}
+@media (max-width:600px){.sv-fila .sv-logros{padding:3px 8px 3px 5px;font-size:0;gap:3px}.sv-fila .sv-logros b{font-size:13px}}

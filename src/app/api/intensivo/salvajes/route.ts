@@ -15,7 +15,8 @@ export const dynamic = 'force-dynamic'
  *
  *  · Cualquier otra persona con acceso a la academia (Intensivo, 11.10K u
  *    11.100K): SOLO la tarjeta pública de cada salvaje del Intensivo. Foto,
- *    nombre, frase y perfiles de redes, tal como los puso en «Mi ficha».
+ *    nombre, frase y redes, tal como los puso en «Mi ficha», y cuántos
+ *    logros ha compartido (solo el número).
  *    Nada más sale del servidor: ni correo, ni teléfono, ni respuestas, ni
  *    fechas, ni ids (Rubén, 26 dic 2026).
  *
@@ -31,6 +32,7 @@ const CLAVES_ADMIN = [
   'is-retos',
   'is-vistas',
   'is-terminados',
+  'is-wins-v1',
 ]
 const PROGRAMAS_ACADEMIA = ['intensivo', '11.10k', '11.100k']
 const SIN_CACHE = { 'Cache-Control': 'no-store' }
@@ -163,7 +165,7 @@ export async function GET() {
   for (let i = 0; i < perfiles.length; i += TANDA) {
     const ids = perfiles.slice(i, i + TANDA).map((x) => x.id).join(',')
     // al público solo le hace falta la ficha; al admin, todo lo de la lista
-    const claves = admin ? CLAVES_ADMIN : ['is-ficha-v1']
+    const claves = admin ? CLAVES_ADMIN : ['is-ficha-v1', 'is-wins-v1']
     const parte = await todas<Fila>(
       base,
       cab,
@@ -200,13 +202,19 @@ export async function GET() {
     st[f.clave] = valor
     estados.set(f.usuario_id, st)
   }
+  // logros: cuántas victorias ha compartido en «Comparte tus logros» (solo
+  // el número; el texto de cada una no sale de aquí)
+  const logrosDe = (id: string) => {
+    const w = (estados.get(id) ?? {})['is-wins-v1'] as { lista?: unknown } | undefined
+    return w && Array.isArray(w.lista) ? w.lista.length : 0
+  }
   const fichaDe = (id: string) => {
     const f = (estados.get(id) ?? {})['is-ficha-v1']
     return f && typeof f === 'object' ? (f as Record<string, unknown>) : {}
   }
 
   if (!admin) {
-    // LA TARJETA PÚBLICA: estos cinco campos y ninguno más. La foto, solo
+    // LA TARJETA PÚBLICA: estos seis campos y ninguno más. La foto, solo
     // si está en nuestro almacén: que nadie haga cargar a los demás una
     // imagen de un sitio suyo.
     const almacen = `${base}/storage/v1/object/public/`
@@ -222,6 +230,7 @@ export async function GET() {
         frase: texto(f.frase_favorita ?? f.frase, 300),
         instagram: red(f.instagram, 'instagram'),
         youtube: red(f.youtube, 'youtube'),
+        logros: logrosDe(x.id),
       }
     })
     return NextResponse.json({ modo: 'publico', salvajes }, { headers: SIN_CACHE })
@@ -234,6 +243,7 @@ export async function GET() {
       email: x.email,
       alta: x.created_at,
       ultimaActividad: actividad.get(x.id) ?? null,
+      logros: logrosDe(x.id),
       // la de su ficha del Intensivo; si no, la de 11.10K; si no, la de Google
       foto: fotoSegura(f.foto_url ?? f.foto) ?? fotosOnceDiez.get(x.id) ?? fotoSegura(x.avatar_url),
       ficha: {
