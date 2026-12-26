@@ -25,7 +25,7 @@ const A = '/intensivo-app/assets/'
 const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: string; ir: string }> = {
   is: {
     nombre: 'Intensivo Salvaje',
-    linea: '4 semanas y 4 retos para crear una marca única que atrae compradores, no curiosos.',
+    linea: 'Crea una marca única que atrae compradores y una confianza extrema para sostenerla.',
     logo: A + 'logo-is.webp',
     // Las mismas imágenes que las formaciones de emprendimientosalvaje.com.
     banner: A + 'banner-intensivo.webp',
@@ -33,7 +33,7 @@ const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: str
   },
   k: {
     nombre: '11.10K',
-    linea: 'Consultoría de negocio para profesionales que han dejado de buscar atajos y quieren que su éxito sea inevitable.',
+    linea: 'Monetiza tu marca y crea un negocio rentable sin necesitar miles de seguidores ni sistemas complejos.',
     logo: A + 'logo-11-10k.webp',
     banner: A + 'banner-11-10k.webp?v=2',
     ir: '/camino',
@@ -350,7 +350,7 @@ export function AccesoSalvajes({
                   Te hemos enviado tu enlace de acceso. Si no lo ves en un minuto, mira en promociones o en spam.
                 </p>
                 {compra && (
-                  <p className="sub">Si acabas de pagar, también te llega tu correo de bienvenida con tu botón de entrada.</p>
+                  <p className="sub">Te llegará todo en tu correo de Bienvenida al Intensivo Salvaje.</p>
                 )}
                 <p className="sub">
                   ¿No llega? Pídelo con el correo con el que hiciste tu compra o{' '}

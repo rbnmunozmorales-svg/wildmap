@@ -35,9 +35,13 @@
 .as .prog.cerrado .vis{filter:grayscale(.55) brightness(.92)}
 .as .prog.cerrado .vis img{animation:none}
 .as .prog.cerrado h2,.as .prog.cerrado p{color:#9a9a9e}
-.as .candado{position:absolute;z-index:2;top:16px;right:16px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 10px;border-radius:999px;
-  background:rgba(255,255,255,.92);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6b5318;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
-.as .candado img{width:15px;height:15px}
+.as .candado{position:absolute;z-index:2;top:10px;right:10px;display:grid;place-items:center;width:84px;height:84px}
+/* sin fondo: el candado retroiluminado, con un halo dorado que respira detrás */
+.as .candado::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,226,165,.85) 0%,rgba(249,203,133,.42) 30%,rgba(249,203,133,.12) 52%,transparent 70%);animation:candHalo 3.6s ease-in-out infinite}
+.as .candado img{position:relative;width:42px;height:42px;filter:drop-shadow(0 0 4px rgba(255,236,190,.95)) drop-shadow(0 0 12px rgba(255,214,140,.8)) drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.as .candado .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes candHalo{0%,100%{opacity:.75;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.as .candado::before{animation:none}}
 .as .bloq{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:12px;background:#f6f3ec;font-size:13px;line-height:1.45;color:#7a6a45}
 .as .bloq img{width:18px;height:18px;flex:0 0 auto;opacity:.85}
 .as .pie{position:relative;margin-top:clamp(30px,5vh,46px);text-align:center;font-size:13px;line-height:1.7;color:var(--gris);animation:sube .9s .25s cubic-bezier(.2,.7,.2,1) both}
@@ -92,4 +96,4 @@
 .as h1,.as h2,.as h3,.as h4,.as button,.as input{font-family:inherit}
 .as .entrar .sub a{color:#9a7018;text-decoration:underline;text-underline-offset:2px}
 /* Móvil: el banner es bajo y la etiqueta taparía el «11.10K»; queda solo el candado. */
-@media (max-width:520px){.as .candado{top:10px;right:10px;padding:8px;gap:0}.as .candado .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.as .candado img{width:16px;height:16px}}
+@media (max-width:520px){.as .candado{top:4px;right:4px;width:64px;height:64px}.as .candado img{width:32px;height:32px}}
