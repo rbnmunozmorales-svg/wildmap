@@ -549,6 +549,9 @@
     '.wm-ret-cab{padding:14px 16px 12px;border-bottom:1px solid rgba(200,168,74,.22)}',
     '.wm-ret-cab p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.wm-ret-cab .n{font-size:13.5px;font-weight:600;color:#1f1a10}',
+    '.wm-ret-cab .c{font-size:12px;color:#8a7d63;margin-top:1px}',
+    '.wm-fi-correo{margin:0 0 14px;padding:11px 14px;border-radius:12px;background:#faf6ec;border:1px solid rgba(200,168,74,.25);font-size:13px;color:#5c4a1e;display:flex;gap:8px;flex-wrap:wrap}',
+    '.wm-fi-correo span{color:#8a7d63}.wm-fi-correo b{font-weight:600;word-break:break-all}',
     '.wm-ret-cab .p{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;margin-top:2px;background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}',
     '.wm-ret-it{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 16px;font:400 13px Poppins,system-ui,sans-serif;color:#3a3122;cursor:pointer}',
     '.wm-ret-it:hover{background:#fbf6e9;color:#1f1a10}',
@@ -611,7 +614,7 @@
     '<button type="button" class="wm-ret-bot" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(nombre) + '"><span>' +
       (foto ? '<img src="' + esc(foto) + '" alt="">' : '<b>' + esc(inicial) + '</b>') + '</span></button>' +
     '<div class="wm-ret-menu" role="menu">' +
-      '<div class="wm-ret-cab"><p class="n">' + esc(nombre) + '</p><p class="p">' + esc(plan) + '</p></div>' +
+      '<div class="wm-ret-cab"><p class="n">' + esc(nombre) + '</p>' + (D.email && !k ? '<p class="c">' + esc(D.email) + '</p>' : '') + '<p class="p">' + esc(plan) + '</p></div>' +
       (k
         ? ''
         : '<button type="button" class="wm-ret-it" data-ret="ficha" role="menuitem">Mi ficha</button>' +
@@ -670,6 +673,7 @@
           '<button type="button" class="btn btn-linea" data-fi="foto">Subir foto</button>' +
           '<input type="file" accept="image/*" hidden></div></div>' +
         '<p class="wm-fi-sec">Quién eres</p>' +
+        (D.email ? '<p class="wm-fi-correo"><span>Tu correo de acceso</span><b>' + esc(D.email) + '</b></p>' : '') +
         campo('nombre', 'Tu nombre', '', 'Nombre y apellido') +
         campo('ciudad', 'Dónde estás', 'Ciudad o país', 'Madrid, España') +
         campo('telefono', 'Teléfono', 'Para que Rubén pueda escribirte por WhatsApp', '+34 600 000 000') +
