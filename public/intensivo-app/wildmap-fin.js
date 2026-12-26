@@ -510,8 +510,11 @@
     : D.programa === '11.100k' ? '11.100K' : '11.10K'
   // Quien también es de 11.10K ve SU ficha de 11.10K, tal cual: mismo
   // aspecto, misma etiqueta de plan y «Mi ficha». El resto, la de la academia.
-  var k = D.fichaOnceDiez
-  if (k) plan = k.plan || 'Tu lanzamiento'
+  // Quien también es de 11.10K ve su etiqueta de plan de 11.10K, pero NADA
+  // le saca de la academia (Rubén, 26 dic 2026): «Mi ficha» es para todos
+  // la de aquí dentro, sin enlaces a pantallas de 11.10K.
+  if (D.fichaOnceDiez) plan = D.fichaOnceDiez.plan || 'Tu lanzamiento'
+  var k = null
   // La ficha del alumno del Intensivo (Rubén, 26 dic 2026): vive AQUÍ, en
   // la academia, guardada en su cuenta (clave is-ficha-v1). Quien no es de
   // 11.10K jamás recibe un enlace a /familia: «Mi ficha» abre esta ventana.
@@ -598,7 +601,7 @@
     '<div class="wm-ret-menu" role="menu">' +
       '<div class="wm-ret-cab"><p class="n">' + esc(nombre) + '</p><p class="p">' + esc(plan) + '</p></div>' +
       (k
-        ? '<a class="wm-ret-it" href="/familia/mi-ficha" role="menuitem">Mi ficha</a>'
+        ? ''
         : '<button type="button" class="wm-ret-it" data-ret="ficha" role="menuitem">Mi ficha</button>' +
           '<button type="button" class="wm-ret-it" data-ret="ajustes" role="menuitem">Ajustes</button>') +
       '<form method="post" action="/acceso/salir" class="wm-ret-sep"><button type="submit" class="wm-ret-it" role="menuitem">Cerrar sesión</button></form>' +
