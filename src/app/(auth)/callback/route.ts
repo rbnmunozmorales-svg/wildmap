@@ -41,6 +41,9 @@ export async function GET(request: NextRequest) {
   const next = destinoSeguro(searchParams.get('next'))
 
   const origin = resolvePublicOrigin(request)
+  // Viene de «Acceso exclusivo para salvajes»: quien no es cliente vuelve
+  // allí, a la lista de espera. Desde /login (11.10K) todo sigue igual.
+  const sinAcceso = searchParams.get('desde') === 'acceso' ? '/acceso?sin=1' : '/login?error=sin_acceso'
 
   // ALTAS CERRADAS EN SUPABASE: un Google que no tiene cuenta vuelve aquí
   // con error_code=signup_disabled. Si acaba de comprar, su cuenta está
@@ -49,7 +52,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(
       esperandoCompra(request.cookies, 0)
         ? `${origin}/acceso?desde=compra&pronto=1`
-        : `${origin}/login?error=sin_acceso`,
+        : `${origin}${sinAcceso}`,
     )
   }
 
@@ -65,7 +68,7 @@ export async function GET(request: NextRequest) {
       }
       if (!v.ok) {
         console.warn(`[acceso] Google sin acceso: ${data.user.email}`)
-        return echar(supabase, NextResponse.redirect(`${origin}/login?error=sin_acceso`))
+        return echar(supabase, NextResponse.redirect(`${origin}${sinAcceso}`))
       }
       return sellar(NextResponse.redirect(`${origin}${next}`), data.user.id, v)
     }

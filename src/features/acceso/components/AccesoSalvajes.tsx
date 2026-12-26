@@ -69,6 +69,7 @@ export function AccesoSalvajes({
   correoInicial = '',
   nota = '',
   fuente,
+  sinCompraInicial = false,
 }: {
   estado: EstadoAcceso
   nombre: string
@@ -78,17 +79,19 @@ export function AccesoSalvajes({
   /** Un aviso en lugar de la frase de siempre (compra a medio llegar, botón ya usado…). */
   nota?: string
   fuente: string
+  /** Volvió de Google con una cuenta que no es de ningún cliente: lista de espera abierta. */
+  sinCompraInicial?: boolean
 }) {
   const dentro = estado !== 'fuera' && estado !== 'compra'
   const compra = estado === 'compra'
   const [elegida, setElegida] = useState<K | null>(null)
   const [saliendo, setSaliendo] = useState(false)
   const [umbral, setUmbral] = useState(false)
-  const [entrar, setEntrar] = useState<K | null>(null)
-  const [velo, setVelo] = useState(false)
+  const [entrar, setEntrar] = useState<K | null>(sinCompraInicial ? 'is' : null)
+  const [velo, setVelo] = useState(sinCompraInicial)
   const [enviado, setEnviado] = useState(false)
   /** El correo no es de ningún cliente: se le ofrece la lista de espera. */
-  const [sinCompra, setSinCompra] = useState(false)
+  const [sinCompra, setSinCompra] = useState(sinCompraInicial)
   const [correo, setCorreo] = useState(correoInicial)
   const [correoMal, setCorreoMal] = useState(false)
   const [ocupado, setOcupado] = useState(false)
@@ -154,7 +157,9 @@ export function AccesoSalvajes({
       const { error } = await createClient().auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${location.origin}/callback?next=${encodeURIComponent(PROG[k].ir)}`,
+          // desde=acceso: si ese Google no es de ningún cliente, vuelve aquí a la
+          // lista de espera, no a la pantalla de entrada de 11.10K
+          redirectTo: `${location.origin}/callback?next=${encodeURIComponent(PROG[k].ir)}&desde=acceso`,
           scopes: 'openid email profile',
         },
       })
@@ -325,10 +330,16 @@ export function AccesoSalvajes({
                 </p>
               </div>
               <div className="sincompra">
-                <h3>Este correo aún no es de un salvaje</h3>
+                <h3>{correo.trim() ? 'Este correo aún no es de un salvaje' : 'Esta cuenta aún no es de un salvaje'}</h3>
                 <p className="sub">
-                  No encontramos ninguna compra con <b>{correo.trim()}</b>. Si ya pagaste, prueba con el correo
-                  de tu compra.
+                  {correo.trim() ? (
+                    <>
+                      No encontramos ninguna compra con <b>{correo.trim()}</b>. Si ya pagaste, prueba con el correo
+                      de tu compra.
+                    </>
+                  ) : (
+                    'No encontramos ninguna compra con esa cuenta de Google. Si ya pagaste, entra con el correo de tu compra.'
+                  )}
                 </p>
                 <p className="sub">
                   ¿Quieres entrar? Apúntate a la lista de espera y te escribo yo por WhatsApp.
