@@ -171,7 +171,13 @@
     var r1Esc0 = window.r1Escena
     window.r1Escena = function () {
       var h = r1Esc0.apply(this, arguments)
-      return (V.retos || {})[R1K + '-' + r1Abierto] ? h.replace('Vista previa · aquí irá el vídeo', 'Ver el vídeo') : h
+      if ((V.retos || {})[R1K + '-' + r1Abierto]) return h.replace('Vista previa · aquí irá el vídeo', 'Ver el vídeo')
+      // Fundamentos de marca y Brand book, sin vídeo por ahora: solo el
+      // cuestionario (Rubén, 26 dic 2026). Con vídeo en VIDEOS.retos vuelve solo.
+      if (R1K === 0 && (r1Abierto === 'negocio' || r1Abierto === 'marca')) {
+        return h.replace(/<button class="r1-player[\s\S]*?<\/button>/, '')
+      }
+      return h
     }
   }
   if (typeof window.r1Reproducir === 'function') {

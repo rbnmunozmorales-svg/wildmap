@@ -28,7 +28,8 @@ async function mkPedir(tipo){
       body: JSON.stringify({tipo, interna: mkR('negocio'), externa: mkR('marca'), identidad: mkR('identidad'), nombre: pgNombre()})});
     clearTimeout(reloj);
     const j = await r.json();
-    if (r.ok && !j.error) return {...j, ia: true};
+    // solo vale si la IA devolvió el documento completo; si no, se ofrece reintentar
+    if (r.ok && !j.error && (tipo === 'brandbook' ? j.marca && j.avatar && j.voz && j.visual && j.reglas : j.posicionamiento)) return {...j, ia: true};
   } catch(e){}
   return {...(tipo === 'brandbook' ? MK_EJ_LIBRO : MK_EJ_ESENCIA), ia: false};
 }
