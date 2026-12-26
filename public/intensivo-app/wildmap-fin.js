@@ -512,6 +512,13 @@
   // aspecto, misma etiqueta de plan y «Mi ficha». El resto, la de la academia.
   var k = D.fichaOnceDiez
   if (k) plan = k.plan || 'Tu lanzamiento'
+  // La ficha del alumno del Intensivo (Rubén, 26 dic 2026): vive AQUÍ, en
+  // la academia, guardada en su cuenta (clave is-ficha-v1). Quien no es de
+  // 11.10K jamás recibe un enlace a /familia: «Mi ficha» abre esta ventana.
+  var FK = 'is-ficha-v1'
+  var ficha = (!k && WM.leer && WM.leer(FK)) || {}
+  if (!k && ficha.nombre) nombre = ficha.nombre
+  var foto = D.foto || (!k && ficha.foto) || ''
 
   var css = document.createElement('style')
   css.textContent = [
@@ -559,6 +566,27 @@
     '.wm-aj-ayuda a{color:#9a7018}',
     '.wm-aj-x{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:50%;font-size:22px;line-height:1;color:#9a8b6a;cursor:pointer}',
     '.wm-aj-x:hover{background:#fbf6e9}',
+    /* la ficha del alumno del Intensivo */
+    '.wm-fi .wm-aj-caja{max-width:460px}',
+    '.wm-fi-foto{display:flex;align-items:center;gap:16px;margin:4px 0 18px}',
+    '.wm-fi-av{width:76px;height:76px;flex-shrink:0;border-radius:50%;padding:2px;background:var(--oro-grad);box-shadow:0 8px 20px -8px rgba(200,160,60,.6)}',
+    '.wm-fi-av span{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:26px}',
+    '.wm-fi-av span b{background:var(--oro-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}',
+    '.wm-fi-av img{width:100%;height:100%;object-fit:cover}',
+    '.wm-fi-foto p{margin:0;font-size:12px;color:#8a7d63;line-height:1.45}',
+    '.wm-fi-foto .btn{padding:9px 16px;font-size:12.5px;margin-top:8px}',
+    '.wm-fi-sec{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#a8832f;margin:18px 0 8px}',
+    '.wm-fi label{display:block;margin-top:12px}',
+    '.wm-fi label>span{display:block;font-size:12.5px;font-weight:600;color:#1f1a10}',
+    '.wm-fi label>small{display:block;font-size:11.5px;color:#8a7d63;margin-top:2px}',
+    '.wm-fi input,.wm-fi select,.wm-fi textarea{width:100%;margin-top:6px;padding:11px 13px;border:1px solid rgba(200,168,74,.35);border-radius:10px;background:#fdfbf6;font:400 14px Poppins,system-ui,sans-serif;color:#1f1a10;outline:none;transition:border-color .2s,box-shadow .2s}',
+    '.wm-fi textarea{min-height:78px;resize:vertical}',
+    '.wm-fi input:focus,.wm-fi select:focus,.wm-fi textarea:focus{border-color:#c8a84a;box-shadow:0 0 0 3px rgba(200,168,74,.16)}',
+    '.wm-fi-cumple{display:flex;gap:10px}.wm-fi-cumple input{width:90px}',
+    '.wm-fi-pie{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}',
+    '.wm-fi-pie .btn{padding:13px 26px;font-size:14px}',
+    '.wm-fi-est{font-size:12.5px;color:#8a7d63}.wm-fi-est.mal{color:#b0452f}',
+    '@media (max-width:520px){.wm-fi-pie .btn{width:100%}.wm-fi-est{width:100%;text-align:center}}',
   ].join('\n')
   document.head.appendChild(css)
 
@@ -566,12 +594,13 @@
   r.className = 'wm-ret' + (k ? ' k' : '')
   r.innerHTML =
     '<button type="button" class="wm-ret-bot" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(nombre) + '"><span>' +
-      (D.foto ? '<img src="' + esc(D.foto) + '" alt="">' : '<b>' + esc(inicial) + '</b>') + '</span></button>' +
+      (foto ? '<img src="' + esc(foto) + '" alt="">' : '<b>' + esc(inicial) + '</b>') + '</span></button>' +
     '<div class="wm-ret-menu" role="menu">' +
       '<div class="wm-ret-cab"><p class="n">' + esc(nombre) + '</p><p class="p">' + esc(plan) + '</p></div>' +
       (k
         ? '<a class="wm-ret-it" href="/familia/mi-ficha" role="menuitem">Mi ficha</a>'
-        : '<button type="button" class="wm-ret-it" data-ret="ajustes" role="menuitem">Ajustes</button>') +
+        : '<button type="button" class="wm-ret-it" data-ret="ficha" role="menuitem">Mi ficha</button>' +
+          '<button type="button" class="wm-ret-it" data-ret="ajustes" role="menuitem">Ajustes</button>') +
       '<form method="post" action="/acceso/salir" class="wm-ret-sep"><button type="submit" class="wm-ret-it" role="menuitem">Cerrar sesión</button></form>' +
     '</div>'
 
@@ -593,6 +622,114 @@
     '</div>'
   document.body.appendChild(aj)
 
+  var fi = null
+  if (!k) fi = montarFicha()
+  function montarFicha() {
+    // lo que ya contó en el formulario de compradores, de punto de partida
+    var compra = (WM.leer && WM.leer('is-compra-v1')) || {}
+    if (!ficha.fecha) {
+      if (!ficha.nombre && (D.nombreReal || D.nombreCompleto)) ficha.nombre = D.nombreReal || D.nombreCompleto
+      if (!ficha.instagram && compra.ig && !compra.sinIg) ficha.instagram = 'https://instagram.com/' + compra.ig
+    }
+    var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
+    var v = function (c) { return esc(ficha[c] || '') }
+    var campo = function (c, t, ayuda, ej) {
+      return '<label><span>' + t + '</span>' + (ayuda ? '<small>' + ayuda + '</small>' : '') +
+        '<input data-c="' + c + '" value="' + v(c) + '" placeholder="' + esc(ej || '') + '" maxlength="300"></label>'
+    }
+    var texto = function (c, t, ayuda) {
+      return '<label><span>' + t + '</span>' + (ayuda ? '<small>' + ayuda + '</small>' : '') +
+        '<textarea data-c="' + c + '" maxlength="1500">' + v(c) + '</textarea></label>'
+    }
+    var el = document.createElement('div')
+    el.className = 'wm-aj wm-fi'
+    el.innerHTML =
+      '<div class="wm-aj-caja" role="dialog" aria-modal="true" aria-label="Mi ficha">' +
+        '<button type="button" class="wm-aj-x" aria-label="Cerrar">×</button>' +
+        '<h2>Mi ficha</h2><p class="sub">Tu ficha del Intensivo Salvaje. Solo la veis tú y Rubén.</p>' +
+        '<div class="wm-fi-foto"><div class="wm-fi-av"><span></span></div><div>' +
+          '<p>Una foto tuya donde se te vea la cara.</p>' +
+          '<button type="button" class="btn btn-linea" data-fi="foto">Subir foto</button>' +
+          '<input type="file" accept="image/*" hidden></div></div>' +
+        '<p class="wm-fi-sec">Quién eres</p>' +
+        campo('nombre', 'Tu nombre', '', 'Nombre y apellido') +
+        campo('ciudad', 'Dónde estás', 'Ciudad o país', 'Madrid, España') +
+        campo('telefono', 'Teléfono', 'Para que Rubén pueda escribirte por WhatsApp', '+34 600 000 000') +
+        '<label><span>Tu cumpleaños</span><small>Día y mes. El año no hace falta para felicitarte</small>' +
+          '<div class="wm-fi-cumple"><input data-c="cumple_dia" type="number" min="1" max="31" placeholder="Día" value="' + v('cumple_dia') + '">' +
+          '<select data-c="cumple_mes"><option value="">Mes</option>' +
+          MESES.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (String(ficha.cumple_mes) === String(i + 1) ? ' selected' : '') + '>' + m + '</option>' }).join('') +
+          '</select></div></label>' +
+        '<p class="wm-fi-sec">Dónde te encuentran</p>' +
+        campo('instagram', 'Instagram', 'El enlace a tu perfil', 'https://instagram.com/tuusuario') +
+        campo('youtube', 'YouTube', 'El enlace a tu canal, si tienes', 'https://youtube.com/@tucanal') +
+        '<p class="wm-fi-sec">Tú</p>' +
+        texto('frase', '¿Cuál es tu frase?', 'La que te levanta cuando no te apetece') +
+        texto('aporta', '¿Qué te está aportando el Intensivo?', 'Escríbelo como se lo contarías a un amigo') +
+        '<div class="wm-fi-pie"><button type="button" class="btn btn-gold" data-fi="guardar">Guardar mi ficha</button>' +
+          '<span class="wm-fi-est" aria-live="polite"></span></div>' +
+      '</div>'
+    document.body.appendChild(el)
+
+    var av = el.querySelector('.wm-fi-av span'), est = el.querySelector('.wm-fi-est')
+    var fotoNueva = ficha.foto || ''
+    function pintaAv(u, n) {
+      av.innerHTML = u ? '<img src="' + esc(u) + '" alt="">' : '<b>' + esc(((n || nombre).trim()[0] || 'S').toUpperCase()) + '</b>'
+    }
+    pintaAv(D.foto || fotoNueva)
+    function estado(t, mal) { est.textContent = t; est.classList.toggle('mal', !!mal) }
+
+    // la foto: cuadrada y pequeña ANTES de subirla (también las HEIC del iPhone)
+    var inp = el.querySelector('input[type=file]'), bFoto = el.querySelector('[data-fi="foto"]')
+    bFoto.addEventListener('click', function () { inp.click() })
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; inp.value = ''
+      if (!f) return
+      bFoto.disabled = true; bFoto.textContent = 'Subiendo…'; estado('')
+      var img = new Image(), url = URL.createObjectURL(f)
+      img.onerror = function () { URL.revokeObjectURL(url); bFoto.disabled = false; bFoto.textContent = 'Subir foto'; estado('No hemos podido abrir esa foto. Prueba con otra.', true) }
+      img.onload = function () {
+        URL.revokeObjectURL(url)
+        var lado = Math.min(img.naturalWidth, img.naturalHeight), T = Math.min(640, lado)
+        var c = document.createElement('canvas'); c.width = c.height = T
+        c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, T, T)
+        c.toBlob(function (b) {
+          if (!b) { bFoto.disabled = false; bFoto.textContent = 'Subir foto'; return estado('No hemos podido preparar la foto.', true) }
+          var fd = new FormData(); fd.append('foto', b, 'ficha.' + (b.type === 'image/webp' ? 'webp' : 'jpg'))
+          fetch('/api/intensivo/foto', { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j } }) })
+            .then(function (x) {
+              if (!x.ok || !x.j.url) throw new Error(x.j.error || 'No se pudo subir la foto')
+              fotoNueva = x.j.url; pintaAv(fotoNueva); estado('Foto lista. Pulsa «Guardar mi ficha».')
+            })
+            .catch(function (e) { estado(e.message || 'No se pudo subir la foto', true) })
+            .then(function () { bFoto.disabled = false; bFoto.textContent = 'Cambiar foto' })
+        }, 'image/webp', 0.86)
+      }
+      img.src = url
+    })
+    if (fotoNueva) bFoto.textContent = 'Cambiar foto'
+
+    // guardar: primero en su cuenta (is-ficha-v1, se sube sola), después el nombre
+    el.querySelector('[data-fi="guardar"]').addEventListener('click', function () {
+      var n = {}
+      el.querySelectorAll('[data-c]').forEach(function (x) { n[x.dataset.c] = String(x.value || '').trim() })
+      n.foto = fotoNueva; n.fecha = Date.now()
+      ficha = n
+      WM.guardar(FK, n)
+      estado('Guardada ✓')
+      if (n.nombre) {
+        nombre = n.nombre
+        r.querySelector('.wm-ret-cab .n').textContent = n.nombre
+        fetch('/api/intensivo/nombre', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: n.nombre }), credentials: 'same-origin' }).catch(function () {})
+      }
+      var u = D.foto || n.foto
+      r.querySelector('.wm-ret-bot span').innerHTML = u ? '<img src="' + esc(u) + '" alt="">' : '<b>' + esc((nombre.trim()[0] || 'S').toUpperCase()) + '</b>'
+    })
+    el.addEventListener('click', function (e) { if (e.target === el || e.target.classList.contains('wm-aj-x')) el.classList.remove('abierto') })
+    return el
+  }
+
   var bot = r.querySelector('.wm-ret-bot'), reloj = null
   function abrir() { clearTimeout(reloj); r.classList.add('abierto'); bot.setAttribute('aria-expanded', 'true') }
   function cerrar(ya) {
@@ -607,8 +744,11 @@
   document.addEventListener('click', function (e) { if (!r.contains(e.target)) cerrar(true) })
   var bAj = r.querySelector('[data-ret="ajustes"]')
   if (bAj) bAj.addEventListener('click', function () { cerrar(true); aj.classList.add('abierto') })
+  var bFi = r.querySelector('[data-ret="ficha"]')
+  if (bFi && fi) bFi.addEventListener('click', function () { cerrar(true); estadoFi(); fi.classList.add('abierto') })
+  function estadoFi() { var e = fi.querySelector('.wm-fi-est'); if (e) { e.textContent = ''; e.classList.remove('mal') } }
   aj.addEventListener('click', function (e) { if (e.target === aj || e.target.classList.contains('wm-aj-x')) aj.classList.remove('abierto') })
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { aj.classList.remove('abierto'); cerrar(true) } })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { aj.classList.remove('abierto'); if (fi) fi.classList.remove('abierto'); cerrar(true) } })
 
   // escritorio: arriba a la derecha de la página; móvil: en la barra de arriba, junto al menú
   var movil = matchMedia('(max-width:860px)')
@@ -619,4 +759,29 @@
   }
   colocar()
   if (movil.addEventListener) movil.addEventListener('change', colocar)
+})()
+
+/* ===================================================================
+ * LA CASILLA DE PERMISO AL FINAL DEL FORMULARIO DE COMPRADORES
+ * (Rubén, 26 dic 2026): «Puedes usar mis respuestas, sin mi nombre, para
+ * contar mi experiencia». antes.js ya guarda an.permiso cuando existe
+ * #an-permiso, pero no la pintaba. Va en la última pregunta, con el mismo
+ * estilo que «No tengo Instagram», y se guarda en is-compra-v1 como todo.
+ * Aquí y no en el simulador, para que el traspaso de cada noche no la borre.
+ * =================================================================== */
+;(function () {
+  if (typeof window.anPintar !== 'function' || typeof AN_PREG === 'undefined') return
+  var orig = window.anPintar
+  window.anPintar = function (dir) {
+    orig.apply(this, arguments)
+    if (an.k !== AN_PREG.length - 1) return
+    var cuerpo = document.querySelector('#an-q .an-cuerpo')
+    if (!cuerpo || document.getElementById('an-permiso')) return
+    var l = document.createElement('label')
+    l.className = 'an-permiso'
+    l.innerHTML = '<input type="checkbox" id="an-permiso"' + (an.permiso ? ' checked' : '') + '><i></i>' +
+      '<span>Puedes usar mis respuestas, sin mi nombre, para contar mi experiencia</span>'
+    cuerpo.appendChild(l)
+    l.querySelector('input').onchange = function (e) { an.permiso = e.target.checked; anGuardar() }
+  }
 })()
