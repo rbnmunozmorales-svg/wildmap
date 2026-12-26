@@ -1042,7 +1042,7 @@ function pintarCursos(v){
   document.getElementById('vc-titulo').textContent = ex ? 'Formaciones extra' : 'Tus bonus';
   document.getElementById('vc-desc').textContent = ex ? 'Úsalas cuando las necesites, sin orden.' : 'Tus regalos por entrar en esta edición.';
   const lista = ex
-    ? EXTRAS_INFO.map(x=>({...x, abre:'2026-12-30'}))
+    ? EXTRAS_INFO.map(x=>({...x, abre:x.abre || '2026-12-30'}))
     : BONUS_INFO.map((b,i)=>({...b, abre:bonusAbre(i)}));
   document.getElementById('rejilla').innerHTML = lista.map((c,i)=>{
     const ok = !c.abre || hoy() >= new Date(c.abre+'T00:00');

@@ -25,12 +25,12 @@ const RETOS = [
 const EXTRAS_INFO = [
   {t:'Crea tu Sistema de Ideas', img:'ex7', d:'Se acabó sentarte a grabar sin saber qué decir. Las ideas salen de tus clientes.'},
   {t:'Haz que quieran escucharte', img:'ex6', d:'Tu contenido es bueno, pero se pierde en el primer segundo. Haz que se queden.'},
-  {t:'Graba y Edita con IA', img:'ex4', d:'Graba bien a la primera, edita en CapCut o con IA y deja tus b-rolls listos para que la IA los use.'}
+  {t:'Graba y Edita con IA', img:'ex4', d:'Graba bien a la primera, edita en CapCut o con IA y deja tus b-rolls listos para que la IA los use.', abre:'2027-01-06'}
 ];
 const BONUS_INFO = [
-  {t:'Domina tu Storyselling', img:'ex1', d:'Domina el arte de contar tu propia historia y vender con historias.', abre:'2026-12-30'},
-  {t:'Domina el arte de vender sin convencer', img:'bo1', d:'Qué decir en una conversación para que tu cliente te pida empezar sin que tú presiones.', abre:'2026-12-30'},
-  {t:'Crea tu imán de clientes automático', img:'bo3', premium:true, d:'Tu regalo se entrega solo y abre conversaciones de venta mientras tú creas.', abre:'2026-12-30', lecciones:[{"t": "Masterclass", "d": "Crea tu imán de clientes automático: tu regalo se entrega solo y abre conversaciones de venta mientras tú creas."}]},
+  {t:'Domina tu Storyselling', img:'ex1', d:'Domina el arte de contar tu propia historia y vender con historias.', abre:'2027-01-06'},
+  {t:'Domina el arte de vender sin convencer', img:'bo1', d:'Qué decir en una conversación para que tu cliente te pida empezar sin que tú presiones.', abre:'2027-01-06'},
+  {t:'Crea tu imán de clientes automático', img:'bo3', premium:true, d:'Tu regalo se entrega solo y abre conversaciones de venta mientras tú creas.', abre:'2027-01-13', lecciones:[{"t": "Masterclass", "d": "Crea tu imán de clientes automático: tu regalo se entrega solo y abre conversaciones de venta mientras tú creas."}]},
   {t:'Genera el deseo de comprarte', img:'bo2', premium:true, d:'La estructura que convierte lo que sabes en una oferta que todos desean comprar.', abre:'2027-01-31'}
 ];
 
