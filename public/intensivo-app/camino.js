@@ -18,6 +18,17 @@ function camEstrellas(cls){
   const on = camOn();
   return `<div class="cm-estrellas ${cls}">${on.map((o, k) => `<i class="${o ? 'on' : ''}${o && !camEst[k] ? ' nueva' : ''}" style="--k:${k}" title="${k ? 'Reto ' + RETOS[k-1].t : 'Tu decisión de entrar'}">${CAM_STAR}</i>`).join('')}</div>`;
 }
+// la cuenta atrás roja hasta el próximo directo (hora de España, como hoy())
+const HORA_DIRECTO = '11:00';
+const camDirMs = f => new Date(f + 'T' + HORA_DIRECTO) - (hoy().getTime() + new Date().getSeconds() * 1000);
+const dos = n => String(n).padStart(2, '0');
+function camRelojTxt(f){
+  const ms = Math.max(0, camDirMs(f)), s = Math.floor(ms / 1000);
+  return [[Math.floor(s / 86400), 'días'], [Math.floor(s % 86400 / 3600), 'horas'], [Math.floor(s % 3600 / 60), 'min'], [s % 60, 'seg']]
+    .map(([n, t]) => `<span><b>${dos(n)}</b><small>${t}</small></span>`).join('<i>:</i>');
+}
+const camReloj = f => `<div class="cm-reloj" data-reloj="${f}" aria-label="Cuenta atrás hasta el directo">${camRelojTxt(f)}</div>`;
+const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 // cuenta atrás hasta que se abre un paso
 function camCuenta(iso){
   const ms = new Date(iso + 'T00:00') - hoy(); if (ms <= 0) return '';
@@ -85,6 +96,7 @@ function camSiguiente(P){
     const prox = P.find(p => !p.hecho);
     if (!prox) return `<section class="cm-sig fin"><img src="assets/trofeo.webp" alt=""><div class="t"><small>Camino completado</small><h2>Los ${RETOS.length} retos entregados</h2><p>Tu siguiente escalón es 11.10K</p></div><button class="btn btn-gold" data-aplicar>Solicitar mi plaza</button></section>`;
     const f = prox.k === 'dir' ? DIRECTOS[prox.i].f : ABRE[prox.i];
+    if (prox.k === 'dir') return `<section class="cm-sig espera dir"><img src="assets/candado.webp" alt=""><div class="t"><small>Próximo directo</small><h2>${NOMBRES[prox.i]}</h2><p>${capital(largo(f))}</p></div>${camReloj(f)}</section>`;
     return `<section class="cm-sig espera"><img src="assets/candado.webp" alt=""><div class="t"><small>Todo al día</small><h2>${prox.k === 'dir' ? 'Directo · ' + NOMBRES[prox.i] : 'Reto ' + RETOS[prox.i].t}</h2><p>Se abre en <b data-cuenta="${f}">${camCuenta(f)}</b> · ${largo(f)}</p></div></section>`;
   }
   const p = P[n];
@@ -100,6 +112,9 @@ function camSiguiente(P){
     img = `assets/cursos/${ICONOS[p.i].ico}`; tit = `Reto ${RETOS[p.i].t}`;
     sub = `Fase ${fa < 0 ? 3 : fa + 1} de 3${quedan ? ` · ${quedan === 1 ? 'te queda 1 día' : `te quedan ${quedan} días`}` : ''}`; bt = F.some(Boolean) ? 'Continuar' : 'Empezar';
   }
+  // el día del directo, hasta la hora: la cuenta atrás en lugar del botón
+  if (p.k === 'dir' && r1Hoy() === DIRECTOS[p.i].f && camDirMs(DIRECTOS[p.i].f) > 0)
+    return `<section class="cm-sig dir"><img src="${img}" alt=""><div class="t"><small>Hoy en directo</small><h2>${NOMBRES[p.i]}</h2><p>Hoy a las ${HORA_DIRECTO} (hora de España)</p></div>${camReloj(DIRECTOS[p.i].f)}</section>`;
   return `<section class="cm-sig"><img src="${img}" alt=""><div class="t"><small>Tu siguiente paso</small><h2>${tit}</h2><p>${sub}</p></div>
     <button class="btn btn-gold" data-cam="${p.k}" data-i="${p.i ?? ''}">${bt}</button></section>`;
 }
@@ -147,6 +162,13 @@ function pintarCamino(){
   camGuarda();
   camOro(); setTimeout(camOro, 1300);
 }
+// la cuenta atrás roja del directo, segundo a segundo; al llegar a cero, se repinta
+setInterval(() => {
+  document.querySelectorAll('#camino [data-reloj]').forEach(e => {
+    if (camDirMs(e.dataset.reloj) <= 0) return pintar();
+    e.innerHTML = camRelojTxt(e.dataset.reloj);
+  });
+}, 1000);
 // la cuenta atrás corre sola
 setInterval(() => { let rehacer = false;
   document.querySelectorAll('#camino [data-cuenta]').forEach(e => {

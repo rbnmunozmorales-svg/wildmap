@@ -262,3 +262,14 @@ svg .e3{opacity:0}
 .cm-estrellas i.on::before{top:50%;width:150%;height:150%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(249,203,133,.42),rgba(249,203,133,0))}
 .cm-estrellas i.on::after{bottom:-12%;width:70%;height:16%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(120,85,20,.28),rgba(120,85,20,0))}
 .cm-estrellas.heroe i.on::after{bottom:-30%;height:14%;background:radial-gradient(closest-side,rgba(120,85,20,.2),rgba(120,85,20,0))}
+
+/* la cuenta atrás del próximo directo, en rojo metalizado */
+.cm-reloj{display:flex;align-items:flex-start;gap:6px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.cm-reloj span{display:flex;flex-direction:column;align-items:center;min-width:52px}
+.cm-reloj b{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.5px;
+  background:linear-gradient(170deg,#ffb3a8 0%,#e0453c 22%,#8e0f14 48%,#d8332b 66%,#5c070b 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#a3161b;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.6)) drop-shadow(0 3px 6px rgba(140,15,20,.28))}
+.cm-reloj small{margin-top:6px;font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#a3363a}
+.cm-reloj i{font-style:normal;font-size:26px;font-weight:600;line-height:1.1;color:#b8343a;opacity:.55}
+@media (max-width:640px){.cm-sig.dir .cm-reloj{width:100%;justify-content:center}.cm-reloj b{font-size:28px}.cm-reloj span{min-width:44px}}
