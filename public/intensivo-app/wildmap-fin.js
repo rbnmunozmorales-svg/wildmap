@@ -778,28 +778,3 @@
   colocar()
   if (movil.addEventListener) movil.addEventListener('change', colocar)
 })()
-
-/* ===================================================================
- * LA CASILLA DE PERMISO AL FINAL DEL FORMULARIO DE COMPRADORES
- * (Rubén, 26 dic 2026): «Puedes usar mis respuestas, sin mi nombre, para
- * contar mi experiencia». antes.js ya guarda an.permiso cuando existe
- * #an-permiso, pero no la pintaba. Va en la última pregunta, con el mismo
- * estilo que «No tengo Instagram», y se guarda en is-compra-v1 como todo.
- * Aquí y no en el simulador, para que el traspaso de cada noche no la borre.
- * =================================================================== */
-;(function () {
-  if (typeof window.anPintar !== 'function' || typeof AN_PREG === 'undefined') return
-  var orig = window.anPintar
-  window.anPintar = function (dir) {
-    orig.apply(this, arguments)
-    if (an.k !== AN_PREG.length - 1) return
-    var cuerpo = document.querySelector('#an-q .an-cuerpo')
-    if (!cuerpo || document.getElementById('an-permiso')) return
-    var l = document.createElement('label')
-    l.className = 'an-permiso'
-    l.innerHTML = '<input type="checkbox" id="an-permiso"' + (an.permiso ? ' checked' : '') + '><i></i>' +
-      '<span>Puedes usar mis respuestas, sin mi nombre, para contar mi experiencia</span>'
-    cuerpo.appendChild(l)
-    l.querySelector('input').onchange = function (e) { an.permiso = e.target.checked; anGuardar() }
-  }
-})()
