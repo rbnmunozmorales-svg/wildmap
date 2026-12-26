@@ -54,6 +54,8 @@ export interface DatosAcademia {
    * quien es solo del Intensivo.
    */
   fichaOnceDiez: { plan: string } | null
+  /** sus datos básicos de la ficha de 11.10K (mismos nombres de campo); null si no es de 11.10K */
+  fichaSalvaje?: Record<string, string> | null
   programa: string | null
   /** de 11.10K / 11.100K que también compró el Intensivo: hace bienvenida y formulario */
   compraIntensivo?: boolean

@@ -521,7 +521,11 @@
   var FK = 'is-ficha-v1'
   var ficha = (!k && WM.leer && WM.leer(FK)) || {}
   if (!k && ficha.nombre) nombre = ficha.nombre
-  var foto = D.foto || (!k && ficha.foto) || ''
+  // mismos nombres de campo que la ficha de 11.10K (fichas_salvajes), para
+  // que al hacer el upgrade se pase tal cual; foto y frase, de la primera versión
+  if (ficha.foto && !ficha.foto_url) ficha.foto_url = ficha.foto
+  if (ficha.frase && !ficha.frase_favorita) ficha.frase_favorita = ficha.frase
+  var foto = D.foto || ficha.foto_url || ''
 
   var css = document.createElement('style')
   css.textContent = [
@@ -631,6 +635,9 @@
     // lo que ya contó en el formulario de compradores, de punto de partida
     var compra = (WM.leer && WM.leer('is-compra-v1')) || {}
     if (!ficha.fecha) {
+      // de 11.10K: sus datos de Los Salvajes de punto de partida
+      var sv = D.fichaSalvaje || {}
+      for (var c in sv) if (!ficha[c]) ficha[c] = sv[c]
       if (!ficha.nombre && (D.nombreReal || D.nombreCompleto)) ficha.nombre = D.nombreReal || D.nombreCompleto
       if (!ficha.instagram && compra.ig && !compra.sinIg) ficha.instagram = 'https://instagram.com/' + compra.ig
     }
@@ -667,7 +674,7 @@
         campo('instagram', 'Instagram', 'El enlace a tu perfil', 'https://instagram.com/tuusuario') +
         campo('youtube', 'YouTube', 'El enlace a tu canal, si tienes', 'https://youtube.com/@tucanal') +
         '<p class="wm-fi-sec">Tú</p>' +
-        texto('frase', '¿Cuál es tu frase?', 'La que te levanta cuando no te apetece') +
+        texto('frase_favorita', '¿Cuál es tu frase?', 'La que te levanta cuando no te apetece') +
         texto('aporta', '¿Qué te está aportando el Intensivo?', 'Escríbelo como se lo contarías a un amigo') +
         '<div class="wm-fi-pie"><button type="button" class="btn btn-gold" data-fi="guardar">Guardar mi ficha</button>' +
           '<span class="wm-fi-est" aria-live="polite"></span></div>' +
@@ -675,7 +682,7 @@
     document.body.appendChild(el)
 
     var av = el.querySelector('.wm-fi-av span'), est = el.querySelector('.wm-fi-est')
-    var fotoNueva = ficha.foto || ''
+    var fotoNueva = ficha.foto_url || ''
     function pintaAv(u, n) {
       av.innerHTML = u ? '<img src="' + esc(u) + '" alt="">' : '<b>' + esc(((n || nombre).trim()[0] || 'S').toUpperCase()) + '</b>'
     }
@@ -717,7 +724,7 @@
     el.querySelector('[data-fi="guardar"]').addEventListener('click', function () {
       var n = {}
       el.querySelectorAll('[data-c]').forEach(function (x) { n[x.dataset.c] = String(x.value || '').trim() })
-      n.foto = fotoNueva; n.fecha = Date.now()
+      n.foto_url = fotoNueva; n.fecha = Date.now()
       ficha = n
       WM.guardar(FK, n)
       estado('Guardada ✓')
@@ -726,7 +733,7 @@
         r.querySelector('.wm-ret-cab .n').textContent = n.nombre
         fetch('/api/intensivo/nombre', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: n.nombre }), credentials: 'same-origin' }).catch(function () {})
       }
-      var u = D.foto || n.foto
+      var u = D.foto || n.foto_url
       r.querySelector('.wm-ret-bot span').innerHTML = u ? '<img src="' + esc(u) + '" alt="">' : '<b>' + esc((nombre.trim()[0] || 'S').toUpperCase()) + '</b>'
     })
     el.addEventListener('click', function (e) { if (e.target === el || e.target.classList.contains('wm-aj-x')) el.classList.remove('abierto') })
