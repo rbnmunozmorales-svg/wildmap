@@ -187,7 +187,9 @@ export function AccesoSalvajes({
   }
 
   async function cambiar() {
-    await createClient().auth.signOut()
+    // solo en este dispositivo: antes cerraba también la sesión del móvil
+    // y de cualquier otro sitio donde hubiera entrado
+    await createClient().auth.signOut({ scope: 'local' })
     location.replace('/acceso')
   }
 

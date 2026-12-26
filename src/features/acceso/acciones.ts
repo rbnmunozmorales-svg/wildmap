@@ -69,7 +69,11 @@ export async function pedirEnlaceAcceso(email: string, destino: string) {
       is ? 'Tu acceso al Intensivo Salvaje' : 'Tu acceso a WildMap',
       { next: is ? '/intensivo?desde=acceso' : '/camino', programa: is ? 'intensivo' : undefined },
     )
-    if (!r.ok) console.error(`[acceso] el enlace no salió: ${r.error}`)
+    // Si el correo no sale, se dice: nunca «revisa tu correo» sin haberlo enviado.
+    if (!r.ok) {
+      console.error(`[acceso] el enlace no salió: ${r.error}`)
+      return { ok: false, error: 'No hemos podido enviarte el correo. Prueba otra vez en un momento.' }
+    }
     return { ok: true }
   }
   console.warn(`[acceso] enlace pedido por un correo sin ficha`)
