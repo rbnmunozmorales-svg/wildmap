@@ -260,8 +260,10 @@
   var bienReset0 = window.bienReset, bienVer0 = window.bienVer
   window.bienReset = function () {
     bienReset0()
-    var b = WM.leer('is-bienvenida')
-    if (b && b.visto) { document.getElementById('bien-btn').disabled = false; document.getElementById('bien-aviso').classList.add('fuera') }
+    // Rubén (26 dic 2026): el botón se puede pulsar desde el principio, sin
+    // esperar a que termine el vídeo (al pulsarlo se guarda como vista)
+    document.getElementById('bien-btn').disabled = false
+    document.getElementById('bien-aviso').classList.add('fuera')
   }
   window.bienVer = function () {
     if (V.bienvenida) {
