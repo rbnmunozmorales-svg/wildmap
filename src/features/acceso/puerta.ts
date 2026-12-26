@@ -57,7 +57,10 @@ export async function puerta(request: NextRequest, uid: string | null, path: str
     return NextResponse.redirect(destino)
   }
   if (sello.p === 'intensivo' && !sello.a && esDeOnceDiezK(path)) {
-    return NextResponse.redirect(new URL('/intensivo', request.url))
+    // Pulsó 11.10K en «Acceso exclusivo para salvajes»: allí se le explica
+    // cómo se entra. Cualquier otro camino a 11.10K, a su academia.
+    const deAcceso = request.nextUrl.searchParams.get('entrada') === 'acceso'
+    return NextResponse.redirect(new URL(deAcceso ? '/acceso?b11=1' : '/intensivo', request.url))
   }
   return null
 }

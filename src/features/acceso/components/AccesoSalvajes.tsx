@@ -36,7 +36,9 @@ const PROG: Record<K, { nombre: string; linea: string; logo: string; banner: str
     linea: 'Monetiza tu marca y crea un negocio rentable sin necesitar miles de seguidores ni sistemas complejos.',
     logo: A + 'logo-11-10k.webp',
     banner: A + 'banner-11-10k.webp?v=2',
-    ir: '/camino',
+    // entrada=acceso: si quien entra solo tiene el Intensivo, la puerta le
+    // devuelve aquí con el aviso de 11.10K (no a la academia sin decir nada)
+    ir: '/camino?entrada=acceso',
   },
 }
 const CANDADO = A + 'candado.webp'
@@ -70,6 +72,7 @@ export function AccesoSalvajes({
   nota = '',
   fuente,
   sinCompraInicial = false,
+  bloqueoOnceDiezK = false,
 }: {
   estado: EstadoAcceso
   nombre: string
@@ -81,14 +84,17 @@ export function AccesoSalvajes({
   fuente: string
   /** Volvió de Google con una cuenta que no es de ningún cliente: lista de espera abierta. */
   sinCompraInicial?: boolean
+  /** Solo tiene el Intensivo y pulsó 11.10K: se le explica cómo se entra. */
+  bloqueoOnceDiezK?: boolean
 }) {
   const dentro = estado !== 'fuera' && estado !== 'compra'
   const compra = estado === 'compra'
   const [elegida, setElegida] = useState<K | null>(null)
   const [saliendo, setSaliendo] = useState(false)
   const [umbral, setUmbral] = useState(false)
-  const [entrar, setEntrar] = useState<K | null>(sinCompraInicial ? 'is' : null)
-  const [velo, setVelo] = useState(sinCompraInicial)
+  const [entrar, setEntrar] = useState<K | null>(sinCompraInicial ? 'is' : bloqueoOnceDiezK ? 'k' : null)
+  const [velo, setVelo] = useState(sinCompraInicial || bloqueoOnceDiezK)
+  const [b11, setB11] = useState(bloqueoOnceDiezK)
   const [enviado, setEnviado] = useState(false)
   /** El correo no es de ningún cliente: se le ofrece la lista de espera. */
   const [sinCompra, setSinCompra] = useState(sinCompraInicial)
@@ -283,7 +289,7 @@ export function AccesoSalvajes({
       </div>
 
       <div className={`velo${velo ? ' abierto' : ''}`} onClick={(e) => e.target === e.currentTarget && setVelo(false)}>
-        <div className={`entrar${enviado ? ' ok' : ''}${sinCompra ? ' nocli' : ''}`} role="dialog" aria-modal="true" aria-labelledby="en-tit">
+        <div className={`entrar${enviado ? ' ok' : ''}${sinCompra ? ' nocli' : ''}${b11 ? ' b11' : ''}`} role="dialog" aria-modal="true" aria-labelledby="en-tit">
           <button className="x" onClick={() => setVelo(false)} aria-label="Cerrar">
             <svg width="14" viewBox="0 0 24 24">
               <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -349,6 +355,22 @@ export function AccesoSalvajes({
                 </a>
                 <button className="otro" onClick={() => setSinCompra(false)}>
                   Probar con otro correo
+                </button>
+              </div>
+              <div className="solo-is">
+                <h3>11.10K se abre desde el Intensivo</h3>
+                <p className="sub">
+                  Tu acceso es al <b>Intensivo Salvaje</b>. Para entrar en 11.10K, colecciona tus 5 estrellas en la
+                  academia y solicita tu plaza desde allí. Rubén revisa cada solicitud y elige quién entra.
+                </p>
+                <button
+                  className="btn btn-gold"
+                  onClick={() => {
+                    setB11(false)
+                    entrarEn('is', true)
+                  }}
+                >
+                  Ir al Intensivo Salvaje <Flecha />
                 </button>
               </div>
               <div className="enviado">

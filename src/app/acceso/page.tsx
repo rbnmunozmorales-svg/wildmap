@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 export default async function AccesoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ desde?: string; payment?: string; pronto?: string; llave?: string; sin?: string }>
+  searchParams: Promise<{ desde?: string; payment?: string; pronto?: string; llave?: string; sin?: string; b11?: string }>
 }) {
   // Recién comprado en Whop: aún sin sesión, ya le enseñamos lo suyo.
   const sp = await searchParams
@@ -92,6 +92,7 @@ export default async function AccesoPage({
       }
       fuente={poppins.variable}
       sinCompraInicial={!user && sp.sin === '1'}
+      bloqueoOnceDiezK={estado === 'intensivo' && sp.b11 === '1'}
     />
   )
 }

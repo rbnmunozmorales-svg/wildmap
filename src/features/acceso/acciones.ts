@@ -67,7 +67,7 @@ export async function pedirEnlaceAcceso(email: string, destino: string) {
       datos.data.email,
       nombre,
       is ? 'Tu acceso al Intensivo Salvaje' : 'Tu acceso a WildMap',
-      { next: is ? '/intensivo?desde=acceso' : '/camino', programa: is ? 'intensivo' : undefined },
+      { next: is ? '/intensivo?desde=acceso' : '/camino?entrada=acceso', programa: is ? 'intensivo' : undefined },
     )
     // Si el correo no sale, se dice: nunca «revisa tu correo» sin haberlo enviado.
     if (!r.ok) {

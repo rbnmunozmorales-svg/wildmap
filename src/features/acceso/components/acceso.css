@@ -97,3 +97,9 @@
 .as .entrar .sub a{color:#9a7018;text-decoration:underline;text-underline-offset:2px}
 /* Móvil: el banner es bajo y la etiqueta taparía el «11.10K»; queda solo el candado. */
 @media (max-width:520px){.as .candado{top:4px;right:4px;width:64px;height:64px}.as .candado img{width:32px;height:32px}}
+
+/* solo tiene el Intensivo y pulsó 11.10K (Rubén, 26 dic 2026) */
+.as .solo-is{display:none;text-align:center}
+.as .entrar.b11 .form,.as .entrar.b11 .enviado,.as .entrar.b11 .sincompra{display:none}
+.as .entrar.b11 .solo-is{display:block}
+.as .solo-is .btn{margin-top:18px;display:inline-flex;align-items:center;gap:8px}
