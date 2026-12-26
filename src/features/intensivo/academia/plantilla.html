@@ -1505,13 +1505,13 @@ function pintarDirectos(L = DIRECTOS, id = 'lista-dir', tipo = 'dir'){
 // Aura Dorada: nada durante el intensivo; después van apareciendo uno a uno
 function pintarAura(){
   const h = hoy(), el = document.getElementById('lista-aura');
-  if (h <= new Date(FIN_IS+'T23:59')) {
-    el.innerHTML = `<div class="aura-vacio"><img src="assets/icono-aura.png" alt=""><p>Aquí aparecerán las mentorías en directo a las que tendrás acceso tras el Intensivo.</p></div>`;
+  // Solo los directos que ya tienen grabación subida (VIDEOS.aura); sin ninguna, vacío
+  const vis = AURA.filter(d => d.f > FIN_IS && VIDEOS.aura && VIDEOS.aura[d.f]);
+  if (!vis.length) {
+    const durante = h <= new Date(FIN_IS+'T23:59');
+    el.innerHTML = `<div class="aura-vacio"><img src="assets/icono-aura.png" alt=""><p>${durante ? 'Aquí aparecerán las mentorías en directo a las que tendrás acceso tras el Intensivo.' : 'Aquí irán apareciendo las grabaciones de los directos de Aura Dorada.'}</p></div>`;
     return;
   }
-  const L = AURA.filter(d => d.f > FIN_IS);
-  const prox = L.find(d => new Date(d.f+'T23:59') >= h);
-  const vis = L.filter(d => new Date(d.f+'T23:59') < h || d === prox);
   pintarDirectos(vis, 'lista-aura', 'aura');
   el.querySelectorAll('[data-aura]').forEach(b => b.dataset.aura = AURA.indexOf(vis[+b.dataset.aura]));
 }
