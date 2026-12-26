@@ -18,7 +18,7 @@ const AN_PREG = [
   {t:'¿Dónde nos conociste y cuánto tiempo llevabas siguiéndonos?', opciones:[
     {k:'canal', n:'Dónde nos conociste', v:['Instagram','YouTube','Anuncio','Recomendación','Evento Líderes','Taller Online de 3 días El Método']},
     {k:'tiempo', n:'Cuánto tiempo llevabas siguiéndonos', v:['Más de 1 mes','Más de 6 meses','Más de 1 año','Más de 2 años','Más de 5 años']}]},
-  {t:'Si es que hubo algo, ¿Qué es lo que estuvo a punto de frenarte?', opcional:true},
+  {t:'¿Qué fue lo que te dio la confianza para dar el paso y entrar?', opcional:true},
   {t:'Al terminar el Intensivo, ¿qué resultado concreto haría que dijeras "ha merecido la alegría y valentía entrar y actuar"?'}
 ];
 
