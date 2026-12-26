@@ -28,9 +28,9 @@ const EXTRAS_INFO = [
   {t:'Graba y Edita con IA', img:'ex4', d:'Graba bien a la primera, edita en CapCut o con IA y deja tus b-rolls listos para que la IA los use.'}
 ];
 const BONUS_INFO = [
-  {t:'Domina el arte de vender sin convencer', img:'bo1', premium:true, d:'Qué decir en una conversación para que tu cliente te pida empezar sin que tú presiones.', abre:'2026-12-30'},
-  {t:'Domina la Venta Por Historias', img:'ex1', d:'Historias que venden sin que parezca que vendes, y llevan a preguntar por ti.', abre:'2026-12-30'},
-  {t:'Crea tu imán de clientes automático', img:'bo3', d:'Tu regalo se entrega solo y abre conversaciones de venta mientras tú creas.', abre:'2026-12-30', lecciones:[{"t": "Masterclass", "d": "Crea tu imán de clientes automático: tu regalo se entrega solo y abre conversaciones de venta mientras tú creas."}]},
+  {t:'Domina tu Storyselling', img:'ex1', d:'Domina el arte de contar tu propia historia y vender con historias.', abre:'2026-12-30'},
+  {t:'Domina el arte de vender sin convencer', img:'bo1', d:'Qué decir en una conversación para que tu cliente te pida empezar sin que tú presiones.', abre:'2026-12-30'},
+  {t:'Crea tu imán de clientes automático', img:'bo3', premium:true, d:'Tu regalo se entrega solo y abre conversaciones de venta mientras tú creas.', abre:'2026-12-30', lecciones:[{"t": "Masterclass", "d": "Crea tu imán de clientes automático: tu regalo se entrega solo y abre conversaciones de venta mientras tú creas."}]},
   {t:'Genera el deseo de comprarte', img:'bo2', premium:true, d:'La estructura que convierte lo que sabes en una oferta que todos desean comprar.', abre:'2027-01-31'}
 ];
 
