@@ -3,6 +3,7 @@ import { generarLlave } from '@/features/admision/llave'
 import { sendViaResend } from '@/features/email/services/emailSender'
 import { ASUNTO_BIENVENIDA, correoBienvenidaCompra } from './correo'
 import { patronCorreo } from '@/features/acceso/patron-correo'
+import { etiquetarClienteIntensivo } from '@/features/systeme/etiqueta'
 
 /**
  * ALTA AUTOMÁTICA DE QUIEN COMPRA EL INTENSIVO EN WHOP.
@@ -14,7 +15,10 @@ import { patronCorreo } from '@/features/acceso/patron-correo'
  *      11.100K NO se le baja: sigue viendo lo suyo y también el Intensivo);
  *   3. su ficha en «Tus clientes», atada a su cuenta;
  *   4. su correo de bienvenida con un enlace que entra sin contraseña,
- *      uno por compra (queda anotado en las notas de su ficha).
+ *      uno por compra (queda anotado en las notas de su ficha);
+ *   5. con la bienvenida ya enviada, su etiqueta «cliente intensivo» en
+ *      Systeme, que la saca de los correos de venta (si Systeme falla, el
+ *      alta sigue: se apunta en el registro).
  *
  * Todo es repetible: si Whop manda el mismo aviso dos veces (lo hace,
  * «al menos una vez»), el segundo encuentra todo hecho y no duplica nada.
@@ -31,7 +35,7 @@ export interface Compra {
 }
 
 export type ResultadoAlta =
-  | { ok: true; usuario: string; cuentaNueva: boolean; fichaNueva: boolean; correo: boolean }
+  | { ok: true; usuario: string; cuentaNueva: boolean; fichaNueva: boolean; correo: boolean; etiqueta: boolean }
   | { ok: false; error: string; revisar?: boolean }
 
 function conexion() {
@@ -245,7 +249,10 @@ export async function darAltaIntensivo(compra: Compra): Promise<ResultadoAlta> {
     await perfilDe(c, cuenta.id, compra)
     const { ficha, nueva } = await fichaDe(c, cuenta.id, compra)
     const correo = await bienvenida(c, cuenta.id, ficha, compra)
-    return { ok: true, usuario: cuenta.id, cuentaNueva: cuenta.nueva, fichaNueva: nueva, correo }
+    // Solo aquí, con la bienvenida enviada (ahora o en un aviso anterior):
+    // nunca antes de pagar. Repetible y sin romper el alta si falla.
+    const etiqueta = (await etiquetarClienteIntensivo(compra.email)).ok
+    return { ok: true, usuario: cuenta.id, cuentaNueva: cuenta.nueva, fichaNueva: nueva, correo, etiqueta }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e), revisar: e instanceof Revisar }
   }

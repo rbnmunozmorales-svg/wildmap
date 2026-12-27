@@ -72,6 +72,6 @@ export async function procesarAviso(cuerpo: unknown): Promise<Resultado> {
     pago: p.pago,
     detalle: `${r.cuentaNueva ? 'cuenta nueva' : 'cuenta existente'}, ${r.fichaNueva ? 'ficha nueva' : 'ficha existente'}${
       r.correo ? ', bienvenida enviada' : ''
-    }`,
+    }${r.etiqueta ? ', etiqueta de cliente en Systeme' : ', SIN etiqueta en Systeme'}`,
   }
 }
