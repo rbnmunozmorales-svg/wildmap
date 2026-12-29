@@ -60,7 +60,7 @@ const VIDEOS = {
 // Descargas bajo el vídeo de un extra o un bonus (misma clave que VIDEOS).
 const DESCARGAS = {
   bonus: {
-    0: { url: 'assets/descargas/raiz-cuadrada-de-tu-historia-da72845da69342a268f8.pdf', nombre: 'La raiz cuadrada de tu historia - Intensivo Salvaje.pdf', texto: 'Descargar plantilla', nota: 'PDF · 8 páginas' },
+    0: { url: 'assets/descargas/raiz-cuadrada-de-tu-historia-da72845da69342a268f8.pdf', nombre: 'La raiz cuadrada de tu historia - Intensivo Salvaje.pdf', texto: 'Descargar plantilla' },
     2: { url: 'assets/descargas/iman-de-clientes-8364065d3221a92195e9.pdf', nombre: 'Iman de clientes - Intensivo Salvaje.pdf', texto: 'Descargar la plantilla', nota: 'PDF · 14 páginas' },
   },
 };
