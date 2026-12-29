@@ -102,13 +102,13 @@ export function Aula({
           La franja de arriba tapa el título y el canal, que YouTube ya
           no deja quitar con parámetros. Deja libre toda la zona de
           controles, así que no estorba a nadie. */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-900">
+      <div className="ac-pantalla overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-900">
         <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
           {l.youtube ? (
             <>
               <iframe
                 key={l.youtube}
-                className="absolute inset-0 h-full w-full"
+                className="ac-funde absolute inset-0 h-full w-full"
                 src={`https://www.youtube-nocookie.com/embed/${l.youtube}?rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&color=white&playsinline=1`}
                 title={l.titulo}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -180,7 +180,7 @@ export function Aula({
         </div>
       )}
 
-      <div className="mt-7">
+      <div key={actual} className="ac-cambia mt-7">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
           Clase {actual + 1} de {lecciones.length}
         </p>
@@ -267,7 +267,7 @@ export function Aula({
         )}
       </div>
 
-      <ol className="mt-7 overflow-hidden rounded-2xl border border-neutral-200 bg-cream">
+      <ol className="ac-lista mt-7 overflow-hidden rounded-2xl border border-neutral-200 bg-cream">
         {lecciones.map((x, i) => {
           const viva = i === actual
           const vista = vistas.includes(i)

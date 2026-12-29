@@ -113,7 +113,7 @@ export default async function FormacionPage({
 
   if (cerrado && enCurso) {
     return (
-      <div className="mx-auto max-w-[900px] px-5 py-6 sm:px-10 sm:py-10">
+      <div className="ac-entra mx-auto max-w-[900px] px-5 py-6 sm:px-10 sm:py-10">
         <Panel borde="negro">
           <Cerrojo />
           <h1 className="mt-5 text-[24px] font-bold leading-[1.2] tracking-[-0.02em] text-neutral-900">
@@ -141,7 +141,7 @@ export default async function FormacionPage({
 
 
   return (
-    <div className="mx-auto max-w-[900px] px-5 py-6 sm:px-10 sm:py-10">
+    <div className="ac-entra mx-auto max-w-[900px] px-5 py-6 sm:px-10 sm:py-10">
       <header className="mb-8">
         <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-neutral-500">
           Módulo {m.numero} · Formación

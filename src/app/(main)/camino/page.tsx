@@ -292,7 +292,7 @@ export default async function CaminoPage({
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
+    <div className="ac-entra mx-auto max-w-[1440px] px-5 py-6 sm:px-10 sm:py-10 lg:px-14">
       <MapaCamino
         bloques={bloquesVisibles}
         nivel={miNivel}
@@ -316,7 +316,7 @@ export default async function CaminoPage({
 
       {dias !== null && dias < 0 && <CierreCiclo launchId={launch.id} />}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="ac-alza mt-5 grid gap-5 lg:grid-cols-2">
         <PanelVerde titulo="Punto actual de tu camino">
           {actual ? (
             <div className="flex h-full flex-col">

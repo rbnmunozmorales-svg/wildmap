@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { META } from '../bloques'
 import { idModuloDe } from '@/features/formacion/modulos'
@@ -167,10 +168,11 @@ export function MapaCamino({
             className="relative grid"
             style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
           >
-            {bloques.map((b) => (
+            {bloques.map((b, i) => (
               <li
                 key={b.numero}
-                className="relative flex flex-col items-center px-1 text-center"
+                className="ac-punto relative flex flex-col items-center px-1 text-center"
+                style={{ '--i': i } as CSSProperties}
               >
                 {b.bisagra && <IconoChecklist />}
                 <span
@@ -257,7 +259,10 @@ export function MapaCamino({
             ))}
 
             {/* LA META */}
-            <li className="flex flex-col items-center px-1 text-center">
+            <li
+              className="ac-punto flex flex-col items-center px-1 text-center"
+              style={{ '--i': total } as CSSProperties}
+            >
               <span
                 title={
                   esLider

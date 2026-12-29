@@ -696,3 +696,51 @@ button.bg-salvaje-deep:disabled {
   color: var(--acento);
   font-weight: 700;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   LAS TRANSICIONES DE LA ACADEMIA 11.10K
+   Las mismas del Intensivo Salvaje: cada pieza llega subiendo un poco,
+   desenfocada, y se asienta. Nada rebota ni salta. Entre 0,5 y 0,8 s,
+   con la misma curva suave, y solo al entrar: lo que se va no se
+   anima, para no distraer de lo que llega.
+ ═══════════════════════════════════════════════════════════════ */
+@keyframes acNace {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes acPantalla {
+  from { opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes acFunde { from { opacity: 0; } }
+
+/* La pantalla entera: sus piezas llegan una detrás de otra. */
+.ac-entra > * { animation: acNace 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ac-entra > :nth-child(2) { animation-delay: 0.08s; }
+.ac-entra > :nth-child(3) { animation-delay: 0.16s; }
+.ac-entra > :nth-child(4) { animation-delay: 0.24s; }
+.ac-entra > :nth-child(n + 5) { animation-delay: 0.3s; }
+
+/* El vídeo de la clase: llega como el del Intensivo, de un poco más abajo. */
+.ac-pantalla { animation: acPantalla 0.8s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Al cambiar de clase: el vídeo nuevo y su texto aparecen sin saltos. */
+.ac-funde { animation: acFunde 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.ac-cambia { animation: acNace 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* La lista de clases y los puntos del mapa: el cambio de color se
+   desliza en vez de encenderse de golpe. */
+.ac-lista li,
+.ac-lista li span { transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease; }
+
+/* Los puntos del camino aparecen uno detrás de otro. */
+.ac-punto { animation: acNace 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.2s + var(--i, 0) * 0.04s); }
+
+/* Los paneles se levantan un píxel al pasar por encima, nada más. */
+.ac-alza > * { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ac-alza > :hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-entra > *, .ac-pantalla, .ac-funde, .ac-cambia, .ac-punto { animation: none; }
+  .ac-alza > :hover { transform: none; }
+}
