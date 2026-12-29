@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { FichaSalvaje } from '../tipos'
 import { MESES } from '../tipos'
+import { fotoOriginal, fotoPequena } from '@/shared/lib/foto-pequena'
 import { Insignia, nivelDe } from './Insignia'
 
 const EUR = new Intl.NumberFormat('es-ES', {
@@ -220,7 +221,8 @@ export function Tarjeta({ f, puesto }: { f: FichaSalvaje; puesto: number }) {
         {f.foto_url ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
-            src={f.foto_url}
+            src={fotoPequena(f.foto_url, 54)}
+            onError={fotoOriginal(f.foto_url)}
             alt={f.nombre ?? ''}
             className="h-[54px] w-[54px] flex-shrink-0 rounded-full object-cover"
           />

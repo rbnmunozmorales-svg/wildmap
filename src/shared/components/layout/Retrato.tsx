@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Link from 'next/link'
+import { fotoOriginal, fotoPequena } from '@/shared/lib/foto-pequena'
 
 /**
  * TU CARA, ARRIBA A LA DERECHA.
@@ -55,7 +56,7 @@ export function Retrato({
       >
         {foto ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={foto} alt="" className="h-full w-full object-cover" />
+          <img src={fotoPequena(foto, 36)} onError={fotoOriginal(foto)} alt="" className="h-full w-full object-cover" />
         ) : (
           inicial
         )}
