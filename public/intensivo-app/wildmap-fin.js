@@ -218,6 +218,7 @@
       ponVideo(document.getElementById('det-pant'), ref)
     } catch (e) {}
     try { ponDescarga() } catch (e) {}
+    try { ponMasVideos() } catch (e) {}
   }
 
   // ---------- descargas bajo el vídeo (DESCARGAS en contenido.js) ----------
@@ -238,6 +239,46 @@
     c.appendChild(a)
     if (f.nota) { var n = document.createElement('small'); n.textContent = f.nota; c.appendChild(n) }
     info.parentNode.insertBefore(c, info.nextSibling)
+  }
+
+  // ---------- más vídeos debajo del primero (MAS_VIDEOS en contenido.js) ----------
+  // Rubén, 29 dic 2026: en el Imán de clientes, la sesión nueva debajo del
+  // directo que ya había, con su checklist debajo.
+  estilo.textContent +=
+    '.wm-mas{padding:26px 4px 6px}.wm-mas+.wm-mas{padding-top:10px}' +
+    '.wm-mas h3{margin:0 0 14px;font-size:19px;font-weight:600;letter-spacing:-.2px}' +
+    '.wm-mas-vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0b0f0e;box-shadow:0 30px 70px -40px rgba(16,40,38,.55)}' +
+    '.wm-mas .wm-descarga{border-bottom:0;padding-bottom:8px}' +
+    'body.oscuro .wm-mas h3{color:#f4efe4}'
+  function ponMasVideos() {
+    var M = (typeof MAS_VIDEOS !== 'undefined' && MAS_VIDEOS) || {}, d = detalle
+    var lista = (d.v === 'extras' || d.v === 'bonus') ? ((M[d.v] || {})[d.i + '-' + d.k] || (M[d.v] || {})[d.i]) : null
+    var clave = lista ? d.v + '/' + d.i : ''
+    var viejos = document.querySelectorAll('.wm-mas')
+    if (viejos.length && viejos[0].dataset.clave === clave) return
+    Array.prototype.forEach.call(viejos, function (x) { x.remove() })
+    if (!lista || !lista.length) return
+    var ancla = document.getElementById('wm-descarga') || document.querySelector('#vista-detalle .info-clase')
+    if (!ancla) return
+    lista.forEach(function (it) {
+      var c = document.createElement('section'); c.className = 'wm-mas'; c.dataset.clave = clave
+      if (it.titulo) { var h = document.createElement('h3'); h.textContent = it.titulo; c.appendChild(h) }
+      var caja = document.createElement('div'); caja.className = 'wm-mas-vid'; c.appendChild(caja)
+      var f = it.descarga
+      if (f) {
+        var b = document.createElement('div'); b.className = 'wm-descarga'
+        var a = document.createElement('a'); a.className = 'btn btn-gold'; a.href = f.url
+        a.setAttribute('download', f.nombre || '')
+        a.innerHTML = '<svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>'
+        a.appendChild(document.createTextNode(f.texto || 'Descargar'))
+        b.appendChild(a)
+        if (f.nota) { var n = document.createElement('small'); n.textContent = f.nota; b.appendChild(n) }
+        c.appendChild(b)
+      }
+      ancla.parentNode.insertBefore(c, ancla.nextSibling)
+      ancla = c
+      ponVideo(caja, it.video)
+    })
   }
 
   // ---------- la bienvenida ----------

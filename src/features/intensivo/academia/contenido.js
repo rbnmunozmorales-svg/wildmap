@@ -64,3 +64,17 @@ const DESCARGAS = {
     2: { url: 'assets/descargas/iman-de-clientes-8364065d3221a92195e9.pdf', nombre: 'Iman de clientes - Intensivo Salvaje.pdf', texto: 'Descargar la plantilla', nota: 'PDF · 14 páginas' },
   },
 };
+// Más vídeos DEBAJO del primero de un extra o un bonus, cada uno con su
+// título y, si lo tiene, su descarga (misma clave que VIDEOS).
+const MAS_VIDEOS = {
+  bonus: {
+    // Imán de clientes: la sesión del 29 dic 2026 y su checklist (Rubén)
+    2: [
+      {
+        titulo: 'Monta tu negocio de IA y tu sistema de captación',
+        video: 'https://youtu.be/7LIdikGjXRA',
+        descarga: { url: 'assets/descargas/checklist-sistema-de-captacion-e2b91e4c9bbdcfc146d0.pdf', nombre: 'Checklist de 0 a tu sistema de captacion - Intensivo Salvaje.pdf', texto: 'Descargar la checklist' },
+      },
+    ],
+  },
+};
