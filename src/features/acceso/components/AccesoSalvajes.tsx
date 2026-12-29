@@ -285,7 +285,8 @@ export function AccesoSalvajes({
       </main>
 
       <div className={`umbral${umbral ? ' on' : ''}`} aria-hidden="true">
-        {P && <img alt="" src={P.logo} className={entrar ?? ''} />}
+        {/* 11.10K: solo el logo dorado, sin la placa verde (Rubén, 29 dic 2026) */}
+        {P && <img alt="" src={entrar === 'k' ? A + 'logo-11-10k-oro.webp' : P.logo} className={entrar ?? ''} />}
       </div>
 
       <div className={`velo${velo ? ' abierto' : ''}`} onClick={(e) => e.target === e.currentTarget && setVelo(false)}>
