@@ -53,6 +53,8 @@ const VIDEOS = {
     // el enlace (YouTube o .mp4) en lugar de 'pronto'. Con 'pronto' se ve
     // el aviso «la grabación estará aquí en breve».
     2: 'https://youtu.be/nA3hDnE03wI',
+    // Domina tu Storyselling: la sesión (Rubén, 29 dic 2026)
+    0: 'https://youtu.be/mV4FxnLprZo',
   },
 };
 // Descargas bajo el vídeo de un extra o un bonus (misma clave que VIDEOS).
