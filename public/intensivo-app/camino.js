@@ -134,7 +134,7 @@ function pintarCamino(){
     const cerrada = ks.every(k => !P[k].abierto && !P[k].hecho);
     const disipa = !cerrada && w != null && !camNie[w]; if (!cerrada && w != null) camNie[w] = true;
     return `<div class="cm-semana ${cerrada ? 'bloq niebla' : ''}${disipa ? ' disipa' : ''}">${cab}${ks.map(tarj).join('')}${cerrada || disipa ? '<span class="cm-bruma" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}</div>`; };
-  const rango = i => { const a = camDia(DIRECTOS[i].f), b = i < 3 ? new Date(a.getTime() + 6*864e5) : camDia(FIN_IS);
+  const rango = i => { const a = camDia(DIRECTOS[i].f), b = i < 3 ? new Date(camDia(DIRECTOS[i + 1].f).getTime() - 864e5) : camDia(FIN_IS);   // hasta la víspera del siguiente directo (el 2 pasó al lunes 4 ene)
     const m = d => d.toLocaleDateString('es-ES', {month:'short'}).replace('.', '');
     return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.getDate()} ${m(b)}` : `${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)}`; };
   const tarj = k => camTarjeta(P[k], k === n, k === nb);

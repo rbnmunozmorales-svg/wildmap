@@ -6,7 +6,7 @@
    El reto 2 lleva en la aplicación el cuestionario de su historia (historia.js).
    ========================================================= */
 
-const R1_INICIO = ['2026-12-30','2027-01-06','2027-01-13','2027-01-20'];   // el día del directo de cada semana
+const R1_INICIO = ['2026-12-30','2027-01-04','2027-01-13','2027-01-20'];   // el día del directo de cada semana
 const r1Mas = (iso, d) => { const f = new Date(iso+'T12:00'); f.setDate(f.getDate()+d); return f.toISOString().slice(0,10); };
 const R1_VIDEO_SIM = 6;   // segundos de la vista previa, en lugar del vídeo real
 
