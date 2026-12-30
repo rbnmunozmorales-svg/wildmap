@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LogoCompleto } from './Logo'
+import { Logo1110K } from './Logo'
 import { PuntoCarga } from '@/shared/components/ui/PuntoCarga'
 import { LaunchSelector } from '@/features/launch/components/LaunchSelector'
 import { numeroModuloDe } from '@/features/formacion/modulos'
@@ -464,7 +464,7 @@ export function Sidebar({
         prefetch
         className="relative z-10 block border-b border-white/10 px-4 pb-4 pt-5 transition-colors hover:bg-white/[0.04]"
       >
-        <LogoCompleto width={150} className="mx-auto h-auto" />
+        <Logo1110K width={160} className="mx-auto h-auto" />
       </Link>
 
       {/* Por encima del resto del menu.

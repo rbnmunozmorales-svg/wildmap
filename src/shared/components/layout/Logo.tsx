@@ -55,3 +55,31 @@ export function LogoCompleto({
     />
   )
 }
+
+/**
+ * LA MARCA DE 11.10K · la que va arriba en la columna de la academia.
+ *
+ * Rubén, 30 dic 2026: arriba del menú va el logo de 11.10K, no el de
+ * WildMap. El login y las pantallas de acceso siguen con WildMap.
+ * Copia reducida a 480px del logo de oro del acceso, por lo mismo que
+ * la firma: reducir de golpe en el navegador endurece el oro.
+ */
+export function Logo1110K({
+  width = 150,
+  className = '',
+}: {
+  width?: number
+  className?: string
+}) {
+  return (
+    <Image
+      src="/marca/logo-11-10k-480.png"
+      alt="11.10K"
+      width={width}
+      height={Math.round((width * 207) / 745)}
+      className={className}
+      priority
+      quality={95}
+    />
+  )
+}
