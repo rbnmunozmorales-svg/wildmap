@@ -228,7 +228,7 @@
     var viejo = document.getElementById('wm-descarga')
     var D = (typeof DESCARGAS !== 'undefined' && DESCARGAS) || {}, d = detalle
     var f = (d.v === 'extras' || d.v === 'bonus') ? ((D[d.v] || {})[d.i + '-' + d.k] || (D[d.v] || {})[d.i]) : null
-    if (!f) { if (viejo) viejo.remove(); return }
+    if (!f || f.sin) { if (viejo) viejo.remove(); return }
     if (viejo && viejo.dataset.url === f.url) return
     if (viejo) viejo.remove()
     var c = document.createElement('div'); c.className = 'wm-descarga'; c.id = 'wm-descarga'; c.dataset.url = f.url
@@ -241,45 +241,40 @@
     info.parentNode.insertBefore(c, info.nextSibling)
   }
 
-  // ---------- más vídeos debajo del primero (MAS_VIDEOS en contenido.js) ----------
-  // Rubén, 29 dic 2026: en el Imán de clientes, la sesión nueva debajo del
-  // directo que ya había, con su checklist debajo.
-  estilo.textContent +=
-    '.wm-mas{padding:26px 4px 6px}.wm-mas+.wm-mas{padding-top:10px}' +
-    '.wm-mas h3{margin:0 0 14px;font-size:19px;font-weight:600;letter-spacing:-.2px}' +
-    '.wm-mas-vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0b0f0e;box-shadow:0 30px 70px -40px rgba(16,40,38,.55)}' +
-    '.wm-mas .wm-descarga{border-bottom:0;padding-bottom:8px}' +
-    'body.oscuro .wm-mas h3{color:#f4efe4}'
-  function ponMasVideos() {
-    var M = (typeof MAS_VIDEOS !== 'undefined' && MAS_VIDEOS) || {}, d = detalle
-    var lista = (d.v === 'extras' || d.v === 'bonus') ? ((M[d.v] || {})[d.i + '-' + d.k] || (M[d.v] || {})[d.i]) : null
-    var clave = lista ? d.v + '/' + d.i : ''
-    var viejos = document.querySelectorAll('.wm-mas')
-    if (viejos.length && viejos[0].dataset.clave === clave) return
-    Array.prototype.forEach.call(viejos, function (x) { x.remove() })
-    if (!lista || !lista.length) return
-    var ancla = document.getElementById('wm-descarga') || document.querySelector('#vista-detalle .info-clase')
-    if (!ancla) return
-    lista.forEach(function (it) {
-      var c = document.createElement('section'); c.className = 'wm-mas'; c.dataset.clave = clave
-      if (it.titulo) { var h = document.createElement('h3'); h.textContent = it.titulo; c.appendChild(h) }
-      var caja = document.createElement('div'); caja.className = 'wm-mas-vid'; c.appendChild(caja)
-      var f = it.descarga
-      if (f) {
-        var b = document.createElement('div'); b.className = 'wm-descarga'
-        var a = document.createElement('a'); a.className = 'btn btn-gold'; a.href = f.url
-        a.setAttribute('download', f.nombre || '')
-        a.innerHTML = '<svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>'
-        a.appendChild(document.createTextNode(f.texto || 'Descargar'))
-        b.appendChild(a)
-        if (f.nota) { var n = document.createElement('small'); n.textContent = f.nota; b.appendChild(n) }
-        c.appendChild(b)
-      }
-      ancla.parentNode.insertBefore(c, ancla.nextSibling)
-      ancla = c
-      ponVideo(caja, it.video)
+  // ---------- más vídeos: clases de la lista, no vídeos apilados ----------
+  // Rubén, 30 dic 2026: como en la academia de 11.10K, en grande solo el
+  // vídeo que se está viendo y debajo la lista con los demás. Cada vídeo
+  // de MAS_VIDEOS pasa a ser una clase más del bonus o del extra (la lista
+  // «Clase 1 de 2 · Viendo» que ya trae la academia), con su descarga.
+  // Se hace una vez al cargar. El «terminado» es del curso entero, así que
+  // nadie pierde su progreso por tener una clase más.
+  function ponMasVideos() {}
+  ;(function () {
+    var M = (typeof MAS_VIDEOS !== 'undefined' && MAS_VIDEOS) || {}
+    var D = (typeof DESCARGAS !== 'undefined' && DESCARGAS) || {}
+    ;['extras', 'bonus'].forEach(function (v) {
+      var INFO = v === 'bonus' ? (typeof BONUS_INFO !== 'undefined' ? BONUS_INFO : []) : (typeof EXTRAS_INFO !== 'undefined' ? EXTRAS_INFO : [])
+      Object.keys(M[v] || {}).forEach(function (clave) {
+        var i = parseInt(clave, 10), c = INFO[i], extra = M[v][clave]
+        if (!c || !extra || !extra.length) return
+        var lec = c.lecciones ? c.lecciones.slice() : [{ t: c.t }]
+        var Vv = V[v] = V[v] || {}, Dv = D[v] = D[v] || {}
+        // la primera clase guarda su vídeo y su descarga con su propia clave
+        if (lec.length === 1) {
+          if (Vv[i + '-0'] == null && Vv[i] != null) Vv[i + '-0'] = Vv[i]
+          if (Dv[i + '-0'] == null && Dv[i] != null) Dv[i + '-0'] = Dv[i]
+        }
+        extra.forEach(function (it) {
+          var k = lec.length
+          lec.push({ t: it.titulo || c.t, d: it.texto || '' })
+          if (it.video) Vv[i + '-' + k] = it.video
+          // sin descarga propia, ninguna (que no herede la de la primera)
+          Dv[i + '-' + k] = it.descarga || { sin: true }
+        })
+        c.lecciones = lec
+      })
     })
-  }
+  })()
 
   // ---------- la bienvenida ----------
   // Bajo el vídeo, el grupo de WhatsApp del Intensivo (Rubén, 23 dic 2026)

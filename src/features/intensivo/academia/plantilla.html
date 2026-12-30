@@ -1035,7 +1035,7 @@ function mostrar(v){
   window.scrollTo(0,0);
 }
 // los bonus se abren en orden: ninguno antes que el anterior
-function bonusAbre(i){ let f = null; for (let k=0;k<=i;k++){ const a = BONUS_INFO[k].abre; if (a && (!f || a > f)) f = a; } return f; }
+function bonusAbre(i){ if (BONUS_INFO[i].suelto) return BONUS_INFO[i].abre || null; let f = null; for (let k=0;k<=i;k++){ if (BONUS_INFO[k].suelto) continue; const a = BONUS_INFO[k].abre; if (a && (!f || a > f)) f = a; } return f; } // suelto: se abre en su fecha, sin esperar a los anteriores (Rubén, 30 dic: el bonus 3 abierto ya)
 function pintarCursos(v){
   const ex = v === 'extras';
   document.getElementById('vc-eti').textContent = ex ? 'Extras' : 'Bonus';
