@@ -116,6 +116,43 @@ function leerValor(f: Fila): unknown {
   }
 }
 
+/**
+ * LOS DE 11.10K / 11.100K QUE HAN ENTRADO AL INTENSIVO (Rubén, 30 dic 2026):
+ * «no quiero ponerlos a todos, únicamente a los que entren». Ha entrado
+ * quien tiene algo guardado en la academia (al abrirla ya se guarda su
+ * avance). Fuera los admin y las cuentas de prueba (@example.com).
+ * Su «alta» es la primera vez que guardó algo aquí, no la de su cuenta.
+ * Devuelve null si falla algo (mejor un error que una lista a medias).
+ */
+async function onceDiezDentro(base: string, cab: Record<string, string>): Promise<Perfil[] | null> {
+  const [candidatos, admins] = await Promise.all([
+    todas<Perfil>(
+      base,
+      cab,
+      'profiles?select=id,email,full_name,created_at,avatar_url&programa=in.(11.10k,11.100k)&order=id',
+    ),
+    todas<{ id: string }>(base, cab, 'admins?select=id&order=id'),
+  ])
+  if (!candidatos || !admins) return null
+  const fuera = new Set(admins.map((a) => a.id))
+  const lista = candidatos.filter((p) => !fuera.has(p.id) && !/@example\.com$/i.test(p.email ?? ''))
+  const primera = new Map<string, string>()
+  for (let i = 0; i < lista.length; i += TANDA) {
+    const ids = lista.slice(i, i + TANDA).map((x) => x.id).join(',')
+    const filas = await todas<{ usuario_id: string; actualizado_en: string }>(
+      base,
+      cab,
+      `intensivo_estado?select=usuario_id,actualizado_en&usuario_id=in.(${ids})&order=usuario_id`,
+    )
+    if (!filas) return null
+    for (const f of filas) {
+      const antes = primera.get(f.usuario_id)
+      if (!antes || f.actualizado_en < antes) primera.set(f.usuario_id, f.actualizado_en)
+    }
+  }
+  return lista.filter((p) => primera.has(p.id)).map((p) => ({ ...p, created_at: primera.get(p.id)! }))
+}
+
 /** Con sesión, ¿puede ver la pestaña? Admin, o alguien con programa de la academia. */
 async function quienPide(
   base: string,
@@ -150,11 +187,19 @@ export async function GET() {
   if (quien === 'error') return NextResponse.json({ error: 'no_disponible' }, { status: 503, headers: SIN_CACHE })
   const admin = quien === 'admin'
 
-  const perfiles = await todas<Perfil>(
-    base,
-    cab,
-    'profiles?select=id,email,full_name,created_at,avatar_url&programa=eq.intensivo&order=created_at.desc,id',
-  )
+  const [delIntensivo, deOnceDiez] = await Promise.all([
+    todas<Perfil>(
+      base,
+      cab,
+      'profiles?select=id,email,full_name,created_at,avatar_url&programa=eq.intensivo&order=created_at.desc,id',
+    ),
+    onceDiezDentro(base, cab),
+  ])
+  // los de 11.10K que han entrado, mezclados por fecha con el resto
+  const perfiles =
+    delIntensivo && deOnceDiez
+      ? [...delIntensivo, ...deOnceDiez].sort((a, b) => b.created_at.localeCompare(a.created_at))
+      : null
   if (!perfiles) return NextResponse.json({ error: 'no_disponible' }, { status: 503, headers: SIN_CACHE })
   if (!perfiles.length) return NextResponse.json({ modo: admin ? 'admin' : 'publico', salvajes: [] }, { headers: SIN_CACHE })
 
