@@ -41,7 +41,9 @@ const BONUS_INFO = [
 const VIDEOS = {
   bienvenida: 'https://wfhrdfgjglwgumpdspuf.supabase.co/storage/v1/object/public/wildmap/intensivo/videos/bienvenida-9a8c97f3563b5f5588fe911f.mp4', // 1080p, 7:50; el botón se activa al terminar
   clases: {},                       // '0-0': semana 1, clase 1 …
-  directos: {},                     // 0: grabación del Directo 1 …
+  directos: {                      // 0: grabación del Directo 1 …
+    0: 'https://youtu.be/Ml-hSaI-LX8', // Directo 1, 30 dic 2026 (Rubén)
+  },
   aura: {},                         // '2027-02-03': grabación de ese miércoles
   extras: {},                       // '0': Extra 1 · '0-2': Extra 1, clase 3
   retos: {                          // 'reto-paso': '0-identidad' = Reto 1, El Ritual Salvaje
