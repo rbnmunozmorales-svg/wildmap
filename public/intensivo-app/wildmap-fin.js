@@ -339,6 +339,30 @@
     }).observe(pan, { attributes: true, attributeFilter: ['class'] })
   }
 
+  // El panel de un directo en el camino trae el mismo hueco con un play de
+  // adorno (Dani, 31 dic 2026: «no funciona el play»). Si el directo ya tiene
+  // grabación (VIDEOS.directos), al tocar el hueco suena ahí mismo. Al cerrar
+  // el panel se quita el vídeo, para que no siga sonando.
+  if (typeof window.camAbrir === 'function') {
+    estilo.textContent += '.panel .vid.wm-dir{cursor:pointer}.panel .vid.wm-con-video{overflow:hidden}'
+    var camAbrirD = window.camAbrir
+    window.camAbrir = function (k, i) {
+      camAbrirD.apply(this, arguments)
+      if (k !== 'dir') return
+      var ref = (V.directos || {})[i], d = DIRECTOS[i]
+      if (!ref || !d || hoy() < new Date(d.f + 'T00:00')) return
+      var caja = document.querySelector('#panel-cont .vid')
+      if (!caja) return
+      caja.classList.add('wm-dir')
+      caja.onclick = function () { caja.onclick = null; ponVideo(caja, ref) }
+    }
+    var panD = document.getElementById('panel')
+    if (panD) new MutationObserver(function () {
+      if (panD.classList.contains('abierto')) return
+      Array.prototype.forEach.call(panD.querySelectorAll('iframe.wm-video'), function (f) { f.remove() })
+    }).observe(panD, { attributes: true, attributeFilter: ['class'] })
+  }
+
   // ---------- el formulario «antes de entrar» ----------
   // Si la persona se fue a mitad del formulario, la academia arranca ya en
   // él. Pero ese arranque ocurre antes de que cargue antes.js, así que aquí,
