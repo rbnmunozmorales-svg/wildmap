@@ -1584,7 +1584,7 @@ document.addEventListener('click', ev => {
   if (t.closest('.r1-volver') && vistaActual === 'reto'){ ev.preventDefault(); cerrarReto(); return; }
   const vi = t.closest('[data-vista]'); if (vi){ ev.preventDefault(); document.getElementById('lado').classList.remove('abierto'); mostrar(vi.dataset.vista); return; }
   const cu = t.closest('[data-curso]'); if (cu){ const [v,i]=cu.dataset.curso.split('-'); const ex=v==='extras'; const nom = ex ? EXTRAS_INFO[+i].t : BONUS_INFO[+i].t; const lec = ex ? null : BONUS_INFO[+i].lecciones;
-    if (cu.classList.contains('bloq')) { bloqueo(ex?'Extra':'Bonus', nom, ex?'2026-12-30':bonusAbre(+i)); return; }
+    if (cu.classList.contains('bloq')) { bloqueo(ex?'Extra':'Bonus', nom, ex?(EXTRAS_INFO[+i].abre||'2026-12-30'):bonusAbre(+i)); return; }
     abrirCurso(cu, v, +i); return; }
   const an = t.closest('[data-ancla]'); if (an){ if (vistaActual!=='camino') mostrar('camino'); document.getElementById('lado').classList.remove('abierto'); document.getElementById(an.dataset.ancla)?.scrollIntoView({behavior:'smooth'}); return; }
   const fa = t.closest('[data-fase]'); if (fa){ const i=+fa.dataset.fase; if(!abierta(i)){ bloqueo(`Semana ${i+1}`, NOMBRES[i], ABRE[i], `Con el ${DIRECTOS[i].n}.`); return;} faseElegida=i; claseElegida=null; if (fa.matches('#paradas .curso')) { abrirSemana(fa, i); return; } pintar(); mostrar('parada'); return; }

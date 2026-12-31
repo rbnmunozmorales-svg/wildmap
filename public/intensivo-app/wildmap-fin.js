@@ -511,6 +511,13 @@
       WM.guardar('is-ultima', u)
     } catch (e) {}
   }
+  // un extra o un bonus que aún no se ha abierto no se reabre por ser la última pantalla vista (Rubén, 31 dic 2026)
+  function detalleCerrado(d) {
+    try {
+      var a = d.v === 'extras' ? (EXTRAS_INFO[d.i] || {}).abre : d.v === 'bonus' ? bonusAbre(d.i) : null
+      return !!a && hoy() < new Date(a + 'T00:00')
+    } catch (e) { return false }
+  }
   try {
     var u = WM.leer('is-ultima') || {}
     if (document.getElementById('academia').classList.contains('activa')) {
@@ -518,7 +525,7 @@
         faseElegida = u.fase; claseElegida = u.clase; pintar(); mostrar0('parada')
       } else if (u.v === 'reto' && typeof u.reto === 'number' && RETOS[u.reto] && abierta(RETOS[u.reto].fase)) {
         retoDesde = 'retos'; abrirReto(u.reto)
-      } else if (u.v === 'detalle' && u.detalle && u.detalle.v) {
+      } else if (u.v === 'detalle' && u.detalle && u.detalle.v && !detalleCerrado(u.detalle)) {
         detalle = u.detalle; pintarDetalle(); mostrar0('detalle')
       }
     }

@@ -23,8 +23,8 @@ const RETOS = [
   {t:'La Puerta', img:'re4', s:'Vende con tus stories de Instagram y crea tu propio sistema de contenido.', fase:3, pide:'Pega el enlace de tu perfil de Instagram con tus stories publicadas.'}
 ];
 const EXTRAS_INFO = [
-  {t:'Crea tu Sistema de Ideas', img:'ex7', d:'Se acabó sentarte a grabar sin saber qué decir. Las ideas salen de tus clientes.'},
-  {t:'Haz que quieran escucharte', img:'ex6', d:'Tu contenido es bueno, pero se pierde en el primer segundo. Haz que se queden.'},
+  {t:'Crea tu Sistema de Ideas', img:'ex7', d:'Se acabó sentarte a grabar sin saber qué decir. Las ideas salen de tus clientes.', abre:'2027-01-04'},
+  {t:'Haz que quieran escucharte', img:'ex6', d:'Tu contenido es bueno, pero se pierde en el primer segundo. Haz que se queden.', abre:'2027-01-04'},
   {t:'Graba y Edita con IA', img:'ex4', d:'Graba bien a la primera, edita en CapCut o con IA y deja tus b-rolls listos para que la IA los use.', abre:'2027-01-04'}
 ];
 const BONUS_INFO = [
