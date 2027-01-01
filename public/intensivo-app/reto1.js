@@ -2,8 +2,7 @@
    LOS RETOS · una sola página para los 4
    El mapa de las 3 fases arriba y, debajo, el vídeo del paso que toca.
    Reto 1: 3 vídeos, cada uno con su cuestionario debajo.
-   Reto 2: formación y aplicación.
-   Retos 3 y 4: formación, aplicación y resultado.
+   Retos 2, 3 y 4: formación y aplicación.
    El reto 2 lleva en la aplicación el cuestionario de su historia (historia.js).
    ========================================================= */
 
@@ -86,20 +85,15 @@ const R1_FORMA = [
           {id:'marca',     fase:3, t:'Brand book', cues:'marca'}],
    ico:['r1-identidad','r1-marca-interna','r1-marca-externa'],
    fecha:() => R1_PARTIDA},
-  // reto 2: solo formación y aplicación (su historia en 3 contenidos); los ids partida y d0 no cambian
-  {fases:['Formación','Aplicación'],
-   pasos:[{id:'partida', fase:1, t:'Formación'},
-          {id:'d0',      fase:2, n:1, t:'Aplicación', cues:'historia'}],
-   ico:['r2-formacion','r2-aplicacion'],
-   fecha:id => id === 'partida' ? R1_PARTIDA : r1Mas(R1_PARTIDA, 1)},
+  (() => { const F = r1FormaBase(); F.pasos[1].cues = 'historia'; return F; })(),   // reto 2: su historia en 3 contenidos
   null, null
 ];
-function r1FormaBase(dias = 1){         // retos 3 y 4: formación, aplicación (explica todo lo que hay que publicar) y resultado
-  return {fases:['Formación','Aplicación','Resultado'],          // los ids de los pasos no cambian: el progreso guardado se mantiene
+function r1FormaBase(){                 // retos 2, 3 y 4: formación y aplicación (explica todo lo que hay que publicar)
+  return {fases:['Formación','Aplicación'],                     // los ids partida y d0 no cambian: el progreso guardado se mantiene
     pasos:[{id:'partida', fase:1, t:'Formación'},
-      ...Array.from({length:dias}, (_,i) => ({id:'d'+i, fase:2, n:i+1, t:'Aplicación'})),
-      {id:'espejo', fase:3, t:'Resultado'}],
-    fecha:id => id === 'partida' ? R1_PARTIDA : id === 'espejo' ? r1Mas(R1_PARTIDA, 8) : r1Mas(R1_PARTIDA, +id.slice(1) + 1)};
+           {id:'d0',      fase:2, n:1, t:'Aplicación'}],
+    ico:['r2-formacion','r2-aplicacion'],
+    fecha:id => id === 'partida' ? R1_PARTIDA : r1Mas(R1_PARTIDA, 1)};
 }
 
 let R1K = -1, R1_PARTIDA, R1_TRES, R1_PASOS, R1_FECHA, r1;
