@@ -547,7 +547,7 @@
     if (document.getElementById('academia').classList.contains('activa')) {
       if (u.v === 'parada' && typeof u.fase === 'number' && abierta(u.fase)) {
         faseElegida = u.fase; claseElegida = u.clase; pintar(); mostrar0('parada')
-      } else if (u.v === 'reto' && typeof u.reto === 'number' && RETOS[u.reto] && abierta(RETOS[u.reto].fase)) {
+      } else if (u.v === 'reto' && typeof u.reto === 'number' && RETOS[u.reto] && (typeof retoAb === 'function' ? retoAb(u.reto) : abierta(RETOS[u.reto].fase))) {
         retoDesde = 'retos'; abrirReto(u.reto)
       } else if (u.v === 'detalle' && u.detalle && u.detalle.v && !detalleCerrado(u.detalle)) {
         detalle = u.detalle; pintarDetalle(); mostrar0('detalle')

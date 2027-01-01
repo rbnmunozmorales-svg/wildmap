@@ -948,6 +948,9 @@ let faseElegida = null, claseElegida = null;
 
 function hoy(){ return new Date(document.getElementById('fecha').value); }
 const abierta = i => hoy() >= new Date(ABRE[i]+'T00:00');
+// retos cerrados a mano hasta que Rubén diga que se abren, aunque su semana ya esté abierta
+const RETO_CERRADO = [1];
+const retoAb = i => abierta(RETOS[i].fase) && !RETO_CERRADO.includes(i);
 const faseActual = () => { let a = 0; ABRE.forEach((_,i)=>{ if(abierta(i)) a=i; }); return a; };
 const vistasDe = i => FASES[i].items.filter((_,k)=>vistas[i+'-'+k]).length;
 
@@ -1458,7 +1461,7 @@ function pintarRetoN(i, editar){
 function pintarReto(){ pintarR1(); }
 
 function retoBloque(i){
-  const r = RETOS[i], ab = abierta(r.fase), hecho = retos[i];
+  const r = RETOS[i], ab = retoAb(i), hecho = retos[i];
   let pasos = '', estado = hecho ? 'Entregado' : ab ? 'Por hacer' : '';
   if (typeof r1EstadoPaso === 'function'){
     r1Usar(i);
@@ -1475,9 +1478,9 @@ function retoBloque(i){
 function pintarRetos(){
   const rh = retosHechos(), rt = RETOS.length;
   document.getElementById('aplic-retos').innerHTML = `<div class="aplic-txt"><span>Tu aplicación a 11.10K</span><b>${rh} de ${rt} retos entregados</b></div><div class="aplic-barra"><i style="width:${rh/rt*100}%"></i></div>`;
-  const actual = RETOS.findIndex((r,i)=>abierta(r.fase) && !retos[i]);
+  const actual = RETOS.findIndex((r,i)=>retoAb(i) && !retos[i]);
   document.getElementById('lista-retos').innerHTML = RETOS.map((r,i)=>{
-    const ab = abierta(r.fase), hecho = retos[i];
+    const ab = retoAb(i), hecho = retos[i];
     const acc = hecho ? '<span class="estado ok">Entregado ✓</span>' : ab ? '<span class="btn btn-gold btn-sm">Entregar</span>' : `<span class="estado bloq" aria-label="Bloqueado"></span>`;
     return `<button class="reto ${hecho?'hecho':''} ${ab?'':'cerrado'} ${i===actual?'actual':''}" data-reto="${i}">${hecho||i===actual?FILO:''}
       <div class="reto-mini ico-papel"><img class="ico-r" src="assets/cursos/${ICONOS[i].ico}" alt="">${ab||hecho?'':`<span class="reto-cand">${candado()}</span>`}</div>
@@ -1522,7 +1525,7 @@ function panelReto(i, editar){
 }
 const largo = iso => new Date(iso+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 function bloqueo(eti, tit, iso, nota=''){
-  panel(`<img class="blq-cand" src="assets/candado.webp" alt=""><span class="blq-eti">${eti}</span><h3>${tit}</h3><i class="blq-linea"></i><span class="blq-se">Se desbloquea el</span><span class="blq-fecha">${largo(iso)}</span>${nota?`<p class="blq-nota">${nota}</p>`:''}`, 'bloqueo');
+  panel(`<img class="blq-cand" src="assets/candado.webp" alt=""><span class="blq-eti">${eti}</span><h3>${tit}</h3><i class="blq-linea"></i>${iso ? `<span class="blq-se">Se desbloquea el</span><span class="blq-fecha">${largo(iso)}</span>` : `<span class="blq-se">Se desbloquea muy pronto</span>`}${nota?`<p class="blq-nota">${nota}</p>`:''}`, 'bloqueo');
 }
 // al terminar el último reto: la puerta de 11.10K se abre en un pop-up
 function aplicarPop(){
@@ -1568,7 +1571,7 @@ document.addEventListener('click', ev => {
   const ir = t.closest('[data-ir]'); if (ir){ ev.preventDefault(); ver(ir.dataset.ir); return; }
   if (t.closest('[data-cerrar]')){ document.getElementById('panel').classList.remove('abierto'); return; }
   const rb = t.closest('[data-reto]'); if (rb){ retoDesde = 'retos'; const i=+rb.dataset.reto, r=RETOS[i];
-    if(!abierta(r.fase)){ bloqueo(`Semana ${r.fase+1} · Reto`, r.t, ABRE[r.fase], `Con el ${DIRECTOS[r.fase].n}.`); return; }
+    if(!retoAb(i)){ const a = RETO_CERRADO.includes(i); bloqueo(`Semana ${r.fase+1} · Reto`, r.t, a ? null : ABRE[r.fase], a ? 'Te avisaremos en cuanto se abra.' : `Con el ${DIRECTOS[r.fase].n}.`); return; }
     abrirRetoVuelo(rb, i); return; }
   const en = t.closest('[data-entregar]'); if (en){ const i=+en.dataset.entregar; const v=document.getElementById('r'+i).value.trim(); if(!v){ document.getElementById('r'+i).focus(); return; } retos[i]=v; guardarRetos(); pintar(); if (vistaActual !== 'reto') panelReto(i); return; }
   const re = t.closest('[data-reeditar]'); if (re){ const i=+re.dataset.reeditar; if (vistaActual === 'reto') pintarRetoN(i, true); else panelReto(i, true); return; }
