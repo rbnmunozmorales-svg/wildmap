@@ -292,7 +292,7 @@
 @media (prefers-reduced-motion:reduce){.cq,.cq-cuerpo{animation:none!important;transition:none!important}}
 
 /* el botón del cuestionario: cristal oscuro, filo de oro y un brillo que lo recorre */
-.cqb{position:relative;display:flex;align-items:center;gap:20px;width:100%;margin-top:clamp(36px,6vh,56px);padding:18px 18px 18px 22px;border-radius:22px;text-align:left;cursor:pointer;overflow:hidden;isolation:isolate;
+.cqb{position:relative;display:flex;align-items:center;gap:20px;width:100%;margin-top:clamp(36px,6vh,56px);padding:18px 18px 18px 22px;border-radius:10px;text-align:left;cursor:pointer;overflow:hidden;isolation:isolate;
   background:radial-gradient(120% 140% at 0% 0%,rgba(249,203,133,.10),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
   box-shadow:0 30px 70px -40px rgba(0,0,0,.95),0 0 80px -40px rgba(249,203,133,.35);
   animation:r1Entra 1.6s .75s cubic-bezier(.16,1,.3,1) both;transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s ease}
@@ -317,7 +317,7 @@
 .cqb:hover .cqb-ir{transform:translateX(4px)}
 .cqb.sale{opacity:0;filter:blur(10px);transform:translateY(-8px) scale(.985);transition:opacity .5s cubic-bezier(.4,0,.2,1),filter .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1);pointer-events:none}
 @media (max-width:860px){
-  .cqb{gap:14px;padding:16px 14px 16px 16px;border-radius:18px}
+  .cqb{gap:14px;padding:16px 14px 16px 16px;border-radius:10px}
   .cqb-ico{width:48px;height:48px}
   .cqb-ir{width:40px;height:40px}
   .cqb-txt small{letter-spacing:.16em;font-size:9px;white-space:nowrap}
@@ -709,7 +709,7 @@ body.pg-abierto{overflow:hidden}
 /* reto 2 · los 7 días de la aplicación */
 .r2-regla{max-width:560px;margin:26px auto 0;font-size:13.5px;line-height:1.55;color:#a49d8e}
 .r2-dias{max-width:640px;margin:22px auto 0;display:flex;flex-direction:column;gap:10px;text-align:left}
-.r2-dia{border-radius:16px;background:linear-gradient(180deg,#151417,#0e0e10);box-shadow:0 0 0 1px rgba(249,203,133,.14);overflow:hidden;transition:box-shadow .4s}
+.r2-dia{border-radius:10px;background:linear-gradient(180deg,#151417,#0e0e10);box-shadow:0 0 0 1px rgba(249,203,133,.14);overflow:hidden;transition:box-shadow .4s}
 .r2-dia.abierto{box-shadow:0 0 0 1px rgba(249,203,133,.42),0 20px 40px -26px rgba(249,203,133,.35)}
 .r2-dia-cab{width:100%;display:flex;align-items:center;gap:16px;padding:16px 18px;background:none;cursor:pointer;text-align:left;color:#fff}
 .r2-dia-n{flex-shrink:0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;color:#d9b768;box-shadow:0 0 0 1px rgba(249,203,133,.35) inset}

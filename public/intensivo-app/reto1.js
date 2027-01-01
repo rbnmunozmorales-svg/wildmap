@@ -81,11 +81,11 @@ const CUESTIONARIOS = {
 // reto 2 · la aplicación no lleva vídeo: 7 días, cada uno con lo que hay que hacer (propuesta-reto-2-la-voz)
 const R2_DIAS = [
   {t:'Educa tu Instagram y profesionaliza tu perfil', pasos:[
-    ['Limpia a quién sigues','Deja de seguir todas las cuentas que no te aportan. Y las que vas a seguir pero cuyas historias no te aportan, silencia sus historias.'],
-    ['Tu foto','Una foto que represente tu marca, en la que salgas tú transmitiendo buena energía. Con la cara visible y buena luz.'],
-    ['Tu nombre y tu nombre de usuario','En nombre, pon tu nombre / y una palabra clave. En nombre de usuario, tu nombre o el de tu proyecto. Por ejemplo, en nombre: <b>Rubén Salvaje / Vive de tu conocimiento</b>. En nombre de usuario: <b>emprendimientosalvaje</b>.'],
-    ['Tu descripción','Un ejemplo: en la primera línea, cómo ayudas a las personas. En la segunda, una línea de credibilidad. En la tercera, una llamada a la acción. Es solo un ejemplo: piensa bien cómo contar lo que haces para que quien llegue a tu perfil se quiera quedar.'],
-    ['Pasa tu cuenta a profesional','Entra en tu perfil y toca las tres rayitas de arriba a la derecha. Ve a <b>Tipo de cuenta y herramientas</b> y, arriba, en <b>Tipo de cuenta</b>, elige <b>profesional</b>.']]},
+    ['Deja de seguir todas las cuentas que no te aportan','Y silencia las historias de las cuentas que vas a seguir pero que no te aporta ver.'],
+    ['Crea una foto que represente tu marca','Una foto en la que salgas tú, transmitiendo buena energía. Con la cara visible y buena luz.'],
+    ['Nombre y nombre de usuario','<b>Nombre:</b> pon tu nombre / más palabra clave.<br><b>Nombre de usuario:</b> tu nombre o el nombre de tu proyecto.<br>Por ejemplo, en nombre: <b>Rubén Salvaje / Vive de tu conocimiento</b>. En nombre de usuario: <b>Emprendimiento Salvaje</b>.'],
+    ['Describe tu perfil','Un ejemplo: en la primera línea, cómo ayudas a las personas. En la segunda, una línea de credibilidad. En la tercera, una llamada a la acción. Pero esto es solo un ejemplo: piensa bien cómo transmitir lo que haces para que la persona que llegue se quiera quedar.'],
+    ['Pon los ajustes de tu Instagram de manera correcta','Haz clic en tu perfil. Después, arriba a la derecha, en las 3 rayitas. Luego ve a <b>Tipo de cuenta y herramientas</b> y arriba, en <b>Tipo de cuenta</b>, selecciona <b>Profesional</b>.']]},
   {t:'El vídeo de tu historia', txt:'Graba tu historia con una de las plantillas. Publícalo y fíjalo en tu perfil.',
    lista:['Abajo tienes el cuestionario de tu historia: con tus respuestas te escribimos el guion','Si no sabes editar, mira antes el Extra 3']},
   {t:'De qué va tu perfil', txt:'Un vídeo que cuente a quién ayudas y qué va a encontrar quien te siga. Publícalo y fíjalo.'},
