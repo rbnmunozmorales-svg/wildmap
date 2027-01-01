@@ -78,6 +78,30 @@ const CUESTIONARIOS = {
     '¿Qué aprendiste y a quién quieres ayudar con ello?'
   ]}
 };
+// reto 2 · la aplicación no lleva vídeo: 7 días, cada uno con lo que hay que hacer (propuesta-reto-2-la-voz)
+const R2_DIAS = [
+  {t:'Perfil y limpieza', txt:'Pon tu foto, tu nombre y tu descripción nuevos. Deja de seguir las cuentas que no te aportan y sigue a referentes de tu nicho.',
+   lista:['Cara visible y con buena luz','Un nombre que diga lo que haces','Descripción en 3 líneas: a quién ayudas y qué consigue, una prueba y qué tiene que hacer','Tu enlace']},
+  {t:'El vídeo de tu historia', txt:'Graba tu historia con una de las plantillas. Publícalo y fíjalo en tu perfil.',
+   lista:['Abajo tienes el cuestionario de tu historia: con tus respuestas te escribimos el guion','Si no sabes editar, mira antes el Extra 3']},
+  {t:'De qué va tu perfil', txt:'Un vídeo que cuente a quién ayudas y qué va a encontrar quien te siga. Publícalo y fíjalo.'},
+  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
+  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
+  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
+  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true}
+];
+function r2DiasHTML(){
+  const D = r1.dias = r1.dias || {}, abre = r1.diaAbre || (R2_DIAS.findIndex((d,i) => !D[i+1]) + 1 || 1);
+  return `<p class="r2-regla">Hecho mejor que perfecto. Con el móvil, luz de ventana, menos de 60 segundos y subtítulos.</p>
+  <div class="r2-dias">${R2_DIAS.map((d,i) => { const n = i+1, ok = !!D[n];
+    return `<div class="r2-dia ${ok?'hecho':''} ${abre===n?'abierto':''}">
+      <button class="r2-dia-cab" data-r1="dia-abre" data-v="${n}"><span class="r2-dia-n">${ok ? R1_OK : n}</span><span class="r2-dia-t"><small>Día ${n}</small>${d.t}</span><i class="r2-flecha"></i></button>
+      <div class="r2-dia-cuerpo"><p>${d.txt}</p>${d.lista ? `<ul>${d.lista.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.pendiente ? '<p class="r2-pronto">La idea de este día estará aquí muy pronto.</p>' : ''}
+        <button class="r2-dia-ok" data-r1="dia-ok" data-v="${n}">${ok ? `${R1_OK} Hecho` : 'Marcar como hecho'}</button></div>
+    </div>`; }).join('')}</div>`;
+}
+function r2DiaPinta(){ const c = document.getElementById('r2-hueco'); if (c) c.innerHTML = r2DiasHTML(); }
+
 const R1_FORMA = [
   {fases:['El Ritual Salvaje','Fundamentos de marca','Brand book'],
    pasos:[{id:'identidad', fase:1, t:'El Ritual Salvaje'},
@@ -238,12 +262,12 @@ function r1Escena(){
   const dias = varios ? `<div class="r1-dias7">${P.map(x => `<i class="${r1EstadoPaso(x.id)} ${x.id===p.id?'act':''}"></i>`).join('')}</div>` : '';
   return `<section class="r1-esc" id="r1-esc">
     <span class="r1-esc-eti">${eti}</span><h2>${p.t}</h2>${dias}
-    <button class="r1-player ${visto?'visto':''}" data-r1="play">
+    ${R1K === 1 && p.id === 'd0' ? `<div id="r2-hueco">${r2DiasHTML()}</div>` : `<button class="r1-player ${visto?'visto':''}" data-r1="play">
       <span class="r1-poster" style="background-image:url(assets/cursos/${RETOS[R1K].img}-blanco.webp?v=2)"></span>
       <span class="r1-play"><svg width="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#1a1200"/></svg></span>
       <span class="r1-pchip">${visto ? 'Ver de nuevo' : 'Vista previa · aquí irá el vídeo'}</span>
       <span class="r1-pbar"><i></i></span>
-    </button>
+    </button>`}
     <div id="cq-hueco">${p.id === 'identidad' && typeof ritHTML === 'function' ? ritHTML() : p.cues ? (r1.qabre[p.id] ? cqHTML(p.id) : cqBoton(p.id)) : ''}</div>
     
     <div class="r1-esc-pie">${r1Pie(p.id, visto, hecho)}</div>
@@ -624,6 +648,9 @@ document.addEventListener('click', ev => {
   r1Usar(retoAbierto);
   const a = b.dataset.r1, T = RETOS[R1K].t;
   if (a === 'play') return r1Reproducir(b);
+  if (a === 'dia-abre'){ const n = +b.dataset.v; r1.diaAbre = r1.diaAbre === n ? -1 : n; r1g(); return r2DiaPinta(); }
+  if (a === 'dia-ok'){ const n = +b.dataset.v; r1.dias = r1.dias || {}; r1.dias[n] = !r1.dias[n];
+    if (r1.dias[n]) r1.diaAbre = (R2_DIAS.findIndex((d,i) => !r1.dias[i+1]) + 1) || -1; r1g(); return r2DiaPinta(); }
   if (a === 'hecho') return r1Completar(b.dataset.v);
   if (a === 'sigue') return r1Seguir();
   if (a === 'q-abre') return cqAbrir(b.dataset.q || r1Abierto);
