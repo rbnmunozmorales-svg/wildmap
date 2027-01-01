@@ -107,7 +107,10 @@ function r2DiasHTML(){
         <button class="btn btn-sm ${ok?'btn-gold':''} r2-dia-ok" data-r1="dia-ok" data-v="${n}">${ok ? `${R1_OK} Hecho` : 'Marcar como hecho'}</button></div>
     </div>`; }).join('')}</div>`;
 }
-function r2DiaPinta(){ const c = document.getElementById('r2-hueco'); if (c) c.innerHTML = r2DiasHTML(); }
+function r2DiaPinta(){ const c = document.getElementById('r2-hueco'); if (c) c.innerHTML = r2DiasHTML(); if (R2_CUES_OCULTO) r1PintaPie('d0'); }
+// cuestionario «Convierte tu historia en 3 contenidos»: oculto por ahora (poner false para volver a encenderlo)
+const R2_CUES_OCULTO = true;
+const cqOculto = p => R2_CUES_OCULTO && R1K === 1 && p.id === 'd0';
 
 const R1_FORMA = [
   {fases:['El Ritual Salvaje','Fundamentos de marca','Brand book'],
@@ -276,7 +279,7 @@ function r1Escena(){
       <span class="r1-pchip">${visto ? 'Ver de nuevo' : 'Vista previa · aquí irá el vídeo'}</span>
       <span class="r1-pbar"><i></i></span>
     </button>`}
-    <div id="cq-hueco">${p.id === 'identidad' && typeof ritHTML === 'function' ? ritHTML() : p.cues ? (r1.qabre[p.id] ? cqHTML(p.id) : cqBoton(p.id)) : ''}</div>
+    <div id="cq-hueco">${p.id === 'identidad' && typeof ritHTML === 'function' ? ritHTML() : p.cues && !cqOculto(p) ? (r1.qabre[p.id] ? cqHTML(p.id) : cqBoton(p.id)) : ''}</div>
     
     <div class="r1-esc-pie">${r1Pie(p.id, visto, hecho)}</div>
   </section>`;
@@ -284,6 +287,10 @@ function r1Escena(){
 function r1Pie(id, visto, hecho){
   const p = r1Paso(id);
   if (id === 'identidad' && typeof ritPie === 'function') return ritPie();
+  if (cqOculto(p)){                       // sin cuestionario: se termina al marcar hechos los 7 días
+    if (hecho) return `<span class="r1-esc-ok">${R1_OK} Completado</span>`;
+    return R2_DIAS.every((d,i) => r1.dias && r1.dias[i+1]) ? `<button class="btn btn-gold r1-sigue" data-r1="hecho" data-v="${id}">${r1EsElUltimo(id) ? 'Terminar reto' : 'Continuar reto'}</button>` : '';
+  }
   // con cuestionario: «Continuar» solo aparece con el cuestionario abierto y terminado
   if (p.cues) return r1.qhecho[id] && r1.qabre[id] ? `${cqDe(id).efecto === 'esencia' ? `<p class="mk-promesa"><span>Lo que viene</span>Al terminar el reto recibirás tu brand book completo, tu marca entera en un solo documento.</p>` : ''}<button class="btn btn-gold r1-sigue" data-r1="sigue">${r1EsElUltimo(id) ? 'Terminar reto' : 'Continuar reto'}</button>` : '';
   if (hecho) return `<span class="r1-esc-ok">${R1_OK} Completado</span>`;
