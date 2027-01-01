@@ -62,6 +62,10 @@ const VIDEOS = {
 };
 // Descargas bajo el vídeo de un extra o un bonus (misma clave que VIDEOS).
 const DESCARGAS = {
+  extras: {
+    0: { url: 'assets/descargas/20-ideas-de-contenido-7956bae9e1208f2702c0.pdf', nombre: '20 ideas de contenido - Intensivo Salvaje.pdf', texto: 'Descargar ideas' },
+    1: { url: 'assets/descargas/20-ganchos-2c9bd07249d19d67fafc.pdf', nombre: '20 ganchos - Intensivo Salvaje.pdf', texto: 'Descargar ganchos' },
+  },
   bonus: {
     0: { url: 'assets/descargas/raiz-cuadrada-de-tu-historia-da72845da69342a268f8.pdf', nombre: 'La raiz cuadrada de tu historia - Intensivo Salvaje.pdf', texto: 'Descargar plantilla' },
     2: { url: 'assets/descargas/iman-de-clientes-8364065d3221a92195e9.pdf', nombre: 'Iman de clientes - Intensivo Salvaje.pdf', texto: 'Descargar la plantilla', nota: 'PDF · 14 páginas' },
