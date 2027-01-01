@@ -88,7 +88,7 @@ const R2_DIAS = [
     ['Pon los ajustes de tu Instagram de manera correcta','Haz clic en tu perfil. Después, arriba a la derecha, en las 3 rayitas. Luego ve a <b>Tipo de cuenta y herramientas</b> y arriba, en <b>Tipo de cuenta</b>, selecciona <b>Profesional</b>.']]},
   {t:'El vídeo Fijado de tu historia', txt:'Cuenta tu historia con una de las plantillas. Publícalo y fíjalo en tu perfil.',
    lista:['Mira el Bonus 1 para dominar tu StorySelling','Usa una estructura simple como las que te dejo aquí abajo','Si no sabes editar, mira antes el Extra 3'],
-   descarga:{url:'assets/descargas/3-estructuras-storytelling-b6ac91b50423890d320c.pdf', nombre:'3 estructuras de storytelling - Intensivo Salvaje.pdf', texto:'Descargar estructuras'}},
+   descarga:{url:'assets/descargas/3-estructuras-storytelling-ee02b7ff441dbc81ee46.pdf', nombre:'3 estructuras de storytelling - Intensivo Salvaje.pdf', texto:'Descargar estructuras'}},
   {t:'De qué va tu perfil', txt:'Un vídeo que cuente a quién ayudas y qué va a encontrar quien te siga. Publícalo y fíjalo.'},
   {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
   {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
