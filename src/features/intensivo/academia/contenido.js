@@ -48,6 +48,7 @@ const VIDEOS = {
   extras: {},                       // '0': Extra 1 · '0-2': Extra 1, clase 3
   retos: {                          // 'reto-paso': '0-identidad' = Reto 1, El Ritual Salvaje
     '0-identidad': 'https://youtu.be/NNuW91sqQVE',
+    '1-partida': 'https://wfhrdfgjglwgumpdspuf.supabase.co/storage/v1/object/public/wildmap/intensivo/videos/reto2-formacion-ee817f65704839c9442321fb.mp4', // Reto 2 · Formación (Rubén, 1 ene 2027)
   },
   bonus: {                          // '2-0': Bonus 3, clase 1 · '2': todo el Bonus 3
     // Imán de clientes: la grabación de la formación del 22 dic (YouTube,

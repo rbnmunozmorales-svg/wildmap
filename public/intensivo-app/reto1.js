@@ -161,7 +161,8 @@ function r1EstadoPaso(id){
   if (r1Hecho(id)) return 'hecho';
   const k = R1_PASOS.findIndex(p => p.id === id);
   const antes = k === 0 || r1Hecho(R1_PASOS[k-1].id) || (R1_PASOS[k-1].id === 'identidad' && typeof ritDesierto === 'function' && ritDesierto());
-  return antes && r1Hoy() >= r1Fecha(id) ? 'abierto' : 'cerrado';
+  const todo = typeof TODO_ABIERTO !== 'undefined' && TODO_ABIERTO;    // el admin: todos los pasos abiertos
+  return todo || (antes && r1Hoy() >= r1Fecha(id)) ? 'abierto' : 'cerrado';
 }
 function r1EstadoFase(f){
   const P = r1DeFase(f);

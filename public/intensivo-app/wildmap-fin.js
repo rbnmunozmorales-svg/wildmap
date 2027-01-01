@@ -538,6 +538,8 @@
   // un extra o un bonus que aún no se ha abierto no se reabre por ser la última pantalla vista (Rubén, 31 dic 2026)
   function detalleCerrado(d) {
     try {
+      if (typeof TODO_ABIERTO !== 'undefined' && TODO_ABIERTO) return false
+      if ((d.v === 'extras' || d.v === 'bonus') && typeof cursoAMano === 'function' && cursoAMano(d.v === 'extras', d.i)) return true
       var a = d.v === 'extras' ? (EXTRAS_INFO[d.i] || {}).abre : d.v === 'bonus' ? bonusAbre(d.i) : null
       return !!a && hoy() < new Date(a + 'T00:00')
     } catch (e) { return false }

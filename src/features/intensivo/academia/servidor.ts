@@ -73,6 +73,7 @@ export interface DatosAcademia {
 }
 
 const PUEDE_APLICAR = 'const puedeAplicar = () => retosHechos() === RETOS.length;'
+const TODO_CERRADO = 'const TODO_ABIERTO = false;'
 
 export async function htmlAcademia(datos: DatosAcademia): Promise<string> {
   const { plantilla } = await piezas()
@@ -82,5 +83,9 @@ export async function htmlAcademia(datos: DatosAcademia): Promise<string> {
   // plaza» sin esperar a los 4 retos. Solo cambia lo que se pinta: su
   // progreso guardado sigue como está. Si la línea cambia en el simulador,
   // no pasa nada: se queda como para todos.
-  return datos.admin ? html.replace(PUEDE_APLICAR, 'const puedeAplicar = () => true;') : html
+  // Y sin nada bloqueado (1 ene 2027): ni semanas, ni retos, ni extras,
+  // ni bonus, ni fechas. Para los salvajes manda lo que se abre a mano.
+  return datos.admin
+    ? html.replace(PUEDE_APLICAR, 'const puedeAplicar = () => true;').replace(TODO_CERRADO, 'const TODO_ABIERTO = true;')
+    : html
 }

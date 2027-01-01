@@ -947,10 +947,18 @@ const guardar = () => { try { localStorage.setItem('is-vistas', JSON.stringify(v
 let faseElegida = null, claseElegida = null;
 
 function hoy(){ return new Date(document.getElementById('fecha').value); }
-const abierta = i => hoy() >= new Date(ABRE[i]+'T00:00');
-// retos cerrados a mano hasta que Rubén diga que se abren, aunque su semana ya esté abierta
-const RETO_CERRADO = [1];
-const retoAb = i => abierta(RETOS[i].fase) && !RETO_CERRADO.includes(i);
+// LO ABIERTO, A MANO (Rubén lo abre semana a semana): además de llegar su fecha,
+// la semana tiene que ser como mucho SEMANA_ABIERTA (0 = solo la semana 1, su directo y su reto),
+// los extras solo con EXTRAS_ABIERTOS y los bonus solo los de BONUS_ABIERTOS (2 = el bonus 3).
+// El admin lo ve todo abierto, sin fechas: el servidor cambia TODO_ABIERTO a true.
+const TODO_ABIERTO = false;
+const SEMANA_ABIERTA = 0;
+const EXTRAS_ABIERTOS = false;
+const BONUS_ABIERTOS = [2];
+const aMano = i => !TODO_ABIERTO && i > SEMANA_ABIERTA;          // semana cerrada hasta que Rubén la abra
+const cursoAMano = (ex, i) => !TODO_ABIERTO && (ex ? !EXTRAS_ABIERTOS : !BONUS_ABIERTOS.includes(i));
+const abierta = i => TODO_ABIERTO || (!aMano(i) && hoy() >= new Date(ABRE[i]+'T00:00'));
+const retoAb = i => abierta(RETOS[i].fase);
 const faseActual = () => { let a = 0; ABRE.forEach((_,i)=>{ if(abierta(i)) a=i; }); return a; };
 const vistasDe = i => FASES[i].items.filter((_,k)=>vistas[i+'-'+k]).length;
 
@@ -1048,7 +1056,7 @@ function pintarCursos(v){
     ? EXTRAS_INFO.map(x=>({...x, abre:x.abre || '2026-12-30'}))
     : BONUS_INFO.map((b,i)=>({...b, abre:bonusAbre(i)}));
   document.getElementById('rejilla').innerHTML = lista.map((c,i)=>{
-    const ok = !c.abre || hoy() >= new Date(c.abre+'T00:00');
+    const ok = TODO_ABIERTO || (!cursoAMano(ex, i) && (!c.abre || hoy() >= new Date(c.abre+'T00:00')));
     const n = String(i+1).padStart(2,'0');
     const term = terminados[v+'-'+i];
     return `<button class="curso ${ex?'':'es-bonus'} ${c.premium?'premium':''} ${ok?'':'bloq'} ${term?'terminado':''}" data-curso="${v}-${i}">
@@ -1571,7 +1579,7 @@ document.addEventListener('click', ev => {
   const ir = t.closest('[data-ir]'); if (ir){ ev.preventDefault(); ver(ir.dataset.ir); return; }
   if (t.closest('[data-cerrar]')){ document.getElementById('panel').classList.remove('abierto'); return; }
   const rb = t.closest('[data-reto]'); if (rb){ retoDesde = 'retos'; const i=+rb.dataset.reto, r=RETOS[i];
-    if(!retoAb(i)){ const a = RETO_CERRADO.includes(i); bloqueo(`Semana ${r.fase+1} · Reto`, r.t, a ? null : ABRE[r.fase], a ? 'Te avisaremos en cuanto se abra.' : `Con el ${DIRECTOS[r.fase].n}.`); return; }
+    if(!retoAb(i)){ const a = aMano(r.fase); bloqueo(`Semana ${r.fase+1} · Reto`, r.t, a ? null : ABRE[r.fase], a ? 'Te avisaremos en cuanto se abra.' : `Con el ${DIRECTOS[r.fase].n}.`); return; }
     abrirRetoVuelo(rb, i); return; }
   const en = t.closest('[data-entregar]'); if (en){ const i=+en.dataset.entregar; const v=document.getElementById('r'+i).value.trim(); if(!v){ document.getElementById('r'+i).focus(); return; } retos[i]=v; guardarRetos(); pintar(); if (vistaActual !== 'reto') panelReto(i); return; }
   const re = t.closest('[data-reeditar]'); if (re){ const i=+re.dataset.reeditar; if (vistaActual === 'reto') pintarRetoN(i, true); else panelReto(i, true); return; }
@@ -1587,10 +1595,10 @@ document.addEventListener('click', ev => {
   if (t.closest('.r1-volver') && vistaActual === 'reto'){ ev.preventDefault(); cerrarReto(); return; }
   const vi = t.closest('[data-vista]'); if (vi){ ev.preventDefault(); document.getElementById('lado').classList.remove('abierto'); mostrar(vi.dataset.vista); return; }
   const cu = t.closest('[data-curso]'); if (cu){ const [v,i]=cu.dataset.curso.split('-'); const ex=v==='extras'; const nom = ex ? EXTRAS_INFO[+i].t : BONUS_INFO[+i].t; const lec = ex ? null : BONUS_INFO[+i].lecciones;
-    if (cu.classList.contains('bloq')) { bloqueo(ex?'Extra':'Bonus', nom, ex?(EXTRAS_INFO[+i].abre||'2026-12-30'):bonusAbre(+i)); return; }
+    if (cu.classList.contains('bloq')) { bloqueo(ex?'Extra':'Bonus', nom, cursoAMano(ex, +i) ? null : ex?(EXTRAS_INFO[+i].abre||'2026-12-30'):bonusAbre(+i), cursoAMano(ex, +i) ? 'Te avisaremos en cuanto se abra.' : ''); return; }
     abrirCurso(cu, v, +i); return; }
   const an = t.closest('[data-ancla]'); if (an){ if (vistaActual!=='camino') mostrar('camino'); document.getElementById('lado').classList.remove('abierto'); document.getElementById(an.dataset.ancla)?.scrollIntoView({behavior:'smooth'}); return; }
-  const fa = t.closest('[data-fase]'); if (fa){ const i=+fa.dataset.fase; if(!abierta(i)){ bloqueo(`Semana ${i+1}`, NOMBRES[i], ABRE[i], `Con el ${DIRECTOS[i].n}.`); return;} faseElegida=i; claseElegida=null; if (fa.matches('#paradas .curso')) { abrirSemana(fa, i); return; } pintar(); mostrar('parada'); return; }
+  const fa = t.closest('[data-fase]'); if (fa){ const i=+fa.dataset.fase; if(!abierta(i)){ bloqueo(`Semana ${i+1}`, NOMBRES[i], aMano(i) ? null : ABRE[i], aMano(i) ? 'Te avisaremos en cuanto se abra.' : `Con el ${DIRECTOS[i].n}.`); return;} faseElegida=i; claseElegida=null; if (fa.matches('#paradas .curso')) { abrirSemana(fa, i); return; } pintar(); mostrar('parada'); return; }
   const cl = t.closest('[data-clase]'); if (cl){ const [i,j]=cl.dataset.clase.split('-').map(Number); faseElegida=i; claseElegida=j; pintar(); if(vistaActual!=='parada') mostrar('parada'); else document.querySelector('.repro').scrollIntoView({behavior:'smooth',block:'start'}); return; }
   const dt = t.closest('[data-det]'); if (dt){ detalle.k=+dt.dataset.det; pintarDetalle(); document.getElementById('vista-detalle').scrollIntoView({behavior:'smooth'}); return; }
   if (t.closest('[data-terminar]')){ const k = detalle.v+'-'+detalle.i; terminados[k] = !terminados[k]; guardarTerm(); pintarTerm(); return; }

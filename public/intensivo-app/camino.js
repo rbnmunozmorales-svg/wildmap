@@ -35,8 +35,9 @@ function camCuenta(iso){
   const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
   return d ? `${d} d · ${h} h` : h ? `${h} h · ${m} min` : `${m} min`;
 }
-const camCerrado = i => typeof RETO_CERRADO !== 'undefined' && RETO_CERRADO.includes(i);   // reto cerrado a mano, sin fecha
-const camAbre = p => p.k === 'dir' ? DIRECTOS[p.i].f : p.k === 'reto' ? (camCerrado(p.i) ? null : ABRE[p.i]) : null;
+const camCerrado = i => typeof aMano === 'function' && aMano(i);           // semana cerrada a mano (Rubén la abre): sin fecha
+const camTodo = () => typeof TODO_ABIERTO !== 'undefined' && TODO_ABIERTO;     // el admin: todo abierto
+const camAbre = p => p.k === 'bien' || camCerrado(p.i) ? null : p.k === 'dir' ? DIRECTOS[p.i].f : p.k === 'reto' ? ABRE[p.i] : null;
 const camClave = p => p.k + (p.i ?? '');
 
 // las fases de un reto, leídas de su progreso guardado (sin cambiar el reto que está abierto)
@@ -55,8 +56,8 @@ function camFases(i){
 function camPasos(){
   const h = hoy(), L = [{k:'bien', hecho: !!vistas['0-0'], abierto: true}];
   DIRECTOS.forEach((d, i) => {
-    L.push({k:'dir', i, hecho: !!camDV[i], abierto: h >= new Date(d.f + 'T00:00')});
-    L.push({k:'reto', i, hecho: !!retos[i], abierto: abierta(i) && !camCerrado(i)});
+    L.push({k:'dir', i, hecho: !!camDV[i], abierto: camTodo() || (!camCerrado(i) && h >= new Date(d.f + 'T00:00'))});
+    L.push({k:'reto', i, hecho: !!retos[i], abierto: abierta(i)});
   });
   return L;
 }
@@ -97,7 +98,7 @@ function camSiguiente(P){
     const prox = P.find(p => !p.hecho);
     if (!prox) return `<section class="cm-sig fin"><img src="assets/trofeo.webp" alt=""><div class="t"><small>Camino completado</small><h2>Los ${RETOS.length} retos entregados</h2><p>Tu siguiente escalón es 11.10K</p></div><button class="btn btn-gold" data-aplicar>Solicitar mi plaza</button></section>`;
     const f = prox.k === 'dir' ? DIRECTOS[prox.i].f : ABRE[prox.i];
-    if (prox.k === 'reto' && camCerrado(prox.i)) return `<section class="cm-sig espera"><img src="assets/candado.webp" alt=""><div class="t"><small>Todo al día</small><h2>Reto ${RETOS[prox.i].t}</h2><p>Se abre muy pronto. Te avisaremos.</p></div></section>`;
+    if (camCerrado(prox.i)) return `<section class="cm-sig espera"><img src="assets/candado.webp" alt=""><div class="t"><small>Todo al día</small><h2>${prox.k === 'dir' ? 'Directo · ' + NOMBRES[prox.i] : 'Reto ' + RETOS[prox.i].t}</h2><p>Se abre muy pronto. Te avisaremos.</p></div></section>`;
     if (prox.k === 'dir') return `<section class="cm-sig espera dir"><img src="assets/candado.webp" alt=""><div class="t"><small>Próximo directo</small><h2>${NOMBRES[prox.i]}</h2><p>${capital(largo(f))}</p></div>${camReloj(f)}</section>`;
     return `<section class="cm-sig espera"><img src="assets/candado.webp" alt=""><div class="t"><small>Todo al día</small><h2>${prox.k === 'dir' ? 'Directo · ' + NOMBRES[prox.i] : 'Reto ' + RETOS[prox.i].t}</h2><p>Se abre en <b data-cuenta="${f}">${camCuenta(f)}</b> · ${largo(f)}</p></div></section>`;
   }
@@ -200,7 +201,8 @@ function camAbrir(k, i){
   }
   if (k === 'dir'){
     const d = DIRECTOS[i], h = hoy();
-    if (h < new Date(d.f + 'T00:00')) return bloqueo(`Directo ${i+1}`, NOMBRES[i], d.f, 'El enlace de Zoom llega por el grupo de WhatsApp el mismo día.');
+    if (camCerrado(i)) return bloqueo(`Directo ${i+1}`, NOMBRES[i], null, 'Te avisaremos en cuanto se abra.');
+    if (!camTodo() && h < new Date(d.f + 'T00:00')) return bloqueo(`Directo ${i+1}`, NOMBRES[i], d.f, 'El enlace de Zoom llega por el grupo de WhatsApp el mismo día.');
     const esHoy = r1Hoy() === d.f, v = !!camDV[i];
     panel(`<span class="eti">${d.n} · ${d.d}</span><h3>${NOMBRES[i]}</h3><div class="vid"><span><svg width="20" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="#F9CB85"/></svg></span></div>
       <p>${esHoy ? 'Hoy en directo. El enlace de Zoom llega por el grupo de WhatsApp.' : 'Grabación del directo.'}</p>
@@ -208,7 +210,7 @@ function camAbrir(k, i){
     return;
   }
   if (k === 'reto'){
-    if (!abierta(i) || camCerrado(i)) return bloqueo(`Reto ${i+1}`, RETOS[i].t, camCerrado(i) ? null : ABRE[i], camCerrado(i) ? 'Te avisaremos en cuanto se abra.' : `Se abre con el ${DIRECTOS[i].n}.`);
+    if (!abierta(i)) return bloqueo(`Reto ${i+1}`, RETOS[i].t, camCerrado(i) ? null : ABRE[i], camCerrado(i) ? 'Te avisaremos en cuanto se abra.' : `Se abre con el ${DIRECTOS[i].n}.`);
     retoDesde = 'camino'; abrirReto1(i);
   }
 }
