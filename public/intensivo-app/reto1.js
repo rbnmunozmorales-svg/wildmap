@@ -87,7 +87,8 @@ const R2_DIAS = [
     ['Describe tu perfil','Un ejemplo: en la primera línea, cómo ayudas a las personas. En la segunda, una línea de credibilidad. En la tercera, una llamada a la acción (como verás en el Bonus 3). Pero esto es solo un ejemplo: piensa bien cómo transmitir lo que haces de forma atractiva y disruptiva para que la persona que llegue se quiera quedar.'],
     ['Pon los ajustes de tu Instagram de manera correcta','Haz clic en tu perfil. Después, arriba a la derecha, en las 3 rayitas. Luego ve a <b>Tipo de cuenta y herramientas</b> y arriba, en <b>Tipo de cuenta</b>, selecciona <b>Profesional</b>.']]},
   {t:'El vídeo Fijado de tu historia', txt:'Cuenta tu historia con una de las plantillas. Publícalo y fíjalo en tu perfil.',
-   lista:['Mira el Bonus 1 para dominar tu StorySelling','Usa una estructura simple como las que te dejo aquí abajo','Si no sabes editar, mira antes el Extra 3']},
+   lista:['Mira el Bonus 1 para dominar tu StorySelling','Usa una estructura simple como las que te dejo aquí abajo','Si no sabes editar, mira antes el Extra 3'],
+   descarga:{url:'assets/descargas/3-estructuras-storytelling-b6ac91b50423890d320c.pdf', nombre:'3 estructuras de storytelling - Intensivo Salvaje.pdf', texto:'Descargar estructuras'}},
   {t:'De qué va tu perfil', txt:'Un vídeo que cuente a quién ayudas y qué va a encontrar quien te siga. Publícalo y fíjalo.'},
   {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
   {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
@@ -100,7 +101,7 @@ function r2DiasHTML(){
   <div class="r2-dias">${R2_DIAS.map((d,i) => { const n = i+1, ok = !!D[n];
     return `<div class="r2-dia ${ok?'hecho':''} ${abre===n?'abierto':''}">
       <button class="r2-dia-cab" data-r1="dia-abre" data-v="${n}"><span class="r2-dia-n">${ok ? R1_OK : n}</span><span class="r2-dia-t"><small>Día ${n}</small>${d.t}</span><i class="r2-flecha"></i></button>
-      <div class="r2-dia-cuerpo">${d.txt ? `<p>${d.txt}</p>` : ''}${d.pasos ? `<ol class="r2-pasos">${d.pasos.map(([t,x],k) => `<li><span>Paso ${k+1}</span><b>${t}</b><p>${x}</p></li>`).join('')}</ol>` : ''}${d.lista ? `<ul>${d.lista.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.pendiente ? '<p class="r2-pronto">La idea de este día estará aquí muy pronto.</p>' : ''}
+      <div class="r2-dia-cuerpo">${d.txt ? `<p>${d.txt}</p>` : ''}${d.pasos ? `<ol class="r2-pasos">${d.pasos.map(([t,x],k) => `<li><span>Paso ${k+1}</span><b>${t}</b><p>${x}</p></li>`).join('')}</ol>` : ''}${d.lista ? `<ul>${d.lista.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.descarga ? `<div class="r2-descarga"><a class="btn btn-gold" href="${d.descarga.url}" download="${d.descarga.nombre}"><svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>${d.descarga.texto}</a></div>` : ''}${d.pendiente ? '<p class="r2-pronto">La idea de este día estará aquí muy pronto.</p>' : ''}
         <button class="btn btn-sm ${ok?'btn-gold':''} r2-dia-ok" data-r1="dia-ok" data-v="${n}">${ok ? `${R1_OK} Hecho` : 'Marcar como hecho'}</button></div>
     </div>`; }).join('')}</div>`;
 }
