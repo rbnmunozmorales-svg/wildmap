@@ -89,11 +89,13 @@ const R2_DIAS = [
   {t:'El vídeo Fijado de tu historia', txt:'Cuenta tu historia con una de las plantillas. Publícalo y fíjalo en tu perfil.',
    lista:['Mira el Bonus 1 para dominar tu StorySelling','Usa una estructura simple como las que te dejo aquí abajo','Si no sabes editar, mira antes el Extra 3'],
    descarga:{url:'assets/descargas/3-estructuras-storytelling-ee02b7ff441dbc81ee46.pdf', nombre:'3 estructuras de storytelling - Intensivo Salvaje.pdf', texto:'Descargar estructuras'}},
-  {t:'De qué va tu perfil', txt:'Un vídeo que cuente a quién ayudas y qué va a encontrar quien te siga. Publícalo y fíjalo.'},
-  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
-  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
-  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true},
-  {t:'Vídeo con la idea del día', txt:'Publica un vídeo con la idea de hoy.', pendiente:true}
+  {t:'Prueba social o testimonios', txt:'Crea un vídeo o un carrusel que muestre casos de éxito: lo que tus clientes han conseguido gracias a trabajar contigo. Si no tienes casos de éxito, cuenta una victoria profesional aplicando la metodología o el conocimiento que ahora enseñas. Usa tu creatividad para mostrarlo al mundo de la mejor manera posible.'},
+  {t:'Reel que muestre tu servicio', txt:'Publica un vídeo que explique qué es exactamente lo que haces, de qué va tu formación. No expliques ni informes de lo que es: habla del problema que soluciona o del deseo que ayudas a conseguir.'},
+  {t:'Vídeo de las dos perspectivas', txt:'Usa la plantilla que tienes aquí abajo para contar al mundo partes de tu historia que conecten y te den autoridad.',
+   descarga:{pronto:true, texto:'Descargar plantilla'}},
+  {t:'Vídeo de valor (MOFU)', txt:'Publica un vídeo en el que expliques una solución a un problema concreto que tiene tu avatar.'},
+  {t:'Vídeo auténtico', txt:'Con lo que has aprendido de comunicación y de contenido de corto formato, crea un reel y publícalo.',
+   nota:'No olvides ser la primera persona que le da a me gusta a tu propio contenido.'}
 ];
 function r2DiasHTML(){
   const D = r1.dias = r1.dias || {}, abre = r1.diaAbre || (R2_DIAS.findIndex((d,i) => !D[i+1]) + 1 || 1);
@@ -101,7 +103,7 @@ function r2DiasHTML(){
   <div class="r2-dias">${R2_DIAS.map((d,i) => { const n = i+1, ok = !!D[n];
     return `<div class="r2-dia ${ok?'hecho':''} ${abre===n?'abierto':''}">
       <button class="r2-dia-cab" data-r1="dia-abre" data-v="${n}"><span class="r2-dia-n">${ok ? R1_OK : n}</span><span class="r2-dia-t"><small>Día ${n}</small>${d.t}</span><i class="r2-flecha"></i></button>
-      <div class="r2-dia-cuerpo">${d.txt ? `<p>${d.txt}</p>` : ''}${d.pasos ? `<ol class="r2-pasos">${d.pasos.map(([t,x],k) => `<li><span>Paso ${k+1}</span><b>${t}</b><p>${x}</p></li>`).join('')}</ol>` : ''}${d.lista ? `<ul>${d.lista.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.descarga ? `<div class="r2-descarga"><a class="btn btn-gold" href="${d.descarga.url}" download="${d.descarga.nombre}"><svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>${d.descarga.texto}</a></div>` : ''}${d.pendiente ? '<p class="r2-pronto">La idea de este día estará aquí muy pronto.</p>' : ''}
+      <div class="r2-dia-cuerpo">${d.txt ? `<p>${d.txt}</p>` : ''}${d.pasos ? `<ol class="r2-pasos">${d.pasos.map(([t,x],k) => `<li><span>Paso ${k+1}</span><b>${t}</b><p>${x}</p></li>`).join('')}</ol>` : ''}${d.lista ? `<ul>${d.lista.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.nota ? `<p class="r2-nota">${d.nota}</p>` : ''}${d.descarga?.pronto ? `<div class="r2-descarga"><span class="btn btn-gold r2-pronto-btn" aria-disabled="true"><svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>${d.descarga.texto}</span><small>Muy pronto</small></div>` : ''}${d.descarga && !d.descarga.pronto ? `<div class="r2-descarga"><a class="btn btn-gold" href="${d.descarga.url}" download="${d.descarga.nombre}"><svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>${d.descarga.texto}</a></div>` : ''}${d.pendiente ? '<p class="r2-pronto">La idea de este día estará aquí muy pronto.</p>' : ''}
         <button class="btn btn-sm ${ok?'btn-gold':''} r2-dia-ok" data-r1="dia-ok" data-v="${n}">${ok ? `${R1_OK} Hecho` : 'Marcar como hecho'}</button></div>
     </div>`; }).join('')}</div>`;
 }

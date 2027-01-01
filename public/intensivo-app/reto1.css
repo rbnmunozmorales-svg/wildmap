@@ -730,7 +730,11 @@ body.pg-abierto{overflow:hidden}
 .r2-pasos p{margin:4px 0 0}
 .r2-pasos p b{display:inline;margin:0;font-size:inherit;letter-spacing:0;background:none;color:#eee3cc}
 .r2-descarga{margin-top:18px;padding-bottom:20px;border-bottom:1px solid rgba(249,203,133,.12)}
+.r2-descarga{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .r2-descarga .btn{padding:14px 28px;font-size:14px}
+.r2-descarga small{font-size:12.5px;color:#8f897c}
+.r2-pronto-btn{opacity:.45;cursor:default;pointer-events:none}
+.r2-nota{margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(249,203,133,.06);color:#eee3cc;font-weight:500}
 .r2-pronto{margin-top:10px;font-size:13px;color:#8f897c;font-style:italic}
 .r2-dia-ok{margin-top:18px;cursor:pointer}
 .r2-dia-ok:not(.btn-gold){background:none;color:#d9b768;box-shadow:0 0 0 1px rgba(249,203,133,.4) inset}
