@@ -2,7 +2,8 @@
    LOS RETOS · una sola página para los 4
    El mapa de las 3 fases arriba y, debajo, el vídeo del paso que toca.
    Reto 1: 3 vídeos, cada uno con su cuestionario debajo.
-   Retos 2, 3 y 4: formación, aplicación y resultado.
+   Reto 2: formación y aplicación.
+   Retos 3 y 4: formación, aplicación y resultado.
    El reto 2 lleva en la aplicación el cuestionario de su historia (historia.js).
    ========================================================= */
 
@@ -85,10 +86,15 @@ const R1_FORMA = [
           {id:'marca',     fase:3, t:'Brand book', cues:'marca'}],
    ico:['r1-identidad','r1-marca-interna','r1-marca-externa'],
    fecha:() => R1_PARTIDA},
-  (() => { const F = r1FormaBase(); F.pasos[1].cues = 'historia'; return F; })(),   // reto 2: su historia en 3 contenidos
+  // reto 2: solo formación y aplicación (su historia en 3 contenidos); los ids partida y d0 no cambian
+  {fases:['Formación','Aplicación'],
+   pasos:[{id:'partida', fase:1, t:'Formación'},
+          {id:'d0',      fase:2, n:1, t:'Aplicación', cues:'historia'}],
+   ico:['r2-formacion','r2-aplicacion'],
+   fecha:id => id === 'partida' ? R1_PARTIDA : r1Mas(R1_PARTIDA, 1)},
   null, null
 ];
-function r1FormaBase(dias = 1){         // retos 2, 3 y 4: formación, aplicación (explica todo lo que hay que publicar) y resultado
+function r1FormaBase(dias = 1){         // retos 3 y 4: formación, aplicación (explica todo lo que hay que publicar) y resultado
   return {fases:['Formación','Aplicación','Resultado'],          // los ids de los pasos no cambian: el progreso guardado se mantiene
     pasos:[{id:'partida', fase:1, t:'Formación'},
       ...Array.from({length:dias}, (_,i) => ({id:'d'+i, fase:2, n:i+1, t:'Aplicación'})),
@@ -165,15 +171,15 @@ function r1Arcos(P){                     // un arco por día alrededor de la fas
 
 function r1Mapa(){
   const sig = r1Siguiente(), faseAhora = sig ? sig.fase : 0;
-  const E = [1,2,3].map(r1EstadoFase);
+  const N = R1_TRES.length, E = R1_TRES.map((f,k) => r1EstadoFase(k+1));
+  const cx = k => Math.round((k + .5) * 1000 / N), curva = k => { const a = cx(k), b = cx(k+1), d = Math.round((b - a) * .31); return `M${a} 60 C ${a+d} 4, ${b-d} 116, ${b} 60`; };
   const faseRecien = r1Recien ? r1Paso(r1Recien).fase : 0;
   const ultimoDe = f => { const P = r1DeFase(f); return P[P.length-1].id; };
   const tramo = (d, ok, traza) => `<path class="${ok?'ok':''} ${traza?'traza':''}" d="${d}" vector-effect="non-scaling-stroke"/>`;
-  return `<div class="r1-mapa" id="r1-mapa">
+  return `<div class="r1-mapa" id="r1-mapa" style="--n:${N}">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="r1mg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#b8872a"/><stop offset=".5" stop-color="#f7e3a1"/><stop offset="1" stop-color="#c99a3c"/></linearGradient></defs></svg>
     <svg class="r1-mapa-ruta" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
-      ${tramo('M167 60 C 270 4, 397 116, 500 60', E[0]==='hecho', r1Recien===ultimoDe(1))}
-      ${tramo('M500 60 C 603 4, 730 116, 833 60', E[1]==='hecho', r1Recien===ultimoDe(2))}
+      ${R1_TRES.slice(1).map((f,k) => tramo(curva(k), E[k]==='hecho', r1Recien===ultimoDe(k+1))).join('')}
     </svg>
     ${R1_TRES.map((f,k) => {
       const n = k+1, e = E[k], P = r1DeFase(n);

@@ -42,7 +42,7 @@ const camClave = p => p.k + (p.i ?? '');
 function camFases(i){
   if (typeof r1Usar !== 'function') return [];
   const antes = R1K; r1Usar(i);
-  const F = [1,2,3].map(f => {
+  const F = R1_TRES.map((x, k) => { const f = k + 1;
     const P = R1_PASOS.filter(p => p.fase === f);
     const hechos = P.filter(p => r1.hecho[p.id]).length;
     return hechos === P.length ? 'ok' : (hechos || P.some(p => r1.visto[p.id])) ? 'ya' : '';
@@ -110,7 +110,7 @@ function camSiguiente(P){
     const F = camFases(p.i), fa = F.findIndex(c => c !== 'ok');
     const fin = camDia(r1Mas(R1_INICIO[p.i], 8)), quedan = Math.max(0, Math.ceil((fin - hoy())/864e5));   // el reto acaba con su resultado
     img = `assets/cursos/${ICONOS[p.i].ico}`; tit = `Reto ${RETOS[p.i].t}`;
-    sub = `Fase ${fa < 0 ? 3 : fa + 1} de 3${quedan ? ` · ${quedan === 1 ? 'te queda 1 día' : `te quedan ${quedan} días`}` : ''}`; bt = F.some(Boolean) ? 'Continuar' : 'Empezar';
+    sub = `Fase ${fa < 0 ? F.length : fa + 1} de ${F.length}${quedan ? ` · ${quedan === 1 ? 'te queda 1 día' : `te quedan ${quedan} días`}` : ''}`; bt = F.some(Boolean) ? 'Continuar' : 'Empezar';
   }
   // el día del directo, hasta la hora: la cuenta atrás en lugar del botón
   if (p.k === 'dir' && r1Hoy() === DIRECTOS[p.i].f && camDirMs(DIRECTOS[p.i].f) > 0)
