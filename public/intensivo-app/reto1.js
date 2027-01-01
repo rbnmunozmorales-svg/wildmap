@@ -80,8 +80,12 @@ const CUESTIONARIOS = {
 };
 // reto 2 · la aplicación no lleva vídeo: 7 días, cada uno con lo que hay que hacer (propuesta-reto-2-la-voz)
 const R2_DIAS = [
-  {t:'Perfil y limpieza', txt:'Pon tu foto, tu nombre y tu descripción nuevos. Deja de seguir las cuentas que no te aportan y sigue a referentes de tu nicho.',
-   lista:['Cara visible y con buena luz','Un nombre que diga lo que haces','Descripción en 3 líneas: a quién ayudas y qué consigue, una prueba y qué tiene que hacer','Tu enlace']},
+  {t:'Educa tu Instagram y profesionaliza tu perfil', pasos:[
+    ['Limpia a quién sigues','Deja de seguir todas las cuentas que no te aportan. Y las que vas a seguir pero cuyas historias no te aportan, silencia sus historias.'],
+    ['Tu foto','Una foto que represente tu marca, en la que salgas tú transmitiendo buena energía. Con la cara visible y buena luz.'],
+    ['Tu nombre y tu nombre de usuario','En nombre, pon tu nombre / y una palabra clave. En nombre de usuario, tu nombre o el de tu proyecto. Por ejemplo, en nombre: <b>Rubén Salvaje / Vive de tu conocimiento</b>. En nombre de usuario: <b>emprendimientosalvaje</b>.'],
+    ['Tu descripción','Un ejemplo: en la primera línea, cómo ayudas a las personas. En la segunda, una línea de credibilidad. En la tercera, una llamada a la acción. Es solo un ejemplo: piensa bien cómo contar lo que haces para que quien llegue a tu perfil se quiera quedar.'],
+    ['Pasa tu cuenta a profesional','Entra en tu perfil y toca las tres rayitas de arriba a la derecha. Ve a <b>Tipo de cuenta y herramientas</b> y, arriba, en <b>Tipo de cuenta</b>, elige <b>profesional</b>.']]},
   {t:'El vídeo de tu historia', txt:'Graba tu historia con una de las plantillas. Publícalo y fíjalo en tu perfil.',
    lista:['Abajo tienes el cuestionario de tu historia: con tus respuestas te escribimos el guion','Si no sabes editar, mira antes el Extra 3']},
   {t:'De qué va tu perfil', txt:'Un vídeo que cuente a quién ayudas y qué va a encontrar quien te siga. Publícalo y fíjalo.'},
@@ -96,8 +100,8 @@ function r2DiasHTML(){
   <div class="r2-dias">${R2_DIAS.map((d,i) => { const n = i+1, ok = !!D[n];
     return `<div class="r2-dia ${ok?'hecho':''} ${abre===n?'abierto':''}">
       <button class="r2-dia-cab" data-r1="dia-abre" data-v="${n}"><span class="r2-dia-n">${ok ? R1_OK : n}</span><span class="r2-dia-t"><small>Día ${n}</small>${d.t}</span><i class="r2-flecha"></i></button>
-      <div class="r2-dia-cuerpo"><p>${d.txt}</p>${d.lista ? `<ul>${d.lista.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.pendiente ? '<p class="r2-pronto">La idea de este día estará aquí muy pronto.</p>' : ''}
-        <button class="r2-dia-ok" data-r1="dia-ok" data-v="${n}">${ok ? `${R1_OK} Hecho` : 'Marcar como hecho'}</button></div>
+      <div class="r2-dia-cuerpo">${d.txt ? `<p>${d.txt}</p>` : ''}${d.pasos ? `<ol class="r2-pasos">${d.pasos.map(([t,x],k) => `<li><span>Paso ${k+1}</span><b>${t}</b><p>${x}</p></li>`).join('')}</ol>` : ''}${d.lista ? `<ul>${d.lista.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${d.pendiente ? '<p class="r2-pronto">La idea de este día estará aquí muy pronto.</p>' : ''}
+        <button class="btn btn-sm ${ok?'btn-gold':''} r2-dia-ok" data-r1="dia-ok" data-v="${n}">${ok ? `${R1_OK} Hecho` : 'Marcar como hecho'}</button></div>
     </div>`; }).join('')}</div>`;
 }
 function r2DiaPinta(){ const c = document.getElementById('r2-hueco'); if (c) c.innerHTML = r2DiasHTML(); }
